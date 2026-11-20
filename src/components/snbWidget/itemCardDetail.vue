@@ -27,6 +27,7 @@ import PerksName from "@/components/snbWidget/perksName.vue";
 import WishlistMatchWidget from "@/components/snbWidget/wishlistMatchWidget.vue";
 import WeaponModificationWidget from "@/components/snbWidget/weaponModificationWidget.vue";
 import {isItemSupportsModification} from "@/assets/sripts/modification_util";
+import { notifyWidgetReady } from "@/widgets/widgetNotifier";
 
 const props = withDefaults(defineProps<{
   id: string,
@@ -75,6 +76,12 @@ const onReady = async () => {
       ...filterByObtainable(Object.values(items), props.id),
       ...filterByObtainable(Object.values(cosmetics), props.id)
     ]
+  }
+
+  if (props.isWidget) {
+    setTimeout(() => {
+      notifyWidgetReady({ category: 'item', id: props.id });
+    }, 200);
   }
 }
 

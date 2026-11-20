@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, onBeforeUnmount, onMounted, Ref, ref, watch} from 'vue'
+import {computed, onBeforeUnmount, onMounted, provide, Ref, ref, watch} from 'vue'
 import {Editor, EditorContent, EditorOptions, Extension} from '@tiptap/vue-3'
 import StarterKit from '@tiptap/starter-kit'
 import Placeholder from '@tiptap/extension-placeholder'
@@ -205,41 +205,81 @@ const flatMap = (array: any[], callback: (item: any) => any) => {
   }, [])
 }
 
+const editingLinkCallback = ref<((href: string, text: string) => void) | null>(null)
+const editingImgCallback = ref<((src: string) => void) | null>(null)
+const editingVideoCallback = ref<((src: string) => void) | null>(null)
+const linkInsertRange = ref<{ from: number; to: number } | null>(null)
+const isEditable = computed(() => !props.readonly && !props.disabled)
+
+provide('isEditable', isEditable)
+
+// 向子组件（NodeView）注入打开编辑弹窗的方法
+provide('openLinkEditor', (href: string, text: string, updateFn: (href: string, text: string) => void) => {
+  if (props.disabled || props.readonly) return
+  editingLinkCallback.value = updateFn
+  isOpenLink.value = true
+  linkWidget.value?.openPanel(href, text)
+})
+
+provide('openImgEditor', (src: string, updateFn: (src: string) => void) => {
+  if (props.disabled || props.readonly) return
+  editingImgCallback.value = updateFn
+  isOpenImg.value = true
+  imgWidget.value?.openPanel(src)
+})
+
+provide('openVideoEditor', (src: string, updateFn: (src: string) => void) => {
+  if (props.disabled || props.readonly) return
+  editingVideoCallback.value = updateFn
+  isOpenVideo.value = true
+  videoWidget.value?.openPanel(src)
+})
+
 const onLink = () => {
-  if (props.disabled) return
-  if (linkWidget.value && !editor.value?.isFocused) {
-    linkWidget.value.openPanel()
-    isOpenLink.value = true
+  if (props.disabled || props.readonly) return
+  editingLinkCallback.value = null
+
+  // 获取当前编辑器的选中文本，并在插入时预填入链接展示文字
+  let selectedText = ''
+  if (editor.value) {
+    const { from, to } = editor.value.state.selection
+    if (from !== to) {
+      selectedText = editor.value.state.doc.textBetween(from, to, ' ')
+    }
+    linkInsertRange.value = from !== to ? { from, to } : null
+  } else {
+    linkInsertRange.value = null
   }
+
+  isOpenLink.value = true
+  linkWidget.value?.openPanel('', selectedText)
 }
 
 const onImg = () => {
-  if (props.disabled) return
-  if (imgWidget.value && !editor.value?.isFocused) {
-    imgWidget.value.openPanel()
-    isOpenImg.value = true
-  }
+  if (props.disabled || props.readonly) return
+  editingImgCallback.value = null
+  isOpenImg.value = true
+  imgWidget.value?.openPanel()
 }
 
 const onVideo = () => {
-  if (props.disabled) return
-  if (videoWidget.value && !editor.value?.isFocused) {
-    videoWidget.value.openPanel()
-    isOpenVideo.value = true
-  }
+  if (props.disabled || props.readonly) return
+  editingVideoCallback.value = null
+  isOpenVideo.value = true
+  videoWidget.value?.openPanel()
 }
 
 const onEmote = () => {
-  if (props.disabled) return
-  if (emoteWidget.value && !editor.value?.isFocused) {
+  if (props.disabled || props.readonly) return
+  if (emoteWidget.value) {
     emoteWidget.value.openPanel()
     isOpenEmoji.value = true
   }
 }
 
 const onShip = () => {
-  if (props.disabled) return
-  if (shipWidget.value && !editor.value?.isFocused) {
+  if (props.disabled || props.readonly) return
+  if (shipWidget.value) {
     shipWidget.value.openPanel()
     isOpenShip.value = true
   }
@@ -249,8 +289,8 @@ const onShip = () => {
  * 触发物品菜单选择（支持物品、材料、装饰品、装饰品集等）
  */
 const onItem = (e: any) => {
-  if (props.disabled) return
-  if (itemWidget.value && !editor.value?.isFocused) {
+  if (props.disabled || props.readonly) return
+  if (itemWidget.value) {
     currentItemCategory.value = e.category || 'item'
     itemWidget.value.openPanel(e.tags, e.category)
     isOpenItem.value = true
@@ -258,28 +298,48 @@ const onItem = (e: any) => {
 }
 
 const onMod = () => {
-  if (props.disabled) return
-  if (modWidget.value && !editor.value?.isFocused) {
+  if (props.disabled || props.readonly) return
+  if (modWidget.value) {
     modWidget.value.openPanel()
     isOpenMod.value = true
   }
 }
 
 const onUltimate = () => {
-  if (props.disabled) return
-  if (ultimateWidget.value && !editor.value?.isFocused) {
+  if (props.disabled || props.readonly) return
+  if (ultimateWidget.value) {
     ultimateWidget.value.openPanel()
     isOpenUltimate.value = true
   }
 }
 
 const onInsertLink = (href: string, text: string) => {
-  editor.value?.commands.insertLink(href, text)
+  if (editingLinkCallback.value) {
+    editingLinkCallback.value(href, text)
+    editingLinkCallback.value = null
+  } else if (editor.value) {
+    editor.value.commands.focus()
+    if (linkInsertRange.value) {
+      editor.value.commands.insertContentAt(linkInsertRange.value, {
+        type: 'Link',
+        attrs: {
+          href,
+          text: text || href,
+        },
+      })
+    } else {
+      editor.value.commands.insertLink(href, text)
+    }
+  }
+  linkInsertRange.value = null
   isOpenLink.value = false
 }
 
 const onInsertImg = (src: string) => {
-  if (editor.value) {
+  if (editingImgCallback.value) {
+    editingImgCallback.value(src)
+    editingImgCallback.value = null
+  } else if (editor.value) {
     editor.value.commands.focus()
     editor.value.commands.insertImg(src)
   }
@@ -287,39 +347,53 @@ const onInsertImg = (src: string) => {
 }
 
 const onInsertVideo = (src: string) => {
-  editor.value?.commands.insertVideo(src)
+  if (editingVideoCallback.value) {
+    editingVideoCallback.value(src)
+    editingVideoCallback.value = null
+  } else if (editor.value) {
+    editor.value.commands.focus()
+    editor.value.commands.insertVideo(src)
+  }
   isOpenVideo.value = false
 }
 
-const onInsertItem = (id: string) => {
+const onInsertItem = (id: string | any, data?: any) => {
+  const actualId = (typeof id === 'object' && id !== null ? (id.id || id) : id) || data?.id || '';
+  if (!actualId) return;
+
+  editor.value?.commands.focus();
+
   // 根据不同的分类选择插入不同的节点
   if (currentItemCategory.value === 'ship') {
-    editor.value?.commands.insertShip({id})
+    editor.value?.commands.insertShip({id: actualId})
   } else if (currentItemCategory.value === 'material') {
-    editor.value?.commands.insertMaterial({id})
+    editor.value?.commands.insertMaterial({id: actualId})
   } else if (currentItemCategory.value === 'cosmetic') {
-    editor.value?.commands.insertCosmetic({id})
+    editor.value?.commands.insertCosmetic({id: actualId})
   } else if (currentItemCategory.value === 'set') {
-    editor.value?.commands.insertSet({id})
+    editor.value?.commands.insertSet({id: actualId})
   } else if (currentItemCategory.value === 'ultimate') {
-    editor.value?.commands.insertUltimate({id})
+    editor.value?.commands.insertUltimate({id: actualId})
   } else if (currentItemCategory.value === 'modification') {
-    editor.value?.commands.insertMod({id})
+    editor.value?.commands.insertMod({id: actualId})
   } else if (currentItemCategory.value === 'treasureMap') {
-    editor.value?.commands.insertTreasureMap({id})
+    editor.value?.commands.insertTreasureMap({id: actualId})
   } else if (currentItemCategory.value === 'commoditie') {
-    editor.value?.commands.insertCommoditie({id})
+    editor.value?.commands.insertCommoditie({id: actualId})
   } else if (currentItemCategory.value === 'mapLocation') {
-    editor.value?.commands.insertMapLocation({id})
+    editor.value?.commands.insertMapLocation({id: actualId})
   } else {
     // 默认按照物品(item)插入
-    editor.value?.commands.insertItem({id})
+    editor.value?.commands.insertItem({id: actualId})
   }
   isOpenItem.value = false
 }
 
-const onInsertShip = (id: string) => {
-  editor.value?.commands.insertShip({id})
+const onInsertShip = (id: string | any, data?: any) => {
+  const actualId = (typeof id === 'object' && id !== null ? (id.id || id) : id) || data?.id || '';
+  if (!actualId) return;
+  editor.value?.commands.focus();
+  editor.value?.commands.insertShip({id: actualId})
   isOpenShip.value = false
 }
 
@@ -328,14 +402,20 @@ const onInsertEmote = (type: string, val: { name: string }) => {
   isOpenEmoji.value = false
 }
 
-const onInsertUltimate = (id: string) => {
-  editor.value?.commands.insertUltimate({id})
-  isOpenUltimate.value = !isOpenUltimate
+const onInsertUltimate = (id: string | any, data?: any) => {
+  const actualId = (typeof id === 'object' && id !== null ? (id.id || id) : id) || data?.id || '';
+  if (!actualId) return;
+  editor.value?.commands.focus();
+  editor.value?.commands.insertUltimate({id: actualId})
+  isOpenUltimate.value = false
 }
 
-const onInsertMod = (id: string) => {
-  editor.value?.commands.insertMod({id})
-  isOpenMod.value = !isOpenMod
+const onInsertMod = (id: string | any, data?: any) => {
+  const actualId = (typeof id === 'object' && id !== null ? (id.id || id) : id) || data?.id || '';
+  if (!actualId) return;
+  editor.value?.commands.focus();
+  editor.value?.commands.insertMod({id: actualId})
+  isOpenMod.value = false
 }
 
 const onInsertLang = (lang: string) => {
@@ -365,7 +445,8 @@ const onInitEdit = () => {
         horizontalRule: false,
         codeBlock: false,
         heading: false,
-        paragraph: {}
+        paragraph: {},
+        link: false
       }),
       Placeholder.configure({
         placeholder: () => {
@@ -608,12 +689,11 @@ defineOptions({
                 :disabled="props.disabled"
                 :visible-categories="[toolbarAs.indexOf('ship') >= 0 ? 'ship' : null,'item','material','cosmetic','set', toolbarAs.indexOf('ultimate') >= 0 ? 'ultimate' : null, toolbarAs.indexOf('mod') >= 0 ? 'modification' : null]"
                 @clickMenuItem="(e) => onItem(e)">
-              <template v-slot="menuProps">
+              <template v-slot>
                 <v-icon-btn
                     class="btn"
                     density="compact"
                     elevation="0"
-                    v-bind="menuProps"
                     :disabled="props.disabled || isOpenItem"
                     v-if="toolbarAs.indexOf('item') >= 0">
                   <v-icon icon="mdi-cube-outline"></v-icon>
@@ -659,9 +739,9 @@ defineOptions({
     </v-card>
 
     <template v-if="!readonly">
-      <LinkView ref="linkWidget" :editor="tiptap" @finish="onInsertLink" @close="() => isOpenLink = false"/>
-      <ImgView ref="imgWidget" :editor="tiptap" @finish="onInsertImg" @close="() => isOpenImg = false"/>
-      <VideoView ref="videoWidget" :editor="tiptap" @finish="onInsertVideo" @close="() => isOpenVideo = false"/>
+      <LinkView ref="linkWidget" :editor="tiptap" @finish="onInsertLink" @close="() => { isOpenLink = false; editingLinkCallback = null; linkInsertRange = null; }"/>
+      <ImgView ref="imgWidget" :editor="tiptap" @finish="onInsertImg" @close="() => { isOpenImg = false; editingImgCallback = null; }"/>
+      <VideoView ref="videoWidget" :editor="tiptap" @finish="onInsertVideo" @close="() => { isOpenVideo = false; editingVideoCallback = null; }"/>
       <ItemView ref="itemWidget" :editor="tiptap" @finish="onInsertItem" @close="() => isOpenItem = false"/>
       <ShipView ref="shipWidget" :editor="tiptap" @finish="onInsertShip" @close="() => isOpenShip = false"/>
       <UltimateView ref="ultimateWidget" :editor="tiptap" @finish="onInsertUltimate" @close="() => isOpenUltimate = false"/>

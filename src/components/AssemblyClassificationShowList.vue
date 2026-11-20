@@ -357,8 +357,6 @@ const onClickEvent = (data: AvailableDataStructure) => {
     return
   }
 
-  if (props.modelValue && props.modelValue.id === data.id) return;
-
   emit('update:modelValue', data)
   emit('clickSelectItem', data)
 };

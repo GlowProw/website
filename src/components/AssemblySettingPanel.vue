@@ -50,18 +50,27 @@ let show = ref(false),
         }
       },
       wheel: {
+        visibility: 'publicly',
         attr: {
-          wheelUseVersion: WheelDataProcessing.nowVersion
+          wheelUseVersion: WheelDataProcessing.nowVersion,
+          visibility: 'publicly',
+          isShowTab: true
         }
       },
       warehouse: {
+        visibility: 'publicly',
         attr: {
-          warehouseUseVersion: WarehouseDataProcessing.nowVersion
+          warehouseUseVersion: WarehouseDataProcessing.nowVersion,
+          visibility: 'publicly',
+          isShowTab: true
         }
       },
       mastery: {
+        visibility: 'publicly',
         attr: {
-          masteryUseVersion: MasteryDataProcessing.nowVersion
+          masteryUseVersion: MasteryDataProcessing.nowVersion,
+          visibility: 'publicly',
+          isShowTab: true
         }
       }
     })

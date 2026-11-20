@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {computed, inject, ref, type Ref} from "vue";
 import {nodeViewProps, NodeViewWrapper} from "@tiptap/vue-3";
 import {useI18n} from "vue-i18n";
 import {useMediaViewerStore} from "~/stores/mediaViewerStore";
@@ -6,6 +7,27 @@ import {useMediaViewerStore} from "~/stores/mediaViewerStore";
 const props = defineProps(nodeViewProps);
 const {t} = useI18n();
 const mediaViewerStore = useMediaViewerStore();
+
+const openImgEditor = inject<(src: string, updateFn: (src: string) => void) => void>('openImgEditor', undefined);
+const injectedIsEditable = inject<Ref<boolean>>('isEditable', ref(true));
+const isEditable = computed(() => Boolean(injectedIsEditable.value && props.editor?.isEditable));
+
+/**
+ * 点击图片：编辑模式下打开图片编辑弹窗；只读模式下打开全屏媒体查看器
+ */
+const onClickImage = (event: MouseEvent) => {
+  if (isEditable.value) {
+    event.preventDefault();
+    event.stopPropagation();
+    openImgEditor?.(props.node?.attrs?.src || '', (newSrc: string) => {
+      props.updateAttributes({
+        src: newSrc,
+      });
+    });
+    return;
+  }
+  onPreviewImage();
+};
 
 /**
  * 收集当前编辑器上下文内的所有图片与视频，并打开全屏媒体查看器
@@ -75,9 +97,16 @@ const onPreviewImage = () => {
     <!-- 图片卡片 S -->
     <v-card
         border
-        class="my-3 bg-black img-card cursor-pointer"
-        @click="onPreviewImage">
+        class="my-3 bg-black img-card cursor-pointer position-relative"
+        @click="onClickImage">
       <v-img :src="props.node.attrs.src" max-height="400"></v-img>
+
+      <!-- 编辑模式提示角标 -->
+      <div v-if="isEditable" class="img-edit-badge position-absolute top-0 right-0 ma-2">
+        <v-chip color="amber" size="x-small" variant="flat" prepend-icon="mdi-pencil" class="font-weight-bold">
+          {{ t('basic.button.edit') || '编辑图片' }}
+        </v-chip>
+      </div>
     </v-card>
     <!-- 图片卡片 E -->
 

@@ -185,23 +185,29 @@ const onAssemblyMainViewReady = () => {
       })
       .onLoad(d.assembly.data)
   // 载入轮盘
-  assemblyMainSubjectView.value.refs.wheel
-      .setSetting({
-        wheelUseVersion: d.wheel.attr.wheelUseVersion,
-      })
-      .onLoad(d.wheel.data)
+  if (d.wheel && d.wheel.data) {
+    assemblyMainSubjectView.value.refs.wheel
+        ?.setSetting({
+          wheelUseVersion: d.wheel.attr?.wheelUseVersion,
+        })
+        ?.onLoad(d.wheel.data)
+  }
   // 载入船仓
-  assemblyMainSubjectView.value.refs.warehouse
-      .setSetting({
-        warehouseUseVersion: d.warehouse.attr.warehouseUseVersion,
-      })
-      .onLoad(d.warehouse.data)
+  if (d.warehouse && d.warehouse.data) {
+    assemblyMainSubjectView.value.refs.warehouse
+        ?.setSetting({
+          warehouseUseVersion: d.warehouse.attr?.warehouseUseVersion,
+        })
+        ?.onLoad(d.warehouse.data)
+  }
   // 载入精通
-  assemblyMainSubjectView.value.refs.mastery
-      ?.setSetting({
-        masteryUseVersion: d.mastery?.attr?.masteryUseVersion,
-      })
-      ?.onLoad(d.mastery?.data)
+  if (d.mastery && d.mastery.data) {
+    assemblyMainSubjectView.value.refs.mastery
+        ?.setSetting({
+          masteryUseVersion: d.mastery?.attr?.masteryUseVersion,
+        })
+        ?.onLoad(d.mastery?.data)
+  }
 }
 
 /**

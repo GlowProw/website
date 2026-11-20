@@ -83,7 +83,7 @@ onUnmounted(() => {
     <div class="portal-body overflow-hidden position-relative pl-3 pr-3 pt-10">
       <v-container>
         <v-row>
-          <v-col cols="12" md="8" lg="8">
+          <v-col cols="12" sm="12" md="8" lg="8" order-sm="2" order-md="1" order-lg="1">
             <v-row justify="start" :gap="5">
               <v-col cols="12" sm="6" md="4" lg="4"
                      :class="{'opacity-30': !i.to}"
@@ -104,7 +104,7 @@ onUnmounted(() => {
               </v-col>
             </v-row>
           </v-col>
-          <v-col cols="12" sm="4" md="4">
+          <v-col cols="12" sm="12" md="4" lg="4" order-sm="1" order-md="2" order-lg="2">
             <v-card variant="text"
                     class="title h-100 d-flex flex-column">
               <h1 class="text-h6 text-amber pb-2">{{ t('name') }}</h1>

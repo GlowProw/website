@@ -73,18 +73,27 @@ let
         }
       },
       wheel: {
+        visibility: 'publicly',
         attr: {
-          wheelUseVersion: WheelDataProcessing.nowVersion
+          wheelUseVersion: WheelDataProcessing.nowVersion,
+          visibility: 'publicly',
+          isShowTab: true
         }
       },
       warehouse: {
+        visibility: 'publicly',
         attr: {
-          warehouseUseVersion: WarehouseDataProcessing.nowVersion
+          warehouseUseVersion: WarehouseDataProcessing.nowVersion,
+          visibility: 'publicly',
+          isShowTab: true
         }
       },
       mastery: {
+        visibility: 'publicly',
         attr: {
-          masteryUseVersion: MasteryDataProcessing.nowVersion
+          masteryUseVersion: MasteryDataProcessing.nowVersion,
+          visibility: 'publicly',
+          isShowTab: true
         }
       }
     }),
@@ -431,17 +440,26 @@ const getAssemblyDetail = async () => {
           ...d.data.assembly.attr
         };
       }
+      if (d.data.wheel?.visibility) {
+        publishData.value.wheel.visibility = d.data.wheel.visibility;
+      }
       if (d.data.wheel?.attr) {
         publishData.value.wheel.attr = {
           ...publishData.value.wheel.attr,
           ...d.data.wheel.attr
         };
       }
+      if (d.data.warehouse?.visibility) {
+        publishData.value.warehouse.visibility = d.data.warehouse.visibility;
+      }
       if (d.data.warehouse?.attr) {
         publishData.value.warehouse.attr = {
           ...publishData.value.warehouse.attr,
           ...d.data.warehouse.attr
         };
+      }
+      if (d.data.mastery?.visibility) {
+        publishData.value.mastery.visibility = d.data.mastery.visibility;
       }
       if (d.data.mastery?.attr) {
         publishData.value.mastery.attr = {

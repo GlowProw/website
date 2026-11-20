@@ -4,35 +4,65 @@ import Component from "./view.vue";
 const LinkNode = Node.create({
     name: 'Link',
     group: 'inline',
-    topNode: true,
+    topNode: false,
     atom: true,
     inline: true,
     selectable: true,
     draggable: false,
+    priority: 1000,
     addAttributes() {
         return {
             text: {
-                default: null,
+                default: '',
+                parseHTML: element => element.textContent?.trim() || '',
             },
             href: {
-                default: null
+                default: '',
+                parseHTML: element => element.getAttribute('href') || '',
             }
         }
     },
     parseHTML() {
-        return [{
-            tag: 'a',
-            getAttrs: (node) => {
-                return {
-                    text: node.textContent,
-                    href: node.getAttribute('href'),
-                }
+        return [
+            {
+                tag: 'a[href]',
+                getAttrs: (node) => {
+                    if (typeof node === 'string') return null
+                    return {
+                        text: node.textContent?.trim() || '',
+                        href: node.getAttribute('href') || '',
+                    }
+                },
             },
-        }]
+            {
+                tag: 'a',
+                getAttrs: (node) => {
+                    if (typeof node === 'string') return null
+                    return {
+                        text: node.textContent?.trim() || '',
+                        href: node.getAttribute('href') || '',
+                    }
+                },
+            },
+            {
+                tag: 'span[data-type="link"]',
+                getAttrs: (node) => {
+                    if (typeof node === 'string') return null
+                    return {
+                        text: node.getAttribute('data-text') || node.textContent?.trim() || '',
+                        href: node.getAttribute('data-href') || '',
+                    }
+                },
+            }
+        ]
     },
     renderHTML({HTMLAttributes}) {
         const attrs = mergeAttributes(HTMLAttributes)
-        return ['a', {href: attrs.href}, attrs.text || attrs.href || '']
+        return ['a', {
+            href: attrs.href || '',
+            target: '_blank',
+            rel: 'noopener noreferrer'
+        }, attrs.text || attrs.href || '']
     },
     addNodeView() {
         return VueNodeViewRenderer(Component)
@@ -44,12 +74,12 @@ const LinkNode = Node.create({
                     type: 'Link',
                     attrs: {
                         href,
-                        text,
+                        text: text || href,
                     }
                 })
             },
             setLink: (pos, href, text) => ({commands}) => {
-                return commands.updateAttributes(pos, undefined, {href, text})
+                return commands.updateAttributes(pos, undefined, {href, text: text || href})
             }
         } as any
     },

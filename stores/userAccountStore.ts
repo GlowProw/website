@@ -36,6 +36,18 @@ export const useAuthStore = defineStore('account', () => {
         )
     })
 
+    /**
+     * 判断当前用户是否为超级管理账号（root 或 super 角色，或拥有超级特权）
+     */
+    const isSuperAccount = computed<boolean>(() => {
+        if (!user.value?.token) return false
+        const roles = user.value?.role || []
+        const privileges = (user.value?.privilege || []) as string[]
+        if (['root', 'super'].some(r => roles.includes(r))) return true
+        if (['super_privilege', 'super_admin', 'admin_super_privilege', 'admin_super_admin'].some(p => privileges.includes(p))) return true
+        return false
+    })
+
     // 订阅成功账户自动禁用网站广告
     watch([isSubscriber, isDonorOrPrivileged], ([sub, donor]) => {
         if (sub || donor) {
@@ -206,6 +218,7 @@ export const useAuthStore = defineStore('account', () => {
         isAuthenticated,
         isSubscriber,
         isDonorOrPrivileged,
+        isSuperAccount,
         currentUser,
         checkPrivilegeGroup,
         updateAccountAttr,

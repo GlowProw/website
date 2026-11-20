@@ -24,6 +24,7 @@ import ItemName from "@/components/snbWidget/itemName.vue";
 import UltimateName from "@/components/snbWidget/ultimateName.vue";
 import WeaponModificationOnlyShowWidget from "@/components/snbWidget/weaponModificationOnlyShowWidget.vue";
 import AssemblySvgIcon from "@/components/AssemblySvgIcon.vue";
+import ItemView from "@/components/ItemView.vue";
 import {useDisplay} from "vuetify/framework";
 import {useAppStore} from "~/stores/appStore";
 
@@ -142,13 +143,216 @@ const currentShipFrigateUpgradeList = computed(() => {
   return itemsData.filter((i: any) => i.type === 'shipUpgrade' && i.id.indexOf(ship.id) >= 0);
 });
 
-watch(() => workshopData.value?.frigateUpgradeModel, (value) => {
-  if (value) {
-    updateShipFrigateUpgradeList();
-    nextTick(() => {
-      if (frigateUpgradeRef.value)
-        frigateUpgradeRef.value.updateData();
-    });
+const itemSelectorRef = ref<InstanceType<typeof ItemView> | null>(null);
+
+interface AssemblySelectorTarget {
+  type: 'ship' | 'shipUpgrade' | 'weapon' | 'secondaryWeapon' | 'display' | 'armor' | 'ultimate';
+  index?: number;
+}
+
+const selectorTarget = ref<AssemblySelectorTarget | null>(null);
+
+/**
+ * 打开统一物品选择器（使用与 ranking-designed-items 统一的封装与样式交互）
+ * @param type 选择目标类型
+ * @param index 针对带下标的槽位（武器、副武器、陈设）
+ */
+const openAssemblySelector = (
+  type: 'ship' | 'shipUpgrade' | 'weapon' | 'secondaryWeapon' | 'display' | 'armor' | 'ultimate',
+  index = 0
+) => {
+  if (poops.readonly || !itemSelectorRef.value) return;
+
+  selectorTarget.value = { type, index };
+
+  switch (type) {
+    case 'ship':
+      itemSelectorRef.value.openPanel(
+        getShipList.value,
+        'ship',
+        {
+          value: workshopData.value.data.shipSlot,
+        }
+      );
+      break;
+
+    case 'shipUpgrade':
+      updateShipFrigateUpgradeList();
+      itemSelectorRef.value.openPanel(
+        getShipUpgradeList.value,
+        'item',
+        {
+          filterFun: getShipUpgradeFilterList,
+          value: workshopData.value.data.shipUpgradeSlot,
+        }
+      );
+      break;
+
+    case 'weapon':
+      workshopData.value.weaponInsertIndex = index;
+      itemSelectorRef.value.openPanel(
+        getShipWeaponList.value,
+        'item',
+        {
+          value: workshopData.value.data.weaponSlots[index],
+        }
+      );
+      break;
+
+    case 'secondaryWeapon':
+      workshopData.value.secondaryWeaponInsertIndex = index;
+      itemSelectorRef.value.openPanel(
+        getSecondaryWeapon.value,
+        'item',
+        {
+          value: workshopData.value.data.secondaryWeaponSlots[index],
+        }
+      );
+      break;
+
+    case 'display':
+      workshopData.value.displayInsertIndex = index;
+      itemSelectorRef.value.openPanel(
+        getShipDisplayList.value,
+        'item',
+        {
+          value: workshopData.value.data.displaySlots[index],
+        }
+      );
+      break;
+
+    case 'armor':
+      itemSelectorRef.value.openPanel(
+        getShipArmorList.value,
+        'item',
+        {
+          value: workshopData.value.data.armorSlot,
+        }
+      );
+      break;
+
+    case 'ultimate':
+      itemSelectorRef.value.openPanel(
+        getUltimateList.value,
+        'ultimate',
+        {
+          value: workshopData.value.data.ultimateSlot,
+        }
+      );
+      break;
+  }
+};
+
+/**
+ * 统一物品选择器提交回调
+ * @param id 选中的物品/实体 ID
+ * @param data 选中的完整物品/实体数据
+ */
+const onAssemblySelectorFinish = (id: string, data: any) => {
+  if (!selectorTarget.value) return;
+
+  const target = selectorTarget.value;
+  switch (target.type) {
+    case 'ship':
+      if (id || data?.id) {
+        const actualShipId = typeof id === 'string' ? id : (data?.id || String(id));
+        onSelectShip(actualShipId);
+      }
+      break;
+
+    case 'shipUpgrade':
+      workshopData.value.data.shipUpgradeSlot = data || (items as any)[id] || null;
+      break;
+
+    case 'weapon':
+      if (target.index !== undefined) {
+        workshopData.value.data.weaponSlots.splice(
+          target.index,
+          1,
+          data || (items as any)[id] || null
+        );
+      }
+      break;
+
+    case 'secondaryWeapon':
+      if (target.index !== undefined) {
+        workshopData.value.data.secondaryWeaponSlots.splice(
+          target.index,
+          1,
+          data || (items as any)[id] || null
+        );
+      }
+      break;
+
+    case 'display':
+      if (target.index !== undefined) {
+        workshopData.value.data.displaySlots.splice(
+          target.index,
+          1,
+          data || (items as any)[id] || null
+        );
+      }
+      break;
+
+    case 'armor':
+      workshopData.value.data.armorSlot = data || (items as any)[id] || null;
+      break;
+
+    case 'ultimate':
+      workshopData.value.data.ultimateSlot = data || (ultimates as any)[id] || null;
+      break;
+  }
+
+  selectorTarget.value = null;
+};
+
+// 保持对直接修改 workshopData.xxxModel 状态的兼容监听
+watch(() => workshopData.value?.shipModel, (val) => {
+  if (val) {
+    workshopData.value.shipModel = false;
+    openAssemblySelector('ship');
+  }
+});
+
+watch(() => workshopData.value?.frigateUpgradeModel, (val) => {
+  if (val) {
+    workshopData.value.frigateUpgradeModel = false;
+    openAssemblySelector('shipUpgrade');
+  }
+});
+
+watch(() => workshopData.value?.weaponModel, (val) => {
+  if (val) {
+    workshopData.value.weaponModel = false;
+    openAssemblySelector('weapon', workshopData.value.weaponInsertIndex);
+  }
+});
+
+watch(() => workshopData.value?.secondaryWeaponModel, (val) => {
+  if (val) {
+    workshopData.value.secondaryWeaponModel = false;
+    openAssemblySelector('secondaryWeapon', workshopData.value.secondaryWeaponInsertIndex);
+  }
+});
+
+watch(() => workshopData.value?.displayModel, (val) => {
+  if (val) {
+    workshopData.value.displayModel = false;
+    openAssemblySelector('display', workshopData.value.displayInsertIndex);
+  }
+});
+
+watch(() => workshopData.value?.armorModel, (val) => {
+  if (val) {
+    workshopData.value.armorModel = false;
+    openAssemblySelector('armor');
+  }
+});
+
+watch(() => workshopData.value?.ultimateModel, (val) => {
+  if (val) {
+    workshopData.value.ultimateModel = false;
+    openAssemblySelector('ultimate');
   }
 });
 
@@ -656,7 +860,7 @@ defineOptions({name: 'AssemblyWidget'})
             <v-col cols="auto" id="ship_select">
               <!-- 船只 视图卡槽 S -->
               <ItemSlotBase size="110px" v-if="!readonly && !workshopData.data.shipSlot"
-                            @click="workshopData.shipModel = true">
+                            @click="openAssemblySelector('ship')">
                 <v-card class="w-100 d-flex align-center justify-center">
                   <v-icon icon="mdi-plus" size="50"></v-icon>
                 </v-card>
@@ -737,7 +941,7 @@ defineOptions({name: 'AssemblyWidget'})
               </div>
 
               <ItemSlotBase size="80px" :padding="1"
-                            @click="workshopData.frigateUpgradeModel = true"
+                            @click="openAssemblySelector('shipUpgrade')"
                             v-if="!readonly && !workshopData.data.shipUpgradeSlot && (currentShipFrigateUpgradeList.length > 0 || workshopData.shipFrigateUpgradeList?.length > 0)">
                 <v-card class="w-100 d-flex align-center justify-center">
                   <v-icon icon="mdi-plus" size="20"></v-icon>
@@ -812,7 +1016,7 @@ defineOptions({name: 'AssemblyWidget'})
                             <v-card class="w-100 d-flex align-center justify-center"
                                     variant="text"
                                     :disabled="readonly"
-                                    @click="workshopData.displayModel = true;workshopData.displayInsertIndex = displayIndex">
+                                    @click="openAssemblySelector('display', displayIndex)">
                               <v-icon icon="mdi-plus"></v-icon>
                             </v-card>
                           </ItemSlotBase>
@@ -961,7 +1165,7 @@ defineOptions({name: 'AssemblyWidget'})
                             <ItemSlotBase size="80px" v-else>
                               <v-card class="w-100 d-flex align-center justify-center"
                                       variant="text"
-                                      @click="workshopData.weaponModel = true;workshopData.weaponInsertIndex = index">
+                                      @click="openAssemblySelector('weapon', index)">
                                 <v-icon icon="mdi-plus"></v-icon>
                               </v-card>
                             </ItemSlotBase>
@@ -1094,7 +1298,7 @@ defineOptions({name: 'AssemblyWidget'})
                               <v-card class="w-100 d-flex align-center justify-center"
                                       variant="text"
                                       :disabled="readonly"
-                                      @click="workshopData.secondaryWeaponModel = true;workshopData.secondaryWeaponInsertIndex = index">
+                                      @click="openAssemblySelector('secondaryWeapon', index)">
                                 <v-icon icon="mdi-plus"></v-icon>
                               </v-card>
                             </ItemSlotBase>
@@ -1179,7 +1383,7 @@ defineOptions({name: 'AssemblyWidget'})
                     <ItemSlotBase size="80px" v-if="!readonly && !workshopData.data.armorSlot">
                       <v-card class="w-100 d-flex align-center justify-center"
                               variant="text"
-                              @click="workshopData.armorModel = true"
+                              @click="openAssemblySelector('armor')"
                               :disabled="readonly">
                         <v-icon icon="mdi-plus" size="30"></v-icon>
                       </v-card>
@@ -1246,7 +1450,7 @@ defineOptions({name: 'AssemblyWidget'})
                     <ItemSlotBase size="80px" v-if="!readonly && !workshopData.data.ultimateSlot">
                       <v-card class="w-100 d-flex align-center justify-center"
                               variant="text"
-                              @click="workshopData.ultimateModel = true"
+                              @click="openAssemblySelector('ultimate')"
                               :disabled="readonly">
                         <v-icon icon="mdi-plus" size="30"></v-icon>
                       </v-card>
@@ -1275,216 +1479,13 @@ defineOptions({name: 'AssemblyWidget'})
   </v-row>
 
   <template v-if="!readonly">
-    <!-- 船只 选择器 S -->
-    <v-dialog v-model="workshopData.shipModel"
-              content-class="pa-0">
-      <v-container>
-        <v-card class="overflow-hidden">
-          <v-card-title>
-            <v-row>
-              <b class="font-weight-bold text-h5 pa-5">{{ t('assembly.workshop.insertShipTitle') }}</b>
-              <v-spacer></v-spacer>
-              <v-col cols="auto">
-                <v-btn icon variant="text" class="ml-1" @click="workshopData.shipModel = false">
-                  <v-icon icon="mdi-close"/>
-                </v-btn>
-              </v-col>
-            </v-row>
-          </v-card-title>
-          <v-row no-gutters>
-            <v-col cols="12">
-              <AssemblyClassificationShowList
-                  v-model="workshopData.data.shipSlot"
-                  @clickSelectItem="workshopData.shipModel = false"
-                  loadDataType="ship"
-                  :tags="getShipList"></AssemblyClassificationShowList>
-            </v-col>
-          </v-row>
-        </v-card>
-      </v-container>
-    </v-dialog>
-    <!-- 船只 选择器 E -->
-
-    <!-- 船只 升级部件 选择器 S -->
-    <v-dialog v-model="workshopData.frigateUpgradeModel"
-              content-class="pa-0">
-      <v-container>
-        <v-card class="overflow-hidden">
-          <v-card-title>
-            <v-row>
-              <b class="font-weight-bold text-h5 pa-5">{{ t('assembly.workshop.insertShipFrigateUpgradeTitle') }}</b>
-              <v-spacer></v-spacer>
-              <v-col cols="auto">
-                <v-btn icon variant="text" class="ml-1" @click="workshopData.frigateUpgradeModel = false">
-                  <v-icon icon="mdi-close"/>
-                </v-btn>
-              </v-col>
-            </v-row>
-          </v-card-title>
-          <v-row no-gutters>
-            <v-col cols="12">
-              <AssemblyClassificationShowList
-                  ref="frigateUpgradeRef"
-                  v-model="workshopData.data.shipUpgradeSlot"
-                  @clickSelectItem="workshopData.frigateUpgradeModel = false"
-                  loadDataType="item"
-                  :filterFun="getShipUpgradeFilterList"
-                  :tags="getShipUpgradeList"></AssemblyClassificationShowList>
-            </v-col>
-          </v-row>
-        </v-card>
-      </v-container>
-    </v-dialog>
-    <!-- 船只 升级部件 选择器 E -->
-
-    <!-- 武器 选择器 S -->
-    <v-dialog v-model="workshopData.weaponModel"
-              content-class="pa-0">
-      <v-container>
-        <v-card v-slot:default class="overflow-hidden">
-          <v-card-title>
-            <v-row>
-              <b class="font-weight-bold text-h5 pa-5">{{ t('assembly.workshop.insertWeaponTitle') }}</b>
-              <v-spacer></v-spacer>
-              <v-col cols="auto">
-                <v-btn icon variant="text" class="ml-1" @click="workshopData.weaponModel = false">
-                  <v-icon icon="mdi-close"/>
-                </v-btn>
-              </v-col>
-            </v-row>
-          </v-card-title>
-          <v-row no-gutters>
-            <v-col cols="12">
-              <AssemblyClassificationShowList
-                  v-model="workshopData.data.weaponSlots[workshopData.weaponInsertIndex]"
-                  @clickSelectItem="workshopData.weaponModel = false"
-                  :tags="getShipWeaponList"></AssemblyClassificationShowList>
-            </v-col>
-          </v-row>
-        </v-card>
-      </v-container>
-    </v-dialog>
-    <!-- 武器 选择器 E -->
-
-    <!-- 副武器 选择器 S -->
-    <v-dialog v-model="workshopData.secondaryWeaponModel"
-              ref="secondaryWeaponModel"
-              content-class="pa-0">
-      <v-container>
-        <v-card v-slot:default>
-          <v-card-title>
-            <v-row>
-              <b class="font-weight-bold text-h5 pa-5">{{ t('assembly.workshop.insertSecondaryWeaponTitle') }}</b>
-              <v-spacer></v-spacer>
-              <v-col cols="auto">
-                <v-btn icon variant="text" class="ml-1" @click="workshopData.secondaryWeaponModel = false">
-                  <v-icon icon="mdi-close"/>
-                </v-btn>
-              </v-col>
-            </v-row>
-          </v-card-title>
-          <v-row no-gutters>
-            <v-col cols="12">
-              <AssemblyClassificationShowList
-                  v-model="workshopData.data.secondaryWeaponSlots[workshopData.secondaryWeaponInsertIndex]"
-                  @clickSelectItem="workshopData.secondaryWeaponModel = false"
-                  :tags="getSecondaryWeapon"></AssemblyClassificationShowList>
-            </v-col>
-          </v-row>
-        </v-card>
-      </v-container>
-    </v-dialog>
-    <!-- 副武器 选择器 E -->
-
-    <!-- 陈设 选择器 S-->
-    <v-dialog v-model="workshopData.displayModel"
-              content-class="pa-0">
-      <v-container>
-        <v-card v-slot:default class="overflow-hidden">
-          <v-card-title>
-            <v-row>
-              <b class="font-weight-bold text-h5 pa-5">{{ t('assembly.workshop.insertDisplayTitle') }}</b>
-              <v-spacer></v-spacer>
-              <v-col cols="auto">
-                <v-btn icon variant="text" class="ml-1" @click="workshopData.displayModel = false">
-                  <v-icon icon="mdi-close"/>
-                </v-btn>
-              </v-col>
-            </v-row>
-          </v-card-title>
-          <v-row no-gutters>
-            <v-col cols="12">
-              <AssemblyClassificationShowList
-                  v-model="workshopData.data.displaySlots[workshopData.displayInsertIndex]"
-                  @clickSelectItem="workshopData.displayModel = false"
-                  loadDataType="item"
-                  :tags="getShipDisplayList"></AssemblyClassificationShowList>
-            </v-col>
-          </v-row>
-        </v-card>
-      </v-container>
-    </v-dialog>
-    <!-- 陈设 选择器 E-->
-
-    <!-- 船甲 选择器 S-->
-    <v-dialog v-model="workshopData.armorModel"
-              content-class="pa-0">
-      <v-container>
-        <v-card v-slot:default class="overflow-hidden">
-          <v-card-title>
-            <v-row>
-              <b class="font-weight-bold text-h5 pa-5">{{ t('assembly.workshop.insertArmorTitle') }}</b>
-              <v-spacer></v-spacer>
-              <v-col cols="auto">
-                <v-btn icon variant="text" class="ml-1" @click="workshopData.armorModel = false">
-                  <v-icon icon="mdi-close"/>
-                </v-btn>
-              </v-col>
-            </v-row>
-          </v-card-title>
-          <v-row no-gutters>
-            <v-col cols="12">
-              <AssemblyClassificationShowList
-                  v-model="workshopData.data.armorSlot"
-                  @clickSelectItem="workshopData.armorModel = false"
-                  :tags="getShipArmorList"></AssemblyClassificationShowList>
-            </v-col>
-          </v-row>
-        </v-card>
-      </v-container>
-    </v-dialog>
-    <!-- 船甲 选择器 E-->
-
-    <!-- 终极技能 选择器 S-->
-    <v-dialog v-model="workshopData.ultimateModel"
-              content-class="pa-0">
-      <v-container>
-        <v-card v-slot:default class="overflow-hidden">
-          <v-card-title>
-            <v-row>
-              <b class="font-weight-bold text-h5 pa-5">{{ t('assembly.workshop.insertUltimateTitle') }}</b>
-              <v-spacer></v-spacer>
-              <v-col cols="auto">
-                <v-btn icon variant="text" class="ml-1" @click="workshopData.ultimateModel = false">
-                  <v-icon icon="mdi-close"/>
-                </v-btn>
-              </v-col>
-            </v-row>
-          </v-card-title>
-          <v-row no-gutters>
-            <v-col cols="12">
-              <AssemblyClassificationShowList
-                  v-model="workshopData.data.ultimateSlot"
-                  @clickSelectItem="workshopData.ultimateModel = false"
-                  load-data-type="ultimate"
-                  :tags="getUltimateList"></AssemblyClassificationShowList>
-            </v-col>
-          </v-row>
-        </v-card>
-      </v-container>
-    </v-dialog>
-    <!-- 终极技能 选择器 E-->
-
+    <!-- 统一物品选择器（使用与 ranking-designed-items 统一的封装组件） S -->
+    <ItemView
+        ref="itemSelectorRef"
+        @finish="onAssemblySelectorFinish"
+        @close="() => (selectorTarget = null)"
+    />
+    <!-- 统一物品选择器 E -->
   </template>
 </template>
 

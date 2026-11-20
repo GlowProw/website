@@ -11,6 +11,7 @@ import LightRays from "../LightRays.vue"
 import BtnWidget from "@/components/snbWidget/btnWidget.vue";
 import MapLocationName from "@/components/snbWidget/mapLocationName.vue";
 import ByMapWidget from "@/components/ByMapWidget.vue";
+import { notifyWidgetReady } from "@/widgets/widgetNotifier";
 
 const props = withDefaults(defineProps<{
   id: string,
@@ -74,6 +75,12 @@ const onReady = async () => {
     mapLocationsCardData.value.icon = mapIcons.value[props.id];
   } else if (mapIcons.value['default']) {
     mapLocationsCardData.value.icon = mapIcons.value['default'];
+  }
+
+  if (props.isWidget) {
+    setTimeout(() => {
+      notifyWidgetReady({ category: 'mapLocation', id: props.id });
+    }, 200);
   }
 }
 

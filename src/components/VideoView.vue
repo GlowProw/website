@@ -29,10 +29,10 @@ const onFinish = () => {
 /**
  * 打开面板
  */
-const openPanel = (src) => {
+const openPanel = (src?: string) => {
   onPanelToggle()
 
-  data.value.src = src
+  data.value.src = src || ''
 }
 
 /**

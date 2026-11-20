@@ -380,6 +380,7 @@ defineOptions({
               prepend-inner-icon="mdi-link"
               hide-details
               class="mb-3"
+              @keyup.enter="onFinish"
           ></v-text-field>
         </div>
       </v-card-text>

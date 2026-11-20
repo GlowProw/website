@@ -18,8 +18,10 @@ let show = ref(false),
     })
 
 const onFinish = () => {
-  const href = data.value.href,
-      text = data.value.text
+  const href = data.value.href?.trim() || ''
+  if (!href) return
+
+  const text = data.value.text?.trim() || href
 
   onPanelToggle()
   emit('finish', href, text)
@@ -28,11 +30,22 @@ const onFinish = () => {
 /**
  * 打开面板
  */
-const openPanel = (href, text) => {
-  onPanelToggle()
+const openPanel = (href: string = '', text: string = '') => {
+  const trimmedText = (text || '').trim()
+  const trimmedHref = (href || '').trim()
 
-  data.value.text = text
-  data.value.href = href
+  data.value.text = trimmedText
+  if (trimmedHref) {
+    data.value.href = trimmedHref
+  } else if (/^https?:\/\//i.test(trimmedText)) {
+    data.value.href = trimmedText
+  } else {
+    data.value.href = ''
+  }
+
+  if (!show.value) {
+    onPanelToggle()
+  }
 }
 
 /**
@@ -57,6 +70,7 @@ defineOptions({
 defineExpose({
   openPanel,
   onPanelToggle,
+  onClose,
 })
 </script>
 
@@ -67,7 +81,7 @@ defineExpose({
             :width="600"
             :mask="true"
             :closable="true"
-            @update:modelValue="(status) => !status ? $emit('close') : null"
+            @update:modelValue="(status) => !status ? onClose() : null"
             sticky
             transfer
             footer-hide>
@@ -77,14 +91,31 @@ defineExpose({
       </v-card-title>
 
       <v-card-text>
-        <v-text-field v-model="data.href" maxlength="2048" label="Href"></v-text-field>
-        <v-text-field v-model="data.text" maxlength="200" label="Href Text"></v-text-field>
+        <v-text-field
+            v-model="data.href"
+            maxlength="2048"
+            label="Href"
+            placeholder="https://example.com"
+            variant="outlined"
+            density="comfortable"
+            prepend-inner-icon="mdi-link"
+            class="mb-3"
+            @keyup.enter="onFinish"></v-text-field>
+        <v-text-field
+            v-model="data.text"
+            maxlength="200"
+            label="Href Text"
+            placeholder="链接展示文字"
+            variant="outlined"
+            density="comfortable"
+            prepend-inner-icon="mdi-format-text"
+            @keyup.enter="onFinish"></v-text-field>
       </v-card-text>
 
-      <v-card-actions>
+      <v-card-actions class="px-4 pb-4">
         <v-spacer></v-spacer>
-        <v-btn @click="onPanelToggle">{{ t('basic.button.cancel') }}</v-btn>
-        <v-btn @click="onFinish">{{ t('basic.button.submit') }}</v-btn>
+        <v-btn variant="text" @click="onClose">{{ t('basic.button.cancel') }}</v-btn>
+        <v-btn color="amber" variant="flat" :disabled="!data.href?.trim()" @click="onFinish">{{ t('basic.button.submit') }}</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>

@@ -32,9 +32,29 @@ const props = withDefaults(defineProps<{
     attrs = useAttrs(),
     emit = defineEmits(['update:tab', 'update:item-change', 'ready'])
 
+/**
+ * 检查模块在详情标签栏中是否可见
+ */
+const isTabVisible = (key: string): boolean => {
+  if (['mastery', 'wheel', 'warehouse'].includes(key)) {
+    const item = props.modelValue?.[key];
+    if (props.readonly) {
+      if (!item) return false;
+      if (item.attr?.isShowTab === false || item.isShowTab === false) return false;
+      if (!item.data) return false;
+    }
+  }
+  return true;
+};
+
+// 实际可用的标签页列表
+const availableTabs = computed(() => {
+  return assemblyViewConfig.onlyRead.filter(i => isTabVisible(i));
+});
+
 const getValidTag = (rawTag: any): string | null => {
   const tagStr = Array.isArray(rawTag) ? rawTag[0] : rawTag;
-  if (typeof tagStr === 'string' && assemblyViewConfig.onlyRead.includes(tagStr)) {
+  if (typeof tagStr === 'string' && availableTabs.value.includes(tagStr)) {
     return tagStr;
   }
   return null;
@@ -59,7 +79,7 @@ let viewRootRef = ref(null),
     warehouseWorkshopRef: Ref<any> = ref(null),
     masteryWorkshopRef: Ref<any> = ref(null),
     infoWorkshopRef: Ref<any> = ref(null),
-    tab = ref(getValidTag(route?.query?.tag) || assemblyViewConfig.onlyRead[0]),
+    tab = ref(getValidTag(route?.query?.tag) || availableTabs.value[0] || 'assembly'),
     refs: Ref<any> = ref({
       zoomableAreaRef: null,
       assembly: null,
@@ -94,13 +114,21 @@ let viewRootRef = ref(null),
     hasItemChangeEvent = computed(() => !!attrs.onUpdateItemChange)
 
 watch(() => route?.query?.tag, (newTag) => {
-  const validTag = getValidTag(newTag) || assemblyViewConfig.onlyRead[0];
+  const validTag = getValidTag(newTag) || availableTabs.value[0] || 'assembly';
 
   if (validTag !== tab.value) {
 
     tab.value = validTag;
     syncAssemblyData();
 
+    emit('update:tab', tab.value);
+  }
+});
+
+watch(() => availableTabs.value, (tabs) => {
+  if (!tabs.includes(tab.value)) {
+    tab.value = tabs[0] || 'assembly';
+    syncAssemblyData();
     emit('update:tab', tab.value);
   }
 });
@@ -254,7 +282,7 @@ defineOptions({
             @update:model-value="onTabs"
             align-tabs="center">
           <v-tab :value="i"
-                 v-for="(i,index) in assemblyViewConfig.onlyRead"
+                 v-for="(i,index) in availableTabs"
                  :disabled="(i === 'warehouse' || i === 'info') && hasShip || (i !== 'info' && hasData(i))"
                  @click="updateUrlTag(i)"
                  :key="index">{{ t(`assembly.additions.${i}`) }}

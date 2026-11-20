@@ -1,9 +1,19 @@
 <script setup lang="ts">
-import {useRoute} from "vue-router";
+import { onMounted, nextTick } from "vue";
+import { useRoute } from "vue-router";
 import MapLocationCardDetail from "@/components/snbWidget/mapLocationCardDetail.vue";
+import { notifyWidgetReady } from "@/widgets/widgetNotifier";
 
 const route = useRoute();
 const id = (route.params.id as string) || '';
+
+onMounted(() => {
+  nextTick(() => {
+    setTimeout(() => {
+      notifyWidgetReady({ category: 'mapLocation', id });
+    }, 350);
+  });
+});
 </script>
 
 <template>

@@ -72,37 +72,29 @@ const onGoBack = (): void => {
 </script>
 
 <template>
-  <v-container class="py-12 d-flex justify-center align-center min-h-container">
-    <v-card border elevation="4" rounded="lg" max-width="660" width="100%" class="pa-6 pa-sm-8 bg-surface">
+  <v-container class="py-16 d-flex justify-center align-center min-h-container">
+    <v-card variant="text" max-width="660" width="100%">
       <div class="text-center mb-6">
-        <v-avatar color="amber-lighten-4" size="80" class="mb-4">
-          <v-icon icon="mdi-shield-alert-outline" color="amber-darken-3" size="44"/>
-        </v-avatar>
-        <div class="mb-2">
+        <h1 class="text-h5 font-weight-bold mb-2">
+          {{ t('linkRedirect.title') }}
           <v-chip color="amber" variant="tonal" size="small" class="font-weight-bold">
             {{ t('linkRedirect.badge') }}
           </v-chip>
-        </div>
-        <h1 class="text-h5 font-weight-bold mb-2">
-          {{ t('linkRedirect.title') }}
         </h1>
         <p class="text-body-2 text-medium-emphasis">
           {{ t('linkRedirect.subtitle') }}
         </p>
       </div>
 
-      <v-card variant="tonal" color="surface-variant" class="pa-4 mb-5 border rounded-lg">
+      <v-card variant="tonal" color="surface-variant" class="pa-4 mb-5 border rounded-lg bg-black">
         <div class="d-flex align-center justify-space-between mb-2">
           <div class="d-flex align-center ga-2 text-caption font-weight-bold text-medium-emphasis">
             <v-icon icon="mdi-web" size="16"/>
             <span>{{ t('linkRedirect.targetUrl') }}</span>
           </div>
-          <v-chip v-if="targetInfo.hostname" size="x-small" color="primary" variant="outlined" class="font-monospace">
-            {{ targetInfo.hostname }}
-          </v-chip>
         </div>
 
-        <div v-if="targetInfo.isValid" class="d-flex align-center ga-2 bg-black pa-3 rounded border">
+        <div v-if="targetInfo.isValid" class="d-flex align-center ga-2 bg-black pa-3 rounded">
           <div class="text-body-2 font-monospace text-truncate flex-grow-1 select-all opacity-90" :title="targetInfo.url">
             {{ targetInfo.url }}
           </div>
@@ -131,9 +123,9 @@ const onGoBack = (): void => {
         </div>
       </v-alert>
 
-      <v-row dense class="ga-3 flex-column-reverse flex-sm-row">
+      <v-row>
         <v-col cols="12" sm="5">
-          <v-btn block size="large" variant="tonal" prepend-icon="mdi-arrow-left" @click="onGoBack">
+          <v-btn block size="large" variant="text" prepend-icon="mdi-arrow-left" @click="onGoBack">
             {{ t('linkRedirect.return') }}
           </v-btn>
         </v-col>

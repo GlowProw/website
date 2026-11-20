@@ -367,7 +367,8 @@
           "alreadyEnabled": "Two-step verification is already enabled",
           "notEnabled": "Two-step verification is not enabled",
           "invalid": "Verification failed, please try again",
-          "error": "Operation failed, please try again later"
+          "error": "Operation failed, please try again later",
+          "superRoleCannotDisable": "Super and root accounts are strictly required to keep 2FA enabled and cannot disable it"
         }
       },
       "error": "Application Error: {content}",
@@ -652,7 +653,8 @@
         "invalidCode": "Invalid code, please try again",
         "loginTokenExpired": "Verification session expired, please sign in again",
         "notEnabled": "Two-step verification is not enabled",
-        "setupTokenExpired": "Setup session expired, please try again"
+        "setupTokenExpired": "Setup session expired, please try again",
+        "superRoleCannotDisable": "Super and root accounts are strictly required to keep 2FA enabled and cannot disable it"
       },
       "signup": {
         "ok": "Registration successful, please check your email to activate.",
@@ -1884,6 +1886,7 @@
       "enable": "Enable Two-Step Verification",
       "disable": "Disable Two-Step Verification",
       "disabled": "Two-step verification disabled",
+      "superRoleCannotDisable": "Super and root accounts are strictly required to keep 2FA enabled and cannot disable it",
       "enabled": "Two-step verification enabled",
       "enabledDesc": "Two-step verification is now enabled. You'll need to enter a 6-digit code each time you sign in.",
       "disableConfirm": "Are you sure you want to disable two-step verification? After disabling, signing in will only require your password, reducing account security.",
@@ -2348,7 +2351,14 @@
           "joinedAt": "Bot joined at",
           "syncTime": "Last synced",
           "tags": "Group tags",
-          "noAvatar": "QQ Open Platform does not provide group avatars"
+          "noAvatar": "QQ Open Platform does not provide group avatars",
+          "adminRole": "Admin",
+          "memberRole": "Member",
+          "hasAdminRole": "Admin Privileges Granted",
+          "noAdminRole": "Standard Member",
+          "groupAdminStatus": "Group Admins",
+          "groupHasAdmin": "Admins configured",
+          "groupNoAdmin": "No group admins"
         },
         "pushSwitchHint": "Furl the sails and reports, crew calls and drop news all stop; saved orders take effect at once.",
         "activePush": "Proactive push",
@@ -2706,6 +2716,18 @@
       },
       "theHelmItems": {
         "name": "The Helm Items"
+      },
+      "modificationsAndUltimates": {
+        "name": "Modifications & Ultimates"
+      },
+      "cosmeticsAndSets": {
+        "name": "Cosmetics & Sets"
+      },
+      "skillsAndMasterys": {
+        "name": "Mastery & Empire Skills"
+      },
+      "worldAndExploration": {
+        "name": "World & Exploration"
       }
     },
     "share": {
@@ -4088,6 +4110,12 @@
       "visibilityDescription": "Determines whether it can be searched or accessed directly",
       "selectVisibility": "Select Visibility",
       "usePassword": "Use Password",
+      "copyPasswordLink": "Copy Link with Password",
+      "copyPasswordLinkSuccess": "Link with password copied to clipboard",
+      "noPasswordWarning": "No password set yet, unable to copy link with password",
+      "notFoundAssemblyId": "Cannot get assembly identifier",
+      "tabVisibility": "Tab Bar Visibility",
+      "tabVisibilityDescription": "Show this tab in the assembly detail tab bar. Enabled by default; if disabled, the tab and its data will be hidden in detail view",
       "passwordDescription": "After creating a password, the assembly page requires a password to access",
       "passwordInput": "Password",
       "passwordHint": "At least 6 to 32 characters, only a-A 0-9 _ are allowed",
@@ -4609,6 +4637,16 @@
       "submit": "Verify and sign in",
       "required": "Two-step verification is required for this account",
       "trustDevice": "Trust this computer"
+    },
+    "2faEnforce": {
+      "dialogTitle": "Enforce Two-Factor Authentication",
+      "dialogSubtitle": "Two-factor authentication (2FA) is mandatory for super and root accounts",
+      "step1": "Scan QR Code or enter secret key",
+      "step2": "Save 10 emergency recovery codes",
+      "step3": "Enter 6-digit authenticator code",
+      "submit": "Complete Setup & Sign In",
+      "cancel": "Back to Sign In",
+      "success": "Two-factor authentication bound successfully, signed in"
     },
     "banner": {
       "title": "Join {name} to access extended services for free",

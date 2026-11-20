@@ -1,55 +1,17 @@
 <script setup lang="ts">
 import {ref} from "vue"
-import {useI18n} from "vue-i18n";
+import ItemView, {OpenPanelOptions} from "@/components/ItemView.vue";
+import type {ContentSelectorOption} from "@/assets/types/Codex";
 
-import AssemblyClassificationShowList from "@/components/AssemblyClassificationShowList.vue";
-import type {ContentSelectorOption} from "@/assets/types/ContentSelector";
+const emit = defineEmits(["finish", "close"])
+const itemViewRef = ref<InstanceType<typeof ItemView> | null>(null)
 
-const {t} = useI18n(),
-    emit = defineEmits(["finish", "close"])
-
-let model = ref(false),
-    value = ref(""),
-    type = ref<ContentSelectorOption>("item"),
-    tags = ref([])
-
-/**
- * 完成
- * @param data
- */
-const onFinish = (data: any) => {
-  onPanelToggle()
-  emit('finish', data.id || data)
+const openPanel = (tagsRaw: any[] = [], typeRaw: ContentSelectorOption = 'ship', options?: OpenPanelOptions) => {
+  itemViewRef.value?.openPanel(tagsRaw, typeRaw, options)
 }
 
-/**
- * 面板开关
- */
 const onPanelToggle = () => {
-  model.value = !model.value
-
-  if (model.value === false)
-    emit('close')
-}
-
-/**
- * 打开面板
- * @param tagsRaw 可选数据类型
- * @param typeRaw 大类类型
- */
-const openPanel = (tagsRaw: any[] = [], typeRaw: ContentSelectorOption = 'item') => {
-  tags.value = tagsRaw
-  type.value = typeRaw;
-
-  onPanelToggle()
-}
-
-/**
- * 关闭面包
- */
-const onClose = () => {
-  onPanelToggle()
-  emit('close')
+  itemViewRef.value?.onPanelToggle()
 }
 
 defineExpose({
@@ -63,87 +25,10 @@ defineOptions({
 </script>
 
 <template>
-  <v-dialog v-model="model"
-            class="content-selector"
-            sticky
-            scrim
-            footer-hide
-            @update:modelValue="(status) => !status ? onClose() : null">
-    <v-container>
-      <v-card>
-        <v-card-title>
-          <v-row>
-            <b class="font-weight-bold text-h5 pa-5">{{ t(`codex.${type}s.title`) }}</b>
-            <v-spacer></v-spacer>
-            <v-col cols="auto">
-              <v-btn icon variant="text" class="ml-1" @click="onClose">
-                <v-icon icon="mdi-close"/>
-              </v-btn>
-            </v-col>
-          </v-row>
-        </v-card-title>
-
-        <AssemblyClassificationShowList v-model="value" load-data-type="ship" :tags="tags"></AssemblyClassificationShowList>
-
-        <v-card-actions>
-          <v-spacer></v-spacer>
-          <v-btn @click="onClose">
-            {{ t('basic.button.cancel') }}
-          </v-btn>
-          <v-btn @click="onFinish(value)" :disabled="!value" class="bg-amber text-black">
-            {{ t('basic.button.submit') }}
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-container>
-  </v-dialog>
+  <ItemView
+      ref="itemViewRef"
+      type="ship"
+      @finish="(id, data) => emit('finish', id, data)"
+      @close="emit('close')"
+  />
 </template>
-
-<style scoped lang="less">
-@keyframes blinker {
-  50% {
-    opacity: 0;
-  }
-}
-
-.content-selector {
-  .insert-preview {
-    position: absolute;
-    top: -50px;
-    left: 1px;
-  }
-
-  .content-selector-tab {
-    margin: -10px -16px -16px -16px;
-
-    .ivu-tabs-bar {
-      margin-bottom: 0;
-    }
-  }
-
-  .content-selector-row-box {
-    background-color: rgba(0, 0, 0, 0.01);
-    display: grid;
-    grid-template-columns: repeat(12, 1fr);
-    grid-template-rows: repeat(6, 1fr);
-    grid-row-gap: 10px;
-    grid-column-gap: 10px;
-    padding: 10px;
-    margin-top: -17px;
-    height: calc(100% + 17px);
-    max-height: 200px;
-    overflow-y: auto;
-
-    .content-selector-item {
-      width: 38px;
-      height: 38px;
-    }
-  }
-}
-
-.content-selector-window-box {
-  .ivu-modal {
-    margin: 0 !important;
-  }
-}
-</style>

@@ -520,7 +520,8 @@
           "alreadyEnabled": "已啟用兩步驗證",
           "notEnabled": "尚未啟用兩步驗證",
           "invalid": "驗證失敗，請重試",
-          "error": "操作失敗，請稍後重試"
+          "error": "操作失敗，請稍後重試",
+          "superRoleCannotDisable": "超級管理員與 root 帳戶強制開啟兩步驗證，禁止停用"
         }
       },
       "error": "应用程序错误: {content}",
@@ -642,7 +643,8 @@
         "invalidCode": "驗證碼錯誤，請重新輸入",
         "loginTokenExpired": "驗證會話已過期，請重新登入",
         "notEnabled": "未啟用兩步驗證",
-        "setupTokenExpired": "設置會話已過期，請重試"
+        "setupTokenExpired": "設置會話已過期，請重試",
+        "superRoleCannotDisable": "超級管理員與 root 帳戶強制開啟兩步驗證，禁止停用"
       },
       "signup": {
         "ok": "注册成功",
@@ -1859,6 +1861,7 @@
       "enable": "啟用兩步驗證",
       "disable": "停用兩步驗證",
       "disabled": "已停用兩步驗證",
+      "superRoleCannotDisable": "超級管理員與 root 帳戶強制開啟兩步驗證，禁止停用",
       "enabled": "兩步驗證已啟用",
       "enabledDesc": "兩步驗證已啟用。下次登入時將需要輸入 6 位驗證碼。",
       "disableConfirm": "確定要停用兩步驗證嗎？停用後登入只需要密碼，帳戶安全性會降低。",
@@ -2322,7 +2325,14 @@
           "joinedAt": "機器人入群時間",
           "syncTime": "最近同步",
           "tags": "群標籤",
-          "noAvatar": "QQ 開放平台不提供群頭像"
+          "noAvatar": "QQ 開放平台不提供群頭像",
+          "adminRole": "群管理員",
+          "memberRole": "普通成員",
+          "hasAdminRole": "已具有管理員權限",
+          "noAdminRole": "無管理員權限",
+          "groupAdminStatus": "群管理員設置",
+          "groupHasAdmin": "群內已設管理員",
+          "groupNoAdmin": "群內未設管理員"
         },
         "pushSwitchHint": "落帆之後，日報、組隊與掉寶的傳信都會停下；儲存即刻生效。",
         "activePush": "主動推送",
@@ -2641,6 +2651,18 @@
       },
       "theHelmItems": {
         "name": "舵轮物品"
+      },
+      "modificationsAndUltimates": {
+        "name": "模組與終極技能"
+      },
+      "cosmeticsAndSets": {
+        "name": "裝扮與套裝"
+      },
+      "skillsAndMasterys": {
+        "name": "專精與帝國技能"
+      },
+      "worldAndExploration": {
+        "name": "世界與探索"
       }
     },
     "share": {
@@ -4022,6 +4044,12 @@
       "visibilityDescription": "決定是否被搜索或是直接訪問",
       "selectVisibility": "選擇可見性",
       "usePassword": "使用密碼",
+      "copyPasswordLink": "複製帶密碼連結",
+      "copyPasswordLinkSuccess": "已複製帶密碼的配裝連結到剪貼簿",
+      "noPasswordWarning": "當前未設定密碼，無法生成帶密碼連結",
+      "notFoundAssemblyId": "無法獲取當前配裝標識",
+      "tabVisibility": "是否分頁列可見",
+      "tabVisibilityDescription": "在配裝詳情分頁列中顯示此分頁，預設開啟；若關閉，詳情分頁列中不顯示且不返回資料",
       "passwordDescription": "創建密碼後，配裝頁面必須輸入密碼纔可訪問",
       "passwordInput": "密碼",
       "passwordHint": "至少6位到32位，僅可使用a-A 0-9 _",
@@ -4616,6 +4644,16 @@
       "submit": "驗證並登入",
       "required": "此帳戶需要兩步驗證",
       "trustDevice": "我信任此電腦"
+    },
+    "2faEnforce": {
+      "dialogTitle": "強制雙重驗證",
+      "dialogSubtitle": "首次登入必須綁定雙重驗證（2FA）以保障核心權限安全",
+      "step1": "掃描二維碼或手動輸入金鑰",
+      "step2": "儲存 10 組緊急恢復碼",
+      "step3": "輸入驗證器 6 位動態驗證碼",
+      "submit": "完成綁定並進入系統",
+      "cancel": "返回登入",
+      "success": "雙重驗證綁定成功，登入成功"
     },
     "banner": {
       "title": "加入{name}，免費向你提供擴充服務",

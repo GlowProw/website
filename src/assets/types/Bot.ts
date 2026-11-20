@@ -64,6 +64,8 @@ export interface BotGroupItem {
     botStatus?: number
     recvMsgSetting?: string | null
     botRole?: string | null
+    hasAdmin?: boolean | number | null
+    isBotAdmin?: boolean | number | null
     addedByOpenid?: string | null
     joinedAt?: string | null
     memberCount?: number | null
@@ -81,6 +83,8 @@ export interface BotGroupState {
     pushEnabled?: boolean
     recvMsgSetting?: string | null
     botRole?: string | null
+    hasAdmin?: boolean | null
+    isBotAdmin?: boolean | null
     joinedAt?: string | null
     memberOpenid?: string | null
     reason?: string
@@ -120,6 +124,7 @@ export interface BotGroupInfo {
     tags?: string[]
     avatar?: string
     createdAt?: string
+    hasAdmin?: boolean
     owner?: {
         openid?: string | null
         username?: string | null

@@ -63,8 +63,28 @@ const groupName = computed(() => activeGroup.value?.groupName || activeGroup.val
 
 // 机器人是群主或管理员时才会展示入群申请与禁言管理
 const isBotAdmin = computed(() => {
+  if (detail.value?.state?.isBotAdmin !== undefined && detail.value?.state?.isBotAdmin !== null) {
+    return Boolean(detail.value.state.isBotAdmin)
+  }
+  if (activeGroup.value?.isBotAdmin !== undefined && activeGroup.value?.isBotAdmin !== null) {
+    return Boolean(activeGroup.value.isBotAdmin)
+  }
   const role = String(detail.value?.state?.botRole || activeGroup.value?.botRole || '').toLowerCase()
   return role === 'admin' || role === 'owner'
+})
+
+// 群内是否已配置管理员
+const groupHasAdmin = computed(() => {
+  if (detail.value?.info?.hasAdmin !== undefined && detail.value?.info?.hasAdmin !== null) {
+    return Boolean(detail.value.info.hasAdmin)
+  }
+  if (detail.value?.state?.hasAdmin !== undefined && detail.value?.state?.hasAdmin !== null) {
+    return Boolean(detail.value.state.hasAdmin)
+  }
+  if (activeGroup.value?.hasAdmin !== undefined && activeGroup.value?.hasAdmin !== null) {
+    return Boolean(activeGroup.value.hasAdmin)
+  }
+  return null
 })
 
 /**
@@ -480,6 +500,15 @@ onUnmounted(() => {
                     <v-chip size="x-small" :color="group.pushEnabled ? 'green' : 'grey'" variant="tonal">
                       {{ group.pushEnabled ? t('account.bot.manage.pushOn') : t('account.bot.manage.pushOff') }}
                     </v-chip>
+                    <v-chip
+                        v-if="group.isBotAdmin !== undefined && group.isBotAdmin !== null"
+                        size="x-small"
+                        :color="group.isBotAdmin ? 'deep-purple' : 'default'"
+                        variant="tonal"
+                    >
+                      <v-icon start size="12">mdi-shield-crown-outline</v-icon>
+                      {{ group.isBotAdmin ? t('account.bot.manage.info.adminRole') : t('account.bot.manage.info.memberRole') }}
+                    </v-chip>
                   </div>
                 </template>
 
@@ -589,7 +618,31 @@ onUnmounted(() => {
                     </v-col>
                     <v-col cols="12" md="6">
                       <p class="text-caption text-medium-emphasis mb-1">{{ t('account.bot.manage.info.botRole') }}</p>
-                      <p class="mb-3">{{ activeGroup?.botRole || detail?.state?.botRole || '-' }}</p>
+                      <div class="mb-3 d-flex align-center flex-wrap ga-2">
+                        <span>{{ activeGroup?.botRole || detail?.state?.botRole || '-' }}</span>
+                        <v-chip
+                            v-if="isBotAdmin !== null"
+                            size="x-small"
+                            :color="isBotAdmin ? 'deep-purple' : 'default'"
+                            variant="tonal"
+                        >
+                          {{ isBotAdmin ? t('account.bot.manage.info.hasAdminRole') : t('account.bot.manage.info.noAdminRole') }}
+                        </v-chip>
+                      </div>
+                    </v-col>
+                    <v-col cols="12" md="6">
+                      <p class="text-caption text-medium-emphasis mb-1">{{ t('account.bot.manage.info.groupAdminStatus') }}</p>
+                      <div class="mb-3 d-flex align-center flex-wrap ga-2">
+                        <v-chip
+                            v-if="groupHasAdmin !== null"
+                            size="x-small"
+                            :color="groupHasAdmin ? 'teal' : 'default'"
+                            variant="tonal"
+                        >
+                          {{ groupHasAdmin ? t('account.bot.manage.info.groupHasAdmin') : t('account.bot.manage.info.groupNoAdmin') }}
+                        </v-chip>
+                        <span v-else>-</span>
+                      </div>
                     </v-col>
                     <v-col cols="12" md="6">
                       <p class="text-caption text-medium-emphasis mb-1">{{ t('account.bot.manage.info.msgRange') }}</p>

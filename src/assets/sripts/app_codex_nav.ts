@@ -1,13 +1,26 @@
 import {getCurrentLang} from "@/config/languages";
 import type {CodexNavItem} from "@/assets/types/App";
 
+export interface AppCodexGroupChild {
+    title: string;
+    value: string;
+    to: string;
+    icon?: string;
+}
+
+export interface AppCodexGroup {
+    title: string;
+    value: string;
+    children: AppCodexGroupChild[];
+}
+
 /**
  * 手稿导航
  */
 export default class AppCodexNav {
     lang = getCurrentLang();
 
-    codex = [
+    codex: AppCodexGroup[] = [
         {
             title: 'codex.navs.shipsAndCaptainTools.name',
             value: 'shipsAndCaptainTools',
@@ -163,6 +176,90 @@ export default class AppCodexNav {
                     value: 'currency',
                     to: `/${this.lang}/codex/materials?category=currency`
                 },
+            ]
+        },
+        {
+            title: 'codex.navs.modificationsAndUltimates.name',
+            value: 'modificationsAndUltimates',
+            children: [
+                {
+                    title: 'codex.ultimates.title',
+                    value: 'ultimates',
+                    to: `/${this.lang}/codex/ultimates`,
+                    icon: 'mdi-lightning-bolt-circle'
+                },
+                {
+                    title: 'codex.modifications.title',
+                    value: 'modifications',
+                    to: `/${this.lang}/codex/modifications`,
+                    icon: 'mdi-tune-variant'
+                }
+            ]
+        },
+        {
+            title: 'codex.navs.cosmeticsAndSets.name',
+            value: 'cosmeticsAndSets',
+            children: [
+                {
+                    title: 'codex.cosmetics.title',
+                    value: 'cosmetics',
+                    to: `/${this.lang}/codex/cosmetics`,
+                    icon: 'mdi-tshirt-crew-outline'
+                },
+                {
+                    title: 'codex.sets.title',
+                    value: 'sets',
+                    to: `/${this.lang}/codex/sets`,
+                    icon: 'mdi-shape-plus'
+                }
+            ]
+        },
+        {
+            title: 'codex.navs.skillsAndMasterys.name',
+            value: 'skillsAndMasterys',
+            children: [
+                {
+                    title: 'codex.masterys.title',
+                    value: 'masterys',
+                    to: `/${this.lang}/codex/masterys`,
+                    icon: 'mdi-star-shooting-outline'
+                },
+                {
+                    title: 'codex.empireSkills.title',
+                    value: 'empireSkills',
+                    to: `/${this.lang}/codex/empireSkills`,
+                    icon: 'mdi-crown-outline'
+                }
+            ]
+        },
+        {
+            title: 'codex.navs.worldAndExploration.name',
+            value: 'worldAndExploration',
+            children: [
+                {
+                    title: 'codex.treasureMaps.title',
+                    value: 'treasureMaps',
+                    to: `/${this.lang}/codex/treasureMaps`,
+                    icon: 'mdi-map-search-outline'
+                },
+                {
+                    title: 'codex.mapLocations.title',
+                    value: 'mapLocations',
+                    to: `/${this.lang}/codex/mapLocations`,
+                    icon: 'mdi-map-marker-radius-outline'
+                },
+                {
+                    title: 'codex.npcs.title',
+                    value: 'npcs',
+                    to: `/${this.lang}/codex/npcs`,
+                    icon: 'mdi-account-tie'
+                },
+                {
+                    title: 'codex.enemies.title',
+                    value: 'enemies',
+                    to: `/${this.lang}/codex/enemies`,
+                    icon: 'mdi-skull-crossbones'
+                }
             ]
         }
     ];

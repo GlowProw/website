@@ -69,7 +69,7 @@ export const PRESET_WISHLISTS: PresetWishlistConfig[] = [
         urls: {
             zh_CN: 'https://raw.githubusercontent.com/GlowProw/glow-prow-wishlist/main/snb-y3s1-boss-chests-drop-tables/wishlist.zh-CN.txt',
             en_US: 'https://raw.githubusercontent.com/GlowProw/glow-prow-wishlist/main/snb-y3s1-boss-chests-drop-tables/wishlist.en-US.txt',
-            zh_TW: 'https://raw.githubusercontent.com/GlowProw/glow-prow-wishlist/main/snb-y3s1-boss-chests-drop-tables/wishlist.zh-CN.txt',
+            zh_TW: 'https://raw.githubusercontent.com/GlowProw/glow-prow-wishlist/main/snb-y3s1-boss-chests-drop-tables/wishlist.zh-TW.txt',
         },
         fallbackUrls: {
             zh_CN: [
@@ -79,7 +79,7 @@ export const PRESET_WISHLISTS: PresetWishlistConfig[] = [
                 'https://cdn.jsdelivr.net/gh/GlowProw/glow-prow-wishlist@main/snb-y3s1-boss-chests-drop-tables/wishlist.en-US.txt',
             ],
             zh_TW: [
-                'https://cdn.jsdelivr.net/gh/GlowProw/glow-prow-wishlist@main/snb-y3s1-boss-chests-drop-tables/wishlist.zh-CN.txt',
+                'https://cdn.jsdelivr.net/gh/GlowProw/glow-prow-wishlist@main/snb-y3s1-boss-chests-drop-tables/wishlist.zh-TW.txt',
             ],
         },
         defaultEnabled: true,
@@ -100,7 +100,7 @@ export const PRESET_WISHLISTS: PresetWishlistConfig[] = [
         urls: {
             zh_CN: 'https://raw.githubusercontent.com/GlowProw/glow-prow-wishlist/main/no-acquisition-method-items/wishlist.zh-CN.txt',
             en_US: 'https://raw.githubusercontent.com/GlowProw/glow-prow-wishlist/main/no-acquisition-method-items/wishlist.en-US.txt',
-            zh_TW: 'https://raw.githubusercontent.com/GlowProw/glow-prow-wishlist/main/no-acquisition-method-items/wishlist.zh-CN.txt',
+            zh_TW: 'https://raw.githubusercontent.com/GlowProw/glow-prow-wishlist/main/no-acquisition-method-items/wishlist.zh-TW.txt',
         },
         fallbackUrls: {
             zh_CN: [
@@ -110,7 +110,7 @@ export const PRESET_WISHLISTS: PresetWishlistConfig[] = [
                 'https://cdn.jsdelivr.net/gh/GlowProw/glow-prow-wishlist@main/no-acquisition-method-items/wishlist.en-US.txt',
             ],
             zh_TW: [
-                'https://cdn.jsdelivr.net/gh/GlowProw/glow-prow-wishlist@main/no-acquisition-method-items/wishlist.zh-CN.txt',
+                'https://cdn.jsdelivr.net/gh/GlowProw/glow-prow-wishlist@main/no-acquisition-method-items/wishlist.zh-TW.txt',
             ],
         },
         defaultEnabled: true,

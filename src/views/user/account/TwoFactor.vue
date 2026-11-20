@@ -2,15 +2,18 @@
 import {computed, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useNoticeStore} from '~/stores/noticeStore'
+import {useAuthStore} from '~/stores/userAccountStore'
 import {apis} from '@/assets/sripts'
 import {VOtpInput} from 'vuetify/components/VOtpInput'
 import {handleApiError} from '@/assets/sripts/error_handler'
 import {usePageHotkeys} from '@/assets/sripts/page_hotkeys'
 import {ApiError} from '@/assets/types/Api'
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
+import TwoFactorSetupWidget from "@/components/TwoFactorSetupWidget.vue";
 
 const {t} = useI18n()
 const notice = useNoticeStore()
+const authStore = useAuthStore()
 
 const enabled = ref(false)
 const loading = ref(false)
@@ -128,13 +131,16 @@ const onStartSetup = () => {
 
 /**
  * 确认 2FA 启用：校验 6 位码
+ *
+ * @param code 动态验证码或快捷键事件
  */
-const onConfirmEnable = async () => {
-  if (verifyCode.value.length !== 6) return
+const onConfirmEnable = async (code?: string | KeyboardEvent) => {
+  const c = typeof code === 'string' ? code.trim() : verifyCode.value.trim()
+  if (c.length !== 6) return
   if (!setupData.value) return
   passwordLoading.value = true
   try {
-    await apis.userApi().verify2fa(setupData.value.setupToken, verifyCode.value.trim())
+    await apis.userApi().verify2fa(setupData.value.setupToken, c)
 
     enabled.value = true
     step.value = 'done'
@@ -154,6 +160,10 @@ const onConfirmEnable = async () => {
  * 禁用 2FA
  */
 const onDisable = () => {
+  if (authStore.isSuperAccount) {
+    notice.warning(t('account.twoFactor.superRoleCannotDisable'))
+    return
+  }
   openPasswordDialog(async (pwd) => {
     if (!confirm(t('account.twoFactor.disableConfirm'))) return
     await apis.userApi().disable2fa(pwd)
@@ -275,7 +285,20 @@ usePageHotkeys({
                          @click="onRegenerateCodes">
                     {{ t('account.twoFactor.regenerate') }}
                   </v-btn>
-                  <v-btn variant="outlined"
+                  <v-tooltip v-if="authStore.isSuperAccount" location="top" :text="t('account.twoFactor.superRoleCannotDisable')">
+                    <template v-slot:activator="{ props }">
+                      <span v-bind="props">
+                        <v-btn variant="outlined"
+                               color="grey"
+                               disabled
+                               prepend-icon="mdi-shield-lock-outline">
+                          {{ t('account.twoFactor.disable') }}
+                        </v-btn>
+                      </span>
+                    </template>
+                  </v-tooltip>
+                  <v-btn v-else
+                         variant="outlined"
                          color="red"
                          prepend-icon="mdi-shield-off-outline"
                          :loading="passwordLoading"
@@ -307,92 +330,15 @@ usePageHotkeys({
           <div v-else-if="step === 'setup' && setupData">
             <p class="text-caption opacity-60 mb-4">{{ t('account.twoFactor.setupHint') }}</p>
 
-            <!-- 步骤 1 S -->
-            <div class="step-item">
-              <div class="step-badge">1</div>
-              <div class="step-content">
-                <div class="text-body-1 font-weight-medium mb-1">{{ t('account.twoFactor.step1Title') }}</div>
-                <div class="text-caption opacity-60 mb-3">{{ t('account.twoFactor.qrHint') }}</div>
-
-                <div class="d-flex flex-wrap ga-6 align-start">
-                  <div class="qr-frame flex-shrink-0">
-                    <img :src="setupData.qrCodeDataUrl" alt="2FA QR" width="150" height="150" class="rounded"/>
-                  </div>
-
-                  <div class="flex-grow-1" style="min-width: 220px">
-                    <div class="text-caption mb-1">{{ t('account.twoFactor.manualKey') }}</div>
-                    <v-text-field :model-value="setupData.secret"
-                                  readonly
-                                  hide-details
-                                  density="compact"
-                                  variant="solo-filled">
-                      <template v-slot:append-inner>
-                        <v-btn icon="mdi-content-copy" size="small" variant="text" @click="onCopy(setupData.secret)"/>
-                      </template>
-                    </v-text-field>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <!-- 步骤 1 E -->
-
-            <!-- 步骤 2 S -->
-            <div class="step-item">
-              <div class="step-badge">2</div>
-              <div class="step-content">
-                <div class="d-flex align-center justify-space-between flex-wrap ga-2 mb-1">
-                  <span class="text-body-1 font-weight-medium">{{ t('account.twoFactor.step2Title') }}</span>
-                  <v-btn size="x-small"
-                         variant="text"
-                         prepend-icon="mdi-content-copy"
-                         @click="onCopy(setupData.recoveryCodes.join('\n'))">
-                    {{ t('account.twoFactor.copyAll') }}
-                  </v-btn>
-                </div>
-                <div class="text-caption opacity-60 mb-3">{{ t('account.twoFactor.recoveryHint') }}</div>
-
-                <div class="d-flex flex-wrap gap-2 mb-3">
-                  <v-chip v-for="c in setupData.recoveryCodes" :key="c" variant="tonal" color="amber">
-                    <code class="mono">{{ c }}</code>
-                  </v-chip>
-                </div>
-
-                <div class="text-caption text-red">{{ t('account.twoFactor.recoveryWarning') }}</div>
-              </div>
-            </div>
-            <!-- 步骤 2 E -->
-
-            <!-- 步骤 3 S -->
-            <div class="step-item">
-              <div class="step-badge">3</div>
-              <div class="step-content">
-                <div class="text-body-1 font-weight-medium mb-1">{{ t('account.twoFactor.step3Title') }}</div>
-                <div class="text-caption opacity-60 mb-3">{{ t('account.twoFactor.step3Hint') }}</div>
-
-                <v-otp-input v-model="verifyCode"
-                             :length="6"
-                             variant="solo-filled"
-                             :label="t('account.twoFactor.verifyCode')"
-                             :disabled="passwordLoading"
-                             class="mb-3 ml-n2"
-                             style="max-width: 320px"/>
-
-                <div class="d-flex ga-2">
-                  <v-btn variant="flat"
-                         color="amber"
-                         :loading="passwordLoading"
-                         :disabled="verifyCode.length !== 6"
-                         @click="onConfirmEnable">
-                    {{ t('account.twoFactor.confirmEnable') }}
-                  </v-btn>
-
-                  <v-btn v-if="step === 'setup'" border variant="text" @click="onReset">
-                    {{ t('basic.button.cancel') }}
-                  </v-btn>
-                </div>
-              </div>
-            </div>
-            <!-- 步骤 3 E -->
+            <TwoFactorSetupWidget
+                :secret="setupData.secret"
+                :qr-code-data-url="setupData.qrCodeDataUrl"
+                :recovery-codes="setupData.recoveryCodes"
+                :loading="passwordLoading"
+                :submit-text="t('account.twoFactor.confirmEnable')"
+                :cancel-text="t('basic.button.cancel')"
+                @submit="onConfirmEnable"
+                @cancel="onReset" />
           </div>
           <!-- 三步设置流程 E -->
         </AffixBoxHasTitleView>

@@ -1,38 +1,17 @@
 <script setup lang="ts">
 import { ref } from "vue"
-import { useI18n } from "vue-i18n";
-import AssemblyClassificationShowList from "@/components/AssemblyClassificationShowList.vue";
-import type {ContentSelectorOption} from "@/assets/types/ContentSelector";
+import ItemView, {OpenPanelOptions} from "@/components/ItemView.vue";
+import type {ContentSelectorOption} from "@/assets/types/Codex";
 
-const { t } = useI18n()
 const emit = defineEmits(["finish", "close"])
+const itemViewRef = ref<InstanceType<typeof ItemView> | null>(null)
 
-const model = ref(false)
-const value = ref("")
-const type = ref<ContentSelectorOption>("modification")
-const tags = ref<any[]>([])
-
-const onFinish = (data: any) => {
-  onPanelToggle()
-  emit('finish', data.id || data)
+const openPanel = (tagsRaw: any[] = [], typeRaw: ContentSelectorOption = 'modification', options?: OpenPanelOptions) => {
+  itemViewRef.value?.openPanel(tagsRaw, typeRaw, options)
 }
 
 const onPanelToggle = () => {
-  model.value = !model.value
-  if (model.value === false) {
-    emit('close')
-  }
-}
-
-const openPanel = (tagsRaw: any[] = [], typeRaw: ContentSelectorOption = 'modification') => {
-  tags.value = tagsRaw
-  type.value = typeRaw
-  onPanelToggle()
-}
-
-const onClose = () => {
-  onPanelToggle()
-  emit('close')
+  itemViewRef.value?.onPanelToggle()
 }
 
 defineExpose({
@@ -46,53 +25,10 @@ defineOptions({
 </script>
 
 <template>
-  <v-dialog v-model="model"
-            class="content-selector"
-            sticky
-            scrim
-            footer-hide
-            max-width="1024"
-            @update:modelValue="(status) => !status ? onClose() : null">
-    <v-container>
-      <v-card>
-        <v-card-title>
-          <v-row align="center">
-            <b class="font-weight-bold text-h5 pa-5">{{ t(`codex.${type}s.title`) }}</b>
-            <v-spacer></v-spacer>
-            <v-col cols="auto">
-              <v-btn icon variant="text" class="ml-1" @click="onClose">
-                <v-icon icon="mdi-close"/>
-              </v-btn>
-            </v-col>
-          </v-row>
-        </v-card-title>
-
-        <AssemblyClassificationShowList
-            v-model="value"
-            load-data-type="modification"
-            :tags="tags"
-        ></AssemblyClassificationShowList>
-
-        <v-card-actions>
-          <v-spacer></v-spacer>
-          <v-btn @click="onClose">
-            {{ t('basic.button.cancel') }}
-          </v-btn>
-          <v-btn @click="onFinish(value)" :disabled="!value" class="bg-amber text-black">
-            {{ t('basic.button.submit') }}
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-container>
-  </v-dialog>
+  <ItemView
+      ref="itemViewRef"
+      type="modification"
+      @finish="(id, data) => emit('finish', id, data)"
+      @close="emit('close')"
+  />
 </template>
-
-<style scoped lang="less">
-.content-selector {
-  .insert-preview {
-    position: absolute;
-    top: -50px;
-    left: 1px;
-  }
-}
-</style>

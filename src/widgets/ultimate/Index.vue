@@ -1,9 +1,19 @@
 <script setup lang="ts">
-import {useRoute} from "vue-router";
+import { onMounted, nextTick } from "vue";
+import { useRoute } from "vue-router";
 import UltimateCardDetail from "@/components/snbWidget/ultimateCardDetail.vue";
+import { notifyWidgetReady } from "@/widgets/widgetNotifier";
 
 const route = useRoute();
 const id = (route.params.id as string) || '';
+
+onMounted(() => {
+  nextTick(() => {
+    setTimeout(() => {
+      notifyWidgetReady({ category: 'ultimate', id });
+    }, 350);
+  });
+});
 </script>
 
 <template>

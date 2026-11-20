@@ -108,6 +108,53 @@ const deletePassword = () => {
 }
 
 /**
+ * 复制带密码的配装访问链接
+ */
+const copyPasswordLink = async () => {
+  const pwd = props.modelValue?.assembly?.attr?.password || props.modelValue?.password || ''
+  if (!pwd) {
+    notice.warning(t('assembly.setting.noPasswordWarning'))
+    return
+  }
+  const uuid = props.modelValue?.uuid || route.params?.uuid || route.params?.uid
+  if (!uuid) {
+    notice.error(t('assembly.setting.notFoundAssemblyId'))
+    return
+  }
+  const lang = (route.params?.lang as string) || 'zh-CN'
+  const resolved = router.resolve({
+    name: 'AssemblyDetail',
+    params: { lang, uuid: String(uuid) },
+    query: { password: pwd }
+  })
+  const url = `${window.location.origin}${resolved.href}`
+  try {
+    await navigator.clipboard.writeText(url)
+    notice.success(t('assembly.setting.copyPasswordLinkSuccess'))
+  } catch (err) {
+    handleApiError(err, notice, t, { component: 'AssmblySettingWidget' })
+  }
+}
+
+// 确保子模块的默认属性与可见性字段初始化并保持同步
+watch(() => props.modelValue, (val) => {
+  if (!val) return
+  for (const key of ['wheel', 'warehouse', 'mastery'] as const) {
+    if (val[key]) {
+      if (!val[key].attr) val[key].attr = {}
+      if (val[key].attr.isShowTab === undefined) {
+        val[key].attr.isShowTab = true
+      }
+      if (!val[key].visibility) {
+        val[key].visibility = val[key].attr.visibility || 'publicly'
+      } else if (val[key].attr.visibility !== val[key].visibility) {
+        val[key].attr.visibility = val[key].visibility
+      }
+    }
+  }
+}, { immediate: true, deep: true })
+
+/**
  * 选择属性背景图
  */
 const onBackgroundChange = () => {
@@ -218,6 +265,14 @@ defineOptions({
                       {{ t('basic.button.delete') }}
                     </v-btn>
                   </template>
+
+                  <v-btn
+                      variant="tonal"
+                      class="text-amber"
+                      :disabled="!hasPassword"
+                      @click="copyPasswordLink">
+                    {{ t('assembly.setting.copyPasswordLink') }}
+                  </v-btn>
                 </v-col>
               </v-row>
 
@@ -442,7 +497,35 @@ defineOptions({
             </v-tabs-window-item>
 
             <v-tabs-window-item value="wheel">
-              <v-row>
+              <v-row v-if="modelValue.wheel">
+                <v-col>
+                  <b>{{ t('assembly.setting.visibility') }}</b>
+                  <p class="text-caption">{{ t('assembly.setting.visibilityDescription') }}</p>
+                </v-col>
+                <v-col>
+                  <v-select
+                      item-title="label"
+                      v-model="modelValue.wheel.visibility"
+                      :items="settingConfig.visibilitys"
+                      :label="t('assembly.setting.selectVisibility')"></v-select>
+                </v-col>
+              </v-row>
+
+              <v-row v-if="modelValue.wheel?.attr">
+                <v-col>
+                  <b>{{ t('assembly.setting.tabVisibility') }}</b>
+                  <p class="text-caption">{{ t('assembly.setting.tabVisibilityDescription') }}</p>
+                </v-col>
+                <v-col>
+                  <v-checkbox
+                      v-model="modelValue.wheel.attr.isShowTab"
+                      density="compact"
+                      hide-details
+                      :label="t('assembly.setting.enable')"></v-checkbox>
+                </v-col>
+              </v-row>
+
+              <v-row v-if="modelValue.wheel?.attr">
                 <v-col>
                   <b>{{ t('assembly.setting.wheelRendererVersion') }}</b>
                   <p class="text-caption">{{ t('assembly.setting.wheelRendererVersionDescription') }}</p>
@@ -452,14 +535,41 @@ defineOptions({
                       :placeholder="t('assembly.setting.selectVersion')"
                       :items="WheelDataProcessing.versions"
                       v-model="modelValue.wheel.attr.wheelUseVersion"
-                      :label="t('assembly.setting.version')"
-                  ></v-select>
+                      :label="t('assembly.setting.version')"></v-select>
                 </v-col>
               </v-row>
             </v-tabs-window-item>
 
             <v-tabs-window-item value="warehouse">
-              <v-row>
+              <v-row v-if="modelValue.warehouse">
+                <v-col>
+                  <b>{{ t('assembly.setting.visibility') }}</b>
+                  <p class="text-caption">{{ t('assembly.setting.visibilityDescription') }}</p>
+                </v-col>
+                <v-col>
+                  <v-select
+                      item-title="label"
+                      v-model="modelValue.warehouse.visibility"
+                      :items="settingConfig.visibilitys"
+                      :label="t('assembly.setting.selectVisibility')"></v-select>
+                </v-col>
+              </v-row>
+
+              <v-row v-if="modelValue.warehouse?.attr">
+                <v-col>
+                  <b>{{ t('assembly.setting.tabVisibility') }}</b>
+                  <p class="text-caption">{{ t('assembly.setting.tabVisibilityDescription') }}</p>
+                </v-col>
+                <v-col>
+                  <v-checkbox
+                      v-model="modelValue.warehouse.attr.isShowTab"
+                      density="compact"
+                      hide-details
+                      :label="t('assembly.setting.enable')"></v-checkbox>
+                </v-col>
+              </v-row>
+
+              <v-row v-if="modelValue.warehouse?.attr">
                 <v-col>
                   <b>{{ t('assembly.setting.warehouseRendererVersion') }}</b>
                   <p class="text-caption">{{ t('assembly.setting.warehouseRendererVersionDescription') }}</p>
@@ -469,14 +579,41 @@ defineOptions({
                       :placeholder="t('assembly.setting.selectVersion')"
                       :items="WarehouseDataProcessing.versions"
                       v-model="modelValue.warehouse.attr.warehouseUseVersion"
-                      :label="t('assembly.setting.version')"
-                  ></v-select>
+                      :label="t('assembly.setting.version')"></v-select>
                 </v-col>
               </v-row>
             </v-tabs-window-item>
 
             <v-tabs-window-item value="mastery">
-              <v-row>
+              <v-row v-if="modelValue.mastery">
+                <v-col>
+                  <b>{{ t('assembly.setting.visibility') }}</b>
+                  <p class="text-caption">{{ t('assembly.setting.visibilityDescription') }}</p>
+                </v-col>
+                <v-col>
+                  <v-select
+                      item-title="label"
+                      v-model="modelValue.mastery.visibility"
+                      :items="settingConfig.visibilitys"
+                      :label="t('assembly.setting.selectVisibility')"></v-select>
+                </v-col>
+              </v-row>
+
+              <v-row v-if="modelValue.mastery?.attr">
+                <v-col>
+                  <b>{{ t('assembly.setting.tabVisibility') }}</b>
+                  <p class="text-caption">{{ t('assembly.setting.tabVisibilityDescription') }}</p>
+                </v-col>
+                <v-col>
+                  <v-checkbox
+                      v-model="modelValue.mastery.attr.isShowTab"
+                      density="compact"
+                      hide-details
+                      :label="t('assembly.setting.enable')"></v-checkbox>
+                </v-col>
+              </v-row>
+
+              <v-row v-if="modelValue.mastery?.attr">
                 <v-col>
                   <b>{{ t('assembly.setting.masteryRendererVersion') }}</b>
                   <p class="text-caption">{{ t('assembly.setting.masteryRendererVersionDescription') }}</p>
@@ -486,8 +623,7 @@ defineOptions({
                       :placeholder="t('assembly.setting.selectVersion')"
                       :items="MasteryDataProcessing.versions"
                       v-model="modelValue.mastery.attr.masteryUseVersion"
-                      :label="t('assembly.setting.version')"
-                  ></v-select>
+                      :label="t('assembly.setting.version')"></v-select>
                 </v-col>
               </v-row>
             </v-tabs-window-item>

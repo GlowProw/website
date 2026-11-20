@@ -66,7 +66,10 @@ useHead(() => {
               <router-link :to="n.to" class="codex-overview-item">
                 <div class="card-flavor px-0 py-1">
                   <v-card class="card-enlargement-mask-flavor card px-8 py-5">
-                    <v-img :src="codexIcons[n.value]" height="100"></v-img>
+                    <v-img v-if="codexIcons[n.value]" :src="codexIcons[n.value]" height="100"></v-img>
+                    <div v-else class="d-flex align-center justify-center" style="height: 100px;">
+                      <v-icon size="60" color="amber">{{ n.icon || 'mdi-compass-outline' }}</v-icon>
+                    </div>
                   </v-card>
                 </div>
                 <div class="mt-2 text-center font-weight-bold name">{{ t(n.title) }}</div>

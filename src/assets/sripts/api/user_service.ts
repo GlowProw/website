@@ -738,6 +738,19 @@ export function useUserApi() {
         }
     }
 
+    /**
+     * 2FA：首次登录强制设置并完成验证登录
+     */
+    const enforceVerify2fa = async (setupToken: string, code: string, client?: string, trustDevice?: boolean) => {
+        try {
+            const result = await http.post('user/2fa/enforce-verify', { data: { setupToken, code, client, trustDevice } })
+            return handleResponse(result)
+        } catch (error) {
+            if (error instanceof ApiError) throw error;
+            return handleError(error)
+        }
+    }
+
     return {
         signin,
         signout,
@@ -782,6 +795,7 @@ export function useUserApi() {
         disable2fa,
         regenerateRecoveryCodes,
         loginVerify2fa,
+        enforceVerify2fa,
         getUserSessions: async () => {
             try {
                 const result = await http.get('user/sessions')
