@@ -9,10 +9,12 @@ import {useNoticeStore} from '~/stores/noticeStore';
 import type {ReminderTask} from '@/assets/types/Reminder';
 import type {TaskCategoryGroup} from '@/assets/types/views';
 import {getLocalizedText} from '@/assets/sripts/reminder_calc';
+import {activeTimezone, formatDateInUserTimezone, getUserTimezone} from '@/assets/sripts/date';
 
 import Silk from '@/components/Silk.vue';
 import EmptyView from '@/components/EmptyView.vue';
 import ReminderEditDialog from './ReminderEditDialog.vue';
+import ReminderScheduleTimeline from './ReminderScheduleTimeline.vue';
 import AffixContainerView from "@/components/AffixContainerView.vue";
 import PaginationBar from "@/components/PaginationBar.vue";
 import Textarea from "@/components/textarea/index.vue";
@@ -187,7 +189,7 @@ const onRequestPermission = async () => {
  * 跳转至高级设置页面
  */
 const onGoToAdvanced = () => {
-  router.push({ name: 'PortalSettingAdvanced' });
+  router.push({name: 'PortalSettingAdvanced'});
 };
 
 /**
@@ -315,14 +317,19 @@ const formatAdvanceText = (taskOrMinutes?: ReminderTask | number) => {
 };
 
 /**
- * 格式化日期与时间显示
+ * 格式化日期与时间显示（遵循当前用户时区设置）
  */
 const formatTargetTime = (target?: number | string) => {
   if (!target) return '';
-  const d = new Date(target);
-  if (isNaN(d.getTime())) return '';
-  const pad = (n: number) => n.toString().padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const currentTz = activeTimezone.value || getUserTimezone();
+  return formatDateInUserTimezone(target, {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false
+  }, currentTz);
 };
 
 /**
@@ -510,249 +517,250 @@ const totalPages = computed(() => {
   </v-card>
   <v-divider opacity=".06"></v-divider>
 
-  <AffixContainerView :offsetTop="56">
-    <div class="bg-black">
-      <v-container>
-        <v-row class="text-center" align="center">
-          <v-col>
-            <!-- 概览指标卡片 -->
-            <v-row class="singe-line" no-gutters>
-              <v-col cols="12" sm="4">
-                <div class="rounded-xl d-flex align-center">
-                  <div>
-                    <div class="text-caption text-medium-emphasis">
-                      {{ t('reminder.stats.total') }}
-                    </div>
-                    <div class="text-h5 font-weight-bold text-white">
-                      {{ reminderStore.stats.total }}
-                    </div>
-                  </div>
-                </div>
-              </v-col>
-              <v-col cols="auto">
-                <v-divider vertical inset></v-divider>
-              </v-col>
-              <v-col cols="12" sm="4">
-                <div class="rounded-xl d-flex align-center">
-                  <div>
-                    <div class="text-caption text-medium-emphasis">
-                      {{ t('reminder.stats.active') }}:
-                    </div>
-                    <div class="text-h5 font-weight-bold text-white">
-                      {{ reminderStore.stats.active }}
-                    </div>
-                  </div>
-                </div>
-              </v-col>
-              <v-col cols="auto" v-if="true">
-                <v-divider vertical inset></v-divider>
-              </v-col>
-              <v-col cols="12" sm="4" v-if="true">
-                <div class="rounded-xl d-flex align-center">
-                  <div>
-                    <div class="text-caption text-medium-emphasis">
-                      {{ t('reminder.stats.nextTrigger') }}
-                    </div>
-                    <div class="text-h5 font-weight-bold text-white singe-line">
-                      {{ getTaskTitle(reminderStore.stats.nearestTask) }}
-                    </div>
-                  </div>
-                </div>
-              </v-col>
-            </v-row>
-          </v-col>
-          <v-spacer></v-spacer>
-          <v-col cols="auto">
-            <v-btn color="amber"
-                   @click="onCreateNew">
-              {{ t('reminder.createNew') }}
-            </v-btn>
-          </v-col>
-          <v-col cols="auto">
-            <v-btn
-                icon
-                variant="text"
-                :color="reminderStore.masterNotificationEnabled ? 'amber' : 'grey'"
-                :title="reminderStore.masterNotificationEnabled ? t('reminder.notificationEnabled') : t('reminder.notificationDisabled')"
-                @click="reminderStore.setMasterNotification(!reminderStore.masterNotificationEnabled)">
-              <v-icon size="22">
-                {{ reminderStore.masterNotificationEnabled ? 'mdi-bell-ring-outline' : 'mdi-bell-off-outline' }}
-              </v-icon>
-            </v-btn>
-          </v-col>
-          <v-col cols="auto">
-            <v-menu
-                v-model="menuModel"
-                open-on-click
-                :close-on-content-click="false">
-              <template v-slot:activator="{ props }">
-                <div v-bind="props" class="cursor-pointer d-flex align-center">
-                  <v-icon :color="hasActiveFilters ? 'amber' : ''">
-                    {{ hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline' }}
-                  </v-icon>
-                  <v-icon>mdi-dots-vertical</v-icon>
-                </div>
-              </template>
 
-              <v-card border class="bg-grey-darken-4 pa-2" :min-width="mobile ? '100%' : 350" :width="mobile ? '100%' : 540">
-                <v-card-title class="py-10 border rounded-lg text-center bg-black mb-4">
-                  <v-icon size="80" :color="hasActiveFilters ? 'amber' : ''">
-                    {{ hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline' }}
-                  </v-icon>
-                </v-card-title>
-                <div class="pa-5">
-                  <v-row>
-                    <!-- 搜索关键字输入 -->
-                    <v-col cols="12">
-                      <v-text-field
-                          :placeholder="t('basic.button.search')"
-                          hide-details
-                          variant="filled"
-                          density="comfortable"
-                          clearable
-                          @keydown.enter="onSearch"
-                          @click:clear="onClearSearch"
-                          v-model="filterSearchInput">
-                        <template v-slot:append-inner>
-                          <v-btn @click="onSearch" icon variant="text" density="comfortable">
-                            <v-icon icon="mdi-magnify"></v-icon>
-                          </v-btn>
-                        </template>
-                      </v-text-field>
-                    </v-col>
+  <div class="reminder-view-page">
+    <AffixContainerView :offsetTop="0">
+      <div class="bg-black">
+        <v-container>
+          <v-row class="text-center" align="center">
+            <v-col>
+              <!-- 概览指标卡片 -->
+              <v-row class="singe-line" no-gutters>
+                <v-col cols="12" sm="4">
+                  <div class="rounded-xl d-flex align-center">
+                    <div>
+                      <div class="text-caption text-medium-emphasis">
+                        {{ t('reminder.stats.total') }}
+                      </div>
+                      <div class="text-h5 font-weight-bold text-white">
+                        {{ reminderStore.stats.total }}
+                      </div>
+                    </div>
+                  </div>
+                </v-col>
+                <v-col cols="auto">
+                  <v-divider vertical inset></v-divider>
+                </v-col>
+                <v-col cols="12" sm="4">
+                  <div class="rounded-xl d-flex align-center">
+                    <div>
+                      <div class="text-caption text-medium-emphasis">
+                        {{ t('reminder.stats.active') }}:
+                      </div>
+                      <div class="text-h5 font-weight-bold text-white">
+                        {{ reminderStore.stats.active }}
+                      </div>
+                    </div>
+                  </div>
+                </v-col>
+                <v-col cols="auto" v-if="true">
+                  <v-divider vertical inset></v-divider>
+                </v-col>
+                <v-col cols="12" sm="4" v-if="true">
+                  <div class="rounded-xl d-flex align-center">
+                    <div>
+                      <div class="text-caption text-medium-emphasis">
+                        {{ t('reminder.stats.nextTrigger') }}
+                      </div>
+                      <div class="text-h5 font-weight-bold text-white singe-line">
+                        {{ getTaskTitle(reminderStore.stats.nearestTask) }}
+                      </div>
+                    </div>
+                  </div>
+                </v-col>
+              </v-row>
+            </v-col>
+            <v-spacer></v-spacer>
+            <v-col cols="auto">
+              <v-btn color="amber"
+                     @click="onCreateNew">
+                {{ t('reminder.createNew') }}
+              </v-btn>
+            </v-col>
+            <v-col cols="auto">
+              <v-btn
+                  icon
+                  variant="text"
+                  :color="reminderStore.masterNotificationEnabled ? 'amber' : 'grey'"
+                  :title="reminderStore.masterNotificationEnabled ? t('reminder.notificationEnabled') : t('reminder.notificationDisabled')"
+                  @click="reminderStore.setMasterNotification(!reminderStore.masterNotificationEnabled)">
+                <v-icon size="22">
+                  {{ reminderStore.masterNotificationEnabled ? 'mdi-bell-ring-outline' : 'mdi-bell-off-outline' }}
+                </v-icon>
+              </v-btn>
+            </v-col>
+            <v-col cols="auto">
+              <v-menu
+                  v-model="menuModel"
+                  open-on-click
+                  :close-on-content-click="false">
+                <template v-slot:activator="{ props }">
+                  <div v-bind="props" class="cursor-pointer d-flex align-center">
+                    <v-icon :color="hasActiveFilters ? 'amber' : ''">
+                      {{ hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline' }}
+                    </v-icon>
+                    <v-icon>mdi-dots-vertical</v-icon>
+                  </div>
+                </template>
 
-                    <!-- 分类筛选 -->
-                    <v-col cols="12">
-                      <div class="mb-2 text-caption font-weight-bold">{{ t('reminder.categories.filter') }}</div>
-                      <v-select
-                          variant="filled"
-                          density="comfortable"
-                          v-model="selectedCategories"
-                          :items="[
+                <v-card border class="bg-grey-darken-4 pa-2" :min-width="mobile ? '100%' : 350" :width="mobile ? '100%' : 540">
+                  <v-card-title class="py-10 border rounded-lg text-center bg-black mb-4">
+                    <v-icon size="80" :color="hasActiveFilters ? 'amber' : ''">
+                      {{ hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline' }}
+                    </v-icon>
+                  </v-card-title>
+                  <div class="pa-5">
+                    <v-row>
+                      <!-- 搜索关键字输入 -->
+                      <v-col cols="12">
+                        <v-text-field
+                            :placeholder="t('basic.button.search')"
+                            hide-details
+                            variant="filled"
+                            density="comfortable"
+                            clearable
+                            @keydown.enter="onSearch"
+                            @click:clear="onClearSearch"
+                            v-model="filterSearchInput">
+                          <template v-slot:append-inner>
+                            <v-btn @click="onSearch" icon variant="text" density="comfortable">
+                              <v-icon icon="mdi-magnify"></v-icon>
+                            </v-btn>
+                          </template>
+                        </v-text-field>
+                      </v-col>
+
+                      <!-- 分类筛选 -->
+                      <v-col cols="12">
+                        <div class="mb-2 text-caption font-weight-bold">{{ t('reminder.categories.filter') }}</div>
+                        <v-select
+                            variant="filled"
+                            density="comfortable"
+                            v-model="selectedCategories"
+                            :items="[
                           { value: 'favorite', text: t('reminder.categories.favorite') },
                           { value: 'activity', text: t('reminder.categories.activity') },
                           { value: 'system', text: t('reminder.categories.system') },
                           { value: 'uncategorized', text: t('reminder.categories.uncategorized') }
                         ]"
-                          item-value="value"
-                          item-title="text"
-                          multiple
-                          chips
-                          clearable
-                          hide-details
-                          :placeholder="t('reminder.categories.all')"
-                      ></v-select>
-                    </v-col>
+                            item-value="value"
+                            item-title="text"
+                            multiple
+                            chips
+                            clearable
+                            hide-details
+                            :placeholder="t('reminder.categories.all')"
+                        ></v-select>
+                      </v-col>
 
-                    <!-- 定时类型筛选 (周期重复 / 一次性) -->
-                    <v-col cols="12">
-                      <div class="mb-2 text-caption font-weight-bold">{{ t('reminder.fields.type') }}</div>
-                      <v-select
-                          variant="filled"
-                          density="comfortable"
-                          v-model="selectedScheduleTypes"
-                          :items="[
+                      <!-- 定时类型筛选 (周期重复 / 一次性) -->
+                      <v-col cols="12">
+                        <div class="mb-2 text-caption font-weight-bold">{{ t('reminder.fields.type') }}</div>
+                        <v-select
+                            variant="filled"
+                            density="comfortable"
+                            v-model="selectedScheduleTypes"
+                            :items="[
                           { value: 'repeat', text: t('reminder.fields.typeRepeat') },
                           { value: 'once', text: t('reminder.fields.typeOnce') }
                         ]"
-                          item-value="value"
-                          item-title="text"
-                          multiple
-                          chips
-                          clearable
-                          hide-details
-                          :placeholder="t('reminder.filter.all')"
-                      ></v-select>
-                    </v-col>
+                            item-value="value"
+                            item-title="text"
+                            multiple
+                            chips
+                            clearable
+                            hide-details
+                            :placeholder="t('reminder.filter.all')"
+                        ></v-select>
+                      </v-col>
 
-                    <!-- 状态筛选 (生效中 / 已停用) -->
-                    <v-col cols="12">
-                      <div class="mb-2 text-caption font-weight-bold">{{ t('reminder.fields.enabled') }}</div>
-                      <v-select
-                          variant="filled"
-                          density="comfortable"
-                          v-model="selectedStatuses"
-                          :items="[
+                      <!-- 状态筛选 (生效中 / 已停用) -->
+                      <v-col cols="12">
+                        <div class="mb-2 text-caption font-weight-bold">{{ t('reminder.fields.enabled') }}</div>
+                        <v-select
+                            variant="filled"
+                            density="comfortable"
+                            v-model="selectedStatuses"
+                            :items="[
                           { value: 'active', text: t('reminder.status.active') },
                           { value: 'paused', text: t('reminder.status.paused') }
                         ]"
-                          item-value="value"
-                          item-title="text"
-                          multiple
-                          chips
-                          clearable
-                          hide-details
-                          :placeholder="t('reminder.filter.all')"
-                      ></v-select>
-                    </v-col>
+                            item-value="value"
+                            item-title="text"
+                            multiple
+                            chips
+                            clearable
+                            hide-details
+                            :placeholder="t('reminder.filter.all')"
+                        ></v-select>
+                      </v-col>
 
-                    <!-- 排序方式配置 -->
-                    <v-col cols="12">
-                      <div class="mb-2 text-caption font-weight-bold">{{ t('reminder.filter.sortTitle') }}</div>
-                      <v-row>
-                        <v-col cols="6">
-                          <v-select
-                              variant="filled"
-                              density="comfortable"
-                              v-model="sortField"
-                              item-value="value"
-                              item-title="text"
-                              :items="[
+                      <!-- 排序方式配置 -->
+                      <v-col cols="12">
+                        <div class="mb-2 text-caption font-weight-bold">{{ t('reminder.filter.sortTitle') }}</div>
+                        <v-row>
+                          <v-col cols="6">
+                            <v-select
+                                variant="filled"
+                                density="comfortable"
+                                v-model="sortField"
+                                item-value="value"
+                                item-title="text"
+                                :items="[
                               { value: 'triggerTime', text: t('reminder.filter.sortTriggerTime') },
                               { value: 'createdTime', text: t('reminder.filter.sortCreatedTime') },
                               { value: 'title', text: t('reminder.filter.sortTitleField') }
                             ]"
-                              hide-details
-                          ></v-select>
-                        </v-col>
-                        <v-col cols="6">
-                          <v-select
-                              variant="filled"
-                              density="comfortable"
-                              v-model="sortOrder"
-                              item-value="value"
-                              item-title="text"
-                              :items="[
+                                hide-details
+                            ></v-select>
+                          </v-col>
+                          <v-col cols="6">
+                            <v-select
+                                variant="filled"
+                                density="comfortable"
+                                v-model="sortOrder"
+                                item-value="value"
+                                item-title="text"
+                                :items="[
                               { value: 'asc', text: t('reminder.filter.sortAsc') },
                               { value: 'desc', text: t('reminder.filter.sortDesc') }
                             ]"
-                              hide-details
-                          ></v-select>
-                        </v-col>
-                      </v-row>
-                    </v-col>
-                  </v-row>
-
-                  <!-- 底部操作按钮 -->
-                  <v-card-actions class="mx-n4 mt-4 px-4">
-                    <v-row>
-                      <v-spacer></v-spacer>
-                      <v-col cols="auto" class="text-right d-flex ga-2">
-                        <v-btn @click="menuModel = false">
-                          {{ t('basic.button.cancel') }}
-                        </v-btn>
-                        <v-btn
-                            @click="resetAllFilters"
-                            variant="outlined"
-                            color="error"
-                            :disabled="!hasActiveFilters"
-                            prepend-icon="mdi-refresh">
-                          {{ t('basic.button.reset') }}
-                        </v-btn>
+                                hide-details
+                            ></v-select>
+                          </v-col>
+                        </v-row>
                       </v-col>
                     </v-row>
-                  </v-card-actions>
-                </div>
-              </v-card>
-            </v-menu>
-          </v-col>
-        </v-row>
-      </v-container>
-    </div>
-  </AffixContainerView>
 
-  <div class="reminder-view-page">
-    <v-container class="py-6">
+                    <!-- 底部操作按钮 -->
+                    <v-card-actions class="mx-n4 mt-4 px-4">
+                      <v-row>
+                        <v-spacer></v-spacer>
+                        <v-col cols="auto" class="text-right d-flex ga-2">
+                          <v-btn @click="menuModel = false">
+                            {{ t('basic.button.cancel') }}
+                          </v-btn>
+                          <v-btn
+                              @click="resetAllFilters"
+                              variant="outlined"
+                              color="error"
+                              :disabled="!hasActiveFilters"
+                              prepend-icon="mdi-refresh">
+                            {{ t('basic.button.reset') }}
+                          </v-btn>
+                        </v-col>
+                      </v-row>
+                    </v-card-actions>
+                  </div>
+                </v-card>
+              </v-menu>
+            </v-col>
+          </v-row>
+        </v-container>
+      </div>
+    </AffixContainerView>
+
+    <v-container>
       <!-- 浏览器桌面通知权限状态提示 -->
       <v-alert
           v-if="reminderStore.permissionStatus !== 'granted'"
@@ -1065,7 +1073,7 @@ const totalPages = computed(() => {
         <!-- 分页组件 (当任务数量超过 30 条时展示) -->
         <PaginationBar v-model:page="reminderStore.currentPage"
                        :total-pages="totalPages"
-                       class="mt-8" />
+                       class="mt-8"/>
       </div>
 
       <!-- 空列表占位 -->
@@ -1137,6 +1145,7 @@ const totalPages = computed(() => {
         </v-card-actions>
       </v-card>
     </v-dialog>
+
     <!-- 添加到机器人通知对话框 -->
     <v-dialog v-model="botSubscribeDialogVisible" max-width="560">
       <v-card border>
@@ -1194,6 +1203,13 @@ const totalPages = computed(() => {
       </v-card>
     </v-dialog>
   </div>
+
+  <v-container>
+    <ReminderScheduleTimeline
+        :tasks="reminderStore.tasksWithCountdown"
+        :now-time="reminderStore.nowTime"
+        @create-new="onCreateNew"/>
+  </v-container>
 </template>
 
 <style scoped lang="less">

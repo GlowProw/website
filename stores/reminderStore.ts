@@ -4,6 +4,7 @@ import {v4 as uuidv4} from 'uuid';
 import router from '../router';
 
 import type {ReminderTask} from '@/assets/types/Reminder';
+import {activeTimezone, getUserTimezone} from '@/assets/sripts/date';
 import {storageReminder} from '@/assets/sripts/storage_reminder';
 import {calculateTaskNextTriggerInfo, checkTaskPendingTriggers, formatAdvanceText, getLocalizedText, getTaskLocalizedNote, getTaskLocalizedTitle} from '@/assets/sripts/reminder_calc';
 import {useNoticeStore} from '~/stores/noticeStore';
@@ -578,8 +579,9 @@ export const useReminderStore = defineStore('reminder', () => {
     // 附带实时倒计时的任务列表
     const tasksWithCountdown = computed(() => {
         const now = nowTime.value;
+        const currentTz = activeTimezone.value || getUserTimezone();
         return tasks.value.map(task => {
-            const countdown = calculateTaskNextTriggerInfo(task, now);
+            const countdown = calculateTaskNextTriggerInfo(task, now, currentTz);
             return {
                 ...task,
                 nextTriggerTime: countdown.nextTriggerTime,

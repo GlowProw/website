@@ -6074,6 +6074,26 @@
       "effectiveImmediately": "Immediately",
       "offsetDays": "{days} Days",
       "immediately": "Immediately"
+    },
+    "schedule": {
+      "title": "Upcoming Event Schedule",
+      "subTitle": "Includes remaining events for today and all recurring events for tomorrow",
+      "totalSlotsTooltip": "Total scheduled slots for today and tomorrow",
+      "filterAll": "Today & Tomorrow ({count})",
+      "filterToday": "Today's Schedule ({count})",
+      "filterTomorrow": "Tomorrow's Schedule ({count})",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "remaining": "in",
+      "viewAction": "View",
+      "clickToView": "Click to view event details",
+      "expand": "View Later Schedule · {count} more slots (including rest of today and all tomorrow)",
+      "collapse": "Collapse Schedule",
+      "empty": "No events scheduled for the selected time range",
+      "viewDetailDesc": "View reminder event configuration and upcoming schedule",
+      "currentTrigger": "Scheduled Trigger Time",
+      "permanent": "Permanent",
+      "notEnabled": "Disabled"
     }
   },
   "oauth": {

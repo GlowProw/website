@@ -4,6 +4,7 @@
  */
 import type { MultilingualText, ReminderNextTriggerInfo, ReminderTask, TaskPendingTrigger } from '@/assets/types/Reminder';
 import { DEFAULT_LANG, FALLBACK_LANG } from '@/config/languages';
+import { getUserTimezone } from './date';
 import Storage from './storage';
 
 const storage = new Storage();
@@ -145,9 +146,121 @@ export function parseDateTime(val?: number | string | null): number | null {
 }
 
 /**
+ * 获取指定时间戳在指定时区下的分解部件 (年、月、日、时、分、秒、星期等)
+ */
+export function getTzParts(ts: number, timeZone?: string) {
+    const tz = timeZone || getUserTimezone();
+    const formatter = new Intl.DateTimeFormat('en-US', {
+        timeZone: tz,
+        year: 'numeric',
+        month: 'numeric',
+        day: 'numeric',
+        weekday: 'short',
+        hour: 'numeric',
+        minute: 'numeric',
+        second: 'numeric',
+        hour12: false
+    });
+    const parts = formatter.formatToParts(new Date(ts));
+    const p: Record<string, any> = {};
+    for (const item of parts) {
+        if (item.type !== 'literal') {
+            p[item.type] = item.value;
+        }
+    }
+    const year = parseInt(p.year, 10);
+    const month = parseInt(p.month, 10);
+    const day = parseInt(p.day, 10);
+    let hour = parseInt(p.hour, 10);
+    if (hour === 24) hour = 0;
+    const minute = parseInt(p.minute, 10);
+    const second = parseInt(p.second, 10);
+
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const dateKey = `${year}-${pad(month)}-${pad(day)}`;
+    const timeLabel = `${pad(hour)}:${pad(minute)}`;
+
+    const weekdayMap: Record<string, number> = {
+        'Sun': 7,
+        'Mon': 1,
+        'Tue': 2,
+        'Wed': 3,
+        'Thu': 4,
+        'Fri': 5,
+        'Sat': 6
+    };
+    const dayOfWeek = weekdayMap[p.weekday] || 1;
+
+    const weekdayZhMap: Record<string, string> = {
+        'Sun': '周日',
+        'Mon': '周一',
+        'Tue': '周二',
+        'Wed': '周三',
+        'Thu': '周四',
+        'Fri': '周五',
+        'Sat': '周六'
+    };
+    const weekdayStr = weekdayZhMap[p.weekday] || p.weekday;
+
+    return {
+        dateKey,
+        year,
+        month,
+        day,
+        hour,
+        minute,
+        second,
+        weekdayStr,
+        dayOfWeek,
+        timeLabel
+    };
+}
+
+/**
+ * 将指定时区下的年、月、日、时、分、秒转换为 UTC 毫秒时间戳
+ */
+export function getTimestampForTz(
+    year: number,
+    month: number, // 1-12
+    day: number,
+    hour: number,
+    minute: number,
+    second: number,
+    timeZone?: string
+): number {
+    const tz = timeZone || getUserTimezone();
+    const guessUtc = Date.UTC(year, month - 1, day, hour, minute, second);
+    const formatter = new Intl.DateTimeFormat('en-US', {
+        timeZone: tz,
+        year: 'numeric',
+        month: 'numeric',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: 'numeric',
+        second: 'numeric',
+        hour12: false
+    });
+    const parts = formatter.formatToParts(new Date(guessUtc));
+    const p: Record<string, number> = {};
+    for (const part of parts) {
+        if (part.type !== 'literal') {
+            p[part.type] = parseInt(part.value, 10);
+            if (part.type === 'hour' && p[part.type] === 24) p[part.type] = 0;
+        }
+    }
+    const actualInTzUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+    const offsetDiff = guessUtc - actualInTzUtc;
+    return guessUtc + offsetDiff;
+}
+
+/**
  * 计算事件本身的基准触发时间戳（不含提前提醒偏移）
  */
-export function calculateBaseEventTime(task: ReminderTask, fromTime: number = Date.now()): number | null {
+export function calculateBaseEventTime(
+    task: ReminderTask,
+    fromTime: number = Date.now(),
+    timeZone?: string
+): number | null {
     if (!task) return null;
 
     // 一次性提醒任务：直接使用设定的目标时间
@@ -157,11 +270,12 @@ export function calculateBaseEventTime(task: ReminderTask, fromTime: number = Da
 
     // 周期重复任务
     if (task.scheduleType === 'repeat') {
+        const tz = timeZone || getUserTimezone();
+
         // 固定时间间隔循环（支持：天 / 小时 / 分钟 / 秒）
         if (task.repeatType === 'interval') {
             const unit = task.repeatIntervalUnit || 'hour';
             const val = Math.max(0.01, Number(task.repeatIntervalValue ?? task.repeatIntervalHours) || 1);
-            const now = new Date(fromTime);
 
             if (unit === 'second') {
                 const intervalMs = Math.max(1000, Math.round(val * 1000));
@@ -170,51 +284,31 @@ export function calculateBaseEventTime(task: ReminderTask, fromTime: number = Da
 
             if (unit === 'minute') {
                 const intervalMs = Math.round(val * 60 * 1000);
-                // 针对整除 60 的标准分钟（如 1、5、10、15、30 分钟），对齐系统整分钟整秒
                 if (val >= 1 && 60 % val === 0) {
-                    const currentSec = now.getSeconds();
-                    const currentMin = now.getMinutes();
+                    const parts = getTzParts(fromTime, tz);
                     if (val === 1) {
-                        const nextMin = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), currentMin + 1, 0, 0);
-                        return nextMin.getTime();
+                        return getTimestampForTz(parts.year, parts.month, parts.day, parts.hour, parts.minute + 1, 0, tz);
                     }
-                    const nextTargetMin = (Math.floor(currentMin / val) + 1) * val;
-                    const targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), nextTargetMin, 0, 0);
-                    return targetDate.getTime();
+                    const nextTargetMin = (Math.floor(parts.minute / val) + 1) * val;
+                    return getTimestampForTz(parts.year, parts.month, parts.day, parts.hour, nextTargetMin, 0, tz);
                 }
                 return Math.floor(fromTime / intervalMs + 1) * intervalMs;
             }
 
             if (unit === 'hour') {
                 const intervalMs = val * 3600 * 1000;
-                // 针对标准整小时，对齐系统整点
-                if (val === 1) {
-                    const nextHourDate = new Date(
-                        now.getFullYear(),
-                        now.getMonth(),
-                        now.getDate(),
-                        now.getHours() + 1,
-                        0,
-                        0,
-                        0
-                    );
-                    return nextHourDate.getTime();
-                }
-
                 if (val >= 1 && 24 % val === 0) {
-                    const currentHour = now.getHours();
-                    const nextTargetHour = (Math.floor(currentHour / val) + 1) * val;
-                    const targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), nextTargetHour, 0, 0, 0);
-                    return targetDate.getTime();
+                    const parts = getTzParts(fromTime, tz);
+                    const nextTargetHour = (Math.floor(parts.hour / val) + 1) * val;
+                    return getTimestampForTz(parts.year, parts.month, parts.day, nextTargetHour, 0, 0, tz);
                 }
-
                 return Math.floor(fromTime / intervalMs + 1) * intervalMs;
             }
 
             if (unit === 'day') {
                 const days = Math.max(1, Math.round(val));
-                const nextDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() + days, 0, 0, 0, 0);
-                return nextDay.getTime();
+                const parts = getTzParts(fromTime, tz);
+                return getTimestampForTz(parts.year, parts.month, parts.day + days, 0, 0, 0, tz);
             }
 
             const fallbackIntervalMs = val * 3600 * 1000;
@@ -231,29 +325,29 @@ export function calculateBaseEventTime(task: ReminderTask, fromTime: number = Da
         const targetHours = parseInt(hoursStr || '0', 10);
         const targetMinutes = parseInt(minutesStr || '0', 10);
 
-        const now = new Date(fromTime);
+        const currentTzParts = getTzParts(fromTime, tz);
         let nextCandidate: number | null = null;
 
         // 遍历未来一周内的每一天，找到符合星期要求且早于当前时间的最近时间点
         for (let dayOffset = 0; dayOffset <= 8; dayOffset++) {
-            const checkDate = new Date(
-                now.getFullYear(),
-                now.getMonth(),
-                now.getDate() + dayOffset,
+            const candidateTime = getTimestampForTz(
+                currentTzParts.year,
+                currentTzParts.month,
+                currentTzParts.day + dayOffset,
                 targetHours,
                 targetMinutes,
                 0,
-                0
+                tz
             );
 
-            const jsDay = checkDate.getDay();
-            const normalizedDay = jsDay === 0 ? 7 : jsDay;
+            const candidateParts = getTzParts(candidateTime, tz);
+            const normalizedDay = candidateParts.dayOfWeek;
 
             if (repeatDays.includes(normalizedDay)) {
-                const candidateTime = checkDate.getTime();
                 if (candidateTime > fromTime) {
                     if (nextCandidate === null || candidateTime < nextCandidate) {
                         nextCandidate = candidateTime;
+                        break;
                     }
                 }
             }
@@ -297,7 +391,8 @@ export function formatAdvanceText(
  */
 export function calculateTaskNextTriggerInfo(
     task: ReminderTask,
-    now: number = Date.now()
+    now: number = Date.now(),
+    timeZone?: string
 ): ReminderNextTriggerInfo {
     if (!task || !task.enabled) {
         return {
@@ -327,7 +422,7 @@ export function calculateTaskNextTriggerInfo(
 
         // 如果尚未到达有效期开始时间
         if (validFrom !== null && now < validFrom) {
-            const fromStartEvent = calculateBaseEventTime(task, validFrom - 1) || validFrom;
+            const fromStartEvent = calculateBaseEventTime(task, validFrom - 1, timeZone) || validFrom;
             return {
                 nextTriggerTime: fromStartEvent,
                 targetEventTime: fromStartEvent,
@@ -344,7 +439,7 @@ export function calculateTaskNextTriggerInfo(
     if (task.scheduleType === 'once') {
         targetEventTime = parseDateTime(task.targetTime);
     } else {
-        targetEventTime = calculateBaseEventTime(task, now);
+        targetEventTime = calculateBaseEventTime(task, now, timeZone);
     }
 
     if (targetEventTime === null) {

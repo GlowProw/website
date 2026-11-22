@@ -6079,6 +6079,26 @@
       "effectiveImmediately": "即刻生效",
       "offsetDays": "{days}天",
       "immediately": "即刻"
+    },
+    "schedule": {
+      "title": "接下来事件安排",
+      "subTitle": "含今天完整余下排期与明天全天循环排期",
+      "totalSlotsTooltip": "今明两天全量排期场次",
+      "filterAll": "今明两天 ({count})",
+      "filterToday": "今天排期 ({count})",
+      "filterTomorrow": "明天排期 ({count})",
+      "today": "今天",
+      "tomorrow": "明天",
+      "remaining": "还有",
+      "viewAction": "查看",
+      "clickToView": "点击查看事件详情",
+      "expand": "查看后续排期 · 还有 {count} 个时段 (包含今天余下与明天全天)",
+      "collapse": "收起排期",
+      "empty": "当前筛选时段下暂无事件安排",
+      "viewDetailDesc": "查看提醒事件详细配置与当前排期",
+      "currentTrigger": "本次触发排期",
+      "permanent": "永久有效",
+      "notEnabled": "未开启"
     }
   },
   "oauth": {

@@ -6078,6 +6078,26 @@
       "effectiveImmediately": "即刻生效",
       "offsetDays": "{days}天",
       "immediately": "即刻"
+    },
+    "schedule": {
+      "title": "接下來事件安排",
+      "subTitle": "含今天完整餘下排程與明天全天循環排程",
+      "totalSlotsTooltip": "今明兩天全量排程場次",
+      "filterAll": "今明兩天 ({count})",
+      "filterToday": "今天排程 ({count})",
+      "filterTomorrow": "明天排程 ({count})",
+      "today": "今天",
+      "tomorrow": "明天",
+      "remaining": "還有",
+      "viewAction": "查看",
+      "clickToView": "點擊查看事件詳情",
+      "expand": "查看後續排程 · 還有 {count} 個時段 (包含今天餘下與明天全天)",
+      "collapse": "收起排程",
+      "empty": "當前篩選時段下暫無事件安排",
+      "viewDetailDesc": "查看提醒事件詳細配置與當前排程",
+      "currentTrigger": "本次觸發排程",
+      "permanent": "永久有效",
+      "notEnabled": "未開啟"
     }
   },
   "oauth": {
