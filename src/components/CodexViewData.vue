@@ -464,7 +464,13 @@ const onProcessedData = computed(() => {
             d = d.concat(Object.values(treasureMaps))
             break;
           case "mapLocation":
-            d = d.concat(Object.values(mapLocation))
+            // 资源类地图点位共享同一 id（如 abaka），挂上唯一键以区分各自坐标位置
+            d = d.concat(
+                Object.entries(mapLocation).map(([key, i]: [string, any]) => {
+                  i._mapKey = key
+                  return i
+                })
+            )
             break;
           case "npc":
             d = d.concat(Object.values(npcs))
@@ -1422,7 +1428,7 @@ defineOptions({
   <v-infinite-scroll class="mt-3" @load="onLoad">
     <template v-if="isShouldShowInfiniteScroll">
       <v-row class="list" no-gutters :style="`--grid-min-width: ${size}px`">
-        <v-card v-for="i in data" :key="i.id" :width="size" variant="text">
+        <v-card v-for="i in data" :key="i._mapKey || i._skillKey || i.id" :width="size" variant="text">
           <div class="position-relative d-flex justify-center">
             <ItemSlotBase
                 class="position-relative"
@@ -1440,7 +1446,7 @@ defineOptions({
               <ModIconWidget :id="i.id" v-if="i._typeStringName == 'Modification'"></ModIconWidget>
 
               <TreasureMapIconWidget :id="i.id" v-if="i._typeStringName == 'TreasureMap'"></TreasureMapIconWidget>
-              <MapLocationIconWidget :id="i.id" v-if="i._typeStringName == 'MapLocation'"></MapLocationIconWidget>
+              <MapLocationIconWidget :id="i._mapKey || i.id" :data="i" v-if="i._typeStringName == 'MapLocation'"></MapLocationIconWidget>
               <NpcIconWidget :data="i" v-if="i._typeStringName == 'Npc'"></NpcIconWidget>
               <EnemiesIconWidget :data="i" v-if="i._typeStringName == 'Enemy'"></EnemiesIconWidget>
               <EmpireSkillIconWidget :id="i.id" :skill-key="i._skillKey" v-if="i._typeStringName == 'EmpireSkill'"></EmpireSkillIconWidget>
@@ -1482,7 +1488,7 @@ defineOptions({
     <template v-else>
       <!-- 搜索或筛选时的显示 S -->
       <v-row class="list" no-gutters :style="`--grid-min-width: ${size}px`">
-        <v-card v-for="i in onProcessedData" :key="i.id" :width="size" variant="text">
+        <v-card v-for="i in onProcessedData" :key="i._mapKey || i._skillKey || i.id" :width="size" variant="text">
           <div class="position-relative d-flex justify-center">
             <ItemSlotBase class="position-relative"
                           :size="`${baseSize}px`"
@@ -1499,7 +1505,7 @@ defineOptions({
               <ModIconWidget :id="i.id" v-if="i._typeStringName == 'Modification'"></ModIconWidget>
 
               <TreasureMapIconWidget :id="i.id" v-if="i._typeStringName == 'TreasureMap'"></TreasureMapIconWidget>
-              <MapLocationIconWidget :id="i.id" v-if="i._typeStringName == 'MapLocation'"></MapLocationIconWidget>
+              <MapLocationIconWidget :id="i._mapKey || i.id" :data="i" v-if="i._typeStringName == 'MapLocation'"></MapLocationIconWidget>
               <NpcIconWidget :data="i" v-if="i._typeStringName == 'Npc'"></NpcIconWidget>
               <EnemiesIconWidget :data="i" v-if="i._typeStringName == 'Enemy'"></EnemiesIconWidget>
               <EmpireSkillIconWidget :id="i.id" :skill-key="i._skillKey" v-if="i._typeStringName == 'EmpireSkill'"></EmpireSkillIconWidget>

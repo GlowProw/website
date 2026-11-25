@@ -26,6 +26,7 @@ const
     {raritys: raritysAssets} = assetsStore,
     props = withDefaults(defineProps<{
       id: string,
+      data?: MapLocation | null,
       isShowOpenDetail?: boolean,
       isOpenDetail?: boolean,
       isOpenNewWindow?: boolean,
@@ -34,6 +35,7 @@ const
       margin?: number
     }>(), {
       id: '',
+      data: null,
       isShowOpenDetail: true,
       isOpenDetail: true,
       isOpenNewWindow: false,
@@ -56,7 +58,7 @@ let mapLocationsCardData = ref({
     })
 
 
-watch(() => props.id, () => {
+watch(() => [props.id, props.data], () => {
   onReady()
 })
 
@@ -74,7 +76,7 @@ const isCodexLocation = computed(() => {
 const onReady = async () => {
   mapIcons.value = assetsStore.getMapImages();
 
-  let loc = mapLocations[props.id] || null;
+  let loc = props.data || mapLocations[props.id] || null;
   if (!loc && props.id) {
     loc = Object.values(mapLocations).find((l: any) => l?.id === props.id || l?.category === props.id) || null;
   }
@@ -126,7 +128,7 @@ defineOptions({
           variant="text"
           class="border"
           v-bind="activatorProps"
-          :to="isOpenDetail && (i?.id || props.id) ? `/codex/mapLocation/${i?.id || props.id}` : ''"
+          :to="isOpenDetail && (props.id || i?.id) ? `/codex/mapLocation/${props.id || i?.id}` : ''"
           :target="isOpenNewWindow ? '_blank' : '_self'"
           :style="`background: hsl(from ${rarityColorConfig[(i as any)?.rarity || '']} h s calc(l * .2)); aspect-ratio: 1 / 1;`"
           :class="[
@@ -161,6 +163,7 @@ defineOptions({
     </template>
     <MapLocationCardDetail
         :id="props.id"
+        :data="i"
         :is-show-open-detail="props.isShowOpenDetail"
     />
   </ItemCardTooltip>

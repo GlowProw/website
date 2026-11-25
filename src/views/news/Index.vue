@@ -21,7 +21,7 @@ import TimeView from "@/components/TimeView.vue";
 import NewsDetailDialog from '@/components/NewsDetailDialog.vue';
 import {useMediaViewerStore} from '~/stores/mediaViewerStore';
 
-const {t} = useI18n();
+const {t, locale} = useI18n();
 const route = useRoute();
 const router = useRouter();
 const notice = useNoticeStore();
@@ -129,15 +129,10 @@ const formatTime = (timeStr: string): string => {
   return timeStr;
 };
 
-/**
- * 解析媒体图片或视频链接列表
- * @param mediaUrl 媒体链接数组或逗号分隔字符串
- */
-const parseMediaUrls = (mediaUrl?: string[] | string | null): string[] => {
-  if (!mediaUrl) return [];
-  if (Array.isArray(mediaUrl)) return mediaUrl.map(u => String(u).trim()).filter(Boolean);
-  return String(mediaUrl).split(',').map(u => u.trim()).filter(Boolean);
-};
+interface MediaEntry {
+  url: string;
+  isVideo: boolean;
+}
 
 /**
  * 判断是否为视频链接
@@ -146,6 +141,76 @@ const parseMediaUrls = (mediaUrl?: string[] | string | null): string[] => {
 const isVideoUrl = (url?: string): boolean => {
   if (!url) return false;
   return /\.(mp4|webm|ogg|mov|m3u8)(\?.*)?$/i.test(url) || url.includes('/video/');
+};
+
+/**
+ * 解析媒体图片或视频链接列表
+ * @param mediaUrl 媒体链接数组、对象数组或逗号分隔字符串
+ */
+const parseMediaList = (mediaUrl?: any): MediaEntry[] => {
+  if (!mediaUrl) return [];
+  const rawList = Array.isArray(mediaUrl) ? mediaUrl : String(mediaUrl).split(',');
+  return rawList.map((item: any): MediaEntry | null => {
+    if (!item) return null;
+    if (typeof item === 'object') {
+      const u = String(item.url || item.src || item.poster || '').trim();
+      if (!u) return null;
+      return {
+        url: u,
+        isVideo: Boolean(item.isVideo || item.is_video || isVideoUrl(u)),
+      };
+    }
+    const str = String(item).trim();
+    if (!str) return null;
+    return {
+      url: str,
+      isVideo: isVideoUrl(str),
+    };
+  }).filter((x): x is MediaEntry => x !== null);
+};
+
+const parseMediaUrls = (mediaUrl?: any): string[] => {
+  return parseMediaList(mediaUrl).map(m => m.url);
+};
+
+/**
+ * 获取新闻原文链接，用于视频首帧点击直达观看
+ */
+const getOriginalNewsUrl = (item: any): string => {
+  if (item?.url && typeof item.url === 'string' && item.url.startsWith('http')) {
+    return item.url;
+  }
+  const plat = (item?.platform || '').toLowerCase();
+  const id = String(item?.id || '');
+  if (plat === 'xiaoheihe' || id.startsWith('xiaoheihe_')) {
+    const linkId = id.replace(/^xiaoheihe_/, '');
+    return `https://www.xiaoheihe.cn/app/bbs/link/detail/${linkId}`;
+  }
+  if (plat === 'x' || plat === 'twitter' || id.startsWith('tw_') || /^\d+$/.test(id)) {
+    const cleanId = id.replace(/^tw_/, '');
+    if (/^\d+$/.test(cleanId)) {
+      return `https://x.com/skullnbonesgame/status/${cleanId}`;
+    }
+    return 'https://x.com/skullnbonesgame';
+  }
+  if (plat === 'bilibili' || id.startsWith('bili_')) {
+    const cleanId = id.replace(/^bili_/, '');
+    return `https://t.bilibili.com/${cleanId}`;
+  }
+  return '';
+};
+
+/**
+ * 点击视频截图跳转到新闻原地址观看
+ */
+const onOpenVideoNews = (item: any, event?: Event) => {
+  if (event) {
+    event.stopPropagation();
+  }
+  const targetUrl = getOriginalNewsUrl(item);
+  if (targetUrl) {
+    window.open(targetUrl, '_blank', 'noopener,noreferrer');
+  }
 };
 
 /**
@@ -280,6 +345,13 @@ watch(() => route.query.id, () => {
  * 监听平台筛选与分页变化，重新请求数据
  */
 watch([page, currentPlatform], () => {
+  fetchNews();
+});
+
+/**
+ * 监听语言切换，及时刷新新闻列表数据
+ */
+watch(() => locale.value, () => {
   fetchNews();
 });
 
@@ -520,24 +592,39 @@ onMounted(() => {
                   <!-- 卡片新闻正文 E -->
 
                   <!-- 媒体图片与视频预览 S -->
-                  <div v-if="parseMediaUrls(item.mediaUrl || (item as any).media_url).length > 0" class="news-media-grid">
+                  <div v-if="parseMediaList(item.mediaUrl || (item as any).media_url).length > 0" class="news-media-grid">
                     <v-row density="compact">
                       <v-col
-                          v-for="(url, idx) in parseMediaUrls(item.mediaUrl || (item as any).media_url)"
+                          v-for="(media, idx) in parseMediaList(item.mediaUrl || (item as any).media_url)"
                           :key="idx"
-                          :cols="parseMediaUrls(item.mediaUrl || (item as any).media_url).length === 1 ? 12 : 6">
-                        <template v-if="isVideoUrl(url)">
-                          <div class="rounded-lg overflow-hidden border bg-black">
-                            <video
-                                :src="url"
-                                controls
-                                playsinline
-                                preload="metadata"
-                                class="w-100 d-block"
-                                style="max-height: 220px; object-fit: contain;">
-                            </video>
+                          :cols="parseMediaList(item.mediaUrl || (item as any).media_url).length === 1 ? 12 : 6">
+                        <v-card
+                            v-if="media.isVideo"
+                            variant="tonal"
+                            class="media-preview-card video-preview-wrapper position-relative rounded-lg overflow-hidden cursor-pointer"
+                            @click.stop="onOpenVideoNews(item, $event)">
+                          <v-img
+                              :src="media.url"
+                              max-height="220"
+                              cover
+                              class="bg-grey-darken-4 img-wrap">
+                            <template v-slot:placeholder>
+                              <div class="d-flex align-center justify-center fill-height">
+                                <v-progress-circular indeterminate color="primary" size="20"></v-progress-circular>
+                              </div>
+                            </template>
+                          </v-img>
+                          <div class="video-play-overlay position-absolute top-0 left-0 w-100 h-100 d-flex align-center justify-center pointer-events-none">
+                            <v-btn
+                                icon="mdi-play"
+                                color="primary"
+                                variant="flat"
+                                size="small"
+                                elevation="4"
+                                class="play-button"
+                            ></v-btn>
                           </div>
-                        </template>
+                        </v-card>
                         <v-hover v-else v-slot="{ isHovering, props }">
                           <v-card
                               v-bind="props"
@@ -545,7 +632,7 @@ onMounted(() => {
                               class="media-preview-card rounded-lg overflow-hidden cursor-pointer"
                               @click.stop="onPreviewMedia(item, idx, $event)">
                             <v-img
-                                :src="url"
+                                :src="media.url"
                                 max-height="220"
                                 cover
                                 class="bg-grey-darken-4 img-wrap">

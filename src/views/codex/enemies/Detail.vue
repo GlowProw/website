@@ -295,7 +295,7 @@ const onCodexHistory = () => {
 
             <!-- 召唤消耗 -->
             <template v-if="enemyDetailData.summonItem">
-              <v-divider class="mt-6">{{ t('codex.enemy.summonItem') }}</v-divider>
+              <v-divider>{{ t('codex.enemy.summonItem') }}</v-divider>
               <LootEntriesWidget :entries="enemyDetailData.summonItem"
                                  is-always-show-quantity></LootEntriesWidget>
             </template>

@@ -1,16 +1,21 @@
 <script setup lang="ts">
-import {inject, onMounted, type Ref, ref, watch} from "vue";
+import {computed, inject, onMounted, type Ref, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRouter} from "vue-router";
 import {Sets, Set} from "glow-prow-data";
 import {rarity} from "@/assets/sripts/index";
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
+import {useWishlistStore} from "~/stores/wishlistStore";
+import {notifyWidgetReady} from "@/widgets/widgetNotifier";
 
 import Banner from "@/components/Banner.vue";
 import LightRays from "../LightRays.vue"
 import BtnWidget from "@/components/snbWidget/btnWidget.vue";
 import FactionIconWidget from "@/components/snbWidget/factionIconWidget.vue";
 import SetName from "@/components/snbWidget/setName.vue";
+import SetAvailableWidget from "@/components/snbWidget/setAvailableWidget.vue";
+import WishlistMatchWidget from "@/components/snbWidget/wishlistMatchWidget.vue";
+import ByObtainableWidget from "@/components/ByObtainableWidget.vue";
 
 const props = withDefaults(defineProps<{
   id: string,
@@ -25,6 +30,7 @@ const props = withDefaults(defineProps<{
 const {t} = useI18n()
 const router = useRouter()
 const {currentService: currentImageService} = useCDNAssetsServiceStore()
+const wishlistStore = useWishlistStore()
 
 // 注入外层提示框固定上下文
 const cardTooltipContext = inject<{
@@ -36,10 +42,16 @@ const cardTooltipContext = inject<{
 const rarityColorConfig = rarity.color
 const setsValue = Sets
 
-let setCardData = ref({
+let setCardData = ref<any>({
   icon: '',
+  panel: props.isWidget ? ['pieces', 'wishlist', 'obtainable'] : 'pieces',
 })
 const i: Ref<any> = ref(Set)
+
+const wishlistMatch = computed(() => {
+  if (!i.value?.id) return null
+  return wishlistStore.getMatchForItem(i.value.id) || wishlistStore.getMatchForMod(i.value.id)
+})
 
 const onReady = async () => {
   i.value = setsValue[props.id] || null
@@ -58,6 +70,15 @@ const onReady = async () => {
       category: 'sets'
     },
   });
+
+  if (props.isWidget) {
+    setCardData.value.panel = ['pieces', 'wishlist', 'obtainable'];
+    setTimeout(() => {
+      notifyWidgetReady({ category: 'set', id: props.id });
+    }, 200);
+  } else {
+    setCardData.value.panel = 'pieces';
+  }
 }
 
 watch(() => props.id, () => {
@@ -104,6 +125,57 @@ defineOptions({
         />
       </template>
     </Banner>
+    <div :class="{'demo-reel-content': !isWidget}" class="background-flavor overflow-auto pt-6">
+      <v-expansion-panels flat class="mt-5" v-model="setCardData.panel" :multiple="isWidget" static eager>
+        <v-expansion-panel
+            class="bg-transparent"
+            color="transparent"
+            tile
+            static
+            value="pieces">
+          <template v-slot:title>
+            <div class="title-long-flavor bg-black">
+              {{ t('codex.set.setAvailableTitle') }}
+            </div>
+          </template>
+          <template v-slot:text>
+            <SetAvailableWidget :id="i.id"></SetAvailableWidget>
+          </template>
+        </v-expansion-panel>
+        <v-expansion-panel
+            class="bg-transparent"
+            color="transparent"
+            tile
+            static
+            value="wishlist"
+            v-if="wishlistMatch">
+          <template v-slot:title>
+            <div class="title-long-flavor bg-black d-flex align-center ga-2">
+              {{ t('setting.wishlist.title') }}
+            </div>
+          </template>
+          <template v-slot:text>
+            <WishlistMatchWidget :id="i.id"></WishlistMatchWidget>
+          </template>
+        </v-expansion-panel>
+        <v-expansion-panel
+            class="bg-transparent"
+            color="transparent"
+            tile
+            static
+            value="obtainable"
+            v-if="i.obtainable">
+          <template v-slot:title>
+            <div class="title-long-flavor bg-black">
+              {{ t('codex.item.obtainable') }}
+            </div>
+          </template>
+          <template v-slot:text>
+            <ByObtainableWidget :data="i" byType="set"></ByObtainableWidget>
+          </template>
+        </v-expansion-panel>
+      </v-expansion-panels>
+    </div>
     <v-divider v-if="isShowOpenDetail" opacity=".06"></v-divider>
     <v-card-actions class="demo-reel-content px-10 py-5 overflow-auto d-flex align-center" v-if="isShowOpenDetail">
       <BtnWidget hotkey-action="openItemDetail" @action-complete="router.push(`/codex/set/${i.id}`)">

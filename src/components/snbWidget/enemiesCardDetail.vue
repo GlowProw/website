@@ -5,10 +5,12 @@ import {useRouter} from "vue-router";
 import {Enemy, Enemies} from "glow-prow-data";
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
 import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
+import {notifyWidgetReady} from "@/widgets/widgetNotifier";
 
 import Banner from "@/components/Banner.vue";
 import BtnWidget from "@/components/snbWidget/btnWidget.vue";
 import EnemiesDescriptions from "@/components/snbWidget/enemiesDescriptions.vue";
+import LootEntriesWidget from "@/components/snbWidget/lootEntriesWidget.vue";
 
 const props = withDefaults(defineProps<{
   id?: string,
@@ -28,8 +30,9 @@ const {t} = useI18n(),
     {enemy} = useI18nReadName(),
     enemies: any = Enemies
 
-const enemiesCardData = ref({
-  icon: ''
+const enemiesCardData = ref<any>({
+  icon: '',
+  panel: props.isWidget ? ['baseInfo', 'summonItem', 'loot'] : 'baseInfo'
 })
 const i: Ref<Enemy | null> = ref(null)
 
@@ -56,6 +59,53 @@ const enemyDifficultyDescription = computed(() => {
   return enemy(enemyId.value).difficultyDescription()
 })
 
+/**
+ * 世界等级：key 为世界编号，value 为该世界下的敌人等级
+ */
+const getWorldTierEntries = (tiers: Record<string, number> | undefined) =>
+    Object.entries(tiers || {}).sort((a, b) => Number(a[0]) - Number(b[0]));
+
+const worldTierEntries = computed(() => {
+  const rootEntries = getWorldTierEntries(i.value?.worldTiers).reverse();
+  if (rootEntries.length) {
+    return rootEntries.map(entry => ({
+      key: `root-${entry[0]}`,
+      routeLabel: '',
+      world: entry[0],
+      level: entry[1]
+    }));
+  }
+  return ((i.value as any)?.routes || []).flatMap((routeItem: any, index: number) => {
+    const routeLabel = t('codex.enemy.route', {num: index + 1});
+    return getWorldTierEntries(routeItem.worldTiers)
+        .reverse()
+        .map(entry => ({
+          key: `${routeItem.id || index}-${entry[0]}`,
+          routeLabel,
+          world: entry[0],
+          level: entry[1]
+        }));
+  });
+});
+
+const lootSections = computed(() => {
+  const result: { key: string; routeLabel: string; entries: any }[] = [];
+  if (!i.value) return result;
+  if ((i.value as any).loot) {
+    result.push({ key: 'root', routeLabel: '', entries: (i.value as any).loot });
+  }
+  for (const [index, r] of ((i.value as any).routes || []).entries()) {
+    if (r.loot) {
+      result.push({
+        key: `route-${r.id || index}`,
+        routeLabel: t('codex.enemy.route', {num: index + 1}),
+        entries: r.loot
+      });
+    }
+  }
+  return result;
+});
+
 const onReady = () => {
   i.value = enemies[props?.data?.key || props?.data?.id || props?.id || ''] || null
   if (!i.value) return
@@ -75,6 +125,15 @@ const onReady = () => {
       category: 'enemies'
     },
   })
+
+  if (props.isWidget) {
+    enemiesCardData.value.panel = ['baseInfo', 'summonItem', 'loot'];
+    setTimeout(() => {
+      notifyWidgetReady({ category: 'enemies', id: props.id || props?.data?.id || '' });
+    }, 200);
+  } else {
+    enemiesCardData.value.panel = 'baseInfo';
+  }
 }
 
 watch(() => props.id, () => {
@@ -103,12 +162,12 @@ defineOptions({
     <Banner class="demo-reel-header pa-10">
       <div class="v-skeleton-loader__bone v-skeleton-loader__image opacity-30 position-absolute left-0 top-0 w-100 h-100"></div>
 
-      <h1 class="enemies-card-name font-weight-bold w-66">
+      <h1 class="enemies-card-name card-name font-weight-bold w-66">
         <span :title="enemy(i.id).name()">{{ enemy(i.id).name() }}</span>
       </h1>
-      <p class="mb-1 mt-2">{{ i.id }}</p>
+      <p class="card-id mb-1 mt-2">{{ i.id }}</p>
 
-      <div class="d-flex flex-wrap ga-2 mt-3">
+      <div class="card-chip d-flex flex-wrap ga-2 mt-3">
         <v-chip inline class="badge-flavor text-center text-black" v-if="i.category">
           {{ t(`codex.enemy.categorys.${i.category}`) }}
         </v-chip>
@@ -122,17 +181,104 @@ defineOptions({
       </div>
     </Banner>
 
-    <v-card-text class="demo-reel-content px-10 py-5" v-if="hasDescription">
-      <EnemiesDescriptions :id="i.id"></EnemiesDescriptions>
-    </v-card-text>
+    <div :class="{'demo-reel-content': !isWidget}" class="background-flavor overflow-auto pt-6">
+      <div class="px-6" v-if="hasDescription">
+        <EnemiesDescriptions :id="i.id"></EnemiesDescriptions>
+      </div>
 
-    <v-card-text class="demo-reel-content px-10 pb-5 pt-0 text-caption opacity-70" v-if="enemyDifficultyDescription">
-      <v-icon size="15" class="mr-1">mdi-account-group</v-icon>{{ enemyDifficultyDescription }}
-    </v-card-text>
+      <v-expansion-panels flat class="mt-5" v-model="enemiesCardData.panel" :multiple="isWidget" static eager>
+        <v-expansion-panel
+            class="bg-transparent"
+            color="transparent"
+            tile
+            static
+            value="baseInfo"
+            v-if="i.difficulty || i.participants || worldTierEntries.length">
+          <template v-slot:title>
+            <div class="title-long-flavor bg-black">
+              {{ t('codex.ship.baseInfo') }}
+            </div>
+          </template>
+          <template v-slot:text>
+            <v-row dense>
+              <v-col cols="12" v-if="i.difficulty">
+                <v-text-field readonly hide-details variant="underlined" density="compact">
+                  <template v-slot:default>
+                    {{ i.difficulty.minimumPeople || 1 }}+ {{ String(i.difficulty.type).toUpperCase() }}
+                  </template>
+                  <template v-slot:append-inner>
+                    <p class="text-no-wrap">{{ t('map.difficulty') }}</p>
+                  </template>
+                </v-text-field>
+              </v-col>
+              <v-col cols="12" v-if="i.participants">
+                <v-text-field :value="i.participants" readonly hide-details variant="underlined" density="compact">
+                  <template v-slot:append-inner>
+                    <p class="text-no-wrap">{{ t('codex.enemy.participants') }}</p>
+                  </template>
+                </v-text-field>
+              </v-col>
+              <v-col cols="12" v-for="entry in worldTierEntries" :key="entry.key">
+                <v-text-field readonly hide-details variant="underlined" density="compact">
+                  <template v-slot:default>
+                    {{ t('map.worldTierValue', {num: entry.world}) }}
+                    <span class="ml-2 font-weight-bold">{{ entry.level }}</span>
+                  </template>
+                  <template v-slot:append-inner>
+                    <p class="text-no-wrap">
+                      {{ entry.routeLabel ? `${entry.routeLabel} · ` : '' }}{{ t('codex.enemy.worldTiers') }}
+                    </p>
+                  </template>
+                </v-text-field>
+              </v-col>
+            </v-row>
+          </template>
+        </v-expansion-panel>
+
+        <v-expansion-panel
+            class="bg-transparent"
+            color="transparent"
+            tile
+            static
+            value="summonItem"
+            v-if="i.summonItem">
+          <template v-slot:title>
+            <div class="title-long-flavor bg-black">
+              {{ t('codex.enemy.summonItem') }}
+            </div>
+          </template>
+          <template v-slot:text>
+            <LootEntriesWidget :entries="i.summonItem" is-always-show-quantity></LootEntriesWidget>
+          </template>
+        </v-expansion-panel>
+
+        <v-expansion-panel
+            class="bg-transparent"
+            color="transparent"
+            tile
+            static
+            value="loot"
+            v-if="lootSections.length">
+          <template v-slot:title>
+            <div class="title-long-flavor bg-black">
+              {{ t('map.possibleLoot') }}
+            </div>
+          </template>
+          <template v-slot:text>
+            <div v-for="section in lootSections" :key="section.key" class="mb-4">
+              <div v-if="section.routeLabel" class="text-caption font-weight-bold opacity-70 mb-2">
+                {{ section.routeLabel }}
+              </div>
+              <LootEntriesWidget :entries="section.entries"></LootEntriesWidget>
+            </div>
+          </template>
+        </v-expansion-panel>
+      </v-expansion-panels>
+    </div>
 
     <v-divider v-if="isShowOpenDetail" opacity=".06"></v-divider>
     <v-card-actions class="demo-reel-content px-10 py-5 overflow-auto d-flex align-center ga-2" v-if="isShowOpenDetail">
-      <BtnWidget hotkey-action="openItemDetail" @action-complete="router.push(`/codex/enemy/${i.key}`)">
+      <BtnWidget hotkey-action="openItemDetail" @action-complete="router.push(`/codex/enemy/${i.key}`)" class="mr-4">
         {{ t('codex.enemy.lookDetail') }}
       </BtnWidget>
       <BtnWidget

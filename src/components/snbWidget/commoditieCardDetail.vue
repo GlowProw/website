@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import {inject, onMounted, type Ref, ref, watch} from "vue";
+import {computed, inject, onMounted, type Ref, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRouter} from "vue-router";
 import {Commodities, Commodity} from "glow-prow-data";
 import {rarity} from "@/assets/sripts/index";
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
+import {useWishlistStore} from "~/stores/wishlistStore";
+import {notifyWidgetReady} from "@/widgets/widgetNotifier";
 
 import Banner from "@/components/Banner.vue";
 import LightRays from "../LightRays.vue"
@@ -14,6 +16,8 @@ import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import ItemNameRarity from "@/components/snbWidget/itemNameRarity.vue";
 import CommoditieName from "@/components/snbWidget/commoditieName.vue";
 import CommoditieDescription from "@/components/snbWidget/commoditieDescription.vue";
+import ByObtainableWidget from "@/components/ByObtainableWidget.vue";
+import WishlistMatchWidget from "@/components/snbWidget/wishlistMatchWidget.vue";
 
 const props = withDefaults(defineProps<{
   id: string,
@@ -30,6 +34,7 @@ const props = withDefaults(defineProps<{
 const {t} = useI18n()
 const router = useRouter()
 const {currentService: currentImageService} = useCDNAssetsServiceStore()
+const wishlistStore = useWishlistStore()
 
 // 注入外层提示框固定上下文
 const cardTooltipContext = inject<{
@@ -41,11 +46,17 @@ const cardTooltipContext = inject<{
 const rarityColorConfig = rarity.color
 const commoditiesValue = Commodities
 
-let commoditiesCardData = ref({
+let commoditiesCardData = ref<any>({
   icon: '',
+  panel: props.isWidget ? ['baseInfo', 'wishlist', 'obtainable'] : 'baseInfo'
 })
 const i: Ref<Commodity | null> = ref(null)
 const commoditieDescription: Ref<any> = ref(null)
+
+const wishlistMatch = computed(() => {
+  if (!i.value?.id) return null
+  return wishlistStore.getMatchForItem(i.value.id) || wishlistStore.getMatchForMod(i.value.id)
+})
 
 const onReady = async () => {
   i.value = (commoditiesValue as any)[props.id] || null
@@ -54,6 +65,15 @@ const onReady = async () => {
     id: props.id,
     category: 'commodities'
   });
+
+  if (props.isWidget) {
+    commoditiesCardData.value.panel = ['baseInfo', 'wishlist', 'obtainable'];
+    setTimeout(() => {
+      notifyWidgetReady({ category: 'commoditie', id: props.id });
+    }, 200);
+  } else {
+    commoditiesCardData.value.panel = 'baseInfo';
+  }
 }
 
 watch(() => props.id, () => {
@@ -117,12 +137,87 @@ defineOptions({
         />
       </template>
     </Banner>
-    <div :class="{'demo-reel-content': !isWidget}" class="background-flavor overflow-auto">
+    <div :class="{'demo-reel-content': !isWidget}" class="background-flavor overflow-auto pt-6">
       <template v-if="isShowDescription">
-        <div :class="commoditieDescription && commoditieDescription.isHasDescription ? 'mb-5 px-6 description' : ''">
-          <CommoditieDescription ref="commoditieDescription" :id="props.id"></CommoditieDescription>
+        <div class="mb-5">
+          <div :class="commoditieDescription && commoditieDescription.isHasDescription ? 'px-6 description' : ''">
+            <CommoditieDescription ref="commoditieDescription" :id="props.id"></CommoditieDescription>
+          </div>
         </div>
       </template>
+
+      <v-expansion-panels flat class="mt-5" v-model="commoditiesCardData.panel" :multiple="isWidget" static eager>
+        <v-expansion-panel
+            class="bg-transparent"
+            color="transparent"
+            tile
+            static
+            value="baseInfo"
+            v-if="(i as any).tier || (i as any).weight || (i as any).value">
+          <template v-slot:title>
+            <div class="title-long-flavor bg-black">
+              {{ t('codex.ship.baseInfo') }}
+            </div>
+          </template>
+          <template v-slot:text>
+            <v-row dense class="px-2">
+              <v-col cols="12" v-if="(i as any).tier">
+                <v-text-field :value="(i as any).tier" readonly hide-details variant="underlined" density="compact">
+                  <template v-slot:append-inner>
+                    <p class="text-no-wrap">{{ t('codex.item.tier') }}</p>
+                  </template>
+                </v-text-field>
+              </v-col>
+              <v-col cols="12" v-if="(i as any).weight">
+                <v-text-field :value="(i as any).weight" readonly hide-details variant="underlined" density="compact">
+                  <template v-slot:append-inner>
+                    <p class="text-no-wrap">{{ t('codex.item.weight') }}</p>
+                  </template>
+                </v-text-field>
+              </v-col>
+              <v-col cols="12" v-if="(i as any).value">
+                <v-text-field :value="(i as any).value" readonly hide-details variant="underlined" density="compact">
+                  <template v-slot:append-inner>
+                    <p class="text-no-wrap">{{ t('codex.item.value') }}</p>
+                  </template>
+                </v-text-field>
+              </v-col>
+            </v-row>
+          </template>
+        </v-expansion-panel>
+        <v-expansion-panel
+            class="bg-transparent"
+            color="transparent"
+            tile
+            static
+            value="wishlist"
+            v-if="wishlistMatch">
+          <template v-slot:title>
+            <div class="title-long-flavor bg-black d-flex align-center ga-2 bg-black">
+              {{ t('setting.wishlist.title') }}
+            </div>
+          </template>
+          <template v-slot:text>
+            <WishlistMatchWidget :id="i.id"></WishlistMatchWidget>
+          </template>
+        </v-expansion-panel>
+        <v-expansion-panel
+            class="bg-transparent"
+            color="transparent"
+            tile
+            static
+            value="obtainable"
+            v-if="(i as any).obtainable">
+          <template v-slot:title>
+            <div class="title-long-flavor bg-black">
+              {{ t('codex.item.obtainable') }}
+            </div>
+          </template>
+          <template v-slot:text>
+            <ByObtainableWidget :data="i" byType="item"></ByObtainableWidget>
+          </template>
+        </v-expansion-panel>
+      </v-expansion-panels>
     </div>
     <v-divider v-if="isShowOpenDetail" opacity=".06"></v-divider>
     <v-card-actions class="demo-reel-content px-10 py-5 overflow-auto d-flex align-center" v-if="isShowOpenDetail">

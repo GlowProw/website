@@ -1,14 +1,17 @@
 <script setup lang="ts">
-import {inject, onMounted, ref, type Ref, watch} from "vue";
+import {computed, inject, onMounted, ref, type Ref, watch} from "vue";
 import {useI18nUtils} from "@/assets/sripts/i18n_util";
 import {useRouter} from "vue-router";
 import {Modifications} from "glow-prow-data";
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
+import {useWishlistStore} from "~/stores/wishlistStore";
+import {notifyWidgetReady} from "@/widgets/widgetNotifier";
 
 import Banner from "@/components/Banner.vue";
 import ModName from "@/components/snbWidget/modName.vue";
 import ModDescription from "@/components/snbWidget/modDescription.vue";
 import BtnWidget from "@/components/snbWidget/btnWidget.vue";
+import WishlistMatchWidget from "@/components/snbWidget/wishlistMatchWidget.vue";
 
 const props = withDefaults(defineProps<{
   id: string,
@@ -25,6 +28,7 @@ const props = withDefaults(defineProps<{
 const {t} = useI18nUtils()
 const router = useRouter()
 const {currentService: currentImageService} = useCDNAssetsServiceStore()
+const wishlistStore = useWishlistStore()
 
 // 注入外层提示框固定上下文
 const cardTooltipContext = inject<{
@@ -35,8 +39,14 @@ const cardTooltipContext = inject<{
 
 const modifications = Modifications
 const i = ref<any>(null)
-const modsData = ref({
+const modsData = ref<any>({
   icon: '',
+  panel: props.isWidget ? ['wishlist'] : 'wishlist'
+})
+
+const wishlistMatch = computed(() => {
+  if (!i.value?.id) return null
+  return wishlistStore.getMatchForMod(i.value.id) || wishlistStore.getMatchForItem(i.value.id)
 })
 
 const onReady = async () => {
@@ -46,6 +56,15 @@ const onReady = async () => {
     id: props.id,
     category: 'modifications'
   });
+
+  if (props.isWidget) {
+    modsData.value.panel = ['wishlist'];
+    setTimeout(() => {
+      notifyWidgetReady({ category: 'modifications', id: props.id });
+    }, 200);
+  } else {
+    modsData.value.panel = 'wishlist';
+  }
 }
 
 watch(() => props.id, () => {
@@ -71,7 +90,7 @@ defineOptions({
 
       <v-img :src="modsData.icon" class="prohibit-drag right-show-image position-absolute w-33"  v-if="isWidget"></v-img>
     </Banner>
-    <div class="demo-reel-content background-flavor overflow-auto">
+    <div :class="{'demo-reel-content': !isWidget}" class="background-flavor overflow-auto pt-6">
       <template v-if="isShowDescription">
         <div class="mb-5 px-6" v-if="$slots.description">
           <slot name="description"></slot>
@@ -80,6 +99,25 @@ defineOptions({
           <ModDescription :id="props.id" :grade="i.grade" :variants="i.variants"></ModDescription>
         </div>
       </template>
+
+      <v-expansion-panels flat class="mt-5" v-model="modsData.panel" :multiple="isWidget" static eager>
+        <v-expansion-panel
+            class="bg-transparent"
+            color="transparent"
+            tile
+            static
+            value="wishlist"
+            v-if="wishlistMatch">
+          <template v-slot:title>
+            <div class="title-long-flavor bg-black d-flex align-center ga-2 bg-black">
+              {{ t('setting.wishlist.title') }}
+            </div>
+          </template>
+          <template v-slot:text>
+            <WishlistMatchWidget :id="i.id"></WishlistMatchWidget>
+          </template>
+        </v-expansion-panel>
+      </v-expansion-panels>
     </div>
     <v-divider v-if="isShowOpenDetail" opacity=".06"></v-divider>
     <v-card-actions class="demo-reel-content px-10 py-5 overflow-auto d-flex align-center" v-if="isShowOpenDetail">

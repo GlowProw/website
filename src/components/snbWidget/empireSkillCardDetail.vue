@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import {computed, inject, type Ref} from "vue";
+import {computed, inject, onMounted, ref, type Ref, watch} from "vue";
 import {useI18nUtils} from "@/assets/sripts/i18n_util";
 import {useRouter} from "vue-router";
 import {EmpireSkills} from "glow-prow-data";
+import {notifyWidgetReady} from "@/widgets/widgetNotifier";
 
 import EmpireSkillName from "@/components/snbWidget/empireSkillName.vue";
 import EmpireSkillDescription from "@/components/snbWidget/empireSkillDescription.vue";
+import EmpireSkillIconWidget from "@/components/snbWidget/empireSkillIconWidget.vue";
 import FactionIconWidget from "@/components/snbWidget/factionIconWidget.vue";
 import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import BtnWidget from "@/components/snbWidget/btnWidget.vue";
@@ -32,6 +34,10 @@ const cardTooltipContext = inject<{
   setPinned: (val: boolean) => void;
 } | null>('itemCardTooltipContext', null);
 
+const empireSkillCardData = ref<any>({
+  panel: props.isWidget ? ['baseInfo', 'requirements', 'costs'] : 'baseInfo'
+});
+
 const skill = computed(() => EmpireSkills[props.id]
     || Object.values(EmpireSkills).find(item => item.id === props.id)
     || null);
@@ -40,6 +46,34 @@ const skill = computed(() => EmpireSkills[props.id]
  * 技能基础 id，同一技能在不同阵营存在多个唯一键，文案需按基础 id 读取
  */
 const baseId = computed(() => skill.value?.id || props.id);
+
+/**
+ * 前置技能条件
+ */
+const realRequisites = computed(() => {
+  const req = (skill.value as any)?.requisite;
+  if (!req) return [];
+  return Array.isArray(req) ? req : [req];
+});
+
+const onReady = () => {
+  if (props.isWidget) {
+    empireSkillCardData.value.panel = ['baseInfo', 'requirements', 'costs'];
+    setTimeout(() => {
+      notifyWidgetReady({ category: 'empireSkill', id: props.id });
+    }, 200);
+  } else {
+    empireSkillCardData.value.panel = 'baseInfo';
+  }
+};
+
+watch(() => props.id, () => {
+  onReady();
+});
+
+onMounted(() => {
+  onReady();
+});
 
 defineOptions({
   name: "EmpireSkillCardDetail"
@@ -50,9 +84,7 @@ defineOptions({
   <v-card class="demo-reel bg-black" flat border v-if="skill">
     <Banner class="demo-reel-header pa-6">
       <div class="d-flex align-center mb-2" v-if="skill.type">
-        <ItemSlotBase size="22px" :padding="0" class="d-inline-flex mr-2">
-          <FactionIconWidget :name="skill.type" size="22px"></FactionIconWidget>
-        </ItemSlotBase>
+        <FactionIconWidget :name="skill.type" size="24px" class="mr-2"></FactionIconWidget>
         <span class="text-caption text-grey">{{ t(`snb.factions.${skill.type}.name`) }}</span>
       </div>
 
@@ -66,12 +98,120 @@ defineOptions({
       </div>
     </Banner>
 
-    <div class="demo-reel-content background-flavor overflow-auto pa-6">
+    <div :class="{'demo-reel-content': !isWidget}" class="background-flavor overflow-auto pt-6">
       <template v-if="isShowDescription">
-        <div class="mb-4 description">
+        <div class="mb-5 px-6 description">
           <EmpireSkillDescription :id="baseId" />
         </div>
       </template>
+
+      <v-expansion-panels flat class="mt-5" v-model="empireSkillCardData.panel" :multiple="isWidget" static eager>
+        <v-expansion-panel
+            class="bg-transparent"
+            color="transparent"
+            tile
+            static
+            value="baseInfo"
+            v-if="skill.stage || skill.type">
+          <template v-slot:title>
+            <div class="title-long-flavor bg-black">
+              {{ t('codex.ship.baseInfo') }}
+            </div>
+          </template>
+          <template v-slot:text>
+            <v-row dense class="px-2">
+              <v-col cols="12" v-if="skill.stage">
+                <v-text-field
+                    :value="t('empireSkillSimulation.stage', {num: skill.stage})"
+                    readonly
+                    hide-details
+                    variant="underlined"
+                    density="compact">
+                  <template v-slot:append-inner>
+                    <p class="text-no-wrap">{{ t('empireSkillSimulation.stageTitle') }}</p>
+                  </template>
+                </v-text-field>
+              </v-col>
+              <v-col cols="12" v-if="skill.type">
+                <v-text-field
+                    :value="t(`snb.factions.${skill.type}.name`)"
+                    readonly
+                    hide-details
+                    variant="underlined"
+                    density="compact">
+                  <template v-slot:append-inner>
+                    <p class="text-no-wrap">{{ t('codex.item.faction') }}</p>
+                  </template>
+                </v-text-field>
+              </v-col>
+            </v-row>
+          </template>
+        </v-expansion-panel>
+        <v-expansion-panel
+            class="bg-transparent"
+            color="transparent"
+            tile
+            static
+            value="requirements"
+            v-if="realRequisites.length > 0">
+          <template v-slot:title>
+            <div class="title-long-flavor bg-black">
+              {{ t('empireSkillSimulation.requirements') }}
+            </div>
+          </template>
+          <template v-slot:text>
+            <v-list density="compact" class="bg-transparent pa-0">
+              <v-list-item v-for="req in realRequisites" :key="req" class="px-0">
+                <v-row no-gutters align="center">
+                  <v-col cols="auto" class="mr-2">
+                    <ItemSlotBase size="40px" :padding="0">
+                      <EmpireSkillIconWidget :id="req" :isShowTooltip="true" :isOpenDetail="false" size="40px" />
+                    </ItemSlotBase>
+                  </v-col>
+                  <v-col>
+                    <span class="text-amber">
+                      <EmpireSkillName :id="req" />
+                    </span>
+                  </v-col>
+                </v-row>
+              </v-list-item>
+            </v-list>
+          </template>
+        </v-expansion-panel>
+        <v-expansion-panel
+            class="bg-transparent"
+            color="transparent"
+            tile
+            static
+            value="costs"
+            v-if="skill.requiredCost && Object.keys(skill.requiredCost).length > 0">
+          <template v-slot:title>
+            <div class="title-long-flavor bg-black">
+              {{ t('empireSkillSimulation.requiredCost') }}
+            </div>
+          </template>
+          <template v-slot:text>
+            <v-table density="compact" class="bg-transparent border">
+              <thead>
+                <tr>
+                  <th>{{ t('empireSkillSimulation.stage', {num: '#'}) }}</th>
+                  <th v-for="(vals, costKey) in skill.requiredCost" :key="costKey">
+                    {{ costKey }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="stageIdx in skill.stage || 1" :key="stageIdx">
+                  <td>{{ t('empireSkillSimulation.stage', {num: stageIdx}) }}</td>
+                  <td v-for="(vals, costKey) in skill.requiredCost" :key="costKey">
+                    {{ vals[stageIdx - 1] ?? '-' }}
+                  </td>
+                </tr>
+              </tbody>
+            </v-table>
+          </template>
+        </v-expansion-panel>
+      </v-expansion-panels>
     </div>
 
     <v-divider v-if="isShowOpenDetail" opacity=".06"></v-divider>

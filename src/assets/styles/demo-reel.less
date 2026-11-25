@@ -7,7 +7,7 @@
   .card-chip,
   .card-name {
     position: relative;
-    z-index: 6;
+    z-index: 11;
   }
 
   .right-show-image {
@@ -29,5 +29,11 @@
 
   .demo-reel-content {
     max-height: 70vh;
+  }
+
+  // Banner 底部装饰块延伸至下方并占据 z-index: 10，提升内容子元素层级避免遮挡同时保留背景衔接效果
+  > .background-flavor > * {
+    position: relative;
+    z-index: 11;
   }
 }

@@ -11,7 +11,7 @@ import {apis} from '@/assets/sripts';
 import type {NewsItem} from '@/assets/sripts/api/news_service';
 import Loading from '@/components/Loading.vue';
 
-const {t} = useI18n();
+const {t, locale} = useI18n();
 const {smAndDown, mdAndDown} = useDisplay();
 const newsApi = apis.newsApi();
 
@@ -226,6 +226,11 @@ watch(newsChunks, (chunks) => {
   if (pageIndex.value >= chunks.length && chunks.length > 0) {
     pageIndex.value = chunks.length - 1;
   }
+});
+
+// 监听语言切换，及时按新语言重拉轮播数据
+watch(() => locale.value, () => {
+  fetchLatestNews();
 });
 
 onMounted(() => {

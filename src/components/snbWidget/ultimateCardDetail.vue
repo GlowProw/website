@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import {inject, onMounted, type Ref, ref, watch} from "vue";
+import {computed, inject, onMounted, type Ref, ref, watch} from "vue";
 import {useI18nUtils} from "@/assets/sripts/i18n_util";
 import {useRouter} from "vue-router";
 import {Ultimate, Ultimates} from "glow-prow-data";
 import {rarity} from "@/assets/sripts/index";
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
+import {useWishlistStore} from "~/stores/wishlistStore";
+import {notifyWidgetReady} from "@/widgets/widgetNotifier";
 
 import Banner from "@/components/Banner.vue";
 import LightRays from "../LightRays.vue"
@@ -13,6 +15,7 @@ import UltimateName from "@/components/snbWidget/ultimateName.vue";
 import ShipUpgradedDescription from "@/components/snbWidget/shipUpgradedDescription.vue";
 import ItemDescription from "@/components/snbWidget/itemDescription.vue";
 import UltimateDescription from "@/components/snbWidget/ultimateDescription.vue";
+import WishlistMatchWidget from "@/components/snbWidget/wishlistMatchWidget.vue";
 
 const props = withDefaults(defineProps<{
   id: string,
@@ -29,6 +32,7 @@ const props = withDefaults(defineProps<{
 const {t} = useI18nUtils()
 const router = useRouter()
 const {currentService: currentImageService} = useCDNAssetsServiceStore()
+const wishlistStore = useWishlistStore()
 
 // 注入外层提示框固定上下文
 const cardTooltipContext = inject<{
@@ -40,10 +44,16 @@ const cardTooltipContext = inject<{
 const rarityColorConfig = rarity.color
 const ultimatesMap = Ultimates
 
-let ultimatesData = ref({
+let ultimatesData = ref<any>({
   icon: '',
+  panel: props.isWidget ? ['baseInfo', 'wishlist'] : 'baseInfo'
 })
 const i: Ref<Ultimate | null> = ref(null)
+
+const wishlistMatch = computed(() => {
+  if (!i.value?.id) return null
+  return wishlistStore.getMatchForItem(i.value.id) || wishlistStore.getMatchForMod(i.value.id)
+})
 
 const onReady = async () => {
   i.value = ultimatesMap[props.id] || null
@@ -52,6 +62,15 @@ const onReady = async () => {
     id: props.id,
     category: 'ultimates'
   })
+
+  if (props.isWidget) {
+    ultimatesData.value.panel = ['baseInfo', 'wishlist'];
+    setTimeout(() => {
+      notifyWidgetReady({ category: 'ultimate', id: props.id });
+    }, 200);
+  } else {
+    ultimatesData.value.panel = 'baseInfo';
+  }
 }
 
 watch(() => props.id, () => {
@@ -108,12 +127,55 @@ defineOptions({
         />
       </template>
     </Banner>
-    <div :class="{'demo-reel-content': !isWidget}" class="background-flavor overflow-auto">
+    <div :class="{'demo-reel-content': !isWidget}" class="background-flavor overflow-auto pt-6">
       <template v-if="isShowDescription">
         <div class="mb-5 px-6 description">
           <UltimateDescription :id="i.id"></UltimateDescription>
         </div>
       </template>
+
+      <v-expansion-panels flat class="mt-5" v-model="ultimatesData.panel" :multiple="isWidget" static eager>
+        <v-expansion-panel
+            class="bg-transparent"
+            color="transparent"
+            tile
+            static
+            value="baseInfo"
+            v-if="i.chargeRequired">
+          <template v-slot:title>
+            <div class="title-long-flavor bg-black">
+              {{ t('codex.ship.baseInfo') }}
+            </div>
+          </template>
+          <template v-slot:text>
+            <v-row dense class="px-2">
+              <v-col cols="12" v-if="i.chargeRequired">
+                <v-text-field :value="i.chargeRequired" readonly hide-details variant="underlined" density="compact">
+                  <template v-slot:append-inner>
+                    <p class="text-no-wrap">{{ t('codex.ultimate.chargeRequired') || '充能需求' }}</p>
+                  </template>
+                </v-text-field>
+              </v-col>
+            </v-row>
+          </template>
+        </v-expansion-panel>
+        <v-expansion-panel
+            class="bg-transparent"
+            color="transparent"
+            tile
+            static
+            value="wishlist"
+            v-if="wishlistMatch">
+          <template v-slot:title>
+            <div class="title-long-flavor bg-black d-flex align-center ga-2 bg-black">
+              {{ t('setting.wishlist.title') }}
+            </div>
+          </template>
+          <template v-slot:text>
+            <WishlistMatchWidget :id="i.id"></WishlistMatchWidget>
+          </template>
+        </v-expansion-panel>
+      </v-expansion-panels>
     </div>
     <v-divider v-if="isShowOpenDetail" opacity=".06"></v-divider>
     <v-card-actions class="demo-reel-content px-10 py-5 overflow-auto d-flex align-center" v-if="isShowOpenDetail">

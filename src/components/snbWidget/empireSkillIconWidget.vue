@@ -15,6 +15,7 @@ const props = withDefaults(defineProps<{
       isOpenDetail?: boolean,
       isOpenNewWindow?: boolean,
       isShowTooltip?: boolean,
+      size?: number | string,
       margin?: number,
       padding?: number
     }>(), {
@@ -55,6 +56,11 @@ defineOptions({
 const {useIconImagePadding, useIconImageMargin} = useIconGlobalStyle();
 const computedPadding = useIconImagePadding(props.padding);
 const computedMargin = useIconImageMargin(props.margin);
+
+const computedSize = computed(() => {
+  if (!props.size) return '100%';
+  return typeof props.size === 'number' ? `${props.size}px` : props.size;
+});
 </script>
 
 <template>
@@ -78,8 +84,8 @@ const computedMargin = useIconImageMargin(props.margin);
               `pa-${computedPadding}`,
           ]">
         <div class="d-flex align-center justify-center w-100 h-100 overflow-hidden">
-          <FactionIconWidget v-if="skill.type" :name="skill.type" size="2.5rem" />
-          <v-icon v-else color="amber" class="w-100 h-100" size="2.5rem">mdi-school</v-icon>
+          <FactionIconWidget v-if="skill.type" :name="skill.type" :size="computedSize" />
+          <v-icon v-else color="amber" class="w-100 h-100" :size="computedSize">mdi-school</v-icon>
         </div>
       </v-card>
     </template>

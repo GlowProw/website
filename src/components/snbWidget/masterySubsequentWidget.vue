@@ -5,10 +5,16 @@ import MasteryIconWidget from "@/components/snbWidget/masteryIconWidget.vue";
 import MasteryName from "@/components/snbWidget/masteryName.vue";
 import {Mastery, Masterys} from "glow-prow-data";
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   id?: string;
   data?: Mastery | null;
-}>();
+  size?: number | string;
+}>(), {
+  size: 40,
+});
+
+const slotSize = computed(() => typeof props.size === 'number' ? `${props.size}px` : props.size);
+const cardWidth = computed(() => typeof props.size === 'number' ? `${props.size + 16}px` : '56px');
 
 /**
  * 查找专精节点：优先匹配 id / skill，其次兜底匹配 key
@@ -80,8 +86,8 @@ defineOptions({
       <slot></slot>
     </div>
     <v-row class="ga-6 mb-2" justify="center">
-      <v-card v-for="(item, index) in subsequentNodes" :key="index" class="bg-transparent" width="80">
-        <ItemSlotBase :id="item.id" size="80px" class="mx-auto">
+      <v-card v-for="(item, index) in subsequentNodes" :key="index" class="bg-transparent" :width="cardWidth">
+        <ItemSlotBase :id="item.id" :size="slotSize" class="mx-auto">
           <MasteryIconWidget :id="item.id"></MasteryIconWidget>
         </ItemSlotBase>
         <div class="mt-1 text-center singe-line">

@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import {computed, inject, type Ref} from "vue";
+import {computed, inject, onMounted, ref, type Ref, watch} from "vue";
 import {useI18nUtils} from "@/assets/sripts/i18n_util";
 import {useRouter} from "vue-router";
 import {Masterys} from "glow-prow-data";
 import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
+import {notifyWidgetReady} from "@/widgets/widgetNotifier";
 
 import Banner from "@/components/Banner.vue";
 import LightRays from "../LightRays.vue";
@@ -11,6 +12,8 @@ import BtnWidget from "@/components/snbWidget/btnWidget.vue";
 import MasteryName from "@/components/snbWidget/masteryName.vue";
 import MasteryDescription from "@/components/snbWidget/masteryDescription.vue";
 import SeasonName from "@/components/snbWidget/seasonName.vue";
+import MasteryPrerequisitesWidget from "@/components/snbWidget/masteryPrerequisitesWidget.vue";
+import MasterySubsequentWidget from "@/components/snbWidget/masterySubsequentWidget.vue";
 
 const props = withDefaults(defineProps<{
   id: string,
@@ -33,6 +36,10 @@ const cardTooltipContext = inject<{
   togglePin: () => void;
   setPinned: (val: boolean) => void;
 } | null>('itemCardTooltipContext', null);
+
+const masteryCardData = ref<any>({
+  panel: props.isWidget ? ['baseInfo', 'prerequisites', 'subsequent'] : 'baseInfo'
+})
 
 // 查找节点数据
 const nodeData = computed(() => {
@@ -70,6 +77,25 @@ const categoryColor = computed(() => {
       return '#3a8240';
   }
 });
+
+const onReady = () => {
+  if (props.isWidget) {
+    masteryCardData.value.panel = ['baseInfo', 'prerequisites', 'subsequent'];
+    setTimeout(() => {
+      notifyWidgetReady({ category: 'mastery', id: props.id });
+    }, 200);
+  } else {
+    masteryCardData.value.panel = 'baseInfo';
+  }
+}
+
+watch(() => props.id, () => {
+  onReady()
+})
+
+onMounted(() => {
+  onReady()
+})
 
 defineOptions({
   name: 'MasteryCardDetail'
@@ -122,19 +148,101 @@ defineOptions({
       />
     </Banner>
 
-    <div :class="{'demo-reel-content': !isWidget}" class="background-flavor overflow-auto">
+    <div :class="{'demo-reel-content': !isWidget}" class="background-flavor overflow-auto pt-6">
       <template v-if="isShowDescription">
-        <div class="mb-5 px-6 pt-10 pb-6 description">
+        <div class="mb-5 px-6 description">
           <MasteryDescription :id="skillId"/>
         </div>
       </template>
-      <div v-if="nodeData?.cost" class="px-6 mb-4 text-caption opacity-70">
-        {{
-          nodeData.role === 'seasonalPerk'
-              ? `${t('mastery.card.perkCost')}: ${nodeData.cost}`
-              : `${t('mastery.card.pointCost')}: ${nodeData.cost}`
-        }}
-      </div>
+
+      <v-expansion-panels flat class="mt-5" v-model="masteryCardData.panel" :multiple="isWidget" static eager>
+        <v-expansion-panel
+            class="bg-transparent"
+            color="transparent"
+            tile
+            static
+            value="baseInfo"
+            v-if="nodeData?.cost || category || role || season">
+          <template v-slot:title>
+            <div class="title-long-flavor bg-black">
+              {{ t('codex.ship.baseInfo') }}
+            </div>
+          </template>
+          <template v-slot:text>
+            <v-row dense class="px-2">
+              <v-col cols="12" v-if="nodeData?.cost">
+                <v-text-field
+                    :value="nodeData.cost"
+                    readonly
+                    hide-details
+                    variant="underlined"
+                    density="compact">
+                  <template v-slot:append-inner>
+                    <p class="text-no-wrap">
+                      {{ nodeData.role === 'seasonalPerk' ? t('mastery.card.perkCost') : t('mastery.card.pointCost') }}
+                    </p>
+                  </template>
+                </v-text-field>
+              </v-col>
+              <v-col cols="12" v-if="category">
+                <v-text-field
+                    :value="t(`mastery.categorys.${category}`) || t(`codex.types.${category}`) || category"
+                    readonly
+                    hide-details
+                    variant="underlined"
+                    density="compact">
+                  <template v-slot:append-inner>
+                    <p class="text-no-wrap">{{ t('codex.item.category') }}</p>
+                  </template>
+                </v-text-field>
+              </v-col>
+              <v-col cols="12" v-if="role">
+                <v-text-field
+                    :value="t(`codex.mastery.roles.${role}`) || t(`codex.types.${role}`) || role"
+                    readonly
+                    hide-details
+                    variant="underlined"
+                    density="compact">
+                  <template v-slot:append-inner>
+                    <p class="text-no-wrap">{{ t('codex.mastery.role') }}</p>
+                  </template>
+                </v-text-field>
+              </v-col>
+            </v-row>
+          </template>
+        </v-expansion-panel>
+        <v-expansion-panel
+            class="bg-transparent"
+            color="transparent"
+            tile
+            static
+            value="prerequisites"
+            v-if="nodeData?.requisite && nodeData.requisite.length > 0">
+          <template v-slot:title>
+            <div class="title-long-flavor bg-black">
+              {{ t('mastery.debug.requisites') }}
+            </div>
+          </template>
+          <template v-slot:text>
+            <MasteryPrerequisitesWidget :id="skillId" :data="nodeData"/>
+          </template>
+        </v-expansion-panel>
+        <v-expansion-panel
+            class="bg-transparent"
+            color="transparent"
+            tile
+            static
+            value="subsequent">
+          <template v-slot:title>
+            <div class="title-long-flavor bg-black">
+              {{ t('mastery.card.dependentNodes') }}
+            </div>
+          </template>
+          <template v-slot:text>
+            <MasterySubsequentWidget :id="skillId" :data="nodeData"/>
+          </template>
+        </v-expansion-panel>
+      </v-expansion-panels>
     </div>
 
     <v-divider v-if="isShowOpenDetail" opacity=".06"></v-divider>

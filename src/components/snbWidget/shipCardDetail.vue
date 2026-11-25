@@ -13,7 +13,11 @@ import EmptyView from "../EmptyView.vue";
 import PerksWidget from "./perksWidget.vue";
 import ShipDescription from "@/components/snbWidget/shipDescription.vue";
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
+import {useWishlistStore} from "~/stores/wishlistStore";
+import {notifyWidgetReady} from "@/widgets/widgetNotifier";
 import DamageMitigationWidget from "@/components/snbWidget/damageMitigationWidget.vue";
+import WishlistMatchWidget from "@/components/snbWidget/wishlistMatchWidget.vue";
+import ByObtainableWidget from "@/components/ByObtainableWidget.vue";
 
 const props = withDefaults(defineProps<{
   id: string,
@@ -30,6 +34,7 @@ const props = withDefaults(defineProps<{
 const {t} = useI18nUtils()
 const router = useRouter()
 const {currentService: currentImageService} = useCDNAssetsServiceStore()
+const wishlistStore = useWishlistStore()
 
 // 注入外层提示框固定上下文
 const cardTooltipContext = inject<{
@@ -40,18 +45,31 @@ const cardTooltipContext = inject<{
 
 const shipCardData = ref<any>({
   icon: '',
-  panel: props.isWidget ? Array.from({length: 100}, (i, index) => index) : null
+  panel: props.isWidget ? ['baseInfo', 'perks', 'deckInfo', 'wishlist', 'obtainable'] : 'baseInfo'
 })
 
 const shipData = ref<any>({})
 
+const wishlistMatch = computed(() => {
+  if (!shipData.value?.id) return null
+  return wishlistStore.getMatchForItem(shipData.value.id) || wishlistStore.getMatchForMod(shipData.value.id)
+})
+
 const onReady = async () => {
   shipData.value = (Ships as any)[props.id];
-  shipCardData.value.panel = props.isWidget ? Array.from({length: 100}, (i, index) => index) : null;
   shipCardData.value.icon = currentImageService.url({
     id: props.id,
     category: 'ships'
   });
+
+  if (props.isWidget) {
+    shipCardData.value.panel = ['baseInfo', 'perks', 'deckInfo', 'wishlist', 'obtainable'];
+    setTimeout(() => {
+      notifyWidgetReady({ category: 'ship', id: props.id });
+    }, 200);
+  } else {
+    shipCardData.value.panel = 'baseInfo';
+  }
 }
 
 watch(() => props.id, () => {
@@ -90,7 +108,7 @@ defineOptions({
 
       <v-img :src="shipCardData.icon" class="prohibit-drag right-show-image position-absolute w-33" v-if="isWidget"></v-img>
     </Banner>
-    <div :class="{'demo-reel-content': !isWidget}" class="background-flavor overflow-auto">
+    <div :class="{'demo-reel-content': !isWidget}" class="background-flavor overflow-auto pt-6">
       <template v-if="isShowDescription">
         <div class="mb-5 px-6 description">
           <ShipDescription :id="props.id"></ShipDescription>
@@ -107,6 +125,7 @@ defineOptions({
             class="bg-transparent"
             color="transparent"
             tile
+            value="baseInfo"
             static>
           <template v-slot:title>
             <div class="title-long-flavor bg-black">
@@ -121,6 +140,7 @@ defineOptions({
             class="bg-transparent"
             color="transparent"
             tile
+            value="perks"
             static>
           <template v-slot:title>
             <div class="title-long-flavor bg-black">
@@ -138,6 +158,7 @@ defineOptions({
             class="bg-transparent"
             color="transparent"
             tile
+            value="deckInfo"
             static>
           <template v-slot:title>
             <div class="title-long-flavor bg-black">
@@ -146,6 +167,38 @@ defineOptions({
           </template>
           <template v-slot:text>
             <ShipWeaponInfoSlotWidget :data="shipData"/>
+          </template>
+        </v-expansion-panel>
+        <v-expansion-panel
+            class="bg-transparent"
+            color="transparent"
+            tile
+            static
+            value="wishlist"
+            v-if="wishlistMatch">
+          <template v-slot:title>
+            <div class="title-long-flavor bg-black d-flex align-center ga-2 bg-black">
+              {{ t('setting.wishlist.title') }}
+            </div>
+          </template>
+          <template v-slot:text>
+            <WishlistMatchWidget :id="shipData.id"></WishlistMatchWidget>
+          </template>
+        </v-expansion-panel>
+        <v-expansion-panel
+            class="bg-transparent"
+            color="transparent"
+            tile
+            static
+            value="obtainable"
+            v-if="shipData.obtainable">
+          <template v-slot:title>
+            <div class="title-long-flavor bg-black">
+              {{ t('codex.item.obtainable') }}
+            </div>
+          </template>
+          <template v-slot:text>
+            <ByObtainableWidget :data="shipData" byType="ship"></ByObtainableWidget>
           </template>
         </v-expansion-panel>
       </v-expansion-panels>

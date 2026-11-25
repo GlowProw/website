@@ -2817,7 +2817,10 @@
       "damageMitigationTip": "对特定属性伤害有减免，属性抗性越高，收到该属性伤害则越少",
       "lookDetail": "查看物品详情(按住)",
       "pinCard": "固定",
-      "unpinCard": "取消固定"
+      "unpinCard": "取消固定",
+      "value": "基础价值",
+      "category": "分类",
+      "stage": "阶级"
     },
     "commoditie": {
       "title": "杂货详情",
@@ -3079,7 +3082,8 @@
         "warehouse": "仓库",
         "objective": "悬赏",
         "hts": "走私者"
-      }
+      },
+      "locations": "出现地点"
     },
     "npcs": {
       "title": "NPC列表"
@@ -3132,7 +3136,8 @@
         "seasonalPerk": "赛季特长",
         "keyBuff": "核心增益",
         "buff": "专精增益"
-      }
+      },
+      "role": "节点类型"
     },
     "masterys": {
       "title": "专精技能列表",
@@ -4717,7 +4722,8 @@
     "requisiteList": "前置条件列表 (Requisite):",
     "addRequisiteKey": "添加前置节点KEY",
     "mustHaveUpgrades": "需拥有以下所有升级",
-    "noRequisites": "无前置升级需求（起始节点）"
+    "noRequisites": "无前置升级需求（起始节点）",
+    "stageTitle": "技能阶段"
   },
   "mastery": {
     "title": "专精技能模拟",

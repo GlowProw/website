@@ -2,6 +2,7 @@ import http, {type AxiosInstance, type AxiosResponse} from 'axios';
 import Api_config from './api_config';
 import type {GetUrlOptions, RequestOptions} from "../types/Http";
 import { generateAuthGpHeader } from './fingerprint_auth';
+import { getCurrentLang, isSupportedLang } from '@/config/languages';
 
 export enum HttpMethod {
     GET = 'get',
@@ -69,24 +70,43 @@ export default class Http extends Api_config {
                     // 自动携带当前网页语言给后端 (x-lang)
                     if (!config.headers['x-lang']) {
                         let currentLang = '';
-                        if (typeof window !== 'undefined' && window.location) {
+                        try {
+                            const reactiveLang = getCurrentLang();
+                            if (reactiveLang && isSupportedLang(reactiveLang)) {
+                                currentLang = reactiveLang;
+                            }
+                        } catch {
+                            // ignore
+                        }
+
+                        if (!currentLang && typeof window !== 'undefined' && window.location) {
                             const seg = window.location.pathname.split('/').filter(Boolean)[0];
-                            if (seg && ['zh-CN', 'zh-TW', 'en-US'].includes(seg)) {
+                            if (seg && isSupportedLang(seg)) {
                                 currentLang = seg;
                             }
                         }
+
                         if (!currentLang && typeof window !== 'undefined' && window.localStorage) {
                             try {
-                                const raw = window.localStorage.getItem('lang');
-                                if (raw) {
-                                    const parsed = JSON.parse(raw);
-                                    const val = parsed?.data?.value ?? parsed?.value ?? parsed;
-                                    if (typeof val === 'string' && val) currentLang = val;
+                                for (let i = 0; i < window.localStorage.length; i++) {
+                                    const key = window.localStorage.key(i);
+                                    if (key && (key === 'lang' || key.endsWith(':lang'))) {
+                                        const raw = window.localStorage.getItem(key);
+                                        if (raw) {
+                                            const parsed = JSON.parse(raw);
+                                            const val = parsed?.data?.value ?? parsed?.value ?? parsed;
+                                            if (typeof val === 'string' && isSupportedLang(val)) {
+                                                currentLang = val;
+                                                break;
+                                            }
+                                        }
+                                    }
                                 }
                             } catch {
                                 // ignore
                             }
                         }
+
                         if (currentLang) {
                             config.headers['x-lang'] = currentLang;
                         }

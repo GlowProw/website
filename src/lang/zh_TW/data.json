@@ -2716,7 +2716,7 @@
       "shipUpgradesTitle": "可用升级",
       "contentsTitle": "掉落内容",
       "materialsTitle": "材料",
-      "faction": "阵营",
+      "faction": "陣營",
       "required": "物品建造所需物品",
       "rawMaterials": "所需物品原材料",
       "modifications": "可安装模组",
@@ -2748,7 +2748,10 @@
       "damageMitigationTip": "對特定屬性傷害有減免，屬性抗性越高，收到該屬性傷害則越少",
       "lookDetail": "查看物品详情",
       "pinCard": "固定",
-      "unpinCard": "取消固定"
+      "unpinCard": "取消固定",
+      "value": "基礎價值",
+      "category": "分類",
+      "stage": "階級"
     },
     "commoditie": {
       "title": "杂货详情",
@@ -3009,7 +3012,8 @@
         "warehouse": "仓库",
         "objective": "悬赏",
         "hts": "走私者"
-      }
+      },
+      "locations": "出現地點"
     },
     "npcs": {
       "title": "NPC列表"
@@ -3069,7 +3073,8 @@
         "support": "支援",
         "unique": "獨特",
         "impetus": "動力"
-      }
+      },
+      "role": "節點類型"
     },
     "masterys": {
       "title": "專精技能",
@@ -4727,7 +4732,8 @@
     "requisiteList": "前置條件列表 (Requisite):",
     "addRequisiteKey": "添加前置節點KEY",
     "mustHaveUpgrades": "需擁有以下所有升級",
-    "noRequisites": "無前置升級需求（起始節點）"
+    "noRequisites": "無前置升級需求（起始節點）",
+    "stageTitle": "技能階段"
   },
   "mastery": {
     "title": "專精技能模擬",

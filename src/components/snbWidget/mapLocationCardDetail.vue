@@ -15,10 +15,12 @@ import { notifyWidgetReady } from "@/widgets/widgetNotifier";
 
 const props = withDefaults(defineProps<{
   id: string,
+  data?: MapLocation | null,
   isShowOpenDetail?: boolean,
   isWidget?: boolean,
 }>(), {
   id: '',
+  data: null,
   isShowOpenDetail: true,
   isWidget: false,
 })
@@ -37,9 +39,9 @@ const cardTooltipContext = inject<{
 const rarityColorConfig = rarity.color
 const mapLocationsValue = MapLocations
 
-let mapLocationsCardData = ref({
+let mapLocationsCardData = ref<any>({
   icon: '',
-  panel: true
+  panel: props.isWidget ? ['obtainable'] : 'obtainable'
 })
 const mapIcons = ref<any>({})
 const i: Ref<MapLocation | null> = ref(null)
@@ -51,10 +53,15 @@ const isCodexLocation = computed(() => {
   return codexCategories.includes(i.value.category);
 });
 
+const hasCoords = computed(() => {
+  return i.value?.longitude !== undefined && i.value?.longitude !== '' &&
+      i.value?.latitude !== undefined && i.value?.latitude !== '';
+});
+
 const onReady = async () => {
   mapIcons.value = assetsStore.getMapImages();
 
-  let loc = (mapLocationsValue as any)[props.id] || null;
+  let loc = props.data || (mapLocationsValue as any)[props.id] || null;
   if (!loc && props.id) {
     loc = Object.values(mapLocationsValue).find((l: any) => l?.id === props.id || l?.category === props.id) || null;
   }
@@ -78,13 +85,16 @@ const onReady = async () => {
   }
 
   if (props.isWidget) {
+    mapLocationsCardData.value.panel = ['obtainable'];
     setTimeout(() => {
       notifyWidgetReady({ category: 'mapLocation', id: props.id });
     }, 200);
+  } else {
+    mapLocationsCardData.value.panel = 'obtainable';
   }
 }
 
-watch(() => props.id, () => {
+watch(() => [props.id, props.data], () => {
   onReady()
 })
 
@@ -153,14 +163,16 @@ defineOptions({
             <ByMapWidget
               :draggable="false"
               :zoomable="false"
-              :target-key="i.id"></ByMapWidget>
+              :target-x="hasCoords ? i.longitude : undefined"
+              :target-y="hasCoords ? i.latitude : undefined"
+              :target-key="!hasCoords ? i.id : undefined"></ByMapWidget>
           </template>
         </v-expansion-panel>
       </v-expansion-panels>
     </div>
     <v-divider v-if="isShowOpenDetail" opacity=".06"></v-divider>
     <v-card-actions class="demo-reel-content px-10 py-5 overflow-auto d-flex align-center" v-if="isShowOpenDetail">
-      <BtnWidget hotkey-action="openItemDetail" @action-complete="router.push(`/codex/mapLocation/${i.id}`)">
+      <BtnWidget hotkey-action="openItemDetail" @action-complete="router.push(`/codex/mapLocation/${props.id || i.id}`)">
         {{ t('codex.mapLocation.lookDetail') }}
       </BtnWidget>
       <BtnWidget

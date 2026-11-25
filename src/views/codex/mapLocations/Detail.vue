@@ -68,23 +68,30 @@ const
       return ['outpost', 'den'].includes(mapLocationDetailData.value?.category);
     }),
 
+    hasCoords = computed(() => {
+      return mapLocationDetailData.value?.longitude !== undefined && mapLocationDetailData.value?.longitude !== '' &&
+          mapLocationDetailData.value?.latitude !== undefined && mapLocationDetailData.value?.latitude !== '';
+    }),
+
     headTitle = computed(() => {
-      if (!id.value) return t(route.meta?.title as string || 'codex.mapLocation.title');
-      const headData = i18nReadName.mapLocation(id.value);
+      const targetId = mapLocationDetailData.value?.id || id.value;
+      if (!targetId) return t(route.meta?.title as string || 'codex.mapLocation.title');
+      const headData = i18nReadName.mapLocation(targetId);
       const headName = headData.name();
       return headName ? `${headName} - ${t(route.meta?.title as string || 'codex.mapLocation.title')}` : t(route.meta?.title as string || 'codex.mapLocation.title');
     }),
 
     headDescription = computed(() => {
-      if (!id.value) return '';
-      const headData = i18nReadName.mapLocation(id.value);
+      const targetId = mapLocationDetailData.value?.id || id.value;
+      if (!targetId) return '';
+      const headData = i18nReadName.mapLocation(targetId);
       return (headData.description() as string) || '';
     });
 
 useCodexDetailHotkeys({
   targetType: 'mapLocation',
   targetId: () => id.value,
-  targetName: () => i18nReadName.mapLocation(id.value).name(),
+  targetName: () => i18nReadName.mapLocation(mapLocationDetailData.value?.id || id.value).name(),
   list: () => Object.keys(mapLocations).map(key => ({id: key})),
 })
 
@@ -92,8 +99,9 @@ useHead({
   title: headTitle,
   titleTemplate: `%s | ${t('name')}`,
   meta: computed(() => {
-    if (!id.value) return [];
-    const headData = i18nReadName.mapLocation(id.value);
+    const targetId = mapLocationDetailData.value?.id || id.value;
+    if (!targetId) return [];
+    const headData = i18nReadName.mapLocation(targetId);
     const headName = headData.name();
     const desc = headData.description() || '';
 
@@ -258,7 +266,9 @@ const onCodexHistory = () => {
                   <ByMapWidget
                       :draggable="false"
                       :zoomable="false"
-                      :target-key="mapLocationDetailData.id"
+                      :target-x="hasCoords ? mapLocationDetailData.longitude : undefined"
+                      :target-y="hasCoords ? mapLocationDetailData.latitude : undefined"
+                      :target-key="!hasCoords ? mapLocationDetailData.id : undefined"
                       open-in-map-view>
                     {{ t('codex.item.byMap') }}
                   </ByMapWidget>

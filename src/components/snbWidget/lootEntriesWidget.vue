@@ -57,7 +57,7 @@ defineOptions({
 </script>
 
 <template>
-  <v-row class="ga-6 mt-2 mb-2" justify="center">
+  <v-row class="ga-6" justify="center">
     <v-card v-for="entry in list" :key="entry.id" class="bg-transparent" width="80">
       <ItemSlotBase size="80px">
         <ItemIconWidget v-if="entry.kind === 'item'" :id="entry.id"></ItemIconWidget>

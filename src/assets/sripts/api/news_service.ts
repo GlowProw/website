@@ -1,5 +1,6 @@
 import { useHttpToken } from "@/assets/sripts/http_util";
 import { createApiBase } from "@/assets/sripts/api/api-util";
+import { getCurrentLang } from "@/config/languages";
 
 export interface NewsItem {
     id: string;
@@ -43,7 +44,15 @@ export function useNewsApi() {
             if (params?.limit) queryParams.limit = params.limit;
             if (params?.platform && params.platform !== 'all') queryParams.platform = params.platform;
 
-            const res = await http.get('news', { params: queryParams });
+            const currentLang = getCurrentLang();
+            if (currentLang) {
+                queryParams.lang = currentLang;
+            }
+
+            const res = await http.get('news', {
+                params: queryParams,
+                headers: currentLang ? { 'x-lang': currentLang } : undefined,
+            });
             return handleResponse(res);
         } catch (error) {
             return handleError(error);
@@ -56,7 +65,11 @@ export function useNewsApi() {
      */
     const getNewsItem = async (id: string) => {
         try {
-            const res = await http.get(`news/${id}`);
+            const currentLang = getCurrentLang();
+            const res = await http.get(`news/${id}`, {
+                params: currentLang ? { lang: currentLang } : undefined,
+                headers: currentLang ? { 'x-lang': currentLang } : undefined,
+            });
             return handleResponse(res);
         } catch (error) {
             return handleError(error);

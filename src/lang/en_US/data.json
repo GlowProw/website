@@ -2813,7 +2813,10 @@
       "damageMitigationTip": "Provides damage reduction against specific elements; the higher the elemental resistance, the less damage you take from that element.",
       "lookDetail": "View Item Details (Hold)",
       "pinCard": "Pin",
-      "unpinCard": "Unpin"
+      "unpinCard": "Unpin",
+      "value": "Base Value",
+      "category": "Category",
+      "stage": "Stage"
     },
     "commoditie": {
       "title": "Commodity Details",
@@ -3075,7 +3078,8 @@
         "warehouse": "Warehouse",
         "objective": "Objective",
         "hts": "Smuggler"
-      }
+      },
+      "locations": "Spawn Locations"
     },
     "npcs": {
       "title": "NPC List"
@@ -3135,7 +3139,8 @@
         "support": "Support",
         "unique": "Unique",
         "impetus": "Impetus"
-      }
+      },
+      "role": "Node Type"
     },
     "masterys": {
       "title": "Mastery",
@@ -4720,7 +4725,8 @@
     "requisiteList": "Requisites List:",
     "addRequisiteKey": "Add requisite node KEY",
     "mustHaveUpgrades": "Requires all of the following upgrades",
-    "noRequisites": "No prerequisite upgrades required (Root Node)"
+    "noRequisites": "No prerequisite upgrades required (Root Node)",
+    "stageTitle": "Skill Stage"
   },
   "mastery": {
     "title": "Mastery Skill Simulation",

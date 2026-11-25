@@ -29,7 +29,7 @@ const emit = defineEmits<{
   (e: 'close'): void;
 }>();
 
-const {t} = useI18n();
+const {t, locale} = useI18n();
 const {mobile} = useDisplay();
 const notice = useNoticeStore();
 const mediaViewerStore = useMediaViewerStore();
@@ -54,15 +54,10 @@ const platformConfig = computed(() => {
   }
 });
 
-/**
- * 解析媒体图片与视频列表
- */
-const mediaUrls = computed((): string[] => {
-  const raw = activeNews.value?.mediaUrl || (activeNews.value as any)?.media_url;
-  if (!raw) return [];
-  if (Array.isArray(raw)) return raw.map(u => String(u).trim()).filter(Boolean);
-  return String(raw).split(',').map(u => u.trim()).filter(Boolean);
-});
+interface MediaEntry {
+  url: string;
+  isVideo: boolean;
+}
 
 /**
  * 判断是否为视频链接
@@ -71,6 +66,73 @@ const mediaUrls = computed((): string[] => {
 const isVideoUrl = (url?: string): boolean => {
   if (!url) return false;
   return /\.(mp4|webm|ogg|mov|m3u8)(\?.*)?$/i.test(url) || url.includes('/video/');
+};
+
+/**
+ * 解析媒体图片与视频列表
+ */
+const mediaItems = computed((): MediaEntry[] => {
+  const raw = activeNews.value?.mediaUrl || (activeNews.value as any)?.media_url;
+  if (!raw) return [];
+  const list = Array.isArray(raw) ? raw : String(raw).split(',');
+  return list.map((item: any): MediaEntry | null => {
+    if (!item) return null;
+    if (typeof item === 'object') {
+      const u = String(item.url || item.src || item.poster || '').trim();
+      if (!u) return null;
+      return {
+        url: u,
+        isVideo: Boolean(item.isVideo || item.is_video || isVideoUrl(u)),
+      };
+    }
+    const str = String(item).trim();
+    if (!str) return null;
+    return {
+      url: str,
+      isVideo: isVideoUrl(str),
+    };
+  }).filter((x): x is MediaEntry => x !== null);
+});
+
+const mediaUrls = computed((): string[] => {
+  return mediaItems.value.map(m => m.url);
+});
+
+/**
+ * 获取新闻原文链接，用于视频首帧点击直达观看
+ */
+const getOriginalNewsUrl = (item: any): string => {
+  if (item?.url && typeof item.url === 'string' && item.url.startsWith('http')) {
+    return item.url;
+  }
+  const plat = (item?.platform || '').toLowerCase();
+  const id = String(item?.id || '');
+  if (plat === 'xiaoheihe' || id.startsWith('xiaoheihe_')) {
+    const linkId = id.replace(/^xiaoheihe_/, '');
+    return `https://www.xiaoheihe.cn/app/bbs/link/detail/${linkId}`;
+  }
+  if (plat === 'x' || plat === 'twitter' || id.startsWith('tw_') || /^\d+$/.test(id)) {
+    const cleanId = id.replace(/^tw_/, '');
+    if (/^\d+$/.test(cleanId)) {
+      return `https://x.com/skullnbonesgame/status/${cleanId}`;
+    }
+    return 'https://x.com/skullnbonesgame';
+  }
+  if (plat === 'bilibili' || id.startsWith('bili_')) {
+    const cleanId = id.replace(/^bili_/, '');
+    return `https://t.bilibili.com/${cleanId}`;
+  }
+  return '';
+};
+
+/**
+ * 点击视频截图跳转到新闻原地址观看
+ */
+const onOpenVideoNews = () => {
+  const targetUrl = getOriginalNewsUrl(activeNews.value);
+  if (targetUrl) {
+    window.open(targetUrl, '_blank', 'noopener,noreferrer');
+  }
 };
 
 /**
@@ -91,6 +153,16 @@ const loadNewsById = async (id: string) => {
     internalLoading.value = false;
   }
 };
+
+/**
+ * 监听全局语言切换，刷新弹窗内新闻详情文本
+ */
+watch(() => locale.value, () => {
+  const targetId = activeNews.value?.id || props.newsItem?.id || props.newsId;
+  if (props.modelValue && targetId) {
+    loadNewsById(targetId);
+  }
+});
 
 /**
  * 打开全屏媒体查看器浏览新闻详情媒体画廊
@@ -231,24 +303,39 @@ watch(() => [props.modelValue, props.newsItem, props.newsId], ([visible, item, i
           <!-- 富文本正文 E -->
 
           <!-- 媒体图片与视频画廊 S -->
-          <div v-if="mediaUrls.length > 0" class="news-media-gallery mt-4">
+          <div v-if="mediaItems.length > 0" class="news-media-gallery mt-4">
             <v-row density="compact">
               <v-col
-                  v-for="(url, idx) in mediaUrls"
+                  v-for="(media, idx) in mediaItems"
                   :key="idx"
-                  :cols="mediaUrls.length === 1 ? 12 : (mediaUrls.length === 2 ? 6 : (mobile ? 12 : 6))">
-                <template v-if="isVideoUrl(url)">
-                  <div class="rounded-lg overflow-hidden border bg-black">
-                    <video
-                        :src="url"
-                        controls
-                        playsinline
-                        preload="metadata"
-                        class="w-100 d-block"
-                        :style="{ maxHeight: mediaUrls.length === 1 ? '460px' : '260px', objectFit: 'contain' }">
-                    </video>
+                  :cols="mediaItems.length === 1 ? 12 : (mediaItems.length === 2 ? 6 : (mobile ? 12 : 6))">
+                <v-card
+                    v-if="media.isVideo"
+                    variant="tonal"
+                    class="media-item-card video-preview-wrapper position-relative rounded-lg overflow-hidden cursor-pointer"
+                    @click="onOpenVideoNews">
+                  <v-img
+                      :src="media.url"
+                      :max-height="mediaItems.length === 1 ? 460 : 260"
+                      cover
+                      class="bg-black img-wrap">
+                    <template v-slot:placeholder>
+                      <div class="d-flex align-center justify-center fill-height">
+                        <v-progress-circular indeterminate color="primary" size="24"></v-progress-circular>
+                      </div>
+                    </template>
+                  </v-img>
+                  <div class="video-play-overlay position-absolute top-0 left-0 w-100 h-100 d-flex align-center justify-center pointer-events-none">
+                    <v-btn
+                        icon="mdi-play"
+                        color="primary"
+                        variant="flat"
+                        size="large"
+                        elevation="6"
+                        class="play-button"
+                    ></v-btn>
                   </div>
-                </template>
+                </v-card>
                 <v-hover v-else v-slot="{ isHovering, props }">
                   <v-card
                       v-bind="props"
@@ -256,8 +343,8 @@ watch(() => [props.modelValue, props.newsItem, props.newsId], ([visible, item, i
                       class="media-item-card rounded-lg overflow-hidden cursor-pointer img-wrap"
                       @click="onPreviewMedia(idx)">
                     <v-img
-                        :src="url"
-                        :max-height="mediaUrls.length === 1 ? 460 : 260"
+                        :src="media.url"
+                        :max-height="mediaItems.length === 1 ? 460 : 260"
                         cover
                         class="bg-black">
                       <template v-slot:placeholder>

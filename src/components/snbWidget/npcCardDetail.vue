@@ -5,11 +5,13 @@ import {useRouter} from "vue-router";
 import {rarity} from "@/assets/sripts/index";
 import {Npc, Npcs} from "glow-prow-data";
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
+import {notifyWidgetReady} from "@/widgets/widgetNotifier";
 
 import Banner from "@/components/Banner.vue";
 import LightRays from "@/components/LightRays.vue";
 import BtnWidget from "@/components/snbWidget/btnWidget.vue";
 import NpcName from "@/components/snbWidget/npcName.vue";
+import MapLocationName from "@/components/snbWidget/mapLocationName.vue";
 
 const props = withDefaults(defineProps<{
   id?: string,
@@ -44,8 +46,9 @@ const npcDictionaries = {
   "theHelm": ['managerOfLePontMuet', 'helmLiaison']
 }
 
-const npcsCardData = ref({
+const npcsCardData = ref<any>({
   icon: '',
+  panel: props.isWidget ? ['locations'] : 'locations'
 })
 const i: Ref<Npc | null> = ref(null)
 
@@ -67,6 +70,15 @@ const onReady = async () => {
         category: 'npcs',
       },
     })
+  }
+
+  if (props.isWidget) {
+    npcsCardData.value.panel = ['locations'];
+    setTimeout(() => {
+      notifyWidgetReady({ category: 'npc', id: props?.data?.key || props?.id || '' });
+    }, 200);
+  } else {
+    npcsCardData.value.panel = 'locations';
   }
 }
 
@@ -103,17 +115,20 @@ defineOptions({
       </h1>
       <p class="mb-1 mt-2">{{ i.id }}</p>
 
-      <div class="d-flex ga-2 mt-3" v-if="(npcs as any)[i.id] && (npcs as any)[i.id].category">
-        <template v-for="cat in (npcs as any)[i.id].category">
+      <div class="d-flex ga-2 mt-3" v-if="(npcs as any)[i.id]">
+        <v-chip inline class="badge-flavor text-center text-black" v-if="i.type">
+          {{ t(`codex.npc.types.${i.type}`) || i.type }}
+        </v-chip>
+        <template v-for="cat in ((npcs as any)[i.id].category || [])" :key="cat">
           <v-chip inline
                   class="badge-flavor text-center text-black"
                   v-if="(npcDictionaries as any)['job'] && !(npcDictionaries as any)['job'].includes(cat)">
-            {{ t(`codex.types.${cat}`) }}
+            {{ t(`codex.npc.categorys.${cat}`) || t(`codex.types.${cat}`) || cat }}
           </v-chip>
         </template>
       </div>
 
-      <div class="right-show-image pointer-events-none position-absolute w-33">
+      <div class="right-show-image pointer-events-none position-absolute w-33" v-if="isWidget">
         <v-img :src="npcsCardData.icon" class="npc-mirror-image"></v-img>
       </div>
 
@@ -133,6 +148,32 @@ defineOptions({
         />
       </template>
     </Banner>
+    <div :class="{'demo-reel-content': !isWidget}" class="background-flavor overflow-auto pt-6" v-if="i.location && i.location.length">
+      <v-expansion-panels flat class="mt-5" v-model="npcsCardData.panel" :multiple="isWidget" static eager>
+        <v-expansion-panel
+            class="bg-transparent"
+            color="transparent"
+            tile
+            static
+            value="locations">
+          <template v-slot:title>
+            <div class="title-long-flavor bg-black">
+              {{ t('codex.npc.locations') }}
+            </div>
+          </template>
+          <template v-slot:text>
+            <div class="d-flex flex-wrap ga-2">
+              <v-chip
+                  v-for="loc in i.location"
+                  :key="loc"
+                  :to="`/codex/mapLocations/${loc}`">
+                <MapLocationName :id="loc"></MapLocationName>
+              </v-chip>
+            </div>
+          </template>
+        </v-expansion-panel>
+      </v-expansion-panels>
+    </div>
     <v-divider v-if="isShowOpenDetail" opacity=".06"></v-divider>
     <v-card-actions class="demo-reel-content px-10 py-5 overflow-auto d-flex align-center" v-if="isShowOpenDetail">
       <BtnWidget hotkey-action="openItemDetail" @action-complete="router.push(`/codex/npc/${i.key}`)">

@@ -370,15 +370,15 @@ const displayedGroups = computed(() => {
       {{ t('reminder.schedule.title') }}
     </template>
 
-    <!-- #event-content 垂直事件列表安排容器 -->
-    <div id="event-content" class="vertical-schedule-wrapper">
-      <!-- 标题与状态栏 -->
-      <v-card class="d-flex align-center justify-space-between flex-wrap ga-2 py-3 px-3 section-title-wrap">
+    <!-- 事件排期 S -->
+    <div id="event-content" class="reminderScheduleTimeline">
+      <!-- 顶部栏 S -->
+      <v-card class="reminderScheduleTimeline-heading d-flex align-center justify-space-between flex-wrap ga-2 py-3 px-3">
         <div class="d-flex align-center flex-wrap ga-2">
           <v-col class="d-flex align-center flex-wrap ga-2">
-            <span class="count-badge" :title="t('reminder.schedule.totalSlotsTooltip')">{{ scheduleStats.totalCount }}</span>
+            <span class="reminderScheduleTimeline-countBadge" :title="t('reminder.schedule.totalSlotsTooltip')">{{ scheduleStats.totalCount }}</span>
 
-            <p class="heading-sub text-subtitle-1">
+            <p class="reminderScheduleTimeline-headingSub text-subtitle-1">
               {{ t('reminder.schedule.subTitle') }}
             </p>
           </v-col>
@@ -386,7 +386,7 @@ const displayedGroups = computed(() => {
 
         <v-spacer></v-spacer>
 
-        <!-- 时段与状态筛选芯片 -->
+        <!-- 时段筛选 S -->
         <div class="d-flex ga-2">
           <v-chip
               size="small"
@@ -413,43 +413,39 @@ const displayedGroups = computed(() => {
             {{ t('reminder.schedule.filterTomorrow', {count: scheduleStats.tomorrowCount}) }}
           </v-chip>
         </div>
+        <!-- 时段筛选 E -->
       </v-card>
+      <!-- 顶部栏 E -->
 
-
-      <!-- 垂直事件列表安排 (time-group) -->
-      <div v-if="timelineGroups.length > 0" class="schedule-timeline-container">
+      <!-- 排期时间轴 S -->
+      <div v-if="timelineGroups.length > 0" class="reminderScheduleTimeline-timeline">
         <div v-for="group in displayedGroups"
              :key="group.key"
-             class="time-group"
-             :class="{'time-group--tomorrow': group.isTomorrow}">
-          <!-- 左侧时间戳与垂直导引线 (time-label) -->
-          <div class="time-label">
+             class="reminderScheduleTimeline-timeGroup"
+             :class="{'reminderScheduleTimeline-timeGroup--tomorrow': group.isTomorrow}">
+          <div class="reminderScheduleTimeline-timeLabel">
             <strong>{{ group.timeLabel }}</strong>
             <span :class="{'text-amber': group.isToday, 'text-cyan-lighten-2': group.isTomorrow}">
-            {{ group.dateLabel }}
-          </span>
+              {{ group.dateLabel }}
+            </span>
             <i></i>
           </div>
 
-          <!-- 右侧事件卡片表格 (schedule-table) -->
-          <div class="schedule-table">
+          <div class="reminderScheduleTimeline-scheduleTable">
             <div
                 v-for="occ in group.occurrences"
                 :key="`${occ.task.id}-${occ.triggerTime}`"
-                class="schedule-row"
-                :class="{'schedule-row--paused': !occ.task.enabled}">
-              <!-- 核心信息点击区域 (点击查看详情) -->
-              <button class="row-main" @click="openViewDetails(occ)" :title="t('reminder.schedule.clickToView')">
-                <!-- 类别圆形图标 -->
-                <span class="row-icon">
-                <v-icon :icon="getCategoryIcon(occ.task)" size="18" :color="occ.task.enabled ? 'white' : 'grey'"></v-icon>
-              </span>
-
-                <!-- 事件名称与类别属性 -->
-                <div class="row-identity d-flex align-center ga-2">
-                <span class="row-name singe-line" :class="{'text-decoration-line-through text-grey': !occ.task.enabled}">
-                  {{ getTaskTitle(occ.task) }}
+                class="reminderScheduleTimeline-scheduleRow"
+                :class="{'reminderScheduleTimeline-scheduleRow--paused': !occ.task.enabled}">
+              <button class="reminderScheduleTimeline-rowMain" @click="openViewDetails(occ)" :title="t('reminder.schedule.clickToView')">
+                <span class="reminderScheduleTimeline-rowIcon">
+                  <v-icon :icon="getCategoryIcon(occ.task)" size="18" :color="occ.task.enabled ? 'white' : 'grey'"></v-icon>
                 </span>
+
+                <div class="reminderScheduleTimeline-rowIdentity d-flex align-center ga-2">
+                  <span class="reminderScheduleTimeline-rowName singe-line" :class="{'text-decoration-line-through text-grey': !occ.task.enabled}">
+                    {{ getTaskTitle(occ.task) }}
+                  </span>
 
                   <v-chip size="x-small" :color="getCategoryColor(occ.task)">
                     {{ getCategoryName(occ.task) }}
@@ -458,47 +454,47 @@ const displayedGroups = computed(() => {
 
                 <v-spacer></v-spacer>
 
-                <!-- 触发周期与定时详情 -->
-                <div class="row-period">
-                <span class="period-text">
-                  {{ getScheduleTypeLabel(occ.task) }}
-                </span>
+                <div class="reminderScheduleTimeline-rowPeriod">
+                  <span class="reminderScheduleTimeline-periodText">
+                    {{ getScheduleTypeLabel(occ.task) }}
+                  </span>
                 </div>
 
-                <!-- 倒计时状态 -->
-                <div class="row-status" :class="{active: occ.isImminent}">
+                <div class="reminderScheduleTimeline-rowStatus" :class="{active: occ.isImminent}">
                   <template v-if="occ.task.enabled">
-                    <span class="status-label">{{ t('reminder.schedule.remaining') }}</span>
+                    <span class="reminderScheduleTimeline-statusLabel">{{ t('reminder.schedule.remaining') }}</span>
                     <span class="font-mono">
-                    {{ occ.countdownFormatted }}
-                  </span>
+                      {{ occ.countdownFormatted }}
+                    </span>
                   </template>
                   <template v-else>
                     <span class="text-grey font-italic">{{ t('reminder.status.paused') }}</span>
                   </template>
                 </div>
 
-                <!-- 右侧查看指示 -->
-                <div class="row-view-hint">
-                  <span class="view-text">{{ t('reminder.schedule.viewAction') }}</span>
-                  <v-icon size="16" class="view-icon">mdi-chevron-right</v-icon>
+                <div class="reminderScheduleTimeline-rowViewHint">
+                  <span class="reminderScheduleTimeline-viewText">{{ t('reminder.schedule.viewAction') }}</span>
+                  <v-icon size="16" class="reminderScheduleTimeline-viewIcon">mdi-chevron-right</v-icon>
                 </div>
               </button>
             </div>
           </div>
         </div>
-        <!-- 展开后续排期按钮 -->
+
+        <!-- 展开排期 S -->
         <div v-if="timelineGroups.length > 6" class="mt-4">
-          <v-btn block height="48" class="expand-button" @click="isExpanded = !isExpanded">
+          <v-btn block height="48" class="reminderScheduleTimeline-expandBtn" @click="isExpanded = !isExpanded">
             <span>{{ isExpanded ? t('reminder.schedule.collapse') : t('reminder.schedule.expand', {count: timelineGroups.length - 6}) }}</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="expand-arrow" :class="{rotated: isExpanded}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="reminderScheduleTimeline-expandArrow" :class="{rotated: isExpanded}">
               <path d="m6 9 6 6 6-6"></path>
             </svg>
           </v-btn>
         </div>
+        <!-- 展开排期 E -->
       </div>
+      <!-- 排期时间轴 E -->
 
-      <!-- 空排期占位 -->
+      <!-- 空排期占位 S -->
       <v-card v-else border class="pa-8 text-center bg-surface rounded-lg">
         <div class="text-caption text-grey mb-3">
           {{ t('reminder.schedule.empty') }}
@@ -507,10 +503,11 @@ const displayedGroups = computed(() => {
           {{ t('reminder.createNew') }}
         </v-btn>
       </v-card>
+      <!-- 空排期占位 E -->
 
-      <!-- 查看事件详情对话框 (与 ReminderEditDialog 保持视觉设计 100% 统一) -->
+      <!-- 事件详情弹窗 S -->
       <v-dialog v-model="detailDialogVisible" max-width="1024" scrollable>
-        <v-card v-if="selectedOccurrence" border class="reminder-edit-card bg-grey-darken-4 pa-2">
+        <v-card v-if="selectedOccurrence" border class="reminderScheduleTimeline-detailDialogCard bg-grey-darken-4 pa-2">
           <v-card-title class="py-10 border rounded-lg text-center bg-black mb-4 position-relative">
             <v-btn
                 icon="mdi-close"
@@ -533,18 +530,17 @@ const displayedGroups = computed(() => {
 
           <v-card-text class="px-0">
             <div class="px-5">
-              <!-- 本次触发排期与倒计时 -->
-              <div class="form-row mb-4">
-                <div class="form-label-col">
+              <div class="reminderScheduleTimeline-detailFormRow mb-4">
+                <div class="reminderScheduleTimeline-detailFormLabelCol">
                   <label class="text-caption font-weight-bold">
                     {{ t('reminder.schedule.currentTrigger') }}
                   </label>
                 </div>
-                <div class="form-control-col">
+                <div class="reminderScheduleTimeline-detailFormControlCol">
                   <div class="d-flex align-center flex-wrap ga-3">
-                  <span class="font-mono text-subtitle-1 font-weight-bold text-amber">
-                    {{ formatFullDateTime(selectedOccurrence.triggerTime) }}
-                  </span>
+                    <span class="font-mono text-subtitle-1 font-weight-bold text-amber">
+                      {{ formatFullDateTime(selectedOccurrence.triggerTime) }}
+                    </span>
                     <v-chip size="small" variant="tonal" color="amber" class="font-weight-medium">
                       {{ t('reminder.schedule.remaining') }} {{ selectedOccurrence.countdownFormatted }}
                     </v-chip>
@@ -552,14 +548,13 @@ const displayedGroups = computed(() => {
                 </div>
               </div>
 
-              <!-- 活动分类 -->
-              <div class="form-row mb-4">
-                <div class="form-label-col">
+              <div class="reminderScheduleTimeline-detailFormRow mb-4">
+                <div class="reminderScheduleTimeline-detailFormLabelCol">
                   <label class="text-caption font-weight-bold">
                     {{ t('reminder.categories.title') }}
                   </label>
                 </div>
-                <div class="form-control-col d-flex flex-wrap align-center ga-2" style="min-height: 40px;">
+                <div class="reminderScheduleTimeline-detailFormControlCol d-flex flex-wrap align-center ga-2" style="min-height: 40px;">
                   <v-chip
                       size="small"
                       variant="flat"
@@ -571,75 +566,70 @@ const displayedGroups = computed(() => {
                 </div>
               </div>
 
-              <!-- 计划类型与排期规则 -->
-              <div class="form-row mb-4">
-                <div class="form-label-col">
+              <div class="reminderScheduleTimeline-detailFormRow mb-4">
+                <div class="reminderScheduleTimeline-detailFormLabelCol">
                   <label class="text-caption font-weight-bold">
                     {{ t('reminder.fields.type') }}
                   </label>
                 </div>
-                <div class="form-control-col">
+                <div class="reminderScheduleTimeline-detailFormControlCol">
                   <div class="d-flex align-center flex-wrap ga-2">
                     <v-chip size="small" variant="tonal" :color="selectedOccurrence.task.scheduleType === 'repeat' ? 'amber' : 'info'">
                       {{ selectedOccurrence.task.scheduleType === 'repeat' ? t('reminder.fields.typeRepeat') : t('reminder.fields.typeOnce') }}
                     </v-chip>
                     <span class="text-body-2 font-mono">
-                    {{ getScheduleTypeLabel(selectedOccurrence.task) }}
-                  </span>
+                      {{ getScheduleTypeLabel(selectedOccurrence.task) }}
+                    </span>
                   </div>
                 </div>
               </div>
 
-              <!-- 提前提醒 -->
-              <div class="form-row mb-4">
-                <div class="form-label-col">
+              <div class="reminderScheduleTimeline-detailFormRow mb-4">
+                <div class="reminderScheduleTimeline-detailFormLabelCol">
                   <label class="text-caption font-weight-bold">
                     {{ t('reminder.fields.advanceNotice') }}
                   </label>
                 </div>
-                <div class="form-control-col">
-                <span class="text-body-2">
-                  {{ selectedOccurrence.task.advanceNoticeEnabled ? formatAdvanceNotice(selectedOccurrence.task) : t('reminder.schedule.notEnabled') }}
-                </span>
+                <div class="reminderScheduleTimeline-detailFormControlCol">
+                  <span class="text-body-2">
+                    {{ selectedOccurrence.task.advanceNoticeEnabled ? formatAdvanceNotice(selectedOccurrence.task) : t('reminder.schedule.notEnabled') }}
+                  </span>
                 </div>
               </div>
 
-              <!-- 有效期限 -->
-              <div class="form-row mb-4">
-                <div class="form-label-col">
+              <div class="reminderScheduleTimeline-detailFormRow mb-4">
+                <div class="reminderScheduleTimeline-detailFormLabelCol">
                   <label class="text-caption font-weight-bold">
                     {{ t('reminder.fields.validity') }}
                   </label>
                 </div>
-                <div class="form-control-col">
-                <span class="text-body-2">
-                  {{ selectedOccurrence.task.validityType === 'range' ? `${selectedOccurrence.task.validFrom || t('reminder.dialog.effectiveImmediately')} ~ ${selectedOccurrence.task.validTo}` : t('reminder.fields.validityPermanent') }}
-                </span>
+                <div class="reminderScheduleTimeline-detailFormControlCol">
+                  <span class="text-body-2">
+                    {{ selectedOccurrence.task.validityType === 'range' ? `${selectedOccurrence.task.validFrom || t('reminder.dialog.effectiveImmediately')} ~ ${selectedOccurrence.task.validTo}` : t('reminder.fields.validityPermanent') }}
+                  </span>
                 </div>
               </div>
 
-              <!-- 运行状态 -->
-              <div class="form-row mb-4">
-                <div class="form-label-col">
+              <div class="reminderScheduleTimeline-detailFormRow mb-4">
+                <div class="reminderScheduleTimeline-detailFormLabelCol">
                   <label class="text-caption font-weight-bold">
                     {{ t('reminder.fields.enabled') }}
                   </label>
                 </div>
-                <div class="form-control-col">
+                <div class="reminderScheduleTimeline-detailFormControlCol">
                   <v-chip size="x-small" :color="selectedOccurrence.task.enabled ? 'green' : 'grey'" variant="tonal">
                     {{ selectedOccurrence.task.enabled ? t('reminder.status.active') : t('reminder.status.paused') }}
                   </v-chip>
                 </div>
               </div>
 
-              <!-- 备注说明 -->
-              <div class="form-row mb-4">
-                <div class="form-label-col">
+              <div class="reminderScheduleTimeline-detailFormRow mb-4">
+                <div class="reminderScheduleTimeline-detailFormLabelCol">
                   <label class="text-caption font-weight-bold">
                     {{ t('reminder.fields.note') }}
                   </label>
                 </div>
-                <div class="form-control-col">
+                <div class="reminderScheduleTimeline-detailFormControlCol">
                   <Textarea readonly :value="getTaskNote(selectedOccurrence.task) || t('reminder.noNote')"></Textarea>
                 </div>
               </div>
@@ -656,377 +646,364 @@ const displayedGroups = computed(() => {
           </v-card-actions>
         </v-card>
       </v-dialog>
+      <!-- 事件详情弹窗 E -->
     </div>
+    <!-- 事件排期 E -->
   </AffixBoxHasTitleView>
 </template>
 
 <style scoped lang="less">
-.vertical-schedule-wrapper {
+.reminderScheduleTimeline {
   position: relative;
-}
 
-/* 头部排期标题与样式 */
-.content-heading {
-  .heading-sub {
+  &-heading {
+    border-radius: 8px;
+  }
+
+  &-countBadge {
+    background: rgba(255, 193, 7, 0.15);
+    color: #ffc107;
+    font-family: 'Roboto Mono', monospace, sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+    border-radius: 4px;
+    padding: 1px 7px;
+    margin-left: 2px;
+  }
+
+  &-headingSub {
     font-size: 12px;
     color: rgba(255, 255, 255, 0.5);
   }
-}
 
-.count-badge {
-  background: rgba(255, 193, 7, 0.15);
-  color: #ffc107;
-  font-family: 'Roboto Mono', monospace, sans-serif;
-  font-size: 13px;
-  letter-spacing: 0.5px;
-  font-weight: 600;
-  border-radius: 4px;
-  padding: 1px 7px;
-  margin-left: 2px;
-}
-
-/* 时间组 (time-group) 垂直时间轴布局 */
-.time-group {
-  display: grid;
-  grid-template-columns: 87px minmax(0, 1fr);
-  gap: 15px;
-  margin-top: 18px;
-
-  @media (max-width: 600px) {
-    grid-template-columns: 1fr;
-    gap: 8px;
-    margin-top: 24px;
-  }
-}
-
-/* 左侧时间标签 (time-label) 与垂直导引线 */
-.time-label {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  position: relative;
-  padding-top: 12px;
-
-  strong {
-    font-family: 'Roboto Mono', monospace, sans-serif;
-    font-size: 24px;
-    font-weight: 600;
-    letter-spacing: 0.5px;
-    color: #ffc107;
-    line-height: 1;
+  &-timeline {
+    position: relative;
   }
 
-  span {
-    font-size: 11px;
-    color: rgba(255, 255, 255, 0.5);
-    margin-top: 4px;
-    white-space: nowrap;
-  }
+  &-timeGroup {
+    display: grid;
+    grid-template-columns: 87px minmax(0, 1fr);
+    gap: 15px;
+    margin-top: 18px;
 
-  i {
-    position: absolute;
-    width: 1px;
-    background: rgba(255, 255, 255, 0.12);
-    top: 65px;
-    bottom: -18px;
-    left: 18px;
-
-    &:before {
-      content: "";
-      width: 5px;
-      height: 5px;
-      border: 1px solid rgba(255, 193, 7, 0.8);
-      position: absolute;
-      border-radius: 50%;
-      left: -2px;
-      top: 0;
-      background: #ffc107;
+    @media (max-width: 600px) {
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 24px;
     }
-  }
 
-  @media (max-width: 600px) {
-    flex-direction: row;
-    gap: 9px;
-    align-items: center;
-    padding-top: 0;
+    &--tomorrow {
+      .reminderScheduleTimeline-timeLabel strong {
+        color: #ffd54f;
+      }
 
-    i {
-      position: relative;
-      flex: 1;
-      height: 1px;
-      width: auto;
-      top: auto;
-      left: auto;
-      margin-left: 8px;
-
-      &:before {
-        display: none;
+      .reminderScheduleTimeline-timeLabel i:before {
+        background: #4dd0e1;
+        border-color: rgba(77, 208, 225, 0.8);
       }
     }
   }
-}
 
-/* 明天时段导引线颜色微调区分 */
-.time-group--tomorrow {
-  .time-label strong {
-    color: #ffd54f;
+  &-timeLabel {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    position: relative;
+    padding-top: 12px;
+
+    strong {
+      font-family: 'Roboto Mono', monospace, sans-serif;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      color: #ffc107;
+      line-height: 1;
+    }
+
+    span {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.5);
+      margin-top: 4px;
+      white-space: nowrap;
+    }
+
+    i {
+      position: absolute;
+      width: 1px;
+      background: rgba(255, 255, 255, 0.12);
+      top: 65px;
+      bottom: -18px;
+      left: 18px;
+
+      &:before {
+        content: "";
+        width: 5px;
+        height: 5px;
+        border: 1px solid rgba(255, 193, 7, 0.8);
+        position: absolute;
+        border-radius: 50%;
+        left: -2px;
+        top: 0;
+        background: #ffc107;
+      }
+    }
+
+    @media (max-width: 600px) {
+      flex-direction: row;
+      gap: 9px;
+      align-items: center;
+      padding-top: 0;
+
+      i {
+        position: relative;
+        flex: 1;
+        height: 1px;
+        width: auto;
+        top: auto;
+        left: auto;
+        margin-left: 8px;
+
+        &:before {
+          display: none;
+        }
+      }
+    }
   }
 
-  .time-label i:before {
-    background: #4dd0e1;
-    border-color: rgba(77, 208, 225, 0.8);
-  }
-}
-
-/* 右侧事件表格 (schedule-table) */
-.schedule-table {
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 8px;
-  background: #000;
-  overflow: hidden;
-}
-
-/* 事件排期单行 (schedule-row) */
-.schedule-row {
-  display: flex;
-  align-items: center;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  min-width: 0;
-  transition: background-color 0.2s ease, opacity 0.2s ease;
-
-  &:last-child {
-    border-bottom: 0;
+  &-scheduleTable {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    background: #000;
+    overflow: hidden;
   }
 
-  &:hover {
-    background: rgba(255, 193, 7, 0.04);
+  &-scheduleRow {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    min-width: 0;
+    transition: background-color 0.2s ease, opacity 0.2s ease;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    &:hover {
+      background: rgba(255, 193, 7, 0.04);
+    }
+
+    &--paused {
+      opacity: 0.45;
+    }
   }
 
-  &--paused {
-    opacity: 0.45;
+  &-rowMain {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    width: 100%;
+    flex: 1;
+    text-align: left;
+    min-width: 0;
+    padding: 12px 16px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+
+    &:hover {
+      .reminderScheduleTimeline-rowViewHint {
+        color: #ffc107;
+      }
+
+      .reminderScheduleTimeline-viewIcon {
+        transform: translateX(3px);
+      }
+    }
+
+    @media (max-width: 768px) {
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr) auto;
+      grid-template-areas:
+        "icon title view"
+        "icon map status"
+        "icon period status";
+      gap: 6px 10px;
+      padding: 10px 12px;
+    }
   }
-}
 
-/* 行核心内容 (row-main) */
-.row-main {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  width: 100%;
-  flex: 1;
-  text-align: left;
-  min-width: 0;
-  padding: 12px 16px;
-  background: transparent;
-  border: none;
-  cursor: pointer;
+  &-rowViewHint {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 12px;
+    margin-left: auto;
+    padding-left: 10px;
+    flex-shrink: 0;
+    transition: color 0.2s ease, transform 0.2s ease;
 
-  @media (max-width: 768px) {
-    display: grid;
-    grid-template-columns: 36px minmax(0, 1fr) auto;
-    grid-template-areas:
-      "icon title view"
-      "icon map status"
-      "icon period status";
-    gap: 6px 10px;
-    padding: 10px 12px;
+    @media (max-width: 768px) {
+      grid-area: view;
+      align-self: center;
+      margin-left: 0;
+      padding-left: 0;
+    }
   }
-}
 
-/* 查看提示与图标 (row-view-hint) */
-.row-view-hint {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  color: rgba(255, 255, 255, 0.4);
-  font-size: 12px;
-  margin-left: auto;
-  padding-left: 10px;
-  flex-shrink: 0;
-  transition: color 0.2s ease, transform 0.2s ease;
-
-  .view-icon {
+  &-viewIcon {
     transition: transform 0.2s ease;
   }
 
-  @media (max-width: 768px) {
-    grid-area: view;
-    align-self: center;
-    margin-left: 0;
-    padding-left: 0;
-  }
-}
+  &-rowIcon {
+    height: 38px;
+    width: 38px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
 
-.row-main:hover .row-view-hint {
-  color: #ffc107;
-
-  .view-icon {
-    transform: translateX(3px);
-  }
-}
-
-/* 图标圆形容器 (row-icon) */
-.row-icon {
-  height: 38px;
-  width: 38px;
-  border-radius: 50%;
-  overflow: hidden;
-  display: grid;
-  place-items: center;
-  background: rgba(255, 255, 255, 0.08);
-  flex-shrink: 0;
-
-  @media (max-width: 768px) {
-    grid-area: icon;
-    align-self: center;
-    width: 34px;
-    height: 34px;
-  }
-}
-
-/* 事件标识 (row-identity) */
-.row-identity {
-  min-width: 140px;
-  max-width: 240px;
-  flex-shrink: 0;
-
-  @media (max-width: 768px) {
-    grid-area: title;
-    max-width: none;
+    @media (max-width: 768px) {
+      grid-area: icon;
+      align-self: center;
+      width: 34px;
+      height: 34px;
+    }
   }
 
-  .row-name {
+  &-rowIdentity {
+    min-width: 140px;
+    max-width: 240px;
+    flex-shrink: 0;
+
+    @media (max-width: 768px) {
+      grid-area: title;
+      max-width: none;
+    }
+  }
+
+  &-rowName {
     font-size: 14px;
     font-weight: 600;
     color: #fff;
   }
 
-  .row-map {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12px;
+  &-rowPeriod {
+    font-family: 'Roboto Mono', monospace, sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.3px;
     color: rgba(255, 255, 255, 0.55);
-    margin-top: 2px;
+    white-space: nowrap;
+    margin-right: auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
 
-    .cat-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      flex-shrink: 0;
-
-      &--orange {
-        background: #ff9800;
-      }
-
-      &--blue {
-        background: #2196f3;
-      }
-
-      &--green {
-        background: #4caf50;
-      }
-
-      &--pink {
-        background: #ec407a;
-      }
+    @media (max-width: 768px) {
+      grid-area: period;
+      font-size: 12px;
+      margin-right: 0;
     }
   }
-}
 
-/* 周期与描述 (row-period) */
-.row-period {
-  font-family: 'Roboto Mono', monospace, sans-serif;
-  font-size: 13px;
-  letter-spacing: 0.3px;
-  color: rgba(255, 255, 255, 0.55);
-  white-space: nowrap;
-  margin-right: auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-
-  @media (max-width: 768px) {
-    grid-area: period;
+  &-rowStatus {
     font-size: 12px;
-    margin-right: 0;
-  }
-}
-
-/* 倒计时与状态 (row-status) */
-.row-status {
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.5);
-  min-width: 110px;
-  text-align: right;
-
-  @media (max-width: 768px) {
-    grid-area: status;
-    min-width: 0;
+    color: rgba(255, 255, 255, 0.5);
+    min-width: 110px;
     text-align: right;
-    align-self: center;
+
+    @media (max-width: 768px) {
+      grid-area: status;
+      min-width: 0;
+      text-align: right;
+      align-self: center;
+    }
+
+    span.font-mono {
+      font-size: 15px;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+      color: #ffc107;
+    }
+
+    &.active span.font-mono {
+      color: #4caf50;
+      animation: reminderScheduleTimelineBlink 1s infinite alternate;
+    }
   }
 
-  .status-label {
+  &-statusLabel {
     margin-right: 4px;
   }
 
-  span.font-mono {
-    font-size: 15px;
-    letter-spacing: 0.5px;
-    font-weight: 600;
-    color: #ffc107;
+  &-expandBtn {
+    border: 1px dashed rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 8px;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background: rgba(255, 193, 7, 0.08);
+      border-color: rgba(255, 193, 7, 0.4);
+      color: #ffc107;
+    }
   }
 
-  &.active span.font-mono {
-    color: #4caf50;
-    animation: blink-green 1s infinite alternate;
+  &-expandArrow {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.25s ease;
+
+    &.rotated {
+      transform: rotate(180deg);
+    }
+  }
+
+  &-detailDialogCard {
+    border-radius: 12px;
+  }
+
+  &-detailFormRow {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+
+    @media (max-width: 600px) {
+      flex-direction: column;
+      gap: 6px;
+    }
+  }
+
+  &-detailFormLabelCol {
+    width: 190px;
+    min-width: 90px;
+    flex-shrink: 0;
+    padding-top: 8px;
+    line-height: 1.2;
+  }
+
+  &-detailFormControlCol {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
   }
 }
 
-@keyframes blink-green {
+@keyframes reminderScheduleTimelineBlink {
   from {
     opacity: 0.8;
   }
   to {
     opacity: 1;
   }
-}
-
-/* 详情备注框 (note-box) */
-.note-box {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  overflow: hidden;
-}
-
-/* 详情弹窗样式（与 ReminderEditDialog 保持统一） */
-.reminder-edit-card {
-  border-radius: 12px;
-}
-
-.form-row {
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
-
-  @media (max-width: 600px) {
-    flex-direction: column;
-    gap: 6px;
-  }
-}
-
-.form-label-col {
-  width: 190px;
-  min-width: 90px;
-  flex-shrink: 0;
-  padding-top: 8px;
-  line-height: 1.2;
-}
-
-.form-control-col {
-  flex: 1 1 auto;
-  min-width: 0;
-  width: 100%;
 }
 </style>
