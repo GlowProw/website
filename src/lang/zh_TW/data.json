@@ -542,7 +542,22 @@
         "delete": {
           "ok": "删除成功",
           "bad": "错误请求格式，请检查网络工具接口"
-        }
+        },
+        "disallowedContent": "評論包含當前區域不允許使用的標籤或組件（{context}）",
+        "disallowedTag": "包含當前區域不允許使用的標籤（{context}）",
+        "disallowedAttribute": "包含當前區域不允許的標籤屬性（{context}）",
+        "disallowedWidget": "包含當前區域未開放的組件（{context}）",
+        "missingParam": "請求缺少必要參數（{context}）",
+        "invalidParam": "請求參數格式有誤（{context}）",
+        "invalidScope": "評論功能區域無效（{context}）",
+        "invalidTarget": "評論目標無效（{context}）",
+        "targetNotFound": "評論關聯的目標內容不存在或已刪除",
+        "forbidden": "當前無權對該內容發表或查看評論",
+        "scopeMismatch": "評論目標與當前功能區域不匹配",
+        "closed": "作者已關閉該內容的評論功能",
+        "targetPrivate": "非公開內容暫不允許查看或發表評論",
+        "tooLong": "內容字數超出當前評論區域限制",
+        "empty": "評論內容不能為空"
       },
       "assembly": {
         "list": {

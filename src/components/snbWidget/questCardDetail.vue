@@ -43,7 +43,7 @@ defineOptions({
       <h1 class="font-weight-bold">
         <QuestName :id="props.id"></QuestName>
       </h1>
-      <p class="text-caption text-grey mb-1">{{ props.id }}</p>
+      <p class="mb-1">{{ props.id }}</p>
 
       <div class="d-flex align-center mb-2 mt-3" v-if="quest.category">
         <v-chip size="small" class="badge-flavor text-black mr-2">

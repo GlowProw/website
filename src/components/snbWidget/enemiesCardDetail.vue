@@ -176,7 +176,7 @@ defineOptions({
         </v-chip>
       </div>
 
-      <div class="right-show-image pointer-events-none position-absolute w-33">
+      <div class="right-show-image pointer-events-none position-absolute w-33" v-if="isWidget">
         <v-img :src="enemiesCardData.icon" class="enemies-mirror-image"></v-img>
       </div>
     </Banner>

@@ -376,6 +376,10 @@ export interface UseMapControllerOptions {
     highlightTargetKey?: Ref<string | undefined> | ComputedRef<string | undefined> | string;
     highlightCoords?: Ref<{ lon: number; lat: number } | undefined> | ComputedRef<{ lon: number; lat: number } | undefined>;
     /**
+     * 传入 highlightTargetKey 或 highlightCoords 时，是否无视缩放层级强制显示目标点位图标
+     */
+    forceShowTarget?: Ref<boolean> | ComputedRef<boolean> | boolean;
+    /**
      * 是否加载当前登录用户的地图集与个人标记，内嵌小地图场景应关闭
      */
     loadUserMarkers?: boolean;
@@ -437,6 +441,10 @@ export interface ByMapWidgetProps {
   zoomable?: boolean;
   initialZoom?: number;
   animated?: boolean;
+  /**
+   * 传入 targetKey 或 (targetX, targetY) 时，是否无视 initialZoom 强制显示目标图标
+   */
+  forceShowTarget?: boolean;
   /**
    * 点击地图上的点位时是否跳转到 /map/view 对应位置
    */

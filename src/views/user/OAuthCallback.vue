@@ -13,6 +13,7 @@ import HalfScreenBannerText from '@/components/HalfScreenBannerText.vue';
 import AffixContainerView from '@/components/AffixContainerView.vue';
 import Loading from '@/components/Loading.vue';
 import Captcha from '@/components/captcha/index.vue';
+import TwoFactorSetupWidget from '@/components/TwoFactorSetupWidget.vue';
 import {CaptchaParams} from '@/assets/types/Captcha';
 import {setTrustToken} from '@/assets/sripts/two_fa_trust';
 
@@ -81,6 +82,16 @@ const twoFACode = ref('');
 const twoFALoading = ref(false);
 const twoFATrustDevice = ref(true);
 
+// 管理与特权账号首次登录强制初始化 2FA 状态
+const twoFAEnforceData = ref<{
+  setupToken: string;
+  secret: string;
+  qrCodeDataUrl: string;
+  recoveryCodes: string[];
+  username: string;
+} | null>(null);
+const twoFAEnforceLoading = ref(false);
+
 // 当前第三方平台标识，ticket 失效时用于重新发起授权
 const oauthPlatform = ref('qq');
 
@@ -148,6 +159,57 @@ const onOpen2FA = (setupToken: string, username: string) => {
 };
 
 /**
+ * 打开第三方登录下的强制 2FA 初始化面板
+ * @param data 后端下发的初始化密钥与恢复码数据
+ */
+const onOpen2FAEnforce = (data: any) => {
+  needComplete.value = false;
+  twoFAEnforceData.value = {
+    setupToken: data.setupToken,
+    secret: data.secret,
+    qrCodeDataUrl: data.qrCodeDataUrl,
+    recoveryCodes: data.recoveryCodes || [],
+    username: data.username || '',
+  };
+};
+
+/**
+ * 提交强制 2FA 初始化验证并完成登录
+ * @param code 6 位动态验证码
+ */
+const onSubmit2FAEnforce = async (code: string) => {
+  const c = code.trim();
+  if (c.length !== 6 || !twoFAEnforceData.value?.setupToken) return;
+
+  twoFAEnforceLoading.value = true;
+  try {
+    const res = await apis.userApi().enforceVerify2fa(
+      twoFAEnforceData.value.setupToken,
+      c,
+      undefined,
+      twoFATrustDevice.value
+    );
+    const d = res.data?.data || res.data;
+    if (d?.trustToken) setTrustToken(d.trustToken);
+    authStore.setAccountToken(d);
+    notice.success(t('signin.2faEnforce.success'), {mode: 'minimal'});
+    twoFAEnforceData.value = null;
+
+    const backUrl = (route.query.backUrl as string) || '/';
+    goBackUrl(backUrl, router);
+  } catch (err: any) {
+    if (err?.code === '2fa.setupTokenExpired' || err?.code === '2fa.tooManyAttempts') {
+      errorMsg.value = errorText(err);
+      twoFAEnforceData.value = null;
+      return;
+    }
+    notice.error(errorText(err));
+  } finally {
+    twoFAEnforceLoading.value = false;
+  }
+};
+
+/**
  * 提交第三方登录的二次验证
  */
 const onSubmit2FA = async () => {
@@ -202,7 +264,7 @@ onMounted(async () => {
   const platform = ((route.query.platform as string) || 'qq').toLowerCase();
   oauthPlatform.value = platform;
 
-  if (!code) {
+  if (!code || (platform !== 'glow-prow-qq-bot' && !state)) {
     loading.value = false;
     errorMsg.value = t('basic.tips.signin.oauth.missingCode');
     return;
@@ -225,6 +287,13 @@ onMounted(async () => {
     if (result.code === 'oauth.bind.ok') {
       notice.success(t('basic.tips.signin.oauth.bindSuccess'), {mode: 'minimal'});
       return router.push('/account/security/bindings');
+    }
+
+    // 管理与特权账户首次登录强制初始化 2FA
+    if (result.code === 'signin.2faEnforceSetup') {
+      onOpen2FAEnforce(result.data);
+      loading.value = false;
+      return;
     }
 
     // 账户启用了两步验证 -> 先完成二次验证再登录
@@ -331,6 +400,8 @@ const onCompleteBind = async () => {
       const backUrl = (route.query.backUrl as string) || '/';
 
       goBackUrl(backUrl, router);
+    } else if (res?.data?.code === 'signin.2faEnforceSetup') {
+      onOpen2FAEnforce(res.data.data);
     } else if (res?.data?.code === 'signin.2faRequired') {
       onOpen2FA(res.data.data.setupToken, res.data.data.username || bindForm.value.username);
     } else {
@@ -393,6 +464,33 @@ const onBackRoute = () => {
               </div>
             </div>
             <!-- 加载 E -->
+
+            <!-- 强制两步验证初始化 S -->
+            <div v-else-if="twoFAEnforceData">
+              <v-row class="py-2">
+                <v-col>
+                  <div class="d-flex align-center ga-2 mb-2">
+                    <v-icon icon="mdi-shield-alert" color="amber" size="26"></v-icon>
+                    <span class="text-h6 font-weight-bold">{{ t('signin.2faEnforce.dialogTitle') }}</span>
+                  </div>
+                  <div class="text-caption text-grey mb-4">
+                    {{ t('signin.2faEnforce.dialogSubtitle') }} ({{ twoFAEnforceData.username }})
+                  </div>
+                  <TwoFactorSetupWidget
+                    :secret="twoFAEnforceData.secret"
+                    :qr-code-data-url="twoFAEnforceData.qrCodeDataUrl"
+                    :recovery-codes="twoFAEnforceData.recoveryCodes"
+                    :loading="twoFAEnforceLoading"
+                    :show-trust-device="true"
+                    v-model:trust-device="twoFATrustDevice"
+                    :submit-text="t('signin.2faEnforce.submit')"
+                    :cancel-text="t('signin.2faEnforce.cancel')"
+                    @submit="onSubmit2FAEnforce"
+                    @cancel="onBackRoute"></TwoFactorSetupWidget>
+                </v-col>
+              </v-row>
+            </div>
+            <!-- 强制两步验证初始化 E -->
 
             <!-- 两步验证 S -->
             <div v-else-if="twoFAOpen">

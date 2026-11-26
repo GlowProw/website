@@ -266,6 +266,7 @@ const onCodexHistory = () => {
                   <ByMapWidget
                       :draggable="false"
                       :zoomable="false"
+                      :force-show-target="true"
                       :target-x="hasCoords ? mapLocationDetailData.longitude : undefined"
                       :target-y="hasCoords ? mapLocationDetailData.latitude : undefined"
                       :target-key="!hasCoords ? mapLocationDetailData.id : undefined"

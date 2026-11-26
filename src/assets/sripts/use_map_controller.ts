@@ -58,6 +58,11 @@ export function use_map_controller(options: UseMapControllerOptions = {}) {
         if (!options.highlightCoords) return undefined;
         return typeof options.highlightCoords === 'object' && 'value' in options.highlightCoords ? (options.highlightCoords as any).value : options.highlightCoords;
     });
+
+    const forceShowTarget = computed(() => {
+        if (options.forceShowTarget === undefined) return false;
+        return typeof options.forceShowTarget === 'boolean' ? options.forceShowTarget : options.forceShowTarget.value;
+    });
     const { t, te } = useI18n();
     const route = useRoute();
     const router = useRouter();
@@ -638,9 +643,9 @@ export function use_map_controller(options: UseMapControllerOptions = {}) {
     // 样式 key 与分类的对应关系，用于读取缩放与图层可见性
     const styleKeyCategory: Record<string, string> = {};
 
-    watch([highlightTargetKey, highlightCoords], () => {
+    watch([highlightTargetKey, highlightCoords, forceShowTarget], () => {
         if (vectorLayerRef.value) {
-            vectorLayerRef.value.changed();
+            triggerTransitionAnimation(true);
         }
     });
 
@@ -757,7 +762,9 @@ export function use_map_controller(options: UseMapControllerOptions = {}) {
      * - 其他非目标半透明样式 (半透明 0.28)
      */
     const updateCategoryStyle = (styleKey: string, opacity: number, zoom: number) => {
-        if (opacity <= 0.01) {
+        const shouldForceTarget = forceShowTarget.value && Boolean(highlightTargetKey.value || highlightCoords.value);
+
+        if (opacity <= 0.01 && !shouldForceTarget) {
             categoryStyleCache[styleKey] = null;
             categoryTargetStyleCache[styleKey] = null;
             categoryDimmedStyleCache[styleKey] = null;
@@ -776,6 +783,27 @@ export function use_map_controller(options: UseMapControllerOptions = {}) {
             categoryStyleCache[styleKey] = null;
             categoryTargetStyleCache[styleKey] = null;
             categoryDimmedStyleCache[styleKey] = null;
+            return;
+        }
+
+        if (opacity <= 0.01) {
+            const forcedScale = normalizeIconScale(getCategoryScale(category, zoom), iconSrc, styleKey);
+            categoryStyleCache[styleKey] = null;
+            categoryDimmedStyleCache[styleKey] = null;
+            // 强制显示目标图标时，无视当前 zoom 阈值保留目标高亮样式
+            categoryTargetStyleCache[styleKey] = [
+                new Style({
+                    image: new Icon({
+                        src: iconSrc,
+                        scale: forcedScale * 1.65,
+                        opacity: 1.0,
+                        anchor,
+                        anchorXUnits: 'fraction',
+                        anchorYUnits: 'fraction',
+                    }),
+                    zIndex: 500,
+                }),
+            ];
             return;
         }
 

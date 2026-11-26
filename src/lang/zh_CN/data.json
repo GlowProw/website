@@ -552,7 +552,22 @@
         "delete": {
           "ok": "删除成功",
           "bad": "错误请求格式，请检查网络工具接口"
-        }
+        },
+        "disallowedContent": "评论包含当前区域不允许使用的标签或组件（{context}）",
+        "disallowedTag": "包含当前区域不允许使用的标签（{context}）",
+        "disallowedAttribute": "包含当前区域不允许的标签属性（{context}）",
+        "disallowedWidget": "包含当前区域未开放的组件（{context}）",
+        "missingParam": "请求缺少必要参数（{context}）",
+        "invalidParam": "请求参数格式有误（{context}）",
+        "invalidScope": "评论功能区域无效（{context}）",
+        "invalidTarget": "评论目标无效（{context}）",
+        "targetNotFound": "评论关联的目标内容不存在或已删除",
+        "forbidden": "当前无权对该内容发表或查看评论",
+        "scopeMismatch": "评论目标与当前功能区域不匹配",
+        "closed": "作者已关闭该内容的评论功能",
+        "targetPrivate": "非公开内容暂不允许查看或发表评论",
+        "tooLong": "内容字数超出当前评论区域限制",
+        "empty": "评论内容不能为空"
       },
       "assembly": {
         "list": {

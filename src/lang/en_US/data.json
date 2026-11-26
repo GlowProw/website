@@ -552,7 +552,22 @@
         "delete": {
           "ok": "Deleted Successfully",
           "bad": "Bad request format, please check the network tool interface"
-        }
+        },
+        "disallowedContent": "Comment contains tags or widgets not permitted in this section ({context})",
+        "disallowedTag": "HTML tag not permitted in this section ({context})",
+        "disallowedAttribute": "HTML attribute not permitted in this section ({context})",
+        "disallowedWidget": "Inline widget not permitted in this section ({context})",
+        "missingParam": "Missing required parameter ({context})",
+        "invalidParam": "Invalid request parameter ({context})",
+        "invalidScope": "Invalid comment section ({context})",
+        "invalidTarget": "Invalid comment target ({context})",
+        "targetNotFound": "The target content does not exist or has been removed",
+        "forbidden": "You do not have permission to comment on this content",
+        "scopeMismatch": "Comment target does not match the current section",
+        "closed": "Comments have been disabled by the author",
+        "targetPrivate": "Comments are not available on non-public content",
+        "tooLong": "Content exceeds the maximum length allowed in this section",
+        "empty": "Comment content cannot be empty"
       },
       "assembly": {
         "list": {

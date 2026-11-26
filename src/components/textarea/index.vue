@@ -430,6 +430,68 @@ const onEditorChange = (data: string) => {
   emit('update:modelValue', data)
 }
 
+const buildActiveExtensions = () => {
+  const allowAllForReadonly = Boolean(props.readonly);
+  const tools = new Set(toolbarAs.value);
+  const hasItemMenu = tools.has('item');
+
+  const list: any[] = [
+    StarterKit.configure({
+      horizontalRule: false,
+      codeBlock: false,
+      heading: false,
+      paragraph: {},
+      link: false,
+    }),
+    Placeholder.configure({
+      placeholder: () => {
+        if (props.readonly) return ''
+        return props.placeholder || ''
+      },
+      showOnlyWhenEditable: false,
+      showOnlyCurrent: false,
+    }),
+    MaxLength,
+  ];
+
+  if (allowAllForReadonly || tools.has('link')) list.push(LinkWidget);
+  if (allowAllForReadonly || tools.has('img')) list.push(ImgWidget);
+  if (allowAllForReadonly || tools.has('video')) list.push(VideoWidget);
+  if (allowAllForReadonly || tools.has('emote')) list.push(EmoteWidget);
+  if (allowAllForReadonly || tools.has('lang')) list.push(LangWidget);
+  if (allowAllForReadonly || hasItemMenu) list.push(ItemWidget);
+  if (allowAllForReadonly || hasItemMenu || tools.has('material')) list.push(MaterialWidget);
+  if (allowAllForReadonly || hasItemMenu || tools.has('cosmetic')) list.push(CosmeticWidget);
+  if (allowAllForReadonly || hasItemMenu || tools.has('set')) list.push(SetWidget);
+  if (allowAllForReadonly || tools.has('ship')) list.push(ShipWidget);
+  if (allowAllForReadonly || tools.has('ultimate')) list.push(UltimatesWidget);
+  if (allowAllForReadonly || tools.has('mod')) list.push(ModWidget);
+  if (allowAllForReadonly || tools.has('treasureMap')) list.push(TreasureMapWidget);
+  if (allowAllForReadonly || tools.has('commoditie')) list.push(CommoditieWidget);
+  if (allowAllForReadonly || tools.has('mapLocation')) list.push(MapLocationWidget);
+
+  return list;
+}
+
+const visibleItemCategories = computed(() => {
+  const tools = new Set(toolbarAs.value);
+  const categories: Array<string | null> = [];
+  if (tools.has('ship')) categories.push('ship');
+  if (tools.has('item')) {
+    categories.push('item', 'material', 'cosmetic', 'set');
+  } else {
+    if (tools.has('material')) categories.push('material');
+    if (tools.has('cosmetic')) categories.push('cosmetic');
+    if (tools.has('set')) categories.push('set');
+  }
+  if (tools.has('commoditie')) categories.push('commoditie');
+  if (tools.has('treasureMap')) categories.push('treasureMap');
+  if (tools.has('mapLocation')) categories.push('mapLocation');
+  if (tools.has('ultimate')) categories.push('ultimate');
+  if (tools.has('mod')) categories.push('modification');
+  return categories;
+})
+
 const onInitEdit = () => {
   tiptap.value = new Editor({
     content: editorContent.value || props.value,
@@ -440,40 +502,7 @@ const onInitEdit = () => {
     enablePasteRules: ['code'],
     injectCSS: false,
     editorProps: {},
-    extensions: [
-      StarterKit.configure({
-        horizontalRule: false,
-        codeBlock: false,
-        heading: false,
-        paragraph: {},
-        link: false
-      }),
-      Placeholder.configure({
-        placeholder: () => {
-          if (props.readonly) return ''
-          return props.placeholder || ''
-        },
-        showOnlyWhenEditable: false,
-        showOnlyCurrent: false,
-      }),
-      MaxLength,
-
-      LinkWidget,
-      ImgWidget,
-      VideoWidget,
-      ItemWidget,
-      ShipWidget,
-      EmoteWidget,
-      UltimatesWidget,
-      ModWidget,
-      LangWidget,
-      MaterialWidget,
-      CosmeticWidget,
-      SetWidget,
-      TreasureMapWidget,
-      CommoditieWidget,
-      MapLocationWidget
-    ],
+    extensions: buildActiveExtensions(),
     onCreate({editor}) {
       (editor.options as any).keyboardShortcuts = {}
       emit('ready', editor)
@@ -687,7 +716,7 @@ defineOptions({
 
             <FullItemRightClickMenu
                 :disabled="props.disabled"
-                :visible-categories="[toolbarAs.indexOf('ship') >= 0 ? 'ship' : null,'item','material','cosmetic','set', toolbarAs.indexOf('ultimate') >= 0 ? 'ultimate' : null, toolbarAs.indexOf('mod') >= 0 ? 'modification' : null]"
+                :visible-categories="visibleItemCategories"
                 @clickMenuItem="(e) => onItem(e)">
               <template v-slot>
                 <v-icon-btn
@@ -695,7 +724,7 @@ defineOptions({
                     density="compact"
                     elevation="0"
                     :disabled="props.disabled || isOpenItem"
-                    v-if="toolbarAs.indexOf('item') >= 0">
+                    v-if="visibleItemCategories.length > 0">
                   <v-icon icon="mdi-cube-outline"></v-icon>
                 </v-icon-btn>
               </template>

@@ -125,7 +125,7 @@ defineOptions({
           {{ t(`map.types.${i.category}.name`) || t(`codex.types.${i.category}`) || i.category }}
         </v-chip>
       </div>
-      <div class="right-show-image pointer-events-none position-absolute w-33">
+      <div class="right-show-image pointer-events-none position-absolute w-33" v-if="isWidget">
         <v-img :src="mapLocationsCardData.icon" class="map-location-mirror-image"></v-img>
       </div>
 
@@ -163,6 +163,8 @@ defineOptions({
             <ByMapWidget
               :draggable="false"
               :zoomable="false"
+              :initial-zoom="0.3"
+              :force-show-target="true"
               :target-x="hasCoords ? i.longitude : undefined"
               :target-y="hasCoords ? i.latitude : undefined"
               :target-key="!hasCoords ? i.id : undefined"></ByMapWidget>

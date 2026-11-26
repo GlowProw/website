@@ -10,6 +10,7 @@ const props = withDefaults(defineProps<ByMapWidgetProps>(), {
   zoomable: true,
   initialZoom: 14,
   animated: true,
+  forceShowTarget: false,
   openInMapView: false,
 });
 
@@ -84,6 +85,7 @@ const {
 } = use_map_controller({
   highlightTargetKey: locationId,
   highlightCoords: targetCoords,
+  forceShowTarget: computed(() => props.forceShowTarget),
   // 内嵌小地图不加载用户地图集与个人标记
   loadUserMarkers: false,
   onLocationClick: openLocationInMapView,

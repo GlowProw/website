@@ -85,16 +85,18 @@ defineOptions({
     <Banner class="demo-reel-header pa-6">
       <div class="d-flex align-center mb-2" v-if="skill.type">
         <FactionIconWidget :name="skill.type" size="24px" class="mr-2"></FactionIconWidget>
-        <span class="text-caption text-grey">{{ t(`snb.factions.${skill.type}.name`) }}</span>
       </div>
 
-      <h2 class="font-weight-bold text-amber">
+      <h1 class="skill-card-name font-weight-bold w-66">
         <EmpireSkillName :id="baseId"></EmpireSkillName>
-      </h2>
-      <p class="text-caption text-grey mb-1">{{ props.id }}</p>
+      </h1>
+      <p class="mb-1 mt-1">{{ skill.id }}</p>
 
-      <div class="mt-2 text-caption opacity-70" v-if="skill.stage">
-        {{ t('empireSkillSimulation.stage', {num: skill.stage}) }}
+      <div class="d-flex ga-2 align-center mt-3 flex-wrap">
+        <v-chip inline
+          class="badge-flavor text-center text-black" v-if="skill.stage">
+            {{ t('empireSkillSimulation.stage', {num: skill.stage}) }}
+        </v-chip>
       </div>
     </Banner>
 
@@ -119,7 +121,7 @@ defineOptions({
             </div>
           </template>
           <template v-slot:text>
-            <v-row dense class="px-2">
+            <v-row dense>
               <v-col cols="12" v-if="skill.stage">
                 <v-text-field
                     :value="t('empireSkillSimulation.stage', {num: skill.stage})"
@@ -235,4 +237,12 @@ defineOptions({
 
 <style scoped lang="less">
 @import "@/assets/styles/demo-reel";
+
+.skill-mirror-image {
+  transform: scaleX(-1);
+}
+
+.skill-card-name {
+  line-height: 1.2 !important;
+}
 </style>
