@@ -4,10 +4,34 @@
  */
 import type { MultilingualText, ReminderNextTriggerInfo, ReminderTask, TaskPendingTrigger } from '@/assets/types/Reminder';
 import { DEFAULT_LANG, FALLBACK_LANG } from '@/config/languages';
-import { getUserTimezone } from './date';
 import Storage from './storage';
 
 const storage = new Storage();
+// 时区本地持久化存储键（与 date.ts 保持一致，避免 Web Worker 引入 Vue / i18n 运行时）
+const TIMEZONE_STORAGE_KEY = 'app_user_timezone';
+
+/**
+ * 获取当前生效的用户时区（同时兼容主线程与 Web Worker 线程）
+ *
+ * @returns IANA 时区字符串
+ */
+function getUserTimezone(): string {
+    if (typeof window !== 'undefined' && window.localStorage) {
+        try {
+            const saved = window.localStorage.getItem(TIMEZONE_STORAGE_KEY);
+            if (saved && typeof saved === 'string' && saved.trim()) {
+                return saved.trim();
+            }
+        } catch {
+            // 忽略存储读取异常
+        }
+    }
+    try {
+        return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Shanghai';
+    } catch {
+        return 'Asia/Shanghai';
+    }
+}
 
 /**
  * 解析并获取多语言文本

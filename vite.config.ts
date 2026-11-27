@@ -29,65 +29,6 @@ function ensureLangRedirectScript() {
 ensureLangRedirectScript();
 
 /**
- * 直接从 glow-prow-data-languages 里 fs 读取 JSON 数据并聚合
- * 完全绕过 .ts 入口文件（避免 Node.js ESM 不编译 .ts 的问题）
- * 自动扫描 src/data/<lang>/ 下所有 .json 文件，新增语言/数据文件无需改这里
- */
-function loadSnbI18nData(): Record<string, any> {
-    const base = path.resolve(__dirname, 'node_modules/glow-prow-data-languages/src/data');
-    const result: Record<string, any> = {};
-
-    for (const lang of fs.readdirSync(base)) {
-        const langDir = path.join(base, lang);
-        if (!fs.statSync(langDir).isDirectory()) continue;
-
-        const out: Record<string, any> = {};
-        for (const file of fs.readdirSync(langDir)) {
-            if (!file.endsWith('.json')) continue;
-            const key = file.replace(/\.json$/, '');
-            out[key] = JSON.parse(fs.readFileSync(path.join(langDir, file), 'utf8'));
-        }
-
-        // items = items + items_ammunition（和 glow-prow-data-languages/src/index.ts 保持一致）
-        if (out.items && out.items_ammunition) {
-            out.items = { ...out.items, ...out.items_ammunition };
-            delete out.items_ammunition;
-        }
-        result[lang] = out;
-    }
-    return result;
-}
-
-// 写聚合缓存文件
-const snbAggCacheDir = path.resolve(__dirname, '.cache');
-const snbAggCacheFile = path.join(snbAggCacheDir, 'snb-i18n-agg.json');
-fs.mkdirSync(snbAggCacheDir, { recursive: true });
-fs.writeFileSync(snbAggCacheFile, JSON.stringify(loadSnbI18nData()));
-
-const snbI18nPlugin = {
-    name: 'snb-i18n-data',
-    resolveId(id: string) {
-        if (id === 'virtual:snb-i18n-data') return '\0' + id;
-    },
-    load(id: string, options?: { ssr?: boolean }) {
-        if (id !== '\0virtual:snb-i18n-data') return;
-        // 注意：Vite 7 插件上下文 this.meta 上只有 viteVersion/rollupVersion/watchMode，
-        // 并没有 ssr 字段，旧写法在这里永远走不到，导致 SSG 预渲染内联了空 snb 数据。
-        // vite-ssg 用的是传统 build.ssr 构建，load 钩子第二参会被注入 ssr；
-        // 同时兼容 Environment API（this.environment.config.consumer === 'server'）。
-        const isSsr = options?.ssr
-            || (this as any).environment?.config?.consumer === 'server'
-            || (this as any).environment?.name === 'ssr'
-            || (this as any).meta?.ssr;
-        if (isSsr) {
-            const escaped = JSON.stringify(snbAggCacheFile);
-            return `import { readFileSync } from 'fs'; export default JSON.parse(readFileSync(${escaped}, 'utf8'));`;
-        }
-        return `export default { zh_CN: {}, en_US: {}, zh_TW: {} }`;
-    },
-};
-
-/**
  * 开发环境语言包兜底
  * 线上翻译走 CDN，本地离线或语言包还没发布时前端会回退请求 /snb-lang-data/<locale>/<category>.json，
  * 这里直接把请求映射到 glow-prow-data-languages 仓库里的 JSON，改完语言包刷新页面即可生效
@@ -395,7 +336,6 @@ export default defineConfig(({ mode }) => {
         // 需要并行启动时用 VITE_CACHE_DIR 指定独立目录
         cacheDir: process.env.VITE_CACHE_DIR || 'node_modules/.vite',
         plugins: [
-            snbI18nPlugin,
             snbLocalLangDevPlugin,
             ssrBuildFlagPlugin,
             appVersionPlugin,

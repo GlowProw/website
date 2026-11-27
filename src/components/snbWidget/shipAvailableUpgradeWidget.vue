@@ -5,11 +5,11 @@ import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
 import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import ItemName from "@/components/snbWidget/itemName.vue";
 import ItemMaterials from "@/components/snbWidget/itemMaterials.vue";
+import EmptyView from "@/components/EmptyView.vue";
 import {useNoticeStore} from "~/stores/noticeStore";
 import {useI18n} from "vue-i18n";
 import HorizontalScrollList from "@/components/HorizontalScrollList.vue";
 import {useDisplay} from "vuetify/framework";
-import PerksWidget from "@/components/snbWidget/perksWidget.vue";
 
 const props = defineProps<{ id: string }>(),
     notice = useNoticeStore(),
@@ -57,49 +57,60 @@ defineOptions({
 </script>
 
 <template>
-  <div class="mb-10">
+  <div :class="items.length > 0 ? 'mb-10' : 'mb-4'">
     <slot></slot>
   </div>
-  <v-row class="ga-6 mb-2" justify="center">
-    <HorizontalScrollList :is-indicator="false">
-      <template v-for="(i, index) in items" :key="index">
-        <v-card variant="text" :width="width / 3" min-width="400" max-width="800">
-          <v-row>
-            <v-col cols="2">
-              <v-card class="bg-transparent" width="80">
-                <ItemSlotBase size="80px">
-                  <ItemIconWidget :id="i.id"></ItemIconWidget>
-                </ItemSlotBase>
-                <div class="mt-1 text-center">
-                  <ItemName :id="i.id"></ItemName>
-                </div>
-              </v-card>
-            </v-col>
-            <v-col>
-              <ItemMaterials :data="i" :isTitle="false" :isRawMaterials="false"></ItemMaterials>
-            </v-col>
-          </v-row>
-        </v-card>
-        <v-divider vertical></v-divider>
-      </template>
-    </HorizontalScrollList>
-  </v-row>
 
-  <v-row class="mb-2 mt-3" justify="center" id="total-materials">
-    <v-col>
-      <v-divider>
-        <b>{{ t('codex.ship.allShipUpgradeMaterials') }}</b>
-        <v-btn class="ml-2" icon density="compact" @click="copyToAllShipUpgradeMaterials">
-          <v-icon size="15">mdi-share-variant-outline</v-icon>
-        </v-btn>
-      </v-divider>
-    </v-col>
-  </v-row>
-  <v-row class="mb-2 mt-3" justify="center">
-    <v-col>
-      <ItemMaterials :data="totalMaterials" :isTitle="false"></ItemMaterials>
-    </v-col>
-  </v-row>
+  <!-- 可用升级列表与材料汇总 S -->
+  <template v-if="items.length > 0">
+    <v-row class="ga-6 mb-2" justify="center">
+      <HorizontalScrollList :is-indicator="false">
+        <template v-for="(i, index) in items" :key="index">
+          <v-card variant="text" :width="width / 3" min-width="400" max-width="800">
+            <v-row>
+              <v-col cols="2">
+                <v-card class="bg-transparent" width="80">
+                  <ItemSlotBase size="80px">
+                    <ItemIconWidget :id="i.id"></ItemIconWidget>
+                  </ItemSlotBase>
+                  <div class="mt-1 text-center">
+                    <ItemName :id="i.id"></ItemName>
+                  </div>
+                </v-card>
+              </v-col>
+              <v-col>
+                <ItemMaterials :data="i" :isTitle="false" :isRawMaterials="false"></ItemMaterials>
+              </v-col>
+            </v-row>
+          </v-card>
+          <v-divider vertical></v-divider>
+        </template>
+      </HorizontalScrollList>
+    </v-row>
+
+    <v-row class="mb-2 mt-3" justify="center" id="total-materials">
+      <v-col>
+        <v-divider>
+          <b>{{ t('codex.ship.allShipUpgradeMaterials') }}</b>
+          <v-btn class="ml-2" icon density="compact" @click="copyToAllShipUpgradeMaterials">
+            <v-icon size="15">mdi-share-variant-outline</v-icon>
+          </v-btn>
+        </v-divider>
+      </v-col>
+    </v-row>
+    <v-row class="mb-2 mt-3" justify="center">
+      <v-col>
+        <ItemMaterials :data="totalMaterials" :isTitle="false"></ItemMaterials>
+      </v-col>
+    </v-row>
+  </template>
+  <!-- 可用升级列表与材料汇总 E -->
+
+  <!-- 无可用升级空状态 S -->
+  <v-card v-else border variant="text" class="mb-2">
+    <EmptyView></EmptyView>
+  </v-card>
+  <!-- 无可用升级空状态 E -->
 </template>
 
 <style scoped lang="less">

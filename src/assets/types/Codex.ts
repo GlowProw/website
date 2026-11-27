@@ -54,12 +54,46 @@ export interface CodexDetailHotkeysOptions {
 // TimeView.vue
 
 export interface TimeMap {
+  /**
+   * 接口或数据源传入的原始时间文本
+   */
   primitive: string;
+  /**
+   * 对应的标准 UTC ISO 时间文本
+   */
   primitiveDateString: string;
-  conversionDate: string;
-  conversionLocalDate: string;
-  timeFormatName: string;
-  localeDateString: string;
+  /**
+   * 秒级 Unix 时间戳文本
+   */
+  unixSeconds: string;
+  /**
+   * 当前本机系统时区标识
+   */
+  systemTimezone: string;
+  /**
+   * 本机时区相对 UTC 的偏移标识
+   */
+  systemOffset: string;
+  /**
+   * 本机时区下按所选日期格式转换后的时间文本
+   */
+  systemFormatted: string;
+  /**
+   * 当前选中的对应目标时区标识
+   */
+  targetTimezone: string;
+  /**
+   * 对应目标时区相对 UTC 的偏移标识
+   */
+  targetOffset: string;
+  /**
+   * 对应目标时区下按所选日期格式转换后的时间文本
+   */
+  targetFormatted: string;
+  /**
+   * 对应时区相对本机时区的时差标识（如 +1h、-8h、0h）
+   */
+  timezoneDiff: string;
 }
 
 // ItemIconManager.vue

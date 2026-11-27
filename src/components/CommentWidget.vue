@@ -20,7 +20,6 @@ import {useIntersectionObserver} from "@/assets/sripts/intersection_observer";
 import type {
   Comment,
   CommentReply,
-  CommentScopeMetadata,
   CommentSortType,
   commentTargetType,
   CommentToolbarTool,
@@ -60,21 +59,19 @@ let content = ref(""),
     // 验证码组件引用
     captchaRef = ref<any>(null),
     // 标记当前目标评论是否已加载
-    hasLoaded = ref(false),
-    // 服务端下发的区间策略覆盖项
-    serverPolicyMeta = ref<CommentScopeMetadata | null>(null);
+    hasLoaded = ref(false);
 
-// 按目标类型解析本地同构策略子类
+// 按目标类型解析本地评论策略子类
 const localPolicy = computed(() => resolveCommentPolicy(props.type));
 
 // 当前激活的功能区间键名
-const activeScopeKey = computed(() => serverPolicyMeta.value?.scopeKey || localPolicy.value.scopeKey);
+const activeScopeKey = computed(() => localPolicy.value.scopeKey);
 
 /**
- * 计算主评论生效的工具栏列表（若外部传入子集，仍以区间策略允许上限做交集过滤）
+ * 计算主评论生效的工具栏列表
  */
 const effectiveCommentToolbar = computed<CommentToolbarTool[]>(() => {
-  const allowed = serverPolicyMeta.value?.comment?.toolbar || localPolicy.value.getCommentToolbar();
+  const allowed = localPolicy.value.getCommentToolbar();
   if (props.commentToolbar && props.commentToolbar.length > 0) {
     return props.commentToolbar.filter((tool) => allowed.includes(tool));
   }
@@ -85,7 +82,7 @@ const effectiveCommentToolbar = computed<CommentToolbarTool[]>(() => {
  * 计算嵌套回复生效的工具栏列表
  */
 const effectiveReplyToolbar = computed<CommentToolbarTool[]>(() => {
-  const allowed = serverPolicyMeta.value?.reply?.toolbar || localPolicy.value.getReplyToolbar();
+  const allowed = localPolicy.value.getReplyToolbar();
   if (props.replyToolbar && props.replyToolbar.length > 0) {
     return props.replyToolbar.filter((tool) => allowed.includes(tool));
   }
@@ -93,10 +90,10 @@ const effectiveReplyToolbar = computed<CommentToolbarTool[]>(() => {
 });
 
 // 主评论最大输入长度
-const commentMaxLength = computed(() => serverPolicyMeta.value?.comment?.maxLength || localPolicy.value.getCommentMaxLength());
+const commentMaxLength = computed(() => localPolicy.value.getCommentMaxLength());
 
 // 嵌套回复最大输入长度
-const replyMaxLength = computed(() => serverPolicyMeta.value?.reply?.maxLength || localPolicy.value.getReplyMaxLength());
+const replyMaxLength = computed(() => localPolicy.value.getReplyMaxLength());
 
 // 绑定最外层容器元素及视口可见状态
 const {targetElement: commentWidgetWrapperRef, isVisible} = useIntersectionObserver({
@@ -147,10 +144,6 @@ const getComment = async () => {
           sort: currentSort.value,
         }),
         d = result.data;
-
-    if (d?.data?.policy) {
-      serverPolicyMeta.value = d.data.policy;
-    }
 
     const rawList = Array.isArray(d?.data?.data)
         ? d.data.data
@@ -218,7 +211,6 @@ watch(() => isVisible.value, (visible) => {
 // 监听目标 ID 或类型变化，重置加载状态并按需重新拉取
 watch(() => [props.id, props.type], () => {
   hasLoaded.value = false;
-  serverPolicyMeta.value = null;
   commentListData.value = [];
   tryLoadComment();
 });

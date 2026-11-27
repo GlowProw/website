@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import {useI18n} from "vue-i18n";
 import {useAppStore} from "~/stores/appStore";
-import {useNoticeStore} from "~/stores/noticeStore";
 import {CDN_LANG_SOURCES, clearRemoteLangCache, loadRemoteLangMessages} from "@/assets/sripts/remote_i18n";
 
 const {t, locale} = useI18n();
 const appStore = useAppStore();
-const noticeStore = useNoticeStore();
 
 const cdnLangOptions = CDN_LANG_SOURCES.map((s, idx) => ({
   name: s.label,
@@ -26,10 +24,7 @@ const onUpdateLangCdn = async (value: any) => {
   clearRemoteLangCache(key);
 
   try {
-    const res = await loadRemoteLangMessages(key, locale.value, { forceRefresh: true });
-    if (res.ok) {
-      noticeStore.success(t('basic.msg.updateSuccess') || '语言数据源已更新');
-    }
+    await loadRemoteLangMessages(key, locale.value, { forceRefresh: true });
   } catch (e) {
     console.error('切换远程语言源失败:', e);
   }

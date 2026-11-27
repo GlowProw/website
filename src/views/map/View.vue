@@ -56,8 +56,7 @@
         :get-category-icon="getCategoryIcon"
         :available-categories="availableCategories"
         :grouped-categories="groupedCategories"
-        @config-changed="onConfigChanged"
-    />
+        @config-changed="handleMapConfigChanged" />
 
     <MapLocationCard
         v-model="model"
@@ -197,7 +196,11 @@
     </v-dialog>
     <!-- 删除确认 E -->
 
-    <MapZoomControls @zoom-in="_onZoomIn" @zoom-out="_onZoomOut" @reset-view="_onResetView"/>
+    <MapZoomControls
+        v-if="showZoomControls"
+        @zoom-in="_onZoomIn"
+        @zoom-out="_onZoomOut"
+        @reset-view="_onResetView" />
 
     <MapFooter
         :hoveed-coordinate="hoveedCoordinate"
@@ -216,9 +219,11 @@
 </template>
 
 <script setup lang="ts">
+import {onMounted, ref} from 'vue';
 import {useI18n} from 'vue-i18n';
 import type Feature from 'ol/Feature';
 import type Geometry from 'ol/geom/Geometry';
+import {storage_account} from '@/assets/sripts/index';
 import {use_map_controller} from '@/assets/sripts/use_map_controller';
 import {usePageHotkeys} from '@/assets/sripts/page_hotkeys';
 
@@ -374,6 +379,23 @@ const {
 } = use_map_controller();
 
 const {t} = useI18n();
+
+// 控制地图左下角缩放工具栏是否可见
+const showZoomControls = ref<boolean>(
+    storage_account.getConfigurationItem('map', 'showZoomControls', {defaultValue: true})
+);
+
+/**
+ * 同步地图常规设置中的缩放工具显示状态并刷新图层配置
+ */
+const handleMapConfigChanged = () => {
+  showZoomControls.value = storage_account.getConfigurationItem('map', 'showZoomControls', {defaultValue: true});
+  onConfigChanged();
+};
+
+onMounted(() => {
+  showZoomControls.value = storage_account.getConfigurationItem('map', 'showZoomControls', {defaultValue: true});
+});
 
 /**
  * 删除当前选中的地图要素，优先处理框选结果，其次为单个图形或个人标记

@@ -100,7 +100,7 @@
       </v-col>
 
       <!-- 时区设置 S -->
-      <v-col cols="12" md="6" lg="4">
+      <v-col id="timezone" cols="12" md="6" lg="4">
         <AffixBoxHasTitleView>
           <p class="text-caption opacity-60 mb-5">
             {{ t('setting.advanced.timezone.description') }}

@@ -22,9 +22,27 @@ export function getSystemTimezone(): string {
 }
 
 /**
- * 响应式当前时区状态
+ * 标记当前是否已在高级设置中手动指定了自定义时区
+ */
+export const hasCustomTimezone = ref<boolean>(checkStoredCustomTimezone());
+
+/**
+ * 响应式当前时区状态（优先采用高级设置中的自定义时区，未配置时自动采用本机系统时区）
  */
 export const activeTimezone = ref<string>(loadInitialTimezone());
+
+/**
+ * 检测本地持久化中是否存在有效的用户自定义时区
+ */
+function checkStoredCustomTimezone(): boolean {
+  if (typeof window === 'undefined' || !window.localStorage) return false;
+  try {
+    const saved = window.localStorage.getItem(TIMEZONE_STORAGE_KEY);
+    return Boolean(saved && typeof saved === 'string' && saved.trim());
+  } catch {
+    return false;
+  }
+}
 
 /**
  * 加载初始时区配置
@@ -33,19 +51,36 @@ function loadInitialTimezone(): string {
   if (typeof window === 'undefined') return 'Asia/Shanghai';
   try {
     const saved = window.localStorage.getItem(TIMEZONE_STORAGE_KEY);
-    if (saved && typeof saved === 'string') {
+    if (saved && typeof saved === 'string' && saved.trim()) {
       return saved.trim();
     }
   } catch {
-    // 忽略异常
+    // 忽略读取异常
   }
   return getSystemTimezone();
 }
 
 /**
+ * 客户端挂载或跨标签页变更时重新同步本机时区与高级设置时区状态
+ */
+export function syncTimezoneFromStorage(): void {
+  if (typeof window === 'undefined') return;
+  hasCustomTimezone.value = checkStoredCustomTimezone();
+  activeTimezone.value = loadInitialTimezone();
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (event: StorageEvent) => {
+    if (!event.key || event.key === TIMEZONE_STORAGE_KEY) {
+      syncTimezoneFromStorage();
+    }
+  });
+}
+
+/**
  * 获取当前生效的时区
  *
- * @returns 优先返回用户设定时区，兜底系统原生时区
+ * @returns 优先返回高级设置中的自定义时区，兜底本机系统原生时区
  */
 export function getUserTimezone(): string {
   return activeTimezone.value || getSystemTimezone();
@@ -58,10 +93,13 @@ export function getUserTimezone(): string {
  */
 export function setUserTimezone(timezone: string): void {
   if (!timezone) return;
-  activeTimezone.value = timezone;
+  const trimmed = timezone.trim();
+  if (!trimmed) return;
+  activeTimezone.value = trimmed;
+  hasCustomTimezone.value = true;
   if (typeof window !== 'undefined' && window.localStorage) {
     try {
-      window.localStorage.setItem(TIMEZONE_STORAGE_KEY, timezone);
+      window.localStorage.setItem(TIMEZONE_STORAGE_KEY, trimmed);
     } catch {
       // 忽略存储异常
     }
@@ -75,36 +113,123 @@ export interface TimezoneOption {
   isSystem?: boolean;
 }
 
+export type TimeDisplayFormat =
+  | 'standard'
+  | 'localeFull'
+  | 'slash12h'
+  | 'isoOffset'
+  | 'dateOnly';
+
 /**
- * 获取时区相对 UTC 的当前偏移格式化字符串（如 UTC+08:00）
+ * 提取指定时间在目标时区下的年月日时分秒数值片段
+ *
+ * @param refDate 参考时间对象
+ * @param timeZone IANA 时区标识
+ * @returns 零填充的字符串字段集合
+ */
+function extractZonedDateTimeParts(refDate: Date, timeZone: string): {
+  year: string;
+  month: string;
+  day: string;
+  hour: string;
+  minute: string;
+  second: string;
+} {
+  const formatter = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  });
+  const parts = formatter.formatToParts(refDate);
+  const pick = (type: Intl.DateTimeFormatPartTypes, fallback: string) =>
+    parts.find((p) => p.type === type)?.value || fallback;
+
+  const rawHour = Number(pick('hour', '00')) % 24;
+  return {
+    year: pick('year', '1970'),
+    month: pick('month', '01').padStart(2, '0'),
+    day: pick('day', '01').padStart(2, '0'),
+    hour: String(rawHour).padStart(2, '0'),
+    minute: pick('minute', '00').padStart(2, '0'),
+    second: pick('second', '00').padStart(2, '0'),
+  };
+}
+
+/**
+ * 计算目标时区在给定时刻相对 UTC 的偏移分钟数
+ *
+ * @param timeZone IANA 时区标识
+ * @param refDate 参考时刻，默认当前时间
+ * @returns 相对 UTC 的分钟偏移（如东八区为 +480）
+ */
+export function getTimezoneOffsetMinutes(timeZone: string, refDate: Date = new Date()): number {
+  try {
+    const validDate = isNaN(refDate.getTime()) ? new Date() : refDate;
+    const p = extractZonedDateTimeParts(validDate, timeZone);
+    const zonedAsUtcMs = Date.UTC(
+      Number(p.year),
+      Number(p.month) - 1,
+      Number(p.day),
+      Number(p.hour),
+      Number(p.minute),
+      Number(p.second)
+    );
+    const refSecMs = Math.floor(validDate.getTime() / 1000) * 1000;
+    return Math.round((zonedAsUtcMs - refSecMs) / 60000);
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * 获取时区相对 UTC 的偏移格式化字符串（如 UTC+08:00）
  *
  * @param timeZone IANA 时区字符串
+ * @param refDate 可选参考时间，默认当前时刻
  * @returns 形如 UTC+08:00 的文本
  */
-function getTimezoneOffsetString(timeZone: string): string {
-  try {
-    const now = new Date();
-    const formatter = new Intl.DateTimeFormat('en-US', {
-      timeZone,
-      timeZoneName: 'longOffset',
-    });
-    const parts = formatter.formatToParts(now);
-    const tzPart = parts.find((p) => p.type === 'timeZoneName');
-    if (tzPart && tzPart.value) {
-      const match = tzPart.value.match(/GMT([+-]\d{1,2}(?::\d{2})?)/);
-      if (match) {
-        let offset = match[1];
-        if (!offset.includes(':')) {
-          offset += ':00';
-        }
-        return `UTC${offset}`;
-      }
-      return tzPart.value.replace('GMT', 'UTC');
-    }
-  } catch {
-    // 忽略
+export function getTimezoneOffsetString(timeZone: string, refDate: Date = new Date()): string {
+  const mins = getTimezoneOffsetMinutes(timeZone, refDate);
+  const sign = mins >= 0 ? '+' : '-';
+  const absMins = Math.abs(mins);
+  const hh = String(Math.floor(absMins / 60)).padStart(2, '0');
+  const mm = String(absMins % 60).padStart(2, '0');
+  return `UTC${sign}${hh}:${mm}`;
+}
+
+/**
+ * 计算两个时区在指定时刻的时差可读文本（如 +1h、-12h、+1h 30m、0h）
+ *
+ * @param fromTimeZone 基准源时区（如本机时区）
+ * @param toTimeZone 目标对应时区
+ * @param refDate 参考时刻
+ * @returns 格式化后的时差字符串
+ */
+export function formatTimezoneDifference(
+  fromTimeZone: string,
+  toTimeZone: string,
+  refDate: Date = new Date()
+): string {
+  const diffMins =
+    getTimezoneOffsetMinutes(toTimeZone, refDate) -
+    getTimezoneOffsetMinutes(fromTimeZone, refDate);
+  if (diffMins === 0) return '0h';
+  const sign = diffMins > 0 ? '+' : '-';
+  const absMins = Math.abs(diffMins);
+  const hours = Math.floor(absMins / 60);
+  const minutes = absMins % 60;
+  if (minutes === 0) {
+    return `${sign}${hours}h`;
   }
-  return 'UTC';
+  if (hours === 0) {
+    return `${sign}${minutes}m`;
+  }
+  return `${sign}${hours}h ${minutes}m`;
 }
 
 // 常用代表性时区预设清单
@@ -174,25 +299,54 @@ export function getAppLocale(): string {
 }
 
 /**
- * 统一规范化时间为毫秒时间戳
- * 自动识别秒级 Unix 时间戳 (< 1e11)、毫秒时间戳、Date 对象及日期字符串
+ * 统一规范化服务器返回或业务传入的时间为毫秒时间戳
+ *
+ * 自动识别秒级 Unix 时间戳 (< 1e11)、毫秒时间戳、Date 对象、带时区 ISO 字符串、
+ * 纯日期字符串 (YYYY-MM-DD) 以及无时区后缀的服务器标准时间字符串 (YYYY-MM-DD HH:mm:ss)。
  *
  * @param date 时间数据（Date | string | number | unknown）
  * @returns 毫秒时间戳（无效时返回 0）
  */
 export function normalizeTimestamp(date?: Date | string | number | null | unknown): number {
-  if (!date) return 0;
+  if (date === undefined || date === null || date === '') return 0;
   if (date instanceof Date) {
     const t = date.getTime();
     return isNaN(t) ? 0 : t;
   }
-  const num = typeof date === 'string' && !isNaN(Number(date)) && date.trim() !== '' ? Number(date) : date;
-  if (typeof num === 'number') {
-    if (isNaN(num)) return 0;
-    return num < 1e11 ? num * 1000 : num;
+  if (typeof date === 'number') {
+    if (!Number.isFinite(date)) return 0;
+    return Math.abs(date) < 1e11 ? date * 1000 : date;
   }
-  const parsed = new Date(date as any).getTime();
-  return isNaN(parsed) ? 0 : parsed;
+  if (typeof date === 'string') {
+    const cleaned = date
+      .replaceAll('\n', ' ')
+      .replaceAll('&nbsp;', ' ')
+      .trim();
+    if (!cleaned) return 0;
+
+    if (/^-?\d+(?:\.\d+)?$/.test(cleaned)) {
+      const num = Number(cleaned);
+      if (!Number.isFinite(num)) return 0;
+      return Math.abs(num) < 1e11 ? num * 1000 : num;
+    }
+
+    if (/^\d{4}-\d{2}-\d{2}$/.test(cleaned)) {
+      const pureDateParsed = Date.parse(`${cleaned}T00:00:00Z`);
+      return isNaN(pureDateParsed) ? 0 : pureDateParsed;
+    }
+
+    if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/.test(cleaned)) {
+      const isoUtc = `${cleaned.replace(' ', 'T')}Z`;
+      const serverUtcParsed = Date.parse(isoUtc);
+      if (!isNaN(serverUtcParsed)) return serverUtcParsed;
+    }
+
+    const parsed = new Date(cleaned).getTime();
+    return isNaN(parsed) ? 0 : parsed;
+  }
+
+  const fallbackParsed = new Date(date as any).getTime();
+  return isNaN(fallbackParsed) ? 0 : fallbackParsed;
 }
 
 /**
@@ -226,6 +380,81 @@ export function formatDateInUserTimezone(
     return new Intl.DateTimeFormat(loc, {
       timeZone: tz,
       ...options,
+    }).format(d);
+  } catch {
+    return d.toLocaleString(loc);
+  }
+}
+
+/**
+ * 按预设日期格式模式在指定时区下格式化时间
+ *
+ * @param date 时间输入
+ * @param pattern 日期格式枚举标识
+ * @param timeZone 目标 IANA 时区
+ * @param locale 界面语言代码
+ * @returns 对应时区与格式下的日期时间文本
+ */
+export function formatTimestampByPattern(
+  date?: Date | string | number | null | unknown,
+  pattern: TimeDisplayFormat = 'standard',
+  timeZone?: string,
+  locale?: string
+): string {
+  if (date === undefined || date === null || date === '') return '';
+  const ts = normalizeTimestamp(date);
+  if (!ts) return '';
+  const d = new Date(ts);
+  const tz = timeZone || getUserTimezone();
+  const loc = locale || getAppLocale();
+
+  try {
+    if (pattern === 'standard') {
+      const p = extractZonedDateTimeParts(d, tz);
+      return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}:${p.second}`;
+    }
+
+    if (pattern === 'dateOnly') {
+      const p = extractZonedDateTimeParts(d, tz);
+      return `${p.year}-${p.month}-${p.day}`;
+    }
+
+    if (pattern === 'isoOffset') {
+      const p = extractZonedDateTimeParts(d, tz);
+      const offsetMins = getTimezoneOffsetMinutes(tz, d);
+      if (offsetMins === 0 && tz.toUpperCase() === 'UTC') {
+        return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}Z`;
+      }
+      const sign = offsetMins >= 0 ? '+' : '-';
+      const absMins = Math.abs(offsetMins);
+      const hh = String(Math.floor(absMins / 60)).padStart(2, '0');
+      const mm = String(absMins % 60).padStart(2, '0');
+      return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}${sign}${hh}:${mm}`;
+    }
+
+    if (pattern === 'slash12h') {
+      return new Intl.DateTimeFormat(loc, {
+        timeZone: tz,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true,
+      }).format(d);
+    }
+
+    return new Intl.DateTimeFormat(loc, {
+      timeZone: tz,
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      weekday: 'long',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
     }).format(d);
   } catch {
     return d.toLocaleString(loc);
@@ -287,9 +516,9 @@ export function formatRelativeTime(
   }
 ): string {
   if (!date) return '';
-  const raw = typeof date === 'string' && !isNaN(Number(date)) && date.trim() !== '' ? Number(date) : date;
-  const d = raw instanceof Date ? raw : new Date(raw as any);
-  if (isNaN(d.getTime())) return '';
+  const ts = normalizeTimestamp(date);
+  if (!ts) return '';
+  const d = new Date(ts);
 
   const now = Date.now();
   const diffMs = now - d.getTime();

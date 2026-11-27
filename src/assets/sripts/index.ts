@@ -47,8 +47,13 @@ export {
     getUserTimezone,
     setUserTimezone,
     getSystemTimezone,
+    getTimezoneOffsetMinutes,
+    getTimezoneOffsetString,
+    formatTimezoneDifference,
     getTimezoneOptions,
+    syncTimezoneFromStorage,
     formatDateInUserTimezone,
+    formatTimestampByPattern,
     formatHourInUserTimezone,
     formatRelativeTime,
     formatRemainingTime,
@@ -56,7 +61,9 @@ export {
     normalizeTimestamp,
     formatTimestamp,
     activeTimezone,
-    type TimezoneOption
+    hasCustomTimezone,
+    type TimezoneOption,
+    type TimeDisplayFormat
 } from './date';
 
 export { item_card_tooltip_manager } from './item_card_tooltip_manager';

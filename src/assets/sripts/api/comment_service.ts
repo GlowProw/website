@@ -31,7 +31,7 @@ export function useCommentApi() {
     const {handleError, handleResponse} = createApiBase();
 
     /**
-     * 获取指定目标下的主评论分页列表（同时返回服务端确认的区间策略元数据）
+     * 获取指定目标下的主评论分页列表
      */
     const getComments = async (params: CommentListParams) => {
         try {

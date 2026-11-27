@@ -3376,9 +3376,11 @@
     "description": "Inventory of all map items",
     "settings": "Map Settings",
     "generalSettings": "General Settings",
-    "rememberMarkerSelection": "Remember Selection",
+    "showZoomControls": "Zoom Controls",
+    "showZoomControlsDesc": "Show zoom in, zoom out, and reset view buttons at the bottom-left of the map",
+    "rememberMarkerSelection": "Layer Memory",
     "rememberMarkerSelectionDesc": "Remember marker and layer visibility selections across browser sessions",
-    "rememberMapCenter": "Remember Map Center",
+    "rememberMapCenter": "Map Exploration Memory",
     "rememberMapCenterDesc": "Restore last viewed center coordinates and zoom level when re-entering the map",
     "markerZoomSettings": "Marker Zoom & Scale Settings",
     "markerZoomSettingsDesc": "Customize visibility zoom range (Zoom 12-15) and icon scale size for marker categories",
@@ -5697,15 +5699,24 @@
   },
   "detail": {
     "dateView": {
-      "primitive": "Primitive",
-      "primitives": {
-        "primitive": "Primitive String",
-        "primitiveDateString": "Primitive Date String"
+      "targetTimezone": "Target Timezone",
+      "dateFormat": "Date Format",
+      "formats": {
+        "standard": "YYYY-MM-DD HH:mm:ss",
+        "localeFull": "Full Locale",
+        "slash12h": "12-Hour Clock",
+        "isoOffset": "ISO 8601",
+        "dateOnly": "YYYY-MM-DD"
       },
-      "primitiveDescription": "Primitive value of time recorded in the program",
-      "localTimeZoneName": "Local Time Zone",
-      "localeTime": "Local Time",
-      "localeTimeDescription": "Time data converted according to the local time zone and locale environment"
+      "systemTimezone": "Local Timezone",
+      "convertedTimezone": "Target Timezone",
+      "goToTimezoneSetting": "Timezone Settings",
+      "primitive": "Raw Value",
+      "primitives": {
+        "primitive": "Raw String",
+        "primitiveDateString": "UTC Time",
+        "unixSeconds": "Unix Timestamp"
+      }
     }
   },
   "statistics": {

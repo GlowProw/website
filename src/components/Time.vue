@@ -1,42 +1,78 @@
 <script setup lang="ts">
-import { computed } from "vue";
-import { useI18n } from "vue-i18n";
-import { activeTimezone, formatDateInUserTimezone, formatRelativeTime } from "@/assets/sripts";
+import {computed, onMounted} from "vue";
+import {useI18n} from "vue-i18n";
+import {
+  activeTimezone,
+  formatDateInUserTimezone,
+  formatRelativeTime,
+  normalizeTimestamp,
+  syncTimezoneFromStorage,
+} from "@/assets/sripts";
 
 const props = withDefaults(defineProps<{
   time: string | number | Date | undefined | unknown | null;
   relative?: boolean;
+  format?: string;
 }>(), {
-  relative: false
+  relative: false,
+  format: "datetime",
 });
 
-const { t } = useI18n();
+const {t, locale} = useI18n();
 
-// 格式化展示安全时间字符串
+/**
+ * 将服务器原始时间按本机时区或「高级设置 → 时区设置」响应式转换为可读文本
+ */
 const formattedTime = computed(() => {
-  // 依赖 activeTimezone.value 保证在切换时区时响应式重算
-  const _tz = activeTimezone.value;
-  if (!props.time) return '—';
+  const currentTimezone = activeTimezone.value;
+  const currentLocale = locale.value;
+  if (props.time === undefined || props.time === null || props.time === "") return "—";
+
+  const timestamp = normalizeTimestamp(props.time);
+  if (!timestamp) return "—";
+
   if (props.relative) {
-    return formatRelativeTime(props.time as any, t, { timeZone: _tz });
+    return formatRelativeTime(timestamp, t, {
+      timeZone: currentTimezone,
+      locale: currentLocale,
+    });
   }
-  const raw = props.time;
-  const val = typeof raw === 'string' && !isNaN(Number(raw)) && raw.trim() !== '' ? Number(raw) : raw;
-  const d = new Date(val as any);
-  if (isNaN(d.getTime())) return '—';
-  return formatDateInUserTimezone(d, {
-    year: 'numeric',
-    month: 'numeric',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: 'numeric',
-    second: 'numeric',
-    hour12: false
-  }, _tz);
+
+  if (props.format === "date") {
+    return formatDateInUserTimezone(
+        timestamp,
+        {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        },
+        currentTimezone,
+        currentLocale
+    );
+  }
+
+  return formatDateInUserTimezone(
+      timestamp,
+      {
+        year: "numeric",
+        month: "numeric",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
+      },
+      currentTimezone,
+      currentLocale
+  );
+});
+
+onMounted(() => {
+  syncTimezoneFromStorage();
 });
 
 defineOptions({
-  name: 'Time'
+  name: "Time",
 });
 </script>
 
@@ -45,5 +81,4 @@ defineOptions({
 </template>
 
 <style scoped lang="less">
-
 </style>

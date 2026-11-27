@@ -29,6 +29,26 @@
             <v-list class="bg-transparent" lines="two">
               <v-list-item>
                 <v-list-item-title class="font-weight-medium">
+                  {{ t('map.showZoomControls') }}
+                </v-list-item-title>
+                <v-list-item-subtitle class="text-caption opacity-70">
+                  {{ t('map.showZoomControlsDesc') }}
+                </v-list-item-subtitle>
+                <template v-slot:append>
+                  <v-switch
+                      v-model="showZoomControls"
+                      color="amber"
+                      hide-details
+                      inset
+                      @update:model-value="onToggleShowZoomControls">
+                  </v-switch>
+                </template>
+              </v-list-item>
+
+              <v-divider></v-divider>
+
+              <v-list-item>
+                <v-list-item-title class="font-weight-medium">
                   {{ t('map.rememberMarkerSelection') }}
                 </v-list-item-title>
                 <v-list-item-subtitle class="text-caption opacity-70">
@@ -265,21 +285,28 @@ const notice = useNoticeStore();
 const activeTab = ref('general');
 const openedPanels = ref<number[]>([0]);
 
-// 常规设置：记录选择开关
+// 常规设置：缩放工具可见性开关
+const showZoomControls = ref(true);
+
+// 常规设置：图层记忆开关
 const rememberMarkerSelection = ref(true);
 
-// 常规设置：记录地图中心开关
+// 常规设置：地图游览记忆开关
 const rememberMapCenter = ref(false);
 
 // 自定义分类缩放配置（本地草稿状态）
 const customConfig = ref<Record<string, CategoryZoomRule>>({});
 
+/**
+ * 加载当前已保存的地图常规设置与缩放规则
+ */
 const loadCurrentSettings = () => {
+  showZoomControls.value = storage_account.getConfigurationItem('map', 'showZoomControls', {defaultValue: true});
   rememberMarkerSelection.value = storage_account.getConfigurationItem('map', 'rememberMarkerSelection', {defaultValue: true});
   rememberMapCenter.value = storage_account.getConfigurationItem('map', 'rememberMapCenter', {defaultValue: false});
   const active = getActiveCategoryZoomConfig();
 
-  // 深拷贝
+  // 深拷贝分类配置草稿
   customConfig.value = JSON.parse(JSON.stringify(active));
 };
 
@@ -293,8 +320,23 @@ onMounted(() => {
   loadCurrentSettings();
 });
 
+/**
+ * 切换地图缩放工具显示状态
+ *
+ * @param val 是否显示缩放工具
+ */
+const onToggleShowZoomControls = (val: boolean) => {
+  storage_account.updateConfiguration('map', 'showZoomControls', Boolean(val));
+  emit('config-changed');
+};
+
+/**
+ * 切换图层记忆配置项
+ *
+ * @param val 开关布尔值
+ */
 const onToggleRememberSelection = (val: boolean) => {
-  storage_account.updateConfiguration('map', 'rememberMarkerSelection', val);
+  storage_account.updateConfiguration('map', 'rememberMarkerSelection', Boolean(val));
 
   if (!val) {
     storage_account.updateConfiguration('map', 'marker.select', null);
@@ -302,11 +344,12 @@ const onToggleRememberSelection = (val: boolean) => {
 };
 
 /**
- * 切换记录地图中心配置项
+ * 切换地图游览记忆配置项
+ *
  * @param val 开关布尔值
  */
 const onToggleRememberMapCenter = (val: boolean) => {
-  storage_account.updateConfiguration('map', 'rememberMapCenter', val);
+  storage_account.updateConfiguration('map', 'rememberMapCenter', Boolean(val));
 
   if (!val) {
     storage.local.rem(SAVED_CENTER_STORAGE_KEY);
@@ -374,6 +417,7 @@ const onResetAllToDefault = () => {
 };
 
 const onSaveSettings = () => {
+  storage_account.updateConfiguration('map', 'showZoomControls', showZoomControls.value);
   storage_account.updateConfiguration('map', 'rememberMarkerSelection', rememberMarkerSelection.value);
   storage_account.updateConfiguration('map', 'rememberMapCenter', rememberMapCenter.value);
   storage_account.updateConfiguration('map', 'categoryZoomConfig', customConfig.value);

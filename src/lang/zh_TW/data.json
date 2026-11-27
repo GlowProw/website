@@ -3310,9 +3310,11 @@
     "description": "所有地圖物品清單",
     "settings": "地圖設定",
     "generalSettings": "一般設定",
-    "rememberMarkerSelection": "記錄選擇",
+    "showZoomControls": "縮放工具",
+    "showZoomControlsDesc": "在地圖左下角顯示放大、縮小與重設視圖按鈕",
+    "rememberMarkerSelection": "圖層記憶",
     "rememberMarkerSelectionDesc": "關閉或重新整理網頁後，保留地圖標記與圖層的勾選狀態",
-    "rememberMapCenter": "記錄地圖中心",
+    "rememberMapCenter": "地圖遊覽記憶",
     "rememberMapCenterDesc": "再次進入地圖時恢復上次瀏覽的中心座標與縮放級別",
     "markerZoomSettings": "標記縮放與尺寸設定",
     "markerZoomSettingsDesc": "自訂各分類標記在不同地圖縮放層級（Zoom 12-15）下的可見範圍與圖示大小比例",
@@ -5699,15 +5701,24 @@
   },
   "detail": {
     "dateView": {
+      "targetTimezone": "對應時區",
+      "dateFormat": "日期格式",
+      "formats": {
+        "standard": "YYYY-MM-DD HH:mm:ss",
+        "localeFull": "本地完整格式",
+        "slash12h": "12 小時制",
+        "isoOffset": "ISO 8601",
+        "dateOnly": "YYYY-MM-DD"
+      },
+      "systemTimezone": "本機時區",
+      "convertedTimezone": "對應時區",
+      "goToTimezoneSetting": "時區設定",
       "primitive": "原始值",
       "primitives": {
-        "primitive": "原始字符",
-        "primitiveDateString": "原始日期字符"
-      },
-      "primitiveDescription": "展示時間在程序內的原始記錄值",
-      "localTimeZoneName": "當地時區",
-      "localeTime": "當地時間(已轉化)",
-      "localeTimeDescription": "根據系統當地時區，以及語種環境轉換後的時間數據"
+        "primitive": "原始字元",
+        "primitiveDateString": "UTC 時間",
+        "unixSeconds": "Unix 時間戳"
+      }
     }
   },
   "login": {
