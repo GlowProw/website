@@ -112,7 +112,8 @@ const isItemSelected = (item: any) => {
  */
 const onDeleteTeamup = async (item: any) => {
   try {
-    if (!confirm(t('teamUp.deleteConfirm'))) return
+    const {confirmDialog} = await import('@/assets/sripts/confirm_dialog')
+    if (!(await confirmDialog(t('teamUp.deleteConfirm')))) return
     loading.value = true
     await apis.teamupApi().deleteTeamup(item.id)
     notice.success(t('basic.tips.deleteSuccess'))
@@ -131,7 +132,8 @@ const onBatchDeleteTeamups = async () => {
   if (selectedTeamups.value.length === 0) return
 
   try {
-    if (!confirm(t('teamUp.deleteConfirm'))) return
+    const {confirmDialog} = await import('@/assets/sripts/confirm_dialog')
+    if (!(await confirmDialog(t('teamUp.deleteConfirm')))) return
     loading.value = true
     for (const item of selectedTeamups.value) {
       await apis.teamupApi().deleteTeamup(item.id)

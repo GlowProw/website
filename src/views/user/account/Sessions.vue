@@ -91,7 +91,8 @@ const loadSessions = async (): Promise<void> => {
  * @returns {Promise<void>}
  */
 const onRevokeOtherSessions = async (): Promise<void> => {
-  if (!confirm(t('account.sessions.revokeOtherConfirm'))) {
+  const {confirmDialog} = await import('@/assets/sripts/confirm_dialog')
+  if (!(await confirmDialog(t('account.sessions.revokeOtherConfirm')))) {
     return
   }
 
@@ -115,7 +116,8 @@ const onRevokeOtherSessions = async (): Promise<void> => {
  */
 const onRevokeSession = async (session: any): Promise<void> => {
   const targetName = session.browser || session.platform || ''
-  if (!confirm(t('account.sessions.revokeConfirm', {name: targetName}))) {
+  const {confirmDialog} = await import('@/assets/sripts/confirm_dialog')
+  if (!(await confirmDialog(t('account.sessions.revokeConfirm', {name: targetName})))) {
     return
   }
 

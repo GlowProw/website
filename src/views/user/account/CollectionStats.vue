@@ -381,7 +381,8 @@ const onBatchRemoveCollection = async () => {
   if (selectedRecords.value.length === 0 || batchRemoving.value) return
 
   const count = selectedRecords.value.length
-  if (!confirm(t('account.collectionStats.manage.batchRemoveConfirm', { count }))) return
+  const {confirmDialog} = await import('@/assets/sripts/confirm_dialog')
+  if (!(await confirmDialog(t('account.collectionStats.manage.batchRemoveConfirm', { count })))) return
 
   batchRemoving.value = true
   try {
@@ -430,7 +431,8 @@ const detailRoute = (record: CollectionRecord) => {
 const onRemoveCollection = async (record: CollectionRecord) => {
   const key = `${record.targetType}:${record.targetId}`
   if (removingKey.value) return
-  if (!confirm(t('account.collectionStats.manage.removeConfirm'))) return
+  const {confirmDialog} = await import('@/assets/sripts/confirm_dialog')
+  if (!(await confirmDialog(t('account.collectionStats.manage.removeConfirm')))) return
 
   removingKey.value = key
   try {

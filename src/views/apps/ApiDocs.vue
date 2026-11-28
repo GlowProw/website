@@ -326,7 +326,7 @@ const initScalar = async () => {
       }
       scalarInstance = null;
     }
-    container.innerHTML = '';
+    container.replaceChildren();
 
     const scalarConfig: any = {
       content: specification,

@@ -22,7 +22,7 @@ export const getCurrentSeason = (fallbackToLatest: boolean = true): Season | nul
 
   // 若未匹配到当前时间区间的赛季，根据配置默认回退到最新赛季
   if (fallbackToLatest && seasonList.length > 0) {
-    const sorted = [...seasonList].sort((a, b) => {
+    const sorted = seasonList.toSorted((a, b) => {
       const bTime = new Date(b.endDate || b.startDate || 0).getTime();
       const aTime = new Date(a.endDate || a.startDate || 0).getTime();
       return bTime - aTime;

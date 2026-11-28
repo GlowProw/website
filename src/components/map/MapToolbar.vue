@@ -17,7 +17,7 @@
         density="comfortable"
         :menu-props="{ maxHeight: '450px' }"
         :placeholder="t('map.searchPlaceholder')"
-        @keydown.enter="emit('search')"
+        @keydown.enter="(e: KeyboardEvent) => !isImeComposing(e) && emit('search')"
         prepend-inner-icon="mdi-magnify">
       <template v-slot:item="{ props, item }">
         <v-list-item v-bind="props">
@@ -52,6 +52,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import { useDisplay } from 'vuetify/framework';
+import { isImeComposing } from '@/assets/sripts';
 import MapLocationName from "@/components/snbWidget/mapLocationName.vue";
 import FullscreenBtn from "@/components/FullscreenBtn.vue";
 

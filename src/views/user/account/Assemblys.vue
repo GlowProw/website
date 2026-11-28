@@ -136,7 +136,8 @@ const getMyAssemblysData = async () => {
  */
 const onDeleteAssembly = async (item: any) => {
   try {
-    if (!confirm(t('assembly.setting.deleteWarning'))) return
+    const {confirmDialog} = await import('@/assets/sripts/confirm_dialog')
+    if (!(await confirmDialog(t('assembly.setting.deleteWarning')))) return
     loading.value = true
     await apis.assemblyApi().deleteAssembly(item.uuid)
     notice.success(t('basic.tips.deleteSuccess'))
@@ -155,7 +156,8 @@ const onBatchDeleteAssemblies = async () => {
   if (selectedAssemblies.value.length === 0) return
 
   try {
-    if (!confirm(t('assembly.setting.deleteWarning'))) return
+    const {confirmDialog} = await import('@/assets/sripts/confirm_dialog')
+    if (!(await confirmDialog(t('assembly.setting.deleteWarning')))) return
     loading.value = true
     for (const item of selectedAssemblies.value) {
       await apis.assemblyApi().deleteAssembly(item.uuid)
@@ -177,17 +179,12 @@ const onBatchDeleteAssemblies = async () => {
  */
 const copyToClipboard = async (content?: string, successMsgKey?: string) => {
   if (!content) return
-  try {
-    await navigator.clipboard.writeText(content)
-    notice.success(t(successMsgKey || 'basic.button.copied') || '复制成功')
-  } catch (e) {
-    const textarea = document.createElement('textarea')
-    textarea.value = content
-    document.body.appendChild(textarea)
-    textarea.select()
-    document.execCommand('copy')
-    document.body.removeChild(textarea)
-    notice.success(t(successMsgKey || 'basic.button.copied') || '复制成功')
+  const {copyTextToClipboard} = await import('@/assets/sripts/clipboard')
+  const ok = await copyTextToClipboard(content)
+  if (ok) {
+    notice.success(t(successMsgKey || 'basic.button.copied'))
+  } else {
+    notice.error(t('basic.tips.copyFailed'))
   }
 }
 

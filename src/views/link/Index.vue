@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useHead } from '@unhead/vue';
 import { useNoticeStore } from '~/stores/noticeStore';
+import { copyTextToClipboard } from '@/assets/sripts';
 import { parseExternalTargetUrl } from '@/assets/sripts/external_link_interceptor';
 
 const { t } = useI18n();
@@ -37,21 +38,12 @@ const onCopyTargetUrl = async (): Promise<void> => {
   if (!targetInfo.value.isValid || !targetInfo.value.url) return;
   try {
     isCopying.value = true;
-    if (navigator?.clipboard?.writeText) {
-      await navigator.clipboard.writeText(targetInfo.value.url);
+    const ok = await copyTextToClipboard(targetInfo.value.url);
+    if (ok) {
+      notice.success(t('linkRedirect.copySuccess'));
     } else {
-      const textarea = document.createElement('textarea');
-      textarea.value = targetInfo.value.url;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
+      notice.error(t('linkRedirect.copyFailed'));
     }
-    notice.success(t('linkRedirect.copySuccess') || '链接已复制到剪贴板');
-  } catch {
-    notice.error(t('linkRedirect.copyFailed') || '复制失败，请手动长按复制');
   } finally {
     setTimeout(() => {
       isCopying.value = false;
@@ -150,7 +142,7 @@ const onGoBack = (): void => {
 
 <style scoped>
 .min-h-container {
-  min-height: calc(100vh - 180px);
+  min-height: calc(100dvh - 180px);
 }
 
 .line-height-relaxed {

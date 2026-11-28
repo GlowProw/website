@@ -50,7 +50,7 @@ useHead(() => {
       <CodexHistory></CodexHistory>
       <!-- 游览历史 E -->
 
-      <div class="w-100">
+      <div class="mt-3 w-100">
         <template v-for="(i, index) in appCodexNav.codex" :key="index">
           <v-row class="py-0 px-5" align="center">
             <v-col cols="auto" class="font-weight-bold text-amber text-h5">

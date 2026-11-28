@@ -94,7 +94,8 @@ const onBindPlatform = async (platform: string) => {
 const onUnbindPlatform = async (platform: string) => {
   const platformLabel = t(`account.bindings.platforms.${platform}.name`, platform.toUpperCase());
   const confirmMsg = t('account.bindings.unbindConfirm', {platform: platformLabel});
-  if (!confirm(confirmMsg)) return;
+  const {confirmDialog} = await import('@/assets/sripts/confirm_dialog');
+  if (!(await confirmDialog(confirmMsg))) return;
 
   try {
     actionLoading.value = platform;
@@ -152,7 +153,8 @@ const copyAiConnectorUrl = async () => {
  */
 const onRevokeAiConnector = async (clientId: string, clientName: string) => {
   const confirmMsg = t('account.bindings.aiConnector.revokeConfirm', {app: clientName});
-  if (!confirm(confirmMsg)) return;
+  const {confirmDialog} = await import('@/assets/sripts/confirm_dialog');
+  if (!(await confirmDialog(confirmMsg))) return;
 
   try {
     aiRevokeLoading.value = clientId;
@@ -236,7 +238,13 @@ defineOptions({
                   </div>
 
                   <div v-if="getBindingFor(item.platform)" class="mt-2">
-                    <p class="text-amber-darken-1" v-html="t('account.bindings.boundAccount', { username: `<u class='u'>${getBindingFor(item.platform)?.platformUsername}</u>` || t('account.bindings.authorized') })"></p>
+                    <p class="text-amber-darken-1">
+                      <i18n-t keypath="account.bindings.boundAccount" tag="span">
+                        <template #username>
+                          <u class="u">{{ getBindingFor(item.platform)?.platformUsername || t('account.bindings.authorized') }}</u>
+                        </template>
+                      </i18n-t>
+                    </p>
                   </div>
                 </div>
               </div>

@@ -2,7 +2,7 @@
 import {computed, ref, watch} from 'vue';
 import {useI18n} from 'vue-i18n';
 import type {MasterySavedBuild} from '@/assets/types/Mastery';
-import {formatDateInUserTimezone} from '@/assets/sripts';
+import {formatDateInUserTimezone, isImeComposing} from '@/assets/sripts';
 
 const {t} = useI18n();
 
@@ -27,17 +27,33 @@ watch(() => props.modelValue, (v) => {
   if (!v) buildName.value = '';
 });
 
-function onSave() {
+/**
+ * 保存当前专精方案，输入法组词阶段忽略回车触发
+ *
+ * @param event 键盘或点击事件
+ */
+function onSave(event?: KeyboardEvent | Event) {
+  if (isImeComposing(event)) return;
   if (!buildName.value.trim()) return;
   emit('save', buildName.value.trim());
   buildName.value = '';
 }
 
+/**
+ * 加载指定已保存方案并关闭弹窗
+ *
+ * @param build 目标专精方案
+ */
 function onLoad(build: MasterySavedBuild) {
   emit('load', build);
   emit('update:modelValue', false);
 }
 
+/**
+ * 二次点击确认删除指定方案
+ *
+ * @param id 方案唯一标识
+ */
 function onDelete(id: string) {
   if (confirmDeleteId.value === id) {
     emit('delete', id);
@@ -50,6 +66,11 @@ function onDelete(id: string) {
   }
 }
 
+/**
+ * 将时间戳格式化为用户时区可读时间
+ *
+ * @param ts 毫秒时间戳
+ */
 function formatDate(ts: number): string {
   return formatDateInUserTimezone(ts, {
     year: 'numeric',
@@ -61,7 +82,7 @@ function formatDate(ts: number): string {
 }
 
 const sortedBuilds = computed(() =>
-    [...props.savedBuilds].sort((a, b) => b.updatedAt - a.updatedAt)
+    props.savedBuilds.toSorted((a, b) => b.updatedAt - a.updatedAt)
 );
 
 defineOptions({name: 'MasterySaveDialog'});

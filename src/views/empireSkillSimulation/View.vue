@@ -53,6 +53,8 @@
 
 <script setup lang="ts">
 import {onMounted, ref} from 'vue';
+import {copyTextToClipboard} from '@/assets/sripts';
+import {useNoticeStore} from '~/stores/noticeStore';
 import {useEmpireController} from '@/assets/sripts/use_empire_controller';
 
 import EmpireCanvas from '@/components/empireSkillSimulation/EmpireCanvas.vue';
@@ -66,6 +68,7 @@ const props = defineProps<{
 
 const empireSkillSimulationViewRef = ref<HTMLDivElement | null>(null);
 const canvasCompRef = ref<InstanceType<typeof EmpireCanvas> | null>(null);
+const notice = useNoticeStore();
 const {
   route,
   router,
@@ -154,14 +157,17 @@ function onSelectFaction(faction: string) {
   }
 }
 
-function onExportDebugConfig() {
+/**
+ * 导出调试模式下的帝国技能节点坐标与前置关系到剪贴板
+ */
+async function onExportDebugConfig() {
   const exported = canvasCompRef.value?.exportDebugConfig();
-  if (exported) {
-    navigator.clipboard.writeText(JSON.stringify(exported, null, 2)).then(() => {
-      alert('已将所有帝国技能节点坐标与前置关系复制到剪贴板！');
-    }).catch(() => {
-      alert('复制失败，已输出至 Console 控制台。');
-    });
+  if (!exported) return;
+  const ok = await copyTextToClipboard(JSON.stringify(exported, null, 2));
+  if (ok) {
+    notice.success('已将所有帝国技能节点坐标与前置关系复制到剪贴板！', {mode: 'minimal'});
+  } else {
+    notice.warning('复制失败，已输出至 Console 控制台。', {mode: 'minimal'});
   }
 }
 

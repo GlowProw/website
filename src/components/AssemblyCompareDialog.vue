@@ -101,13 +101,13 @@ defineExpose({
   background-color: rgb(var(--v-theme-surface));
   display: flex;
   flex-direction: column;
-  height: 100vh;
-  max-height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
   overflow: hidden;
 }
 
 .assembly-compare-scroll-body {
-  height: calc(100vh - 48px);
+  height: calc(100dvh - 48px);
   min-height: 0;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;

@@ -68,6 +68,9 @@ export {
 
 export { item_card_tooltip_manager } from './item_card_tooltip_manager';
 export { resolvePerkKey, resolvePerkKeys } from './perk_resolver';
+export { copyTextToClipboard } from './clipboard';
+export { isImeComposing } from './ime';
+export { confirmDialog, type ConfirmDialogOptions } from './confirm_dialog';
 
 export default {
     apis, conf, ws, http,

@@ -87,21 +87,20 @@ function writeSessionCache(sourceKey: string, lang: string, value: Record<string
     }
 }
 
+/**
+ * 请求单个远程分类翻译 JSON 数据，超时或非 JSON 响应时返回 null
+ *
+ * @param url 远程分类 JSON 地址
+ * @param timeoutMs 超时毫秒数
+ */
 async function fetchCategory(url: string, timeoutMs: number): Promise<Record<string, any> | null> {
     try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), timeoutMs);
-        let resp: Response;
-        try {
-            resp = await fetch(url, {
-                method: 'GET',
-                cache: 'no-store',
-                headers: { 'Accept': 'application/json' },
-                signal: controller.signal
-            });
-        } finally {
-            clearTimeout(timer);
-        }
+        const resp = await fetch(url, {
+            method: 'GET',
+            cache: 'no-store',
+            headers: { 'Accept': 'application/json' },
+            signal: AbortSignal.timeout(timeoutMs)
+        });
         if (!resp.ok) return null;
         const contentType = resp.headers.get('content-type') || '';
         if (contentType && !contentType.includes('application/json') && !contentType.includes('text/plain')) {

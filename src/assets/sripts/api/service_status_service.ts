@@ -83,19 +83,13 @@ const fetchJson = async (path: string): Promise<any> => {
  * @param url 完整请求地址
  */
 const fetchAbsoluteJson = async (url: string): Promise<any> => {
-    const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS)
-    try {
-        const res = await fetch(url, {
-            signal: controller.signal,
-            cache: 'no-store',
-            headers: {'Accept': 'application/json'}
-        })
-        if (!res.ok) throw new Error(`request failed with ${res.status}`)
-        return await res.json()
-    } finally {
-        clearTimeout(timer)
-    }
+    const res = await fetch(url, {
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+        cache: 'no-store',
+        headers: {'Accept': 'application/json'}
+    })
+    if (!res.ok) throw new Error(`request failed with ${res.status}`)
+    return await res.json()
 }
 
 /**

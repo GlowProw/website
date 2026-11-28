@@ -329,13 +329,19 @@ const onCaptchaData = (data: CaptchaParams) => {
 
           <AffixContainerView>
             <!-- 账号密码登录表单 S -->
-            <template v-if="signinStep === 'signin'">
+            <v-form v-if="signinStep === 'signin'" @submit.prevent="onLogin">
               <v-row class="py-2">
                 <v-col>
                   <v-text-field
                       v-model="signinFrom.username"
                       :rules="rules.username"
                       name="username"
+                      autocomplete="username"
+                      spellcheck="false"
+                      autocapitalize="none"
+                      autocorrect="off"
+                      enterkeyhint="next"
+                      required
                       variant="solo-filled"
                       prepend-inner-icon="mdi-account-key"
                       maxlength="40"
@@ -345,6 +351,9 @@ const onCaptchaData = (data: CaptchaParams) => {
                       v-model="signinFrom.password"
                       :rules="rules.password"
                       name="password"
+                      autocomplete="current-password"
+                      enterkeyhint="done"
+                      required
                       variant="solo-filled"
                       prepend-inner-icon="mdi-form-textbox-password"
                       maxlength="60"
@@ -366,13 +375,13 @@ const onCaptchaData = (data: CaptchaParams) => {
 
               <div class="py-2">
                 <v-btn
+                    type="submit"
                     class="bg-amber text-black"
                     size="50"
                     block
                     :loading="signinFormLoading"
                     :disabled="!signinFrom.username || !signinFrom.password || !isCaptchaValid"
-                    variant="flat"
-                    @click="onLogin">
+                    variant="flat">
                   {{ t('signin.title') }}
                 </v-btn>
 
@@ -397,11 +406,11 @@ const onCaptchaData = (data: CaptchaParams) => {
                   {{ t('forgotPassword.title') }}?
                 </router-link>
               </v-card-actions>
-            </template>
+            </v-form>
             <!-- 账号密码登录表单 E -->
 
             <!-- 两步验证表单 S -->
-            <template v-else-if="signinStep === '2fa'">
+            <v-form v-else-if="signinStep === '2fa'" @submit.prevent="onSubmit2FA">
               <v-row class="py-2">
                 <v-col>
                   <div class="d-flex align-center gap-2 mb-2">
@@ -417,8 +426,8 @@ const onCaptchaData = (data: CaptchaParams) => {
                       :label="t('signin.2fa.codeLabel')"
                       placeholder="000000"
                       maxlength="8"
-                      autocomplete="one-time-code"
-                      @keyup.enter="onSubmit2FA" />
+                      inputmode="numeric"
+                      autocomplete="one-time-code" />
                   <div class="text-caption text-grey opacity-80">
                     {{ t('signin.2fa.hint') }}
                   </div>
@@ -427,13 +436,13 @@ const onCaptchaData = (data: CaptchaParams) => {
 
               <div class="py-2">
                 <v-btn
+                    type="submit"
                     class="bg-amber text-black"
                     size="50"
                     block
                     variant="flat"
                     :loading="twoFALoading"
-                    :disabled="!twoFACode.trim()"
-                    @click="onSubmit2FA">
+                    :disabled="!twoFACode.trim()">
                   {{ t('signin.2fa.submit') }}
                 </v-btn>
                 <v-btn
@@ -445,7 +454,7 @@ const onCaptchaData = (data: CaptchaParams) => {
                   {{ t('basic.button.cancel') }}
                 </v-btn>
               </div>
-            </template>
+            </v-form>
             <!-- 两步验证表单 E -->
 
             <!-- 注册两步验证:强制双重验证表单 S -->
@@ -486,7 +495,7 @@ const onCaptchaData = (data: CaptchaParams) => {
 @import "@/assets/styles/link";
 
 .signin-window {
-  min-height: 100vh;
+  min-height: 100dvh;
   overflow: hidden;
 }
 

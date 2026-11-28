@@ -18,8 +18,8 @@ export type {
  * 生成规则的去重 key
  */
 function ruleKey(rule: WishlistRule): string {
-    const sortedPerks = [...rule.perks].sort().join(',');
-    const sortedMods = rule.mods ? [...rule.mods].sort().join(',') : '';
+    const sortedPerks = rule.perks.toSorted().join(',');
+    const sortedMods = rule.mods ? rule.mods.toSorted().join(',') : '';
     return `${rule.id}|${sortedPerks}|${sortedMods}`;
 }
 

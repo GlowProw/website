@@ -1,7 +1,7 @@
 <template>
   <!-- 固钉容器外层包裹 S -->
   <div class="affix-container-wrapper" ref="wrapperRef">
-    <!-- 占位探测哨兵（在正常文档流中，用于连续精准监测自然滚动位置） S -->
+    <!-- 占位探测哨兵 S -->
     <div ref="sentinelRef" class="affix-sentinel" aria-hidden="true"></div>
     <!-- 占位探测哨兵 E -->
 
@@ -169,7 +169,7 @@ const contentStyle = computed(() => {
   }
 
   const targetTop = effectiveOffsetTop.value;
-  const viewportHeight = `calc(100vh - ${targetTop}px - 16px)`;
+  const viewportHeight = `calc(100dvh - ${targetTop}px - 16px)`;
 
   if (!props.scrollable) {
     return {
@@ -362,16 +362,18 @@ defineOptions({ name: 'AffixContainerView' });
 }
 
 .affix-container-content {
+  --scrollbar-thumb: rgba(255, 255, 255, 0.35);
+  --scrollbar-track: transparent;
   box-sizing: border-box;
   scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 
-  // 关键兼容：当内部嵌套滚动容器时，自动隐藏外层原生滚动条并限制视口最大高度，内容不足时自适应高度
   &:has(.scroll-container) {
     overflow: hidden !important;
     display: flex;
     flex-direction: column;
     height: fit-content;
-    max-height: calc(100vh - var(--affix-offset-top, 80px) - 16px);
+    max-height: calc(100dvh - var(--affix-offset-top, 80px) - 16px);
   }
 
   :deep(.scroll-container) {
@@ -380,12 +382,23 @@ defineOptions({ name: 'AffixContainerView' });
   }
 }
 
-.affix-container-content::-webkit-scrollbar {
-  width: 4px;
-}
+@supports not (scrollbar-color: auto) {
+  .affix-container-content {
+    scrollbar-width: auto;
+  }
 
-.affix-container-content::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 2px;
+  .affix-container-content::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .affix-container-content::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 3px;
+  }
+
+  .affix-container-content::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
 }
 </style>

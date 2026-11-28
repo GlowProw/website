@@ -323,7 +323,8 @@ const hasCustomAvatar = computed(() => {
  * 删除头像（恢复为系统默认头像或 Gravatar）
  */
 const handleDeleteAvatar = async () => {
-  if (!window.confirm(t('account.profile-picture.deleteConfirm'))) return
+  const {confirmDialog} = await import('@/assets/sripts/confirm_dialog')
+  if (!(await confirmDialog(t('account.profile-picture.deleteConfirm')))) return
   avatarDeleting.value = true
   try {
     const res = await apis.userApi().deleteAvatar()

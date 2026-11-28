@@ -3,7 +3,7 @@ import {computed, onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRoute, useRouter} from "vue-router";
 import {useDisplay} from "vuetify/framework";
-import {appApps} from "@/assets/sripts/index";
+import {appApps, isImeComposing} from "@/assets/sripts/index";
 
 import Silk from "@/components/Silk.vue";
 import EmptyView from "@/components/EmptyView.vue";
@@ -238,7 +238,7 @@ defineOptions({
             variant="filled"
             density="comfortable"
             clearable
-            @keydown.enter="onSearch"
+            @keydown.enter="(e: KeyboardEvent) => !isImeComposing(e) && onSearch()"
             @click:clear="onSearch"
             v-model="filterData.inputWidgetKeyValue">
           <template v-slot:append-inner>

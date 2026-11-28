@@ -146,7 +146,8 @@ const isItemSelected = (item: any) => {
 const onDeleteRanking = async (item: any) => {
   try {
     const confirmMsg = t("rankingDesignedItems.account.deleteConfirm", { name: item.name });
-    if (!confirm(confirmMsg)) return;
+    const {confirmDialog} = await import('@/assets/sripts/confirm_dialog');
+    if (!(await confirmDialog(confirmMsg))) return;
 
     loading.value = true;
 
@@ -168,7 +169,8 @@ const onBatchDeleteRankings = async () => {
   if (selectedRankings.value.length === 0) return;
   try {
     const confirmMsg = t("rankingDesignedItems.account.batchDeleteConfirm", { count: selectedRankings.value.length });
-    if (!confirm(confirmMsg)) return;
+    const {confirmDialog} = await import('@/assets/sripts/confirm_dialog');
+    if (!(await confirmDialog(confirmMsg))) return;
     
     loading.value = true;
 

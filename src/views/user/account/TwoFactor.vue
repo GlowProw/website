@@ -165,7 +165,8 @@ const onDisable = () => {
     return
   }
   openPasswordDialog(async (pwd) => {
-    if (!confirm(t('account.twoFactor.disableConfirm'))) return
+    const {confirmDialog} = await import('@/assets/sripts/confirm_dialog')
+    if (!(await confirmDialog(t('account.twoFactor.disableConfirm')))) return
     await apis.userApi().disable2fa(pwd)
     enabled.value = false
     step.value = 'idle'
@@ -179,7 +180,8 @@ const onDisable = () => {
  */
 const onRegenerateCodes = () => {
   openPasswordDialog(async (pwd) => {
-    if (!confirm(t('account.twoFactor.regenerateConfirm'))) return
+    const {confirmDialog} = await import('@/assets/sripts/confirm_dialog')
+    if (!(await confirmDialog(t('account.twoFactor.regenerateConfirm')))) return
     const r = await apis.userApi().regenerateRecoveryCodes(pwd)
     const d = (r as any).data?.data || (r as any).data
     displayedCodes.value = d?.recoveryCodes || []

@@ -71,6 +71,7 @@ import {routes, scrollBehavior, setupRouterGuards} from '~/router'
 import {initGlobalErrorCapture} from './assets/sripts/error_logger'
 import {initConsoleSecurityNotice, setupExternalLinkInterceptor} from './assets/sripts/external_link_interceptor'
 import {vHotkeys} from './directives/v-hotkeys'
+import {vSafeHtml} from './directives/v-safe-html'
 import Loading from '@/components/Loading.vue'
 
 export const createApp = ViteSSG(
@@ -100,6 +101,7 @@ export const createApp = ViteSSG(
         app.component('Loading', Loading)
         app.directive('hotkeys', vHotkeys)
         app.directive('hotkey', vHotkeys)
+        app.directive('safe-html', vSafeHtml)
 
         // 客户端专属初始化：错误捕获、控制台安全告示与全局外链拦截
         if (!import.meta.env.SSR) {

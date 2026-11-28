@@ -280,7 +280,8 @@ const onSyncOrder = async (order: any): Promise<void> => {
  * @returns {Promise<void>}
  */
 const onCancelOrder = async (order: any): Promise<void> => {
-  if (!confirm(t('account.orders.deleteConfirm'))) return
+  const {confirmDialog} = await import('@/assets/sripts/confirm_dialog')
+  if (!(await confirmDialog(t('account.orders.deleteConfirm')))) return
   if (cancellingOrderId.value !== null) return
   cancellingOrderId.value = order.id
   try {

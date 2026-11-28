@@ -194,7 +194,8 @@ const copyUrl = async (url: string) => {
  * 软删除媒体
  */
 const removeMedia = async (item: MediaItem) => {
-  if (!confirm(t('account.media.deleteConfirm', {filename: item.filename}))) return;
+  const {confirmDialog} = await import('@/assets/sripts/confirm_dialog');
+  if (!(await confirmDialog(t('account.media.deleteConfirm', {filename: item.filename})))) return;
   try {
     await mediaApi.deleteMedia(item.id);
     notice.success(t('account.media.deleteSuccess'), {mode: 'minimal'});

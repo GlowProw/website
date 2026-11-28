@@ -2,7 +2,7 @@
 import {computed, ref, watch, Ref} from "vue";
 import {useI18n} from "vue-i18n";
 import {useHttpToken} from "@/assets/sripts/http_util";
-import {apis} from "@/assets/sripts/index";
+import {apis, copyTextToClipboard} from "@/assets/sripts/index";
 import {useNoticeStore} from "~/stores/noticeStore";
 import {ApiError} from "@/assets/types/Api";
 import {handleApiError} from "@/assets/sripts/error_handler";
@@ -193,21 +193,12 @@ const currentTabLabel = computed(() => {
  * 复制当前选中模块的 JSON 数据到剪贴板
  */
 const onCopyCurrentData = async () => {
-  try {
-    const data = currentExportedData.value;
-    const text = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
-    if (navigator?.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text);
-    } else {
-      const input = document.createElement('textarea');
-      input.value = text;
-      document.body.appendChild(input);
-      input.select();
-      document.execCommand('copy');
-      document.body.removeChild(input);
-    }
+  const data = currentExportedData.value;
+  const text = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+  const ok = await copyTextToClipboard(text);
+  if (ok) {
     notice.success(t('assembly.setting.data.copySuccess'));
-  } catch (e) {
+  } else {
     notice.error(t('assembly.setting.data.copyFailed'));
   }
 };

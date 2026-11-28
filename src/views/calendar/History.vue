@@ -361,7 +361,7 @@ const transformCalendarData = (calendarData: CalendarData | null): FormattedCale
 
   // 处理各事件记录
   Object.values(calendarData.events).forEach((event: any) => {
-    const sortedOccurrences = [...(event.occurrences || [])].sort((a: any, b: any) => {
+    const sortedOccurrences = (event.occurrences || []).toSorted((a: any, b: any) => {
       const yearA = getOccurrenceYear(a);
       const yearB = getOccurrenceYear(b);
       const dateA = new Date(yearA, a.month - 1, a.day)

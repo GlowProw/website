@@ -103,7 +103,7 @@ const searchResults = computed(() => {
 
 // 船只升级属于物品分类，提示用户去物品里搜索对应船只名称
 const shipUpgradeHintName = computed(() => {
-  const shipTarget = [...store.targets].reverse().find(target => target.type === 'ship')
+  const shipTarget = store.targets.findLast(target => target.type === 'ship')
   if (!shipTarget) return ''
 
   try {

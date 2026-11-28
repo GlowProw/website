@@ -588,7 +588,7 @@ onMounted(() => {
                   <!-- 卡片头部标签与发布信息 E -->
 
                   <!-- 卡片新闻正文 S -->
-                  <div class="news-body text-body-2 text-high-emphasis mb-3" v-html="item.content"></div>
+                  <div class="news-body text-body-2 text-high-emphasis mb-3" v-safe-html="item.content"></div>
                   <!-- 卡片新闻正文 E -->
 
                   <!-- 媒体图片与视频预览 S -->

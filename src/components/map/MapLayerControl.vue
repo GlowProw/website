@@ -7,7 +7,7 @@
       class="layer-control-panel"
       :scrim="false"
       :style="mobile ? modelValue ? 'min-width: 100%' : 'width: 0' : ''"
-      :width="mobile ? '100vh' : 610">
+      :width="mobile ? '100dvw' : 610">
     <VerticalScrollList :is-indicator="false">
       <AdsWidget id="none" class="my-5 w-100" tile></AdsWidget>
 
@@ -357,7 +357,7 @@ defineOptions({name: 'LayerControl'});
   top: 0 !important;
   left: 0;
   padding-top: 136px;
-  height: 100vh !important;
+  height: 100dvh !important;
   overflow-y: auto;
   z-index: 30 !important;
 }

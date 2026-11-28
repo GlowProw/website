@@ -170,9 +170,6 @@ const initZoomView = () => {
   if (!zoomViewRef.value || !containerRef.value || !containerRect.value) return
 
   nextTick(() => {
-    // 清除原有内容
-    zoomViewRef.value!.innerHTML = ''
-
     // 创建视口容器
     const viewport = document.createElement('div')
     viewport.style.width = `${props.lensSize}px`
@@ -201,7 +198,7 @@ const initZoomView = () => {
     cloneRef.value = clone
 
     viewport.appendChild(clone)
-    zoomViewRef.value!.appendChild(viewport)
+    zoomViewRef.value!.replaceChildren(viewport)
 
     // 初始位置更新
     updateZoomViewPosition()

@@ -904,25 +904,19 @@ export function useMasteryController(props: { masterys?: Record<string, SeasonMa
         return url.toString();
     }
 
+    /**
+     * 复制专精配置分享链接到剪贴板
+     */
     async function copyShareUrl(): Promise<boolean> {
         const url = getShareUrl();
-        try {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                await navigator.clipboard.writeText(url);
-            } else {
-                const input = document.createElement('input');
-                input.value = url;
-                document.body.appendChild(input);
-                input.select();
-                document.execCommand('copy');
-                document.body.removeChild(input);
-            }
+        const { copyTextToClipboard } = await import('@/assets/sripts/clipboard');
+        const ok = await copyTextToClipboard(url);
+        if (ok) {
             notify(t('mastery.shareDialog.copySuccess'), 'success');
             return true;
-        } catch (e) {
-            notify(t('mastery.shareDialog.copyFailed'), 'error');
-            return false;
         }
+        notify(t('mastery.shareDialog.copyFailed'), 'error');
+        return false;
     }
 
     function loadFromShareCode(input: string): boolean {

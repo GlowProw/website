@@ -402,36 +402,22 @@ const faqItems = computed(() => {
   return Array.isArray(items) ? (items as Array<{ q: string; a: string }>) : [];
 });
 
-/** 复制指定连接器 URL */
+/**
+ * 复制指定连接器 URL 到剪贴板并触发短暂反馈状态
+ *
+ * @param url 待复制的连接器地址
+ * @param type 语言类型标识
+ */
 const copyUrl = async (url: string, type: 'zh' | 'en') => {
-  try {
-    await navigator.clipboard.writeText(url);
-    if (type === 'zh') {
-      copiedZh.value = true;
-      setTimeout(() => (copiedZh.value = false), 2000);
-    } else {
-      copiedEn.value = true;
-      setTimeout(() => (copiedEn.value = false), 2000);
-    }
-  } catch {
-    const input = document.createElement('input');
-    input.value = url;
-    document.body.appendChild(input);
-    input.select();
-    try {
-      document.execCommand('copy');
-      if (type === 'zh') {
-        copiedZh.value = true;
-        setTimeout(() => (copiedZh.value = false), 2000);
-      } else {
-        copiedEn.value = true;
-        setTimeout(() => (copiedEn.value = false), 2000);
-      }
-    } catch {
-      /* ignore */
-    } finally {
-      document.body.removeChild(input);
-    }
+  const { copyTextToClipboard } = await import('@/assets/sripts/clipboard');
+  const ok = await copyTextToClipboard(url);
+  if (!ok) return;
+  if (type === 'zh') {
+    copiedZh.value = true;
+    setTimeout(() => (copiedZh.value = false), 2000);
+  } else {
+    copiedEn.value = true;
+    setTimeout(() => (copiedEn.value = false), 2000);
   }
 };
 

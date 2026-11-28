@@ -3,6 +3,7 @@ import { onMounted, Ref, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 import { ApiError } from "@/assets/types/Api";
+import { isImeComposing } from "@/assets/sripts";
 import { useNoticeStore } from "~/stores/noticeStore";
 import { useRankingDesignedApi } from "@/assets/sripts/api/ranking_designed_service";
 
@@ -182,7 +183,7 @@ defineOptions({
             variant="plain"
             v-model="browseFilter.data.keyword"
             clearable
-            @keydown.enter="onSearch"
+            @keydown.enter="(e: KeyboardEvent) => !isImeComposing(e) && onSearch()"
             @click:prepend="onSearch"
             @click:clear="onClearSearch"
             :placeholder="t('rankingDesignedItems.browse.searchPlaceholder')">

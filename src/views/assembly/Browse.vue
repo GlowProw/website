@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {nextTick, onMounted, Ref, ref, watch} from "vue";
-import {apis} from "@/assets/sripts";
+import {apis, isImeComposing} from "@/assets/sripts";
 import {useI18n} from "vue-i18n";
 import {AssemblyListResult, ResultData} from "@/assets/types";
 import {useRoute} from "vue-router";
@@ -202,7 +202,7 @@ const getBrowseList = async () => {
         <v-text-field variant="plain"
                       v-model="browseFilter.data.keyword"
                       clearable
-                      @keydown.enter="onSearch"
+                      @keydown.enter="(e: KeyboardEvent) => !isImeComposing(e) && onSearch()"
                       @click:prepend="onSearch"
                       @click:clear="onClearSearch"
                       :placeholder="t('assembly.browse.search')">

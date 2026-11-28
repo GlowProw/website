@@ -258,20 +258,10 @@ const onOpenBotSubscribe = (task: ReminderTask) => {
  */
 const copyBotCommand = async () => {
   if (!botSubscribeCommand.value) return;
-  try {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(botSubscribeCommand.value);
-    } else {
-      const el = document.createElement('textarea');
-      el.value = botSubscribeCommand.value;
-      document.body.appendChild(el);
-      el.select();
-      document.execCommand('copy');
-      document.body.removeChild(el);
-    }
+  const {copyTextToClipboard} = await import('@/assets/sripts/clipboard');
+  const ok = await copyTextToClipboard(botSubscribeCommand.value);
+  if (ok) {
     noticeStore.success(t('reminder.bot.copied'), {mode: 'minimal'});
-  } catch (e) {
-    console.error('Failed to copy bot subscribe command:', e);
   }
 };
 

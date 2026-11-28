@@ -121,7 +121,7 @@ const getVersionData = async () => {
 
     <div class="position-relative">
       <template v-if="versionData.latestPosts">
-        <div class="content" v-html="md.render(versionData.latestPosts[showVersionIndex].content || '')"></div>
+        <div class="content" v-safe-html="md.render(versionData.latestPosts[showVersionIndex].content || '')"></div>
       </template>
       <EmptyView v-else></EmptyView>
       <v-overlay v-model="loading" class="d-flex justify-center align-center" contained :z-index="10">

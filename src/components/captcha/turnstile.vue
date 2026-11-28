@@ -163,7 +163,7 @@ const renderWidget = async () => {
   if (!keyToUse) return
 
   try {
-    containerRef.value.innerHTML = ''
+    containerRef.value.replaceChildren()
     widgetId = turnstile.render(containerRef.value, {
       sitekey: keyToUse,
       theme: props.theme,

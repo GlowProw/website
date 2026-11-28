@@ -228,13 +228,14 @@ const createCategory = (categoryKey: string) => {
  * 分类下已有物品数据时在确认提示中附带将删除的数量
  * @param categoryKey 分类唯一键
  */
-const removeCategory = (categoryKey: string) => {
+const removeCategory = async (categoryKey: string) => {
   const itemCount = (localData.value[categoryKey] || []).length;
   const confirmText = itemCount > 0
       ? t('smugglersReport.removeCategoryWithDataConfirm', {count: itemCount})
       : t('smugglersReport.removeCategoryConfirm');
 
-  if (confirm(confirmText)) {
+  const {confirmDialog} = await import('@/assets/sripts/confirm_dialog');
+  if (await confirmDialog(confirmText)) {
     enabledCategories.value = enabledCategories.value.filter(k => k !== categoryKey);
 
     delete localData.value[categoryKey];

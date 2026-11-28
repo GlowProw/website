@@ -65,9 +65,7 @@ const initStreams = () => {
   if (!windPathsGroup.value) return;
 
   // 清空现有的所有路径元素
-  while (windPathsGroup.value.firstChild) {
-    windPathsGroup.value.removeChild(windPathsGroup.value.firstChild);
-  }
+  windPathsGroup.value.replaceChildren();
 
   activeStreams = [];
   const count = Math.max(1, props.pathCount);

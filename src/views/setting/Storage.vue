@@ -113,7 +113,8 @@ const onRestoreFileChange = async (event: Event) => {
   const file = target?.files?.[0]
   if (!file) return
 
-  if (!confirm(t('setting.storage.restoreConfirm'))) {
+  const {confirmDialog} = await import('@/assets/sripts/confirm_dialog')
+  if (!(await confirmDialog({message: t('setting.storage.restoreConfirm'), destructive: true}))) {
     if (target) target.value = ''
     return
   }

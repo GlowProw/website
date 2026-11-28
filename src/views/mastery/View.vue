@@ -158,17 +158,29 @@ function onDebugInsertNode(payload: { parentKey: string; childKey: string; posit
   requestCanvasRender();
 }
 
-function onDebugDeleteNode(node: { key: string; id: string }) {
+/**
+ * 调试模式下确认并删除指定专精节点
+ *
+ * @param node 目标节点信息
+ */
+async function onDebugDeleteNode(node: { key: string; id: string }) {
   const name = getSkillName(node.id, node.key);
-  if (!window.confirm(t('mastery.debugCard.deleteNodeConfirm', { name }))) return;
+  const { confirmDialog } = await import('@/assets/sripts/confirm_dialog');
+  if (!(await confirmDialog(t('mastery.debugCard.deleteNodeConfirm', { name })))) return;
   debugDeleteNode(node.key);
   requestCanvasRender();
 }
 
-function onDebugDeleteKey(key: string) {
+/**
+ * 调试模式下按节点键名确认并删除专精节点
+ *
+ * @param key 节点唯一键名
+ */
+async function onDebugDeleteKey(key: string) {
   const node = localNodes.value[key];
   const name = node ? getSkillName(node.id, node.key) : key;
-  if (!window.confirm(t('mastery.debugCard.deleteNodeConfirm', { name }))) return;
+  const { confirmDialog } = await import('@/assets/sripts/confirm_dialog');
+  if (!(await confirmDialog(t('mastery.debugCard.deleteNodeConfirm', { name })))) return;
   debugDeleteNode(key);
   requestCanvasRender();
 }

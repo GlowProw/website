@@ -307,7 +307,7 @@ const loadCurrentSettings = () => {
   const active = getActiveCategoryZoomConfig();
 
   // 深拷贝分类配置草稿
-  customConfig.value = JSON.parse(JSON.stringify(active));
+  customConfig.value = structuredClone(active);
 };
 
 watch(() => props.modelValue, (val) => {
@@ -356,15 +356,26 @@ const onToggleRememberMapCenter = (val: boolean) => {
   }
 };
 
+/**
+ * 获取指定分类的缩放规则草稿，缺失时用默认规则初始化
+ *
+ * @param category 标记分类键名
+ */
 const getCategoryRule = (category: string): CategoryZoomRule => {
   if (!customConfig.value[category]) {
     const fallback = DEFAULT_CATEGORY_ZOOM_CONFIG[category] || DEFAULT_CATEGORY_ZOOM_CONFIG.default;
-    customConfig.value[category] = JSON.parse(JSON.stringify(fallback));
+    customConfig.value[category] = structuredClone(fallback);
   }
 
   return customConfig.value[category];
 };
 
+/**
+ * 获取指定分类在给定缩放层级下的缩放比例
+ *
+ * @param category 标记分类键名
+ * @param zoom 地图缩放层级
+ */
 const getCategoryScaleAtZoom = (category: string, zoom: number): number => {
   const rule = getCategoryRule(category);
 
@@ -375,6 +386,12 @@ const getCategoryScaleAtZoom = (category: string, zoom: number): number => {
   return rule.baseScale || 0.12;
 };
 
+/**
+ * 更新指定分类的最小与最大可见缩放范围
+ *
+ * @param category 标记分类键名
+ * @param range 缩放范围元组
+ */
 const onUpdateCategoryZoomRange = (category: string, range: [number, number]) => {
   const rule = getCategoryRule(category);
 
@@ -382,6 +399,13 @@ const onUpdateCategoryZoomRange = (category: string, range: [number, number]) =>
   rule.maxZoom = Math.max(range[0], range[1]);
 };
 
+/**
+ * 更新指定分类在特定缩放层级下的图标比例
+ *
+ * @param category 标记分类键名
+ * @param zoom 地图缩放层级
+ * @param scale 图标缩放比例
+ */
 const onUpdateCategoryScaleAtZoom = (category: string, zoom: number, scale: number) => {
   const rule = getCategoryRule(category);
 
@@ -392,9 +416,14 @@ const onUpdateCategoryScaleAtZoom = (category: string, zoom: number, scale: numb
   rule.scales[zoom] = Number(scale.toFixed(2));
 };
 
+/**
+ * 应用缩放配置预设方案
+ *
+ * @param type 预设类型
+ */
 const onApplyPreset = (type: 'default' | 'allVisible') => {
   if (type === 'default') {
-    customConfig.value = JSON.parse(JSON.stringify(DEFAULT_CATEGORY_ZOOM_CONFIG));
+    customConfig.value = structuredClone(DEFAULT_CATEGORY_ZOOM_CONFIG);
 
     notice.success(t('map.resetSuccess'));
   } else if (type === 'allVisible') {
@@ -407,8 +436,11 @@ const onApplyPreset = (type: 'default' | 'allVisible') => {
   }
 };
 
+/**
+ * 将所有分类缩放规则恢复为默认配置并清除本地自定义存储
+ */
 const onResetAllToDefault = () => {
-  customConfig.value = JSON.parse(JSON.stringify(DEFAULT_CATEGORY_ZOOM_CONFIG));
+  customConfig.value = structuredClone(DEFAULT_CATEGORY_ZOOM_CONFIG);
   storage_account.updateConfiguration('map', 'categoryZoomConfig', null);
 
   notice.success(t('map.resetSuccess'));

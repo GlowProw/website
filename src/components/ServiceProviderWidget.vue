@@ -25,14 +25,7 @@ onMounted(() => {
 
 const groups = computed(() => {
   const groupOrder = ['openSource', 'techSupport']
-  const map: Record<string, ServiceProviderItem[]> = {}
-
-  service_providers.value.forEach(item => {
-    if (!map[item.type]) {
-      map[item.type] = []
-    }
-    map[item.type].push(item)
-  })
+  const map = Object.groupBy(service_providers.value, item => item.type)
 
   const orderedTypes = [
     ...groupOrder.filter(type => map[type]?.length),
@@ -41,7 +34,7 @@ const groups = computed(() => {
 
   return orderedTypes.map(type => ({
     type,
-    list: map[type]
+    list: map[type] ?? []
   }))
 })
 

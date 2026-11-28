@@ -105,7 +105,8 @@ const onBatchRestore = async () => {
   if (selectedItems.value.length === 0) return
 
   try {
-    if (!confirm(t('account.trashRestoreBatchConfirm'))) return
+    const {confirmDialog} = await import('@/assets/sripts/confirm_dialog')
+    if (!(await confirmDialog({message: t('account.trashRestoreBatchConfirm'), destructive: false}))) return
 
     loading.value = true
     const itemsToRestore = selectedItems.value.map(i => ({id: i.id, type: i.type}))
@@ -128,7 +129,8 @@ const onBatchRestore = async () => {
  */
 const onRestore = async (item: any) => {
   try {
-    if (!confirm(t('account.trashRestoreConfirm'))) return
+    const {confirmDialog} = await import('@/assets/sripts/confirm_dialog')
+    if (!(await confirmDialog({message: t('account.trashRestoreConfirm'), destructive: false}))) return
 
     loading.value = true
     const result = await apis.trashApi().restoreItems([{id: item.id, type: item.type}])

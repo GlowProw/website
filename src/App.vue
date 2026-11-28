@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AppMessageWidget from '@/components/AppMessageWidget.vue'
+import GlobalConfirmDialog from '@/components/GlobalConfirmDialog.vue'
 import GlobalSupportPrompt from '@/components/GlobalSupportPrompt.vue'
 import GlobalPreloadOverlay from '@/components/GlobalPreloadOverlay.vue'
 import MediaViewer from '@/components/MediaViewer.vue'
@@ -170,7 +171,7 @@ onMounted(async () => {
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', () => {
         preloadStore.pageReady = true;
-      }, { once: true });
+      }, {once: true});
     } else {
       preloadStore.pageReady = true;
     }
@@ -225,7 +226,7 @@ onMounted(async () => {
       async (newSource, oldSource) => {
         if (newSource === oldSource) return;
         try {
-          await loadRemoteLangMessages(newSource, locale.value, { forceRefresh: true });
+          await loadRemoteLangMessages(newSource, locale.value, {forceRefresh: true});
           await wishlistStore.syncPresetWishlists(locale.value);
         } catch (err) {
           console.warn('[remote_i18n] CDN 源切换加载失败:', newSource, err);
@@ -238,18 +239,18 @@ onMounted(async () => {
 
   // 赞助者与特权身份全局禁用广告与追踪代码
   watch(
-    () => authStore.user,
-    (user) => {
-      if (typeof window === 'undefined') return;
-      const all = [...(user?.role || []), ...((user?.privilege || []) as string[])];
-      const isDonor = all.some(r =>
-        ['contributor', 'contributor1', 'contributor2', 'contributor3', 'contributor4', 'contributor5', 'root', 'admin', 'super', 'dev'].includes(r)
-      );
-      if (isDonor) {
-        (window as any)['ga-disable-G-M7GHT4Z92C'] = true;
-      }
-    },
-    { immediate: true }
+      () => authStore.user,
+      (user) => {
+        if (typeof window === 'undefined') return;
+        const all = [...(user?.role || []), ...((user?.privilege || []) as string[])];
+        const isDonor = all.some(r =>
+            ['contributor', 'contributor1', 'contributor2', 'contributor3', 'contributor4', 'contributor5', 'root', 'admin', 'super', 'dev'].includes(r)
+        );
+        if (isDonor) {
+          (window as any)['ga-disable-G-M7GHT4Z92C'] = true;
+        }
+      },
+      {immediate: true}
   );
 });
 
@@ -285,13 +286,14 @@ const handleVisibilityChange = () => {
       color="amber"
       height="3"
       class="position-fixed top-0 left-0"
-      style="z-index: var(--z-top-progress, 7000);" />
+      style="z-index: var(--z-top-progress, 7000);"/>
 
   <GlobalPreloadOverlay/>
   <GlobalSupportPrompt/>
   <MediaViewer/>
   <ScrollUpBtn/>
+  <AppMessageWidget/>
+  <GlobalConfirmDialog/>
 
-  <AppMessageWidget></AppMessageWidget>
   <router-view></router-view>
 </template>

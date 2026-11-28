@@ -424,7 +424,8 @@ const onSave = async () => {
  * @param group 群记录
  */
 const onDelete = async (group: BotGroupItem) => {
-  if (!confirm(t('account.bot.manage.deleteConfirm', {name: group.groupName || group.groupNumber}))) return
+  const {confirmDialog} = await import('@/assets/sripts/confirm_dialog')
+  if (!(await confirmDialog(t('account.bot.manage.deleteConfirm', {name: group.groupName || group.groupNumber})))) return
   try {
     await apis.botApi().deleteGroup(group.id)
     notice.success(t('basic.tips.deleteSuccess'))

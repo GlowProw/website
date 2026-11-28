@@ -214,7 +214,7 @@ const activeCycle = computed<any>(() => {
   if (active) return active;
 
   // 若无 active 则找最后一个 ended 或第一个 upcoming
-  const ended = [...list].reverse().find((c: any) => c.status === "ended");
+  const ended = list.findLast((c: any) => c.status === "ended");
   if (ended) return ended;
 
   return list[0];
@@ -558,7 +558,12 @@ const refreshAll = async () => {
                     <v-row align="center" justify="space-between" density="compact">
                       <v-col cols="12" sm="12" class="mt-2 mt-sm-0">
                         <div class="d-inline-flex align-center ga-2 font-weight-bold bg-black-opacity-50 text-h2 text-amber roun">
-                          <span v-html="isSeasonEnded ? t('dailyReport.season.ended') : t('dailyReport.season.remainingDays', {days: `<span class='bg-amber px-1 rounded-lg'>${seasonDaysRemaining}</span>`})"></span>
+                          <span v-if="isSeasonEnded">{{ t('dailyReport.season.ended') }}</span>
+                          <i18n-t v-else keypath="dailyReport.season.remainingDays" tag="span">
+                            <template #days>
+                              <span class="bg-amber px-1 rounded-lg">{{ seasonDaysRemaining }}</span>
+                            </template>
+                          </i18n-t>
                         </div>
                       </v-col>
 

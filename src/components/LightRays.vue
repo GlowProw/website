@@ -252,11 +252,8 @@ const initializeWebGL = async (): Promise<void> => {
     gl.canvas.style.width = props.fixedSize ? `${props.fixedSize.width}px` : '100%';
     gl.canvas.style.height = props.fixedSize ? `${props.fixedSize.height}px` : '100%';
 
-    // 清空已有画布内容
-    while (containerRef.value.firstChild) {
-      containerRef.value.removeChild(containerRef.value.firstChild);
-    }
-    containerRef.value.appendChild(gl.canvas);
+    // 原子化替换画布节点
+    containerRef.value.replaceChildren(gl.canvas);
 
     const uniforms: WebGLUniforms = {
       iTime: {value: 0},

@@ -108,7 +108,8 @@ const isItemSelected = (item: any) => {
  */
 const onDeleteComment = async (item: any) => {
   try {
-    if (!confirm(t('comment.deleteWarning'))) return
+    const {confirmDialog} = await import('@/assets/sripts/confirm_dialog')
+    if (!(await confirmDialog(t('comment.deleteWarning')))) return
     loading.value = true
     await apis.commentApi().deleteComment(item.id)
     notice.success(t('basic.tips.deleteSuccess'))
@@ -127,7 +128,8 @@ const onBatchDeleteComments = async () => {
   if (selectedComments.value.length === 0) return
 
   try {
-    if (!confirm(t('comment.deleteWarning'))) return
+    const {confirmDialog} = await import('@/assets/sripts/confirm_dialog')
+    if (!(await confirmDialog(t('comment.deleteWarning')))) return
     loading.value = true
     for (const item of selectedComments.value) {
       await apis.commentApi().deleteComment(item.id)

@@ -920,8 +920,8 @@ onBeforeUnmount(() => {
 
       .media-image {
         display: block;
-        max-width: 100vw;
-        max-height: 100vh;
+        max-width: 100dvw;
+        max-height: 100dvh;
         object-fit: contain;
         border-radius: 4px;
         box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
@@ -938,8 +938,8 @@ onBeforeUnmount(() => {
       padding: 24px;
 
       .media-video-element {
-        max-width: 100vw;
-        max-height: 100vh;
+        max-width: 100dvw;
+        max-height: 100dvh;
         border-radius: 8px;
         box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
         outline: none;
@@ -948,8 +948,8 @@ onBeforeUnmount(() => {
     }
 
     .media-pdf-container {
-      width: calc(100vw - 80px);
-      height: calc(100vh - 80px);
+      width: calc(100dvw - 80px);
+      height: calc(100dvh - 80px);
       background: #1e1e1e;
       border-radius: 8px;
       overflow: hidden;
@@ -963,8 +963,8 @@ onBeforeUnmount(() => {
     }
 
     .media-iframe-container {
-      width: calc(100vw - 80px);
-      height: calc(100vh - 80px);
+      width: calc(100dvw - 80px);
+      height: calc(100dvh - 80px);
       background: #000;
       border-radius: 8px;
       overflow: hidden;

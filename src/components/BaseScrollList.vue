@@ -763,8 +763,11 @@ defineExpose({
 }
 
 .scroll-button {
+  --scroll-btn-bg: white;
+  --scroll-btn-hover-bg: #f0f0f0;
+  --scroll-btn-color: #333;
   position: absolute;
-  background: white;
+  background: var(--scroll-btn-bg);
   border: none;
   border-radius: 50%;
   display: flex;
@@ -774,7 +777,7 @@ defineExpose({
   cursor: pointer;
   z-index: 10;
   transition: transform 0.3s ease, background 0.3s ease, opacity 0.3s ease;
-  color: #333;
+  color: var(--scroll-btn-color);
 
   &--left {
     top: 50%;
@@ -805,7 +808,7 @@ defineExpose({
   }
 
   &:hover {
-    background: #f0f0f0;
+    background: var(--scroll-btn-hover-bg);
   }
 
   &--left:hover, &--right:hover {
@@ -847,7 +850,9 @@ defineExpose({
 }
 
 .scroll-track {
-  background: #e0e0e0;
+  --scroll-track-bg: #e0e0e0;
+  --scroll-track-hover-bg: #d0d0d0;
+  background: var(--scroll-track-bg);
   border-radius: 2px;
   cursor: pointer;
   position: relative;
@@ -864,7 +869,7 @@ defineExpose({
   }
 
   &:hover {
-    background: #d0d0d0;
+    background: var(--scroll-track-hover-bg);
   }
 }
 
@@ -883,7 +888,6 @@ defineExpose({
   }
 }
 
-/* 响应式设计 */
 @media (max-width: 768px) {
   .scroll-button {
     display: none;
@@ -894,23 +898,29 @@ defineExpose({
   }
 }
 
-/* 深色模式支持 */
 @media (prefers-color-scheme: dark) {
   .scroll-button {
-    background: #333;
-    color: white;
-
-    &:hover {
-      background: #444;
-    }
+    --scroll-btn-bg: #333;
+    --scroll-btn-hover-bg: #444;
+    --scroll-btn-color: white;
   }
 
   .scroll-track {
-    background: #444;
+    --scroll-track-bg: #444;
+    --scroll-track-hover-bg: #555;
+  }
+}
 
-    &:hover {
-      background: #555;
-    }
+@supports (color: light-dark(white, black)) {
+  .scroll-button {
+    --scroll-btn-bg: light-dark(white, #333);
+    --scroll-btn-hover-bg: light-dark(#f0f0f0, #444);
+    --scroll-btn-color: light-dark(#333, white);
+  }
+
+  .scroll-track {
+    --scroll-track-bg: light-dark(#e0e0e0, #444);
+    --scroll-track-hover-bg: light-dark(#d0d0d0, #555);
   }
 }
 

@@ -3,14 +3,13 @@
   "compilerOptions": {
     "allowJs": true,
     "forceConsistentCasingInFileNames": true,
-    "target": "es2022",
+    "target": "ES2024",
     "module": "ESNext",
     "baseUrl": ".",
     "lib": [
-      "es6",
-      "dom",
-      "es2015.promise",
-      "es2022"
+      "ES2024",
+      "DOM",
+      "DOM.Iterable"
     ],
     "paths": {
       "@/*": ["src/*"],

@@ -637,7 +637,8 @@ const onBatchDeleteReports = async () => {
   if (selectedReports.value.length === 0) return
 
   try {
-    if (!confirm(t('smugglersReport.account.confirmDeleteReport'))) return
+    const {confirmDialog} = await import('@/assets/sripts/confirm_dialog')
+    if (!(await confirmDialog(t('smugglersReport.account.confirmDeleteReport')))) return
     createSmugglersReportLoading.value = true
     for (const item of selectedReports.value) {
       await apis.smugglersApi().deleteReport(item.id)
@@ -758,7 +759,8 @@ const onEditSmugglersReport = async () => {
  */
 const onDeleteSmugglersReport = async (reportData: any) => {
   try {
-    if (!confirm(t('smugglersReport.account.confirmDeleteReport'))) return
+    const {confirmDialog} = await import('@/assets/sripts/confirm_dialog')
+    if (!(await confirmDialog(t('smugglersReport.account.confirmDeleteReport')))) return
     createSmugglersReportLoading.value = true
     const result = await apis.smugglersApi().deleteReport(reportData.id)
     notice.success(t('basic.tips.deleteSuccess'))
@@ -865,9 +867,10 @@ const onCloneReport = (report: any) => {
  * 从已有周报克隆数据覆盖当前编辑对象
  * @param targetReport 选中的源周报
  */
-const applyCloneFromReport = (targetReport: any) => {
+const applyCloneFromReport = async (targetReport: any) => {
   if (!targetReport) return
-  if (!confirm(t('smugglersReport.account.cloneConfirm'))) return
+  const {confirmDialog} = await import('@/assets/sripts/confirm_dialog')
+  if (!(await confirmDialog({message: t('smugglersReport.account.cloneConfirm'), destructive: false}))) return
 
   try {
     const raw = targetReport.content
@@ -1056,7 +1059,8 @@ const onSoftDeleteComment = async () => {
       notice.warning(t('basic.tips.permissionDenied'))
       return
     }
-    if (!confirm(t('smugglersReport.account.confirmSoftDeleteComment'))) return
+    const {confirmDialog} = await import('@/assets/sripts/confirm_dialog')
+    if (!(await confirmDialog(t('smugglersReport.account.confirmSoftDeleteComment')))) return
     createCommentLoading.value = true
     const reportId = selectedSmugglersReport.value?.id
     const commentId = selectedSmugglersReport.value?.userComment?.id
@@ -1077,7 +1081,8 @@ const onSoftDeleteComment = async () => {
  */
 const onHardDeleteComment = async () => {
   try {
-    if (!confirm(t('smugglersReport.account.confirmHardDeleteComment'))) return
+    const {confirmDialog} = await import('@/assets/sripts/confirm_dialog')
+    if (!(await confirmDialog(t('smugglersReport.account.confirmHardDeleteComment')))) return
     createCommentLoading.value = true
     const reportId = selectedSmugglersReport.value?.id
     const commentId = selectedSmugglersReport.value?.userComment?.id

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {useI18n} from 'vue-i18n';
+import {isImeComposing} from '@/assets/sripts';
 import FullscreenBtn from '@/components/FullscreenBtn.vue';
 
 const props = defineProps<{
@@ -37,8 +38,7 @@ const {t} = useI18n();
         :menu-props="{ maxHeight: '450px' }"
         prepend-inner-icon="mdi-magnify"
         @update:model-value="emit('search-input', $event); emit('update:modelValue', typeof $event === 'string' ? $event : (($event as any)?.title || ''))"
-        @keydown.enter="emit('search-enter')"
-    ></v-combobox>
+        @keydown.enter="(e: KeyboardEvent) => !isImeComposing(e) && emit('search-enter')"></v-combobox>
     <FullscreenBtn :viewRef="viewRef"></FullscreenBtn>
   </v-card>
 </template>
