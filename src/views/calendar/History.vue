@@ -167,14 +167,12 @@ const remainingDays = computed(() => {
   if (!sId || !seasons[sId]) return 0;
 
   const targetDate = seasons[sId].endDate;
-  const endDate = new Date(targetDate)
-
-  if (isNaN(endDate.getTime())) {
+  if (!targetDate || isNaN(new Date(targetDate).getTime())) {
     console.error("calendar.error.invalidDate", targetDate)
     return 0;
   }
 
-  return time.calcRemainingDays(endDate)
+  return time.calcRemainingDays(targetDate)
 })
 
 const currentSeasonName = computed(() => {

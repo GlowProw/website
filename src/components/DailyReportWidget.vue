@@ -4,7 +4,7 @@ import {useI18n} from "vue-i18n";
 import {useRouter} from "vue-router";
 import {storeToRefs} from "pinia";
 import {type Season, Seasons} from "glow-prow-data";
-import {apis, formatRemainingTime} from "@/assets/sripts";
+import {apis, formatRemainingTime, time} from "@/assets/sripts";
 import {getCurrentSeason, getCurrentSeasonId} from "@/assets/sripts/season";
 import {useStateOfWarStore} from "~/stores/stateOfWarStore";
 import type {CalendarData, CalendarEvent, DailyCalendarEventItem} from "@/assets/types/Calendar";
@@ -98,6 +98,9 @@ const seasonName = computed<string>(() => {
 // 格式化日期字符串 YYYY-MM-DD
 const formatDate = (d: any): string => {
   if (!d) return "--";
+  if (typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.trim())) {
+    return d.trim();
+  }
   const date = new Date(d);
   if (isNaN(date.getTime())) return String(d).split("T")[0];
   const y = date.getFullYear();
@@ -114,14 +117,12 @@ const seasonDateRange = computed<string>(() => {
 
 const seasonDaysRemaining = computed<number>(() => {
   if (!currentSeason.value?.endDate) return 0;
-  const end = new Date(currentSeason.value.endDate).getTime();
-  const diff = end - Date.now();
-  return Math.max(0, Math.ceil(diff / 86400000));
+  return time.calcRemainingDays(currentSeason.value.endDate) || 0;
 });
 
 const isSeasonEnded = computed<boolean>(() => {
   if (!currentSeason.value?.endDate) return false;
-  return Date.now() >= new Date(currentSeason.value.endDate).getTime();
+  return seasonDaysRemaining.value <= 0;
 });
 
 const seasonProgressPercent = computed<number>(() => {

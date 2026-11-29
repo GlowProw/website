@@ -17,12 +17,73 @@ const storage = new Storage();
 
 export const messageCompiler = (message: any) => {
     return (ctx: MessageContext) => {
+        const raw = message?.toString?.() ?? String(message ?? '');
+
         try {
+            // 兼容 <i18n-t> 组件插槽模式（vue-i18n 要求返回经 ctx.normalize 处理的 VNode 数组）
+            if (ctx.type === 'vnode') {
+                const parts: any[] = [];
+                const values = (ctx.values || {}) as Record<string, any>;
+
+                if (Array.isArray(values.__)) {
+                    const regex = /%s/g;
+                    let lastIndex = 0;
+                    let argIndex = 0;
+                    let match: RegExpExecArray | null;
+                    while ((match = regex.exec(raw)) !== null) {
+                        if (match.index > lastIndex) {
+                            parts.push(raw.slice(lastIndex, match.index));
+                        }
+                        const arg = values.__[argIndex++];
+                        if (Array.isArray(arg)) {
+                            parts.push(...arg);
+                        } else if (arg !== undefined && arg !== null) {
+                            parts.push(arg);
+                        }
+                        lastIndex = regex.lastIndex;
+                    }
+                    if (lastIndex < raw.length) {
+                        parts.push(raw.slice(lastIndex));
+                    }
+                } else {
+                    const regex = /\{\{?(\w+)\}?\}/g;
+                    let lastIndex = 0;
+                    let match: RegExpExecArray | null;
+                    while ((match = regex.exec(raw)) !== null) {
+                        if (match.index > lastIndex) {
+                            parts.push(raw.slice(lastIndex, match.index));
+                        }
+                        const key = match[1];
+                        const namedVal = typeof ctx.named === 'function' ? ctx.named(key) : undefined;
+                        const val = namedVal !== undefined
+                            ? namedVal
+                            : (/^\d+$/.test(key) && typeof ctx.list === 'function' ? ctx.list(Number(key)) : values[key]);
+
+                        if (val !== undefined) {
+                            if (Array.isArray(val)) {
+                                parts.push(...val);
+                            } else {
+                                parts.push(val);
+                            }
+                        } else {
+                            parts.push(match[0]);
+                        }
+                        lastIndex = regex.lastIndex;
+                    }
+                    if (lastIndex < raw.length) {
+                        parts.push(raw.slice(lastIndex));
+                    }
+                }
+
+                const normalize = (ctx as any).normalize;
+                return typeof normalize === 'function' ? normalize(parts) : parts;
+            }
+
             if (!ctx.values) {
                 return message;
             }
 
-            let result = message.toString()
+            let result = raw;
 
             const stringifyVal = (val: any): string => {
                 if (val === undefined || val === null) return '';
@@ -56,6 +117,10 @@ export const messageCompiler = (message: any) => {
 
             return result;
         } catch (err) {
+            if (ctx.type === 'vnode') {
+                const normalize = (ctx as any).normalize;
+                return typeof normalize === 'function' ? normalize([raw]) : [raw];
+            }
             return message;
         }
     };

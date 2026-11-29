@@ -733,20 +733,27 @@ export default class Time {
    * @returns {number | null} 剩余天数，如果不在赛季内则返回 null
    */
   calcRemainingDays(endData: string | number | Date): number | null {
-    const endDate = new Date(endData)
     const now = new Date()
     const currentDate = new Date(
       now.getFullYear(),
       now.getMonth(),
       now.getDate())
 
-    const targetPureDate = new Date(
-      endDate.getFullYear(),
-      endDate.getMonth(),
-      endDate.getDate())
+    let targetPureDate: Date
+    if (typeof endData === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(endData.trim())) {
+      const [y, m, d] = endData.trim().split('-').map(Number)
+      targetPureDate = new Date(y, m - 1, d)
+    } else {
+      const endDate = new Date(endData)
+      if (isNaN(endDate.getTime())) return 0
+      targetPureDate = new Date(
+        endDate.getFullYear(),
+        endDate.getMonth(),
+        endDate.getDate())
+    }
 
     const remainingMs = targetPureDate.getTime() - currentDate.getTime()
-    const remainingDays = Math.floor(remainingMs / 86400000)
+    const remainingDays = Math.round(remainingMs / 86400000)
 
     return remainingDays >= 0 ? remainingDays : 0;
   }
