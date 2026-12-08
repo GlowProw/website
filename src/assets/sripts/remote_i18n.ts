@@ -11,7 +11,7 @@ export const CDN_LANG_SOURCES: CDNLangSource[] = [
     {
         key: 'local-test',
         label: 'local-test',
-        baseUrl: import.meta.env.DEV ? '/snb-lang-data' : 'http://localhost:8088/src/data',
+        baseUrl: '/lang-local',
         isDev: true
     },
     {
@@ -34,33 +34,33 @@ export function getCDNSource(key?: string | null): CDNLangSource {
 const LANG_CACHE_VERSION = 2;
 
 const CATEGORIES: CategoryFetch[] = [
-    { file: 'ships',            bundleKey: 'ships' },
-    { file: 'items',            bundleKey: 'items' },
+    { file: 'ships', bundleKey: 'ships' },
+    { file: 'items', bundleKey: 'items' },
     { file: 'items_ammunition', bundleKey: 'items', mergeWith: 'items' },
-    { file: 'commodities',      bundleKey: 'commodities' },
-    { file: 'calendar',         bundleKey: 'calendar' },
-    { file: 'materials',        bundleKey: 'materials' },
-    { file: 'factions',         bundleKey: 'factions' },
-    { file: 'modifications',    bundleKey: 'modifications' },
-    { file: 'perks',            bundleKey: 'perks' },
-    { file: 'seasons',          bundleKey: 'seasons' },
-    { file: 'locations',       bundleKey: 'locations' },
-    { file: 'ultimates',        bundleKey: 'ultimates' },
-    { file: 'ranks',            bundleKey: 'ranks' },
-    { file: 'cosmetics',        bundleKey: 'cosmetics' },
-    { file: 'events',           bundleKey: 'events' },
-    { file: 'worldEvents',      bundleKey: 'worldEvents' },
-    { file: 'empireSkills',     bundleKey: 'empireSkills' },
-    { file: 'mapLocations',     bundleKey: 'mapLocations' },
-    { file: 'sets',             bundleKey: 'sets' },
-    { file: 'regions',          bundleKey: 'regions' },
-    { file: 'territories',      bundleKey: 'territories' },
-    { file: 'npcs',             bundleKey: 'npcs' },
-    { file: 'enemies',          bundleKey: 'enemies' },
-    { file: 'treasureMaps',     bundleKey: 'treasureMaps' },
-    { file: 'zones',            bundleKey: 'zones' },
-    { file: 'masterys',         bundleKey: 'masterys' },
-    { file: 'quest',            bundleKey: 'quests' },
+    { file: 'commodities', bundleKey: 'commodities' },
+    { file: 'calendar', bundleKey: 'calendar' },
+    { file: 'materials', bundleKey: 'materials' },
+    { file: 'factions', bundleKey: 'factions' },
+    { file: 'modifications', bundleKey: 'modifications' },
+    { file: 'perks', bundleKey: 'perks' },
+    { file: 'seasons', bundleKey: 'seasons' },
+    { file: 'locations', bundleKey: 'locations' },
+    { file: 'ultimates', bundleKey: 'ultimates' },
+    { file: 'ranks', bundleKey: 'ranks' },
+    { file: 'cosmetics', bundleKey: 'cosmetics' },
+    { file: 'events', bundleKey: 'events' },
+    { file: 'worldEvents', bundleKey: 'worldEvents' },
+    { file: 'empireSkills', bundleKey: 'empireSkills' },
+    { file: 'mapLocations', bundleKey: 'mapLocations' },
+    { file: 'sets', bundleKey: 'sets' },
+    { file: 'regions', bundleKey: 'regions' },
+    { file: 'territories', bundleKey: 'territories' },
+    { file: 'npcs', bundleKey: 'npcs' },
+    { file: 'enemies', bundleKey: 'enemies' },
+    { file: 'treasureMaps', bundleKey: 'treasureMaps' },
+    { file: 'zones', bundleKey: 'zones' },
+    { file: 'masterys', bundleKey: 'masterys' },
+    { file: 'quest', bundleKey: 'quests' },
 ];
 
 const cacheKey = (sourceKey: string, lang: string) => `i18n_cache_${sourceKey}_${lang}_v${LANG_CACHE_VERSION}`;
@@ -146,8 +146,8 @@ export async function loadRemoteLangMessages(
     }
 
     // 会话缓存优先：同一标签页会话内刷新页面直接复用上次下载内容，不再重复请求
-    // forceRefresh（如手动切换 CDN 源后强制刷新）时跳过缓存走网络
-    if (!opts.forceRefresh) {
+    // forceRefresh（如手动切换 CDN 源后强制刷新）或本地测试源（isDev）时跳过缓存走网络
+    if (!opts.forceRefresh && !source.isDev) {
         const cachedBundle = readSessionCache(source.key, lang);
         if (cachedBundle) {
             mergeIntoI18n(i18n.global, lang, cachedBundle);
@@ -155,9 +155,12 @@ export async function loadRemoteLangMessages(
         }
     }
 
-    // 缓存缺失（首次访问/新开会话）或强制刷新：并行 fetch 所有 category
+    // 缓存缺失（首次访问/新开会话）、本地测试源或强制刷新：并行 fetch 所有 category
     const results = await Promise.allSettled(CATEGORIES.map(c => {
         const remoteUrl = `${base}/${cdnLang}/${c.file}.json`;
+        if (source.isDev) {
+            return fetchCategory(remoteUrl, perCatTimeout);
+        }
         const devUrl = `${DEV_LANG_FALLBACK_BASE}/${cdnLang}/${c.file}.json`;
         return fetchCategoryWithDevFallback(remoteUrl, devUrl, perCatTimeout);
     }));
@@ -180,7 +183,9 @@ export async function loadRemoteLangMessages(
 
     if (fetchedCount > 0) {
         const wrapped = { snb: bundle };
-        writeSessionCache(source.key, lang, wrapped);
+        if (!source.isDev) {
+            writeSessionCache(source.key, lang, wrapped);
+        }
         mergeIntoI18n(i18n.global, lang, wrapped);
         return { ok: true, fromCache: false, fetchedCategories: fetchedCount };
     }

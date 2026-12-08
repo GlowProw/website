@@ -49,7 +49,16 @@
 
 ## 运行
 
-在本目录执行`npm run serve`,如果你想查看正式结果，可以使用`npm run build-only && preview:production`,它会先构建，并启动本地预览服务，此时使用的是`requestProductionName`
+在本目录执行 `npm run dev`（默认监听 `http://localhost:8080`）。如果你想查看正式结果，可以使用 `npm run build-only && npm run preview:production`，它会先构建，并启动本地预览服务，此时使用的是 `requestProductionName`。
+
+### 本地开发端口与代理
+
+完整多项目端口规范见工作区根目录 [PORTS.md](../PORTS.md)。本服务（`8080`）的 Vite 代理如下：
+
+- `/api` → `http://localhost:3000`（主后端）
+- `/lang-local` → `http://localhost:8083/src/data`（`glow-prow-data-languages`，设置页选 `local-test`）
+- `/assets-proxy` → `http://localhost:8084/api`（`glow-prow-assets`，设置页选 `local-test`）
+- `/assets-mode` → `http://localhost:8084/mode`（`glow-prow-assets` 模型分发，设置页选 `local-test`）
 
 ## 部署
 

@@ -53,7 +53,7 @@ export const useCDNAssetsServiceStore = defineStore('cdnService', () => {
     const modeServices = ref<CDNAssetsService[]>([
         {
             name: 'local-test',
-            urlTemplate: '/mode',
+            urlTemplate: '/assets-mode',
             enabled: true,
             priority: 1
         },

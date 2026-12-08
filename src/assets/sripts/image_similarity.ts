@@ -316,8 +316,8 @@ export async function loadClipGalleryFeatures(customUrl?: string, category: stri
             customUrl,
             modeCdnUrl,
             `/mode?category=${category}`,
-            `http://localhost:8088/mode?category=${category}`,
-            `http://localhost:8088/treasureMaps/clip-vit-b-32.bin`,
+            `http://localhost:8084/mode?category=${category}`,
+            `http://localhost:8084/treasureMaps/clip-vit-b-32.bin`,
             `https://assets.glow-prow.top/model?category=${category}`,
             `https://assets.glow-prow.top/mode?category=${category}`
         ].filter(Boolean) as string[];

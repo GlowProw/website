@@ -73,7 +73,7 @@ onUnmounted(() => {
         <div class="portal-banner-looping-video w-100 opacity-100">
           <video autoplay playsinline
                  muted loop
-                 src="@/assets/videos/crimsonWaters.webm"></video>
+                 src="@/assets/videos/trialsOfTheAbyss.webm"></video>
         </div>
       </template>
     </v-card>

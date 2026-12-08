@@ -500,13 +500,14 @@ export default defineConfig(({ mode }) => {
                     rewrite: (path: any) => path.replace(/^\/api/, ''),
                 },
                 "/assets-proxy": {
-                    target: 'http://localhost:8089',
+                    target: 'http://localhost:8084',
                     changeOrigin: true,
                     rewrite: (path: any) => path.replace(/^\/assets-proxy/, '/api'),
                 },
-                "/mode": {
-                    target: 'http://localhost:8089',
+                "/assets-mode": {
+                    target: 'http://localhost:8084',
                     changeOrigin: true,
+                    rewrite: (path: any) => path.replace(/^\/assets-mode/, '/mode'),
                 },
                 // 远程游戏数据翻译 CDN 代理
                 "/lang-api": {
@@ -514,6 +515,12 @@ export default defineConfig(({ mode }) => {
                     changeOrigin: true,
                     secure: true,
                     rewrite: (path: any) => path.replace(/^\/lang-api/, '/src/data'),
+                },
+                // 本地游戏数据翻译服务代理
+                "/lang-local": {
+                    target: 'http://localhost:8083',
+                    changeOrigin: true,
+                    rewrite: (path: any) => path.replace(/^\/lang-local/, '/src/data'),
                 }
             }
         },
