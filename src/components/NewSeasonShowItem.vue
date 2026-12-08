@@ -57,18 +57,33 @@ const
 // 内存单例缓存，避免多次重新过滤
 const memorySeasonCache = new Map<string, { categories: Record<string, any[]>; all: any[] }>()
 
-const filterSeasonCategory = (collection: any[], seasonId: string) => {
+/**
+ * 判断条目的添加时间（dateAdded）是否落在指定赛季的时间区间内（不包含 lastUpdated 更新时间）
+ */
+const isDateAddedInSeason = (item: any, startTime: number | null, endTime: number | null): boolean => {
+  if (startTime === null || endTime === null || !item?.dateAdded) return false
+  const addedTime = new Date(item.dateAdded).getTime()
+  if (Number.isNaN(addedTime)) return false
+  return addedTime >= startTime && addedTime <= endTime
+}
+
+const filterSeasonCategory = (collection: any[], seasonId: string, startTime: number | null, endTime: number | null) => {
   return collection.filter((i: any) => {
+    if (i?.dateAdded) {
+      const addedTime = new Date(i.dateAdded).getTime()
+      if (!Number.isNaN(addedTime)) {
+        return isDateAddedInSeason(i, startTime, endTime)
+      }
+    }
     if (i.bySeason?.id == seasonId) return true
     if (i.firstAppearingSeason?.id == seasonId) return true
     if (i.season?.id == seasonId || i.season == seasonId) return true
-    if (i.event?.bySeason?.id == seasonId) return true
-    if (Array.isArray(i.event?.bySeasons) && i.event.bySeasons.some((s: any) => s?.id == seasonId)) return true
     return false
   })
 }
 
-const getOrComputeSeasonData = (seasonId: string) => {
+const getOrComputeSeasonData = (season: any) => {
+  const seasonId = season?.id || ''
   if (!seasonId) return { categories: {}, all: [] }
 
   // 优先从内存缓存获取
@@ -76,8 +91,13 @@ const getOrComputeSeasonData = (seasonId: string) => {
     return memorySeasonCache.get(seasonId)!
   }
 
-  // 从会话存储获取
-  const sessionKey = `new_season_codex_ids_${seasonId}`
+  const startTime = season?.startDate ? new Date(season.startDate).getTime() : null
+  const endTime = season?.endDate ? new Date(season.endDate).getTime() : null
+  const validStart = startTime !== null && !Number.isNaN(startTime) ? startTime : null
+  const validEnd = endTime !== null && !Number.isNaN(endTime) ? endTime : null
+
+  // 从会话存储获取（v3：严格按 dateAdded 命中当前赛季区间，排除复刻活动与仅更新旧物品）
+  const sessionKey = `new_season_codex_ids_v3_${seasonId}`
   const sessionRes = storage.session.get(sessionKey)
 
   const rawCollections: Record<string, any> = {
@@ -111,7 +131,7 @@ const getOrComputeSeasonData = (seasonId: string) => {
     const idMapToSave: Record<string, string[]> = {}
     for (const [key, col] of Object.entries(rawCollections)) {
       const list = Object.values(col)
-      const filtered = filterSeasonCategory(list, seasonId)
+      const filtered = filterSeasonCategory(list, seasonId, validStart, validEnd)
       categoryMap[key] = filtered
       idMapToSave[key] = filtered.map((x: any) => x.id)
       allList = allList.concat(filtered)
@@ -125,8 +145,7 @@ const getOrComputeSeasonData = (seasonId: string) => {
 }
 
 const currentSeasonData = computed(() => {
-  const seasonId = getCurrentSeason()?.id || ''
-  return getOrComputeSeasonData(seasonId)
+  return getOrComputeSeasonData(getCurrentSeason())
 })
 
 const props = withDefaults(defineProps<{

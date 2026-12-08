@@ -61,7 +61,10 @@ jobs:
           node-version: '22.19.0'
 
       - name: Install Dependencies
-        run: npm install
+        run: |
+          # 规避 npm/cli#4828：macOS 生成的 package-lock.json 在 Linux Runner 上会漏装 @rollup/rollup-linux-x64-gnu 等可选原生依赖
+          rm -f package-lock.json
+          npm install --include=optional
 
       - name: Determine Target Environment
         id: env-selector
