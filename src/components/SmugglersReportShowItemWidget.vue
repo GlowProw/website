@@ -54,12 +54,13 @@ watch(currentTab, (val) => {
 const categoryMeta = computed<Record<string, string>>(() => ({
   weekly: t('smugglersReport.weekly'),
   inSeason: t('smugglersReport.inSeason'),
-  common: t('smugglersReport.common'),
-  abyssal: t('smugglersReport.abyssal')
+  core: t('smugglersReport.core'),
+  abyssal: t('smugglersReport.abyssal'),
+  common: t('smugglersReport.common')
 }));
 
 // 已知分类顺序
-const knownCategoryKeys = ['weekly', 'inSeason', 'abyssal', 'common'];
+const knownCategoryKeys = ['weekly', 'inSeason', 'core', 'abyssal', 'common'];
 
 /**
  * 计算有序的分类 key 列表

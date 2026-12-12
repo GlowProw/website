@@ -137,7 +137,7 @@ const onClose2FAEnforce = () => {
  * @param code 6 位动态验证码
  */
 const onSubmit2FAEnforce = async (code: string) => {
-  const c = code.trim()
+  const c = code.replace(/[\s-]+/g, '').trim()
   if (c.length !== 6 || !twoFAEnforceData.value?.setupToken) return
 
   twoFAEnforceLoading.value = true
@@ -161,7 +161,7 @@ const onSubmit2FAEnforce = async (code: string) => {
     }
     await router.push('/')
   } catch (e) {
-    if (e instanceof ApiError && e.code === '2fa.setupTokenExpired') {
+    if (e instanceof ApiError && (e.code === '2fa.setupTokenExpired' || e.code === '2fa.tooManyAttempts')) {
       handleApiError(e, notice, t, { component: 'Signin', tPrefix: 'basic.tips' })
       onClose2FAEnforce()
       return
@@ -176,7 +176,7 @@ const onSubmit2FAEnforce = async (code: string) => {
  * 提交 2FA 验证
  */
 const onSubmit2FA = async () => {
-  const code = twoFACode.value.trim().toUpperCase()
+  const code = twoFACode.value.replace(/[\s-]+/g, '').trim().toUpperCase()
   if (!code) return
 
   twoFALoading.value = true
@@ -196,12 +196,13 @@ const onSubmit2FA = async () => {
     }
     await router.push('/')
   } catch (e) {
-    // 验证会话过期：回到登录表单重新走完整流程
-    if (e instanceof ApiError && e.code === '2fa.loginTokenExpired') {
+    // 验证会话过期或重试超限：回到登录表单重新走完整流程
+    if (e instanceof ApiError && (e.code === '2fa.loginTokenExpired' || e.code === '2fa.tooManyAttempts')) {
       handleApiError(e, notice, t, { component: 'Signin', tPrefix: 'basic.tips' })
       onClose2FA()
       return
     }
+    twoFACode.value = ''
     handleApiError(e, notice, t, { component: 'Signin', tPrefix: 'basic.tips' })
   } finally {
     twoFALoading.value = false

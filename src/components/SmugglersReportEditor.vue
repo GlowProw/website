@@ -61,8 +61,9 @@ const enabledCategories = ref<string[]>(['weekly']);
 const localData = ref<Record<string, any[]>>({
   weekly: [],
   inSeason: [],
-  common: [],
+  core: [],
   abyssal: [],
+  common: [],
 });
 
 // 当前输入的物品标识
@@ -108,7 +109,7 @@ watch(() => props.modelValue, (newValue) => {
 
   if (!newValue) return;
 
-  const allKnown = ['weekly', 'inSeason', 'abyssal', 'common'];
+  const allKnown = ['weekly', 'inSeason', 'core', 'abyssal', 'common'];
 
   for (const key of allKnown) {
     localData.value[key] = Array.isArray(newValue[key]) ? [...newValue[key]] : [];
@@ -167,15 +168,20 @@ const currentItemList = computed({
 
 // 可选分类定义元数据
 const allCategoryMeta: Record<string, { key: string; name: string; title: string }> = {
+  weekly: {
+    key: 'weekly',
+    name: t('smugglersReport.weekly'),
+    title: t('smugglersReport.weeklyItems')
+  },
   inSeason: {
     key: 'inSeason',
     name: t('smugglersReport.inSeason'),
     title: t('smugglersReport.inSeasonItems')
   },
-  weekly: {
-    key: 'weekly',
-    name: t('smugglersReport.weekly'),
-    title: t('smugglersReport.weeklyItems')
+  core: {
+    key: 'core',
+    name: t('smugglersReport.core'),
+    title: t('smugglersReport.coreItems')
   },
   abyssal: {
     key: 'abyssal',
@@ -197,10 +203,11 @@ const currentCategoryTitle = computed(() => {
 // 尚未创建的可选分类列表
 const availableOptionalCategories = computed(() => {
   return [
-    {key: 'weekly', name: t('smugglersReport.weekly'), title: t('smugglersReport.weekly')},
-    {key: 'common', name: t('smugglersReport.common'), title: t('smugglersReport.commonItems')},
-    {key: 'abyssal', name: t('smugglersReport.abyssal'), title: t('smugglersReport.abyssalItems')},
+    {key: 'weekly', name: t('smugglersReport.weekly'), title: t('smugglersReport.weeklyItems')},
     {key: 'inSeason', name: t('smugglersReport.inSeason'), title: t('smugglersReport.inSeasonItems')},
+    {key: 'core', name: t('smugglersReport.core'), title: t('smugglersReport.coreItems')},
+    {key: 'abyssal', name: t('smugglersReport.abyssal'), title: t('smugglersReport.abyssalItems')},
+    {key: 'common', name: t('smugglersReport.common'), title: t('smugglersReport.commonItems')},
   ].filter(c => !enabledCategories.value.includes(c.key));
 });
 

@@ -194,7 +194,7 @@ watch(() => createSmugglersReportData.value.startAndEnd, (newVal) => {
  * @returns 分类 key 数组
  */
 const resolveCategoriesFromContent = (content: any): string[] => {
-  const known = ['weekly', 'inSeason', 'abyssal', 'common']
+  const known = ['weekly', 'inSeason', 'core', 'abyssal', 'common']
 
   if (Array.isArray(content?.categoryOrder) && content.categoryOrder.length > 0) {
     return content.categoryOrder.filter((c: string) => known.includes(c))

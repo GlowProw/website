@@ -862,7 +862,7 @@ const getZoneData = (zoneName: string) => {
                     <v-card-text class="pt-5">
                       <v-row class="d-flex justify-space-between align-center text-body-2">
                         <v-col cols="auto" class="font-weight-medium d-flex align-center ga-1" :style="{ color: factionAColor }">
-                          <FactionIconWidget :name="factionAKey" size="14px"></FactionIconWidget>
+                          <FactionIconWidget :name="factionAKey" size="30px"></FactionIconWidget>
                         </v-col>
                         <v-col>
                           <v-row>
