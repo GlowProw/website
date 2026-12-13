@@ -1,36 +1,36 @@
 <template>
   <v-row class="space-overview-root">
-    <!-- 左侧 col8：最新配装、物品天梯、组队搜寻 S -->
-    <v-col cols="12" md="8">
+    <!-- 左侧 S -->
+    <v-col cols="12" md="9">
       <!-- 最新配装 S -->
       <section class="mb-8">
-        <div class="d-flex align-center justify-space-between mb-3">
-          <div class="d-flex align-center ga-2">
-            <v-icon icon="mdi-palette-outline" color="amber"></v-icon>
-            <h3 class="text-h6 font-weight-bold">{{ t('assembly.title') }}</h3>
-          </div>
-          <v-btn
-              variant="text"
-              size="small"
-              color="amber"
-              append-icon="mdi-chevron-right"
-              :to="assemblysRoute">
-            {{ t('space.overview.more') }}
-          </v-btn>
-        </div>
+        <v-row class="mb-3" align="center">
+          <v-col cols="auto" class="font-weight-bold text-amber">{{ t('assembly.title') }}</v-col>
+          <v-col>
+            <v-divider></v-divider>
+          </v-col>
+          <v-col cols="auto">
+            <v-btn
+                variant="text"
+                append-icon="mdi-chevron-right"
+                :to="assemblysRoute">
+              {{ t('space.overview.more') }}
+            </v-btn>
+          </v-col>
+        </v-row>
 
         <div v-if="loadingAssemblies" class="d-flex justify-center align-center py-8">
           <Loading size="40"></Loading>
         </div>
-        <div v-else-if="latestAssemblies.length > 0" class="overview-cards-row">
+        <HorizontalScrollList :is-indicator="false" v-else-if="latestAssemblies.length > 0" class="overview-cards-row">
           <div
               v-for="(item, index) in latestAssemblies"
               :key="item.uuid || index"
               class="overview-card-slot">
             <AssemblyTempCard :item="item" />
           </div>
-        </div>
-        <v-card v-else border variant="tonal" class="py-6 text-center text-medium-emphasis text-body-2">
+        </HorizontalScrollList>
+        <v-card v-else border class="py-6 text-center text-medium-emphasis text-body-2">
           {{ t('space.overview.emptyAssemblies') }}
         </v-card>
       </section>
@@ -38,33 +38,33 @@
 
       <!-- 物品天梯 S -->
       <section class="mb-8">
-        <div class="d-flex align-center justify-space-between mb-3">
-          <div class="d-flex align-center ga-2">
-            <v-icon icon="mdi-format-list-numbered" color="amber"></v-icon>
-            <h3 class="text-h6 font-weight-bold">{{ t('rankingDesignedItems.title') }}</h3>
-          </div>
-          <v-btn
-              variant="text"
-              size="small"
-              color="amber"
-              append-icon="mdi-chevron-right"
-              :to="rankingsRoute">
-            {{ t('space.overview.more') }}
-          </v-btn>
-        </div>
+        <v-row class="mb-3" align="center">
+          <v-col cols="auto" class="font-weight-bold text-amber">{{ t('rankingDesignedItems.title') }}</v-col>
+          <v-col>
+            <v-divider></v-divider>
+          </v-col>
+          <v-col cols="auto">
+            <v-btn
+                variant="text"
+                append-icon="mdi-chevron-right"
+                :to="rankingsRoute">
+              {{ t('space.overview.more') }}
+            </v-btn>
+          </v-col>
+        </v-row>
 
         <div v-if="loadingRankings" class="d-flex justify-center align-center py-8">
           <Loading size="40"></Loading>
         </div>
-        <div v-else-if="latestRankings.length > 0" class="overview-cards-row">
+        <HorizontalScrollList :is-indicator="false" v-else-if="latestRankings.length > 0" class="overview-cards-row">
           <div
               v-for="(item, index) in latestRankings"
               :key="item.uuid || index"
               class="overview-card-slot">
             <RankingDesignedTempCard :item="item" />
           </div>
-        </div>
-        <v-card v-else border variant="tonal" class="py-6 text-center text-medium-emphasis text-body-2">
+        </HorizontalScrollList>
+        <v-card v-else border class="py-6 text-center text-medium-emphasis text-body-2">
           {{ t('space.overview.emptyRankings') }}
         </v-card>
       </section>
@@ -72,20 +72,20 @@
 
       <!-- 组队搜寻 S -->
       <section class="mb-4">
-        <div class="d-flex align-center justify-space-between mb-3">
-          <div class="d-flex align-center ga-2">
-            <v-icon icon="mdi-bullhorn-outline" color="amber"></v-icon>
-            <h3 class="text-h6 font-weight-bold">{{ t('teamUp.title') }}</h3>
-          </div>
-          <v-btn
-              variant="text"
-              size="small"
-              color="amber"
-              append-icon="mdi-chevron-right"
-              :to="teamupsRoute">
-            {{ t('space.overview.more') }}
-          </v-btn>
-        </div>
+        <v-row class="mb-3" align="center">
+          <v-col cols="auto" class="font-weight-bold text-amber">{{ t('teamUp.title') }}</v-col>
+          <v-col>
+            <v-divider></v-divider>
+          </v-col>
+          <v-col cols="auto">
+            <v-btn
+                variant="text"
+                append-icon="mdi-chevron-right"
+                :to="teamupsRoute">
+              {{ t('space.overview.more') }}
+            </v-btn>
+          </v-col>
+        </v-row>
 
         <div v-if="loadingTeamups" class="d-flex justify-center align-center py-8">
           <Loading size="40"></Loading>
@@ -98,11 +98,11 @@
             <v-card border class="pa-4 d-flex flex-column justify-space-between h-100 card-enlargement-mask-flavor">
               <div>
                 <div class="d-flex align-center ga-2 mb-3">
-                  <v-avatar size="36" rounded="lg" color="surface-variant" class="flex-shrink-0">
-                    <v-icon size="20" color="amber">mdi-account-group</v-icon>
+                  <v-avatar size="68" rounded="lg" color="surface-variant" class="flex-shrink-0">
+                    <v-icon size="30" color="amber">mdi-account-group</v-icon>
                   </v-avatar>
                   <div class="min-w-0 flex-grow-1">
-                    <div class="font-weight-bold text-subtitle-2 singe-line">
+                    <div class="text-amber text-h4 font-weight-bold singe-line">
                       {{ item.player || userData.username || t('assembly.anonymous') }}
                     </div>
                     <div v-if="item.createdTime" class="text-caption opacity-60 d-flex align-center ga-1">
@@ -123,48 +123,35 @@
                   <v-chip
                       v-for="(tag, tagIndex) in item.tags"
                       :key="tagIndex"
-                      size="x-small"
                       variant="tonal"
                       color="amber">
                     {{ tag }}
                   </v-chip>
                 </div>
               </div>
-
-              <div class="d-flex justify-end pt-2 border-t">
-                <v-btn
-                    size="x-small"
-                    variant="tonal"
-                    color="amber"
-                    append-icon="mdi-arrow-right"
-                    to="/team">
-                  {{ t('team.title') }}
-                </v-btn>
-              </div>
             </v-card>
           </div>
         </div>
-        <v-card v-else border variant="tonal" class="py-6 text-center text-medium-emphasis text-body-2">
+        <v-card v-else border class="py-6 text-center text-medium-emphasis text-body-2">
           {{ t('space.overview.emptyTeamups') }}
         </v-card>
       </section>
       <!-- 组队搜寻 E -->
     </v-col>
-    <!-- 左侧 col8 E -->
+    <!-- 左侧 E -->
 
-    <!-- 右侧 col4：账户信息 S -->
-    <v-col cols="12" md="4">
+    <!-- 账户信息 S -->
+    <v-col cols="12" md="3">
       <AffixContainerView>
-        <v-card border class="pa-5">
-          <div class="d-flex align-center ga-2 mb-4">
-            <v-icon icon="mdi-account-card-details-outline" color="amber"></v-icon>
+        <div>
+          <div class="d-flex align-center ga-2 mb-1">
             <h3 class="text-h6 font-weight-bold">{{ t('space.overview.accountInfo') }}</h3>
           </div>
 
           <div class="d-flex align-center ga-3 mb-4">
-            <UserAvatar :size="56" :src="userData.userAvatar" class="rounded-circle flex-shrink-0"></UserAvatar>
+            <UserAvatar :size="56" :src="userData.userAvatar" class="rounded-lg flex-shrink-0"></UserAvatar>
             <div class="min-w-0 flex-grow-1">
-              <div class="text-subtitle-1 font-weight-bold singe-line">
+              <div class="singe-line">
                 {{ userData.username || 'Captain' }}
               </div>
               <RolesTagWidget
@@ -180,7 +167,7 @@
             <div class="text-caption text-medium-emphasis mb-1">
               {{ t('space.overview.description') }}
             </div>
-            <v-card variant="tonal" class="pa-3 text-body-2 text-break" style="white-space: pre-wrap;">
+            <v-card variant="text" class="text-body-2 text-break" style="white-space: pre-wrap;">
               <Textarea
                   v-if="userData.attr?.introduction"
                   readonly
@@ -244,10 +231,10 @@
             <AccountAchievementWidget :user-id="displayUserId" />
           </template>
           <!-- 成就展示 E -->
-        </v-card>
+        </div>
       </AffixContainerView>
     </v-col>
-    <!-- 右侧 col4 E -->
+    <!-- 账户信息 E -->
   </v-row>
 </template>
 
@@ -270,6 +257,7 @@ import RolesTagWidget from '@/components/RolesTagWidget.vue';
 import AccountAchievementWidget from '@/components/AccountAchievementWidget.vue';
 import AffixContainerView from '@/components/AffixContainerView.vue';
 import Textarea from '@/components/textarea/index.vue';
+import HorizontalScrollList from "@/components/HorizontalScrollList.vue";
 
 const {t} = useI18n();
 const notice = useNoticeStore();
@@ -383,7 +371,7 @@ const copyUserId = async () => {
   if (!displayUserId.value || typeof navigator === 'undefined' || !navigator.clipboard) return;
   try {
     await navigator.clipboard.writeText(displayUserId.value);
-    notice.success(t('basic.tips.copySuccess'));
+    notice.success(t('basic.tips.copySuccess'), {mode: 'minimal'});
   } catch {
     // 忽略剪贴板权限错误
   }
@@ -421,15 +409,15 @@ defineOptions({
 }
 
 .overview-card-slot {
-  flex: 0 0 320px;
-  min-width: 320px;
-  max-width: 340px;
+  flex: 0 0 450px;
+  min-width: 450px;
+  max-width: 500px;
 }
 
 .overview-teamup-slot {
-  flex: 0 0 280px;
-  min-width: 280px;
-  max-width: 300px;
+  flex: 0 0 450px;
+  min-width: 450px;
+  max-width: 500px;
 }
 
 .teamup-desc {
