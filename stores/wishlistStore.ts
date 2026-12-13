@@ -24,6 +24,51 @@ import { PRESET_WISHLISTS, type PresetWishlistConfig } from '@/config/presetWish
 const storage = new Storage();
 const INDEX_KEY = 'wishlist.index';
 const DATA_KEY_PREFIX = 'wishlist.data.';
+const PRESET_SYNC_STATE_KEY = 'wishlist.presetSyncState';
+// 预设愿望清单同步缓存有效期：6 小时内直接复用本地数据，不再触发远程检查
+const PRESET_SYNC_TTL_MS = 6 * 60 * 60 * 1000;
+// 预设愿望清单同步默认总超时：8 秒，超时直接跳过
+const PRESET_SYNC_TIMEOUT_MS = 8000;
+
+interface PresetSyncState {
+    syncedAt: number;
+    lang: string;
+}
+
+function loadPresetSyncState(): PresetSyncState | null {
+    const d = storage.local.get(PRESET_SYNC_STATE_KEY);
+    if (d.code < 0 || !d.data?.value || typeof d.data.value !== 'object') return null;
+    const val = d.data.value as Partial<PresetSyncState>;
+    if (typeof val.syncedAt !== 'number' || typeof val.lang !== 'string') return null;
+    return { syncedAt: val.syncedAt, lang: val.lang };
+}
+
+function savePresetSyncState(state: PresetSyncState) {
+    storage.local.set(PRESET_SYNC_STATE_KEY, state);
+}
+
+function resolveLangKey(currentLang?: string): 'zh_CN' | 'en_US' | 'zh_TW' {
+    const lang = (currentLang || 'zh_CN').replace('-', '_');
+    return lang === 'zh_TW' ? 'zh_TW' : (lang.startsWith('zh') ? 'zh_CN' : 'en_US');
+}
+
+/**
+ * 带超时中止的文本拉取，防止单个慢源无限阻塞启动预加载
+ */
+async function fetchTextWithTimeout(url: string, timeoutMs: number): Promise<string | null> {
+    if (timeoutMs <= 0) return null;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+        const response = await fetch(url, { signal: controller.signal });
+        if (!response.ok) return null;
+        return await response.text();
+    } catch {
+        return null;
+    } finally {
+        clearTimeout(timer);
+    }
+}
 
 function loadIndex(): WishlistMeta[] {
     const d = storage.local.get(INDEX_KEY);
@@ -329,14 +374,46 @@ export const useWishlistStore = defineStore('wishlist', () => {
     }
 
     /**
-     * 同步所有预设愿望清单
-     * 自动处理首次导入（默认开启）、版本比对升级与多语言切换
+     * 判断当前是否需要执行预设愿望清单远程同步
+     * 若之前已成功同步、本地数据完整、语言未变更且未超过缓存有效期，则直接跳过使用本地缓存
      */
-    async function syncPresetWishlists(currentLang?: string): Promise<void> {
-        const lang = (currentLang || 'zh_CN').replace('-', '_');
-        const langKey: 'zh_CN' | 'en_US' | 'zh_TW' = lang === 'zh_TW' ? 'zh_TW' : (lang.startsWith('zh') ? 'zh_CN' : 'en_US');
+    function shouldSyncPresetWishlists(currentLang?: string): boolean {
+        const langKey = resolveLangKey(currentLang);
+        const syncState = loadPresetSyncState();
+        if (!syncState || syncState.lang !== langKey) return true;
 
+        // 超过缓存有效期需要重新检查同步
+        if (Date.now() - syncState.syncedAt >= PRESET_SYNC_TTL_MS) return true;
+
+        // 校验所有预设清单在本地均已缓存完整
         for (const preset of PRESET_WISHLISTS) {
+            const presetId = 'preset_' + preset.id;
+            const existing = loadedWishlists.value.get(presetId) ||
+                wishlists.value.find(w => w.presetId === preset.id || w.id === presetId);
+            if (!existing) return true;
+        }
+        return false;
+    }
+
+    /**
+     * 同步所有预设愿望清单
+     * - 缓存期内且之前已同步成功时直接跳过，复用本地数据
+     * - 需要远程检查时并发拉取，受 8 秒总超时约束，超时自动跳过不阻塞启动
+     */
+    async function syncPresetWishlists(
+        currentLang?: string,
+        options: { force?: boolean; timeoutMs?: number } = {}
+    ): Promise<void> {
+        const { force = false, timeoutMs = PRESET_SYNC_TIMEOUT_MS } = options;
+        const langKey = resolveLangKey(currentLang);
+
+        if (!force && !shouldSyncPresetWishlists(langKey)) {
+            return;
+        }
+
+        const deadline = Date.now() + timeoutMs;
+
+        const syncSinglePreset = async (preset: PresetWishlistConfig): Promise<boolean> => {
             const presetId = 'preset_' + preset.id;
             updatingIds.value.add(presetId);
             try {
@@ -348,24 +425,29 @@ export const useWishlistStore = defineStore('wishlist', () => {
                 let fetchedText = '';
                 let successfulUrl = '';
 
-                for (const url of candidateUrls) {
-                    try {
-                        const response = await fetch(url);
-                        if (response.ok) {
-                            fetchedText = await response.text();
-                            successfulUrl = url;
-                            break;
-                        }
-                    } catch {
-                        // 忽略单源异常，继续尝试备用镜像源
+                for (let idx = 0; idx < candidateUrls.length; idx++) {
+                    const remaining = deadline - Date.now();
+                    if (remaining <= 0) break;
+
+                    // 有备用镜像源时，给每个候选源均分剩余时间（至少保留尝试备用源的窗口）
+                    const leftSources = candidateUrls.length - idx;
+                    const perAttemptTimeout = leftSources > 1
+                        ? Math.max(1500, Math.floor(remaining / leftSources))
+                        : remaining;
+
+                    const text = await fetchTextWithTimeout(candidateUrls[idx], Math.min(remaining, perAttemptTimeout));
+                    if (text) {
+                        fetchedText = text;
+                        successfulUrl = candidateUrls[idx];
+                        break;
                     }
                 }
 
-                if (!fetchedText) continue;
+                if (!fetchedText) return false;
 
                 const parsed = parseWishlistText(fetchedText, successfulUrl);
                 const validation = validateWishlist(parsed);
-                if (!validation.valid) continue;
+                if (!validation.valid) return false;
 
                 const existing = loadedWishlists.value.get(presetId) ||
                     wishlists.value.find(w => w.presetId === preset.id || w.id === presetId);
@@ -394,10 +476,38 @@ export const useWishlistStore = defineStore('wishlist', () => {
                         persistWishlist(parsed);
                     }
                 }
+                return true;
             } catch (err) {
                 console.warn(`[wishlistStore] 预设愿望清单 ${preset.id} 同步失败:`, err);
+                return false;
             } finally {
                 updatingIds.value.delete(presetId);
+            }
+        };
+
+        let timeoutHandle: ReturnType<typeof setTimeout> | null = null;
+        const timeoutPromise = new Promise<'timeout'>(resolve => {
+            timeoutHandle = setTimeout(() => resolve('timeout'), timeoutMs);
+        });
+
+        try {
+            const raceResult = await Promise.race([
+                Promise.all(PRESET_WISHLISTS.map(syncSinglePreset)),
+                timeoutPromise,
+            ]);
+
+            if (raceResult === 'timeout') {
+                console.warn(`[wishlistStore] 预设愿望清单同步超过 ${timeoutMs}ms，已跳过`);
+                return;
+            }
+
+            // 全部预设同步成功时记录成功时间与语言，后续缓存期内直接跳过
+            if (Array.isArray(raceResult) && raceResult.length > 0 && raceResult.every(Boolean)) {
+                savePresetSyncState({ syncedAt: Date.now(), lang: langKey });
+            }
+        } finally {
+            if (timeoutHandle) {
+                clearTimeout(timeoutHandle);
             }
         }
     }
@@ -424,9 +534,8 @@ export const useWishlistStore = defineStore('wishlist', () => {
 
         for (const url of candidateUrls) {
             try {
-                const response = await fetch(url);
-                if (!response.ok) continue;
-                const text = await response.text();
+                const text = await fetchTextWithTimeout(url, PRESET_SYNC_TIMEOUT_MS);
+                if (!text) continue;
                 const parsed = parseWishlistText(text, url);
                 const localVer = existing?.version || '';
                 const remoteVer = parsed.version || '';
@@ -461,15 +570,11 @@ export const useWishlistStore = defineStore('wishlist', () => {
             let successfulUrl = '';
 
             for (const url of candidateUrls) {
-                try {
-                    const response = await fetch(url);
-                    if (response.ok) {
-                        fetchedText = await response.text();
-                        successfulUrl = url;
-                        break;
-                    }
-                } catch {
-                    continue;
+                const text = await fetchTextWithTimeout(url, PRESET_SYNC_TIMEOUT_MS);
+                if (text) {
+                    fetchedText = text;
+                    successfulUrl = url;
+                    break;
                 }
             }
 
@@ -537,6 +642,7 @@ export const useWishlistStore = defineStore('wishlist', () => {
         importFromUrl,
         updateFromUrls,
         syncPresetWishlists,
+        shouldSyncPresetWishlists,
         checkPresetUpdate,
         updatePreset,
         removeWishlist,

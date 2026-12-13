@@ -193,14 +193,16 @@ onMounted(async () => {
       await loadRemoteLangMessages(appStore.cdnLangSource, locale.value);
     }
   });
-  preloadStore.registerTask({
-    id: 'remote-wishlist',
-    phase: t('basic.preload.remoteWishlist'),
-    run: async () => {
-      if (typeof window === 'undefined') return;
-      await wishlistStore.syncPresetWishlists(locale.value);
-    }
-  });
+  // 若本地已有未过期的同步缓存则跳过该预加载阶段；过期或首次进入才检查同步（8 秒超时自动跳过）
+  if (typeof window !== 'undefined' && wishlistStore.shouldSyncPresetWishlists(locale.value)) {
+    preloadStore.registerTask({
+      id: 'remote-wishlist',
+      phase: t('basic.preload.remoteWishlist'),
+      run: async () => {
+        await wishlistStore.syncPresetWishlists(locale.value, {timeoutMs: 8000});
+      }
+    });
+  }
 
   try {
     await preloadStore.runAll();
@@ -214,7 +216,7 @@ onMounted(async () => {
         if (newLang === oldLang) return;
         try {
           await loadRemoteLangMessages(appStore.cdnLangSource, newLang);
-          await wishlistStore.syncPresetWishlists(newLang);
+          await wishlistStore.syncPresetWishlists(newLang, {timeoutMs: 8000});
         } catch (err) {
           console.warn('[remote_i18n] 语言切换加载失败:', newLang, err);
         }
@@ -227,7 +229,7 @@ onMounted(async () => {
         if (newSource === oldSource) return;
         try {
           await loadRemoteLangMessages(newSource, locale.value, {forceRefresh: true});
-          await wishlistStore.syncPresetWishlists(locale.value);
+          await wishlistStore.syncPresetWishlists(locale.value, {force: true, timeoutMs: 8000});
         } catch (err) {
           console.warn('[remote_i18n] CDN 源切换加载失败:', newSource, err);
         }

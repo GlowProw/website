@@ -607,7 +607,7 @@ const refreshAll = async () => {
                   <!-- 阵营 A -->
                   <v-col cols="5" class="text-center pr-2">
                     <div class="d-flex flex-column align-center">
-                      <v-avatar size="44" rounded="0" class="faction-avatar border mb-2" :style="{ borderColor: factionAColor }">
+                      <v-avatar size="44" rounded="lg" class="faction-avatar border mb-2" :style="{ borderColor: factionAColor }">
                         <FactionIconWidget :name="factionAKey" size="36"></FactionIconWidget>
                       </v-avatar>
                       <div class="text-subtitle-2 font-weight-bold text-truncate w-100 mb-1" :style="{ color: factionAColor }">
@@ -629,7 +629,7 @@ const refreshAll = async () => {
                   <!-- 阵营 B -->
                   <v-col cols="5" class="text-center pl-2">
                     <div class="d-flex flex-column align-center">
-                      <v-avatar size="44" rounded="0" class="faction-avatar border mb-2" :style="{ borderColor: factionBColor }">
+                      <v-avatar size="44" rounded="lg" class="faction-avatar border mb-2" :style="{ borderColor: factionBColor }">
                         <FactionIconWidget :name="factionBKey" size="36"></FactionIconWidget>
                       </v-avatar>
                       <div class="text-subtitle-2 font-weight-bold text-truncate w-100 mb-1" :style="{ color: factionBColor }">
@@ -838,77 +838,62 @@ const refreshAll = async () => {
           </v-col>
 
           <!-- 鉴赏家 S -->
-          <v-col cols="12" lg="12" v-if="showConnoisseur" class="mt-10">
+          <v-col cols="12" lg="12" v-if="showConnoisseur && Boolean(connoisseurReport?.id)" class="mt-10">
             <AffixBoxHasTitleView class="section-card h-100" disabled-title>
               <template v-slot:title>
                 {{ t("dailyReport.connoisseur.title") }}
               </template>
 
-              <!-- 加载中状态 -->
-              <div v-if="connoisseurLoading" class="py-8 text-center">
-                <Loading size="36"></Loading>
-              </div>
-
-              <!-- 空状态 -->
-              <div
-                  v-else-if="!connoisseurReport.id"
-                  class="py-8 text-center text-medium-emphasis">
-                <v-icon icon="mdi-book-search-outline" size="40" class="mb-2 opacity-30"></v-icon>
-                <p class="text-caption mb-0">{{ t("dailyReport.connoisseur.noReport") }}</p>
-              </div>
-
               <!-- 周报与评论 S -->
-              <template v-else>
-                <div class="mb-4">
-                  <p class="text-subtitle-1 font-weight-bold text-amber-lighten-3 mb-1">
-                    {{ connoisseurReport.title || t("smugglersReport.title") }}
-                  </p>
-                  <p class="text-medium-emphasis mb-0">
-                    {{ t("smugglersReport.view.startTime") }}:
-                    <TimeView :time="connoisseurReport.startTime"></TimeView>
-                    ~
-                    {{ t("smugglersReport.view.endTime") }}:
-                    <TimeView :time="connoisseurReport.endTime"></TimeView>
-                  </p>
-                </div>
+              <div class="mb-4">
+                <p class="text-subtitle-1 font-weight-bold text-amber-lighten-3 mb-1">
+                  {{ connoisseurReport.title || t("smugglersReport.title") }}
+                </p>
+                <p class="text-medium-emphasis mb-0">
+                  {{ t("smugglersReport.view.startTime") }}:
+                  <TimeView :time="connoisseurReport.startTime"></TimeView>
+                  ~
+                  {{ t("smugglersReport.view.endTime") }}:
+                  <TimeView :time="connoisseurReport.endTime"></TimeView>
+                </p>
+              </div>
 
-                <SmugglersReportShowItemWidget
-                    readonly
-                    :data="connoisseurReport.content"></SmugglersReportShowItemWidget>
+              <SmugglersReportShowItemWidget
+                  readonly
+                  :data="connoisseurReport.content"></SmugglersReportShowItemWidget>
 
-                <p class="text-h6 text-amber mb-1">{{ t("smugglersReport.view.connoisseurs") }}</p>
-                <p class="opacity-60 text-caption mb-3">{{ t("smugglersReport.view.connoisseursDesc") }}</p>
+              <p class="text-h6 text-amber mb-1">{{ t("smugglersReport.view.connoisseurs") }}</p>
+              <p class="opacity-60 text-caption mb-3">{{ t("smugglersReport.view.connoisseursDesc") }}</p>
 
-                <v-row v-if="connoisseurComments.length > 0">
-                  <v-col cols="4" v-for="(comment, index) in connoisseurComments"
-                         :key="index">
-                    <v-card variant="text" width="360px" min-height="140px">
-                      <v-row>
-                        <v-col cols="auto">
-                          <AccountCardWidget :id="comment.userId">
-                            <UserAvatar :src="comment.userAvatar || ''" class="bg-black" size="50px"></UserAvatar>
-                          </AccountCardWidget>
-                        </v-col>
-                        <v-col>
-                          <AccountCardWidget :id="comment.userId">
-                            <b class="u">{{ comment.username }}</b>
-                          </AccountCardWidget>
+              <v-row v-if="connoisseurComments.length > 0">
+                <v-col cols="4" v-for="(comment, index) in connoisseurComments"
+                       :key="index">
+                  <v-card variant="text" width="360px" min-height="140px">
+                    <v-row>
+                      <v-col cols="auto">
+                        <AccountCardWidget :id="comment.userId">
+                          <UserAvatar :src="comment.userAvatar || ''" class="bg-black" size="50px"></UserAvatar>
+                        </AccountCardWidget>
+                      </v-col>
+                      <v-col>
+                        <AccountCardWidget :id="comment.userId">
+                          <b class="u">{{ comment.username }}</b>
+                        </AccountCardWidget>
 
-                          <div class="opacity-60">
-                            <TimeView :time="comment.createdTime"></TimeView>
-                          </div>
+                        <div class="opacity-60">
+                          <TimeView :time="comment.createdTime"></TimeView>
+                        </div>
 
-                          <Textarea
-                              readonly
-                              class="opacity-60 mt-2"
-                              :value="comment.content" v-if="comment.content" min-height="30"></Textarea>
-                        </v-col>
-                      </v-row>
-                    </v-card>
-                  </v-col>
-                </v-row>
-                <EmptyView v-else></EmptyView>
-              </template>
+                        <Textarea
+                            readonly
+                            class="opacity-60 mt-2"
+                            :value="comment.content" v-if="comment.content" min-height="30"></Textarea>
+                      </v-col>
+                    </v-row>
+                  </v-card>
+                </v-col>
+              </v-row>
+              <EmptyView v-else></EmptyView>
               <!-- 周报与评论 E -->
             </AffixBoxHasTitleView>
           </v-col>
