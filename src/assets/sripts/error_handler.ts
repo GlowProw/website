@@ -55,6 +55,32 @@ export function handleApiError(
             );
             return;
         }
+        if (typeof apiErr.code === 'string' && apiErr.code.startsWith('security.')) {
+            const securityData = apiErr.response?.data?.data;
+            let securityMsg = '';
+            if (apiErr.code === 'security.001') {
+                if (securityData?.permanent) {
+                    securityMsg = t('basic.tips.security.001Permanent');
+                } else if (typeof securityData?.retryAfter === 'number' && securityData.retryAfter > 0) {
+                    securityMsg = t('basic.tips.security.001Retry', {retryAfter: securityData.retryAfter});
+                } else {
+                    securityMsg = t('basic.tips.security.001');
+                }
+            } else {
+                const key = `basic.tips.${apiErr.code}`;
+                const translated = t(key);
+                securityMsg = translated !== key ? translated : t('basic.tips.security.blocked');
+            }
+            notice.error(securityMsg, {stack: apiErr, errorCode: ERROR_CODES.GP_HTTP_4XX});
+            logError(
+                ERROR_CODES.GP_HTTP_4XX,
+                `[SecurityShield] ${apiErr.message} (code=${apiErr.code})`,
+                apiErr.stack,
+                component,
+                {code: apiErr.code, error: apiErr.error, response: apiErr.response}
+            );
+            return;
+        }
         const contextStr = typeof apiErr.message === 'string' && apiErr.message && !apiErr.message.includes('[object Object]')
             ? apiErr.message
             : apiErr.code;

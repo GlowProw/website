@@ -745,6 +745,16 @@
       "request": {
         "rateLimited": "Request too fast, please slow down"
       },
+      "security": {
+        "001": "Your network access has been restricted by security protection. Please try again later or contact an administrator",
+        "001Retry": "Your network access has been temporarily restricted due to abnormal requests. Please try again in about {retryAfter}s",
+        "001Permanent": "Your network access has been permanently restricted by security protection. Please contact an administrator if this is a mistake",
+        "010": "Request blocked by security protection due to an anomaly (security-010)",
+        "011": "Request blocked by security protection due to an anomaly (security-011)",
+        "012": "Request blocked by security protection due to an anomaly (security-012)",
+        "013": "Request blocked by security protection due to an anomaly (security-013)",
+        "blocked": "Request was blocked by security protection"
+      },
       "teamUp": {
         "account": {
           "rateLimit": "Posting too fast, please try again in {remainingTime} minutes"
@@ -4640,7 +4650,18 @@
     "joinTime": "Join Time",
     "sendMessage": "Send Message",
     "disabled": "This user space is private",
-    "disabledHint": "The user has disabled their public space. Their profile and content are temporarily unavailable."
+    "disabledHint": "The user has disabled their public space. Their profile and content are temporarily unavailable.",
+    "overview": {
+      "title": "Overview",
+      "more": "More",
+      "accountInfo": "Account Info",
+      "description": "Bio",
+      "noDescription": "No bio yet",
+      "userId": "User ID",
+      "emptyAssemblies": "No public assemblies yet",
+      "emptyRankings": "No public item rankings yet",
+      "emptyTeamups": "No team-up posts yet"
+    }
   },
   "signin": {
     "title": "Sign In",

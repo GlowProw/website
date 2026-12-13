@@ -745,6 +745,16 @@
       "request": {
         "rateLimited": "请求太快，请稍后再尝试"
       },
+      "security": {
+        "001": "当前网络因触发安全防护策略已被限制访问，请稍后再试或联系管理员",
+        "001Retry": "当前网络因异常请求已被安全防护临时限制，请约 {retryAfter} 秒后再试",
+        "001Permanent": "当前网络已被安全防护永久限制访问，如有误判请联系管理员",
+        "010": "请求因包含异常被安全防护拦截（security-010）",
+        "011": "请求因包含异常被安全防护拦截（security-011）",
+        "012": "请求因包含异常被安全防护拦截（security-012）",
+        "013": "请求因包含异常被安全防护拦截（security-013）",
+        "blocked": "请求触发安全防护策略已被拦截"
+      },
       "teamUp": {
         "account": {
           "rateLimit": "发布过快，请{remainingTime}分钟后再试"
@@ -4635,7 +4645,18 @@
     "joinTime": "加入时间",
     "sendMessage": "发私信",
     "disabled": "该用户空间未公开",
-    "disabledHint": "对方已关闭公开用户空间，暂时无法查看其资料与内容"
+    "disabledHint": "对方已关闭公开用户空间，暂时无法查看其资料与内容",
+    "overview": {
+      "title": "概览",
+      "more": "更多",
+      "accountInfo": "账户信息",
+      "description": "个人简介",
+      "noDescription": "暂无个人简介",
+      "userId": "用户标识",
+      "emptyAssemblies": "暂无公开配装",
+      "emptyRankings": "暂无公开物品天梯",
+      "emptyTeamups": "暂无组队搜寻"
+    }
   },
   "signin": {
     "title": "登陆",

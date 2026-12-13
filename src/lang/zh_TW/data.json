@@ -714,6 +714,16 @@
       "request": {
         "rateLimited": "请求太快力，慢点"
       },
+      "security": {
+        "001": "當前網路因觸發安全防護策略已被限制存取，請稍後再試或聯絡管理員",
+        "001Retry": "當前網路因異常請求已被安全防護暫時限制，請約 {retryAfter} 秒後再試",
+        "001Permanent": "當前網路已被安全防護永久限制存取，如有誤判請聯絡管理員",
+        "010": "請求因包含異常被安全防護攔截（security-010）",
+        "011": "請求因包含異常被安全防護攔截（security-011）",
+        "012": "請求因包含異常被安全防護攔截（security-012）",
+        "013": "請求因包含異常被安全防護攔截（security-013）",
+        "blocked": "請求觸發安全防護策略已被攔截"
+      },
       "teamUp": {
         "account": {
           "rateLimit": "发布过快，请{remainingTime}分钟后再试"
@@ -4651,7 +4661,18 @@
     "joinTime": "加入時間",
     "sendMessage": "發送私訊",
     "disabled": "該用戶空間未公開",
-    "disabledHint": "對方已關閉公開用戶空間，暫時無法查看其資料與內容"
+    "disabledHint": "對方已關閉公開用戶空間，暫時無法查看其資料與內容",
+    "overview": {
+      "title": "概覽",
+      "more": "更多",
+      "accountInfo": "帳戶資訊",
+      "description": "個人簡介",
+      "noDescription": "暫無個人簡介",
+      "userId": "用戶標識",
+      "emptyAssemblies": "暫無公開配裝",
+      "emptyRankings": "暫無公開物品天梯",
+      "emptyTeamups": "暫無組隊搜尋"
+    }
   },
   "signin": {
     "title": "登陸",

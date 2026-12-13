@@ -141,6 +141,7 @@
                               <v-tab
                                   :value="tabItem.value"
                                   :to="tabItem.to"
+                                  :exact="tabItem.value === 'overview'"
                                   selected-class="bg-amber"
                                   class="d-flex align-center justify-center"
                                   min-width="80"
@@ -246,10 +247,19 @@ const currentSubTab = computed(() => {
   if (route.name === 'SpaceTeamups' || route.name === 'SpaceUserTeamups' || route.path.endsWith('/teamups')) {
     return 'teamUp';
   }
-  return 'assembly';
+  if (route.name === 'SpaceAssemblys' || route.name === 'SpaceUserAssemblys' || route.path.endsWith('/assemblys')) {
+    return 'assembly';
+  }
+  return 'overview';
 });
 
 const spaceSubTabs = computed(() => [
+  {
+    name: 'space.overview.title',
+    value: 'overview',
+    icon: 'mdi-view-dashboard-outline',
+    to: basePath.value,
+  },
   {
     name: 'assembly.title',
     value: 'assembly',
@@ -257,16 +267,16 @@ const spaceSubTabs = computed(() => [
     to: assemblysRoute.value,
   },
   {
-    name: 'teamUp.title',
-    value: 'teamUp',
-    icon: 'mdi-bullhorn-outline',
-    to: teamupsRoute.value,
-  },
-  {
     name: 'rankingDesignedItems.title',
     value: 'ranking',
     icon: 'mdi-format-list-numbered',
     to: rankingsRoute.value,
+  },
+  {
+    name: 'teamUp.title',
+    value: 'teamUp',
+    icon: 'mdi-bullhorn-outline',
+    to: teamupsRoute.value,
   },
 ]);
 
@@ -306,6 +316,7 @@ provide('spaceContext', {
   userData,
   loadingUser,
   spaceBlocked,
+  basePath,
 });
 
 defineOptions({

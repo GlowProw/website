@@ -33,6 +33,6 @@ export const primaryNavItems: PrimaryNavItem[] = [
   {
     value: 'MeSpace',
     name: 'space.title',
-    route: 'SpaceAssemblys'
+    route: 'SpaceHome'
   }
 ];

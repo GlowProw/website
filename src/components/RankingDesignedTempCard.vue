@@ -11,7 +11,16 @@
         <v-row>
           <v-col cols="auto">
             <AccountCardWidget :id="item.userId">
-              <div class="d-flex align-center">
+              <router-link
+                  v-if="item.userId && !item.attr?.isAnonymous"
+                  :to="`/space/${item.userId}`"
+                  class="d-flex align-center text-decoration-none text-high-emphasis">
+                <v-card v-if="item.userAvatar" class="mr-1">
+                  <UserAvatar size="20" :src="item.userAvatar"></UserAvatar>
+                </v-card>
+                <span class="u">{{ item.username || t('assembly.anonymous') }}</span>
+              </router-link>
+              <div v-else class="d-flex align-center">
                 <v-card v-if="item.userAvatar && !item.attr?.isAnonymous" class="mr-1">
                   <UserAvatar size="20" :src="item.userAvatar"></UserAvatar>
                 </v-card>

@@ -21,6 +21,7 @@ const AccountCollectionStatsPage = () => import('@/views/user/account/Collection
 const AccountMessagesCenterPage = () => import('@/views/user/account/MessagesCenter.vue');
 const AccountMessagesSettingsPage = () => import('@/views/user/account/MessagesSettings.vue');
 const SpacePage = () => import('@/views/user/space/Index.vue');
+const SpaceOverviewPage = () => import('@/views/user/space/Overview.vue');
 const SpaceAssemblysPage = () => import('@/views/user/space/Assemblys.vue');
 const SpaceTeamupsPage = () => import('@/views/user/space/Teamups.vue');
 const SpaceRankingsPage = () => import('@/views/user/space/Rankings.vue');
@@ -230,10 +231,14 @@ export const portalRoutes: RouteRecordRaw[] = [
             },
             {
                 path: 'space',
-                name: 'SpaceHome',
                 component: SpacePage,
-                redirect: to => ({ name: 'SpaceAssemblys', params: { lang: to.params.lang }, query: to.query }),
                 children: [
+                    {
+                        path: '',
+                        name: 'SpaceHome',
+                        component: SpaceOverviewPage,
+                        meta: { title: 'space.title' }
+                    },
                     {
                         path: 'assemblys',
                         name: 'SpaceAssemblys',
@@ -256,10 +261,14 @@ export const portalRoutes: RouteRecordRaw[] = [
             },
             {
                 path: 'space/:id',
-                name: 'AccountSpace',
                 component: SpacePage,
-                redirect: to => ({ name: 'SpaceUserAssemblys', params: to.params, query: to.query }),
                 children: [
+                    {
+                        path: '',
+                        name: 'AccountSpace',
+                        component: SpaceOverviewPage,
+                        meta: { title: 'space.title' }
+                    },
                     {
                         path: 'assemblys',
                         name: 'SpaceUserAssemblys',
