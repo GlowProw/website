@@ -3196,6 +3196,10 @@
     },
     "meta": {
       "description": "Skull and Bones codex: ships, weapons, armor, furniture, materials, cosmetics, treasure maps and more."
+    },
+    "typeGroups": {
+      "weapon": "Weapons",
+      "furniture": "Furniture"
     }
   },
   "quest": {

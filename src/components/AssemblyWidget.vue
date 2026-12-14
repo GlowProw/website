@@ -663,56 +663,159 @@ const updateDisplaySlotsCount = () => {
 
 /**
  * 选择船
+ * 更换船只时尽可能保留之前已编辑好的船甲、船甲词条、陈设、主/副武器、武器方向及武器词条，
+ * 仅按新船的插槽数量与可用方向做兼容裁剪或补齐。
  * @param shipId
  */
 const onSelectShip = (shipId: string) => {
   if (poops.readonly)
     return;
 
-  let itemsData = Object.values(items),
+  const itemsData = Object.values(items),
       shipData = ships[shipId],
       shipUpItem = itemsData.filter((i: any) => i.type == 'shipUpgrade' && i.id.indexOf(shipData.id) >= 0)
+
+  const prevUpgradeSlot = workshopData.value.data.shipUpgradeSlot;
+  const prevUpgradeTier = prevUpgradeSlot && workshopData.value.data.shipSlot?.id
+      ? getShipUpgradeTier(prevUpgradeSlot, workshopData.value.data.shipSlot.id)
+      : 0;
+  const prevDisplaySlots = Array.isArray(workshopData.value.data.displaySlots)
+      ? [...workshopData.value.data.displaySlots]
+      : [];
+  const prevWeaponSlots = Array.isArray(workshopData.value.data.weaponSlots)
+      ? [...workshopData.value.data.weaponSlots]
+      : [];
+  const prevWeaponDirections = Array.isArray(workshopData.value.data.weaponDirections)
+      ? [...workshopData.value.data.weaponDirections]
+      : [];
+  const prevWeaponModifications = Array.isArray(workshopData.value.data.weaponModifications)
+      ? [...workshopData.value.data.weaponModifications]
+      : [];
+  const prevSecondaryWeaponSlots = Array.isArray(workshopData.value.data.secondaryWeaponSlots)
+      ? [...workshopData.value.data.secondaryWeaponSlots]
+      : [];
+  const prevSecondaryWeaponModifications = Array.isArray(workshopData.value.data.secondaryWeaponModifications)
+      ? [...workshopData.value.data.secondaryWeaponModifications]
+      : [];
 
   workshopData.value.shipModel = false;
   workshopData.value.data.shipSlot = ships[shipId] as Ship;
   workshopData.value.shipFrigateUpgradeList = shipUpItem;
+  // 重置武器方向缓存，确保新船只的可用方向重新计算
+  cache.value.shipWeaponDirectionList = [];
 
-  if (workshopData.value.data.shipUpgradeSlot) {
-    const currentUpgrade = workshopData.value.data.shipUpgradeSlot;
-    if (!currentUpgrade.id?.startsWith(`${shipData.id}Upgrade`)) {
+  // 升级部件：若新船存在同等级升级则自动迁移，否则置空
+  if (prevUpgradeSlot) {
+    if (prevUpgradeSlot.id?.startsWith(`${shipData.id}Upgrade`)) {
+      workshopData.value.data.shipUpgradeSlot = prevUpgradeSlot;
+    } else if (prevUpgradeTier > 0) {
+      const matchedUpgrade = shipUpItem.find((u: any) => u.id === `${shipData.id}Upgrade${prevUpgradeTier}`);
+      workshopData.value.data.shipUpgradeSlot = matchedUpgrade ? (matchedUpgrade as any) : null;
+    } else {
       workshopData.value.data.shipUpgradeSlot = null;
     }
   }
 
-  // 创建陈设插槽
+  // 陈设插槽：优先保留已配置的非空陈设，再按新船槽位数补齐或截断
   const furnitureCount = getExpectedFurnitureSlotCount();
-  workshopData.value.data.displaySlots = Array.from({length: furnitureCount}, () => {
-    return Item.fromRawData({})
-  })
+  const nextDisplaySlots: any[] = [];
+  if (prevDisplaySlots.length <= furnitureCount) {
+    nextDisplaySlots.push(...prevDisplaySlots);
+    while (nextDisplaySlots.length < furnitureCount) {
+      nextDisplaySlots.push(Item.fromRawData({}));
+    }
+  } else {
+    const filled = prevDisplaySlots.filter((s: any) => s && s.id);
+    const empty = prevDisplaySlots.filter((s: any) => !s || !s.id);
+    nextDisplaySlots.push(...filled.slice(0, furnitureCount));
+    let emptyIdx = 0;
+    while (nextDisplaySlots.length < furnitureCount) {
+      nextDisplaySlots.push(empty[emptyIdx++] || Item.fromRawData({}));
+    }
+  }
+  workshopData.value.data.displaySlots = nextDisplaySlots;
 
-  // 创建船甲
-  workshopData.value.data.armorSlot = null
+  // 船甲与船甲词条：保留已编辑的船甲与词条（仅当新船无船甲槽位时清空）
+  const hasArmorSlot = (shipData as any)?.slots?.armor !== 0;
+  if (!hasArmorSlot) {
+    workshopData.value.data.armorSlot = null;
+    workshopData.value.data.armorModification = [];
+  }
 
-  // 创建武器插槽，选择初始
+  // 主武器、武器方向与武器词条：按新船槽位数保留，并校验方向在新船上是否可用
   const shipConfig = shipSlotMapping.f[workshopData.value.data.shipSlot.id];
   const weaponSlotCount = shipConfig?.weaponsSlotCount?.[0]?.gunSlotCount || 0;
+  const directionTagSet = new Set(['frontWeapon', 'leftSideWeapon', 'rightSideWeapon', 'aftWeapon']);
+  const validDirections = new Set(
+      Object.keys((shipData as any)?.slots || {}).filter(k => directionTagSet.has(k))
+  );
 
-  workshopData.value.data.weaponSlots = Array.from({length: weaponSlotCount}, () => {
-    return Item.fromRawData({})
-  })
+  // 将原有主武器三元组打包，若新船槽位更少则优先保留已配置武器或方向的槽位
+  const prevWeaponTuples = Array.from(
+      {length: Math.max(prevWeaponSlots.length, prevWeaponDirections.length, prevWeaponModifications.length)},
+      (_, idx) => ({
+        slot: prevWeaponSlots[idx] || Item.fromRawData({}),
+        direction: prevWeaponDirections[idx] ?? null,
+        mod: prevWeaponModifications[idx] ?? null,
+      })
+  );
+  let retainedWeaponTuples = prevWeaponTuples;
+  if (prevWeaponTuples.length > weaponSlotCount) {
+    const filledTuples = prevWeaponTuples.filter(t => (t.slot && t.slot.id) || t.direction);
+    const emptyTuples = prevWeaponTuples.filter(t => !(t.slot && t.slot.id) && !t.direction);
+    retainedWeaponTuples = [...filledTuples, ...emptyTuples].slice(0, weaponSlotCount);
+  }
 
-  // 创建武器插槽方向，用于排它选择以及查询甲板信息用途
-  workshopData.value.data.weaponDirections = Array.from({length: weaponSlotCount}, () => null)
+  const usedDirections = new Set<string>();
+  const nextWeaponSlots: any[] = [];
+  const nextWeaponDirections: any[] = [];
+  const nextWeaponModifications: any[] = [];
 
-  // 创建武器插槽模组
-  workshopData.value.data.weaponModifications = Array.from({length: weaponSlotCount}, () => null)
+  for (let idx = 0; idx < weaponSlotCount; idx++) {
+    const tuple = retainedWeaponTuples[idx];
+    if (tuple) {
+      const dir = tuple.direction && validDirections.has(tuple.direction) && !usedDirections.has(tuple.direction)
+          ? tuple.direction
+          : null;
+      if (dir) usedDirections.add(dir);
+      nextWeaponSlots.push(tuple.slot || Item.fromRawData({}));
+      nextWeaponDirections.push(dir);
+      nextWeaponModifications.push(tuple.mod ?? null);
+    } else {
+      nextWeaponSlots.push(Item.fromRawData({}));
+      nextWeaponDirections.push(null);
+      nextWeaponModifications.push(null);
+    }
+  }
 
-  // 创建副武器插槽
+  workshopData.value.data.weaponSlots = nextWeaponSlots;
+  workshopData.value.data.weaponDirections = nextWeaponDirections;
+  workshopData.value.data.weaponModifications = nextWeaponModifications;
+
+  // 副武器与副武器词条：按新船副武器槽位数保留，优先保留已配置项
   const secondaryWeaponCount = shipConfig?.weaponsSlotCount?.[0]?.secondaryWeapon || 0;
-  workshopData.value.data.secondaryWeaponSlots = Array.from({length: secondaryWeaponCount}, () => Item.fromRawData({}))
+  const prevSecondaryTuples = Array.from(
+      {length: Math.max(prevSecondaryWeaponSlots.length, prevSecondaryWeaponModifications.length)},
+      (_, idx) => ({
+        slot: prevSecondaryWeaponSlots[idx] || Item.fromRawData({}),
+        mod: prevSecondaryWeaponModifications[idx] ?? null,
+      })
+  );
+  let retainedSecondaryTuples = prevSecondaryTuples;
+  if (prevSecondaryTuples.length > secondaryWeaponCount) {
+    const filledSec = prevSecondaryTuples.filter(t => t.slot && t.slot.id);
+    const emptySec = prevSecondaryTuples.filter(t => !t.slot || !t.slot.id);
+    retainedSecondaryTuples = [...filledSec, ...emptySec].slice(0, secondaryWeaponCount);
+  }
 
-  // 创建副武器插槽模组
-  workshopData.value.data.secondaryWeaponModifications = Array.from({length: secondaryWeaponCount}, () => null)
+  workshopData.value.data.secondaryWeaponSlots = Array.from(
+      {length: secondaryWeaponCount},
+      (_, idx) => retainedSecondaryTuples[idx]?.slot || Item.fromRawData({})
+  );
+  workshopData.value.data.secondaryWeaponModifications = Array.from(
+      {length: secondaryWeaponCount},
+      (_, idx) => retainedSecondaryTuples[idx]?.mod ?? null
+  );
 }
 
 /**

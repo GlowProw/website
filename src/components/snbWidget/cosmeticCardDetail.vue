@@ -189,7 +189,7 @@ defineOptions({
             </div>
           </template>
           <template v-slot:text>
-            <ByObtainableWidget :data="i" byType="cosmetic"></ByObtainableWidget>
+            <ByObtainableWidget :data="i" byType="cosmetic" :is-widget="isWidget"></ByObtainableWidget>
           </template>
         </v-expansion-panel>
       </v-expansion-panels>

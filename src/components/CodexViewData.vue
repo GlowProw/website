@@ -132,7 +132,7 @@ let data: any = ref([]),
       sortOrder: 'desc' as SortOrder,
       showUnobtainable: 'no' as 'no' | 'yes'
     }),
-    // 类型 筛选器可选选项
+    // 类型 筛选器可选选项（原始扁平叶节点，保持快捷键与数量统计准确）
     typeFilterAvailableOptions = computed(() => [
       ...filterData.value.typeTags.map(tag => ({
         value: tag,
@@ -146,6 +146,91 @@ let data: any = ref([]),
         ], {backRawKey: true, variable: tag})
       }))
     ]),
+    // 类型大类分组定义（依据 glow-prow-data ItemProperties.d.ts 的 WeaponTypes / FurnitureTypes）
+    TYPE_FILTER_GROUPS: Array<{ key: string; labelKey: string; children: readonly string[] }> = [
+      {
+        key: 'weapon',
+        labelKey: 'codex.typeGroups.weapon',
+        children: ['culverin', 'longGun', 'demicannon', 'bombard', 'torpedo', 'ballista', 'seaFire', 'mortar', 'rocket', 'springloader'],
+      },
+      {
+        key: 'furniture',
+        labelKey: 'codex.typeGroups.furniture',
+        children: ['majorFurniture', 'offensiveFurniture', 'utilityFurniture'],
+      },
+    ],
+    // 带大类分组与分割线的类型下拉选项列表；无归属大类的类型排在最后
+    typeFilterDisplayItems = computed(() => {
+      const options = typeFilterAvailableOptions.value;
+      const optionMap = new Map(options.map(opt => [opt.value, opt]));
+      const groupedValues = new Set<string>();
+      const activeGroups: Array<{ key: string; label: string; children: Array<{ value: string; text: string }> }> = [];
+
+      for (const group of TYPE_FILTER_GROUPS) {
+        const matchedChildren: Array<{ value: string; text: string }> = [];
+        for (const childVal of group.children) {
+          const opt = optionMap.get(childVal);
+          if (opt) {
+            matchedChildren.push(opt);
+            groupedValues.add(childVal);
+          }
+        }
+        if (matchedChildren.length > 0) {
+          activeGroups.push({
+            key: group.key,
+            label: t(group.labelKey),
+            children: matchedChildren,
+          });
+        }
+      }
+
+      const ungrouped = options.filter(opt => !groupedValues.has(opt.value));
+      if (activeGroups.length === 0) {
+        return options.map(opt => ({...opt, isGroup: false, isChild: false, isDivider: false}));
+      }
+
+      const result: Array<Record<string, any>> = [];
+      activeGroups.forEach((group, idx) => {
+        result.push({
+          isGroup: true,
+          isChild: false,
+          isDivider: false,
+          groupKey: group.key,
+          value: `__group__${group.key}`,
+          text: group.label,
+          childValues: group.children.map(c => c.value),
+        });
+        for (const child of group.children) {
+          result.push({
+            ...child,
+            isGroup: false,
+            isChild: true,
+            isDivider: false,
+            groupKey: group.key,
+          });
+        }
+        if (idx < activeGroups.length - 1 || ungrouped.length > 0) {
+          result.push({
+            isGroup: false,
+            isChild: false,
+            isDivider: true,
+            value: `__divider__${group.key}`,
+            text: '',
+          });
+        }
+      });
+
+      for (const opt of ungrouped) {
+        result.push({
+          ...opt,
+          isGroup: false,
+          isChild: false,
+          isDivider: false,
+        });
+      }
+
+      return result;
+    }),
     // 类别 筛选器可选选项
     categoryFilterAvailableOptions = computed(() => [
       ...filterData.value.categoryTags.map(tag => ({
@@ -878,10 +963,13 @@ const onSearchItem = () => {
  * 过滤物品 类型
  */
 const onFilterItemType = (value) => {
-  filterData.value.types = value;
+  const cleaned = (Array.isArray(value) ? value : []).filter(
+      (v: any) => typeof v === 'string' && !v.startsWith('__group__') && !v.startsWith('__divider__')
+  );
+  filterData.value.types = cleaned;
   updateQueryParams()
   // 类型筛选时重置分页数据
-  if (value.length > 0) {
+  if (cleaned.length > 0) {
     data.value = []
   }
 }
@@ -1021,6 +1109,50 @@ const onChangeIconSize = (delta: number) => {
 }
 
 /**
+ * 兼容 Vuetify 不同版本 v-select item 插槽结构，提取原始项对象
+ */
+const unwrapSelectItem = (item: any): Record<string, any> => item?.raw ?? item ?? {};
+
+/**
+ * 计算大类下已选中的子类型数量
+ */
+const countSelectedInTypeGroup = (childValues: string[] = []): number => {
+  const selectedSet = new Set(filterData.value.types);
+  return childValues.filter(v => selectedSet.has(v)).length;
+}
+
+/**
+ * 判断大类是否全部选中
+ */
+const isTypeGroupAllSelected = (childValues: string[] = []): boolean => {
+  return childValues.length > 0 && countSelectedInTypeGroup(childValues) === childValues.length;
+}
+
+/**
+ * 判断大类是否处于部分选中（半选）状态
+ */
+const isTypeGroupIndeterminate = (childValues: string[] = []): boolean => {
+  const count = countSelectedInTypeGroup(childValues);
+  return count > 0 && count < childValues.length;
+}
+
+/**
+ * 切换整个大类的勾选状态，联动其下全部子类型
+ */
+const onToggleTypeGroup = (childValues: string[] = []) => {
+  if (!childValues.length) return;
+  const allSelected = isTypeGroupAllSelected(childValues);
+  const childSet = new Set(childValues);
+  if (allSelected) {
+    filterData.value.types = filterData.value.types.filter(v => !childSet.has(v));
+  } else {
+    const merged = new Set([...filterData.value.types, ...childValues]);
+    filterData.value.types = Array.from(merged);
+  }
+  onFilterItemType(filterData.value.types);
+}
+
+/**
  * 数字键切换对应序号的类型筛选
  * @param e 键盘事件
  */
@@ -1115,12 +1247,49 @@ defineOptions({
                     :counter="3"
                     :eager="false"
                     :glow="false"
-                    :items="typeFilterAvailableOptions"
+                    :items="typeFilterDisplayItems"
                     hide-details
                     multiple
                     chips
                     clearable
-                ></v-select>
+                >
+                  <template v-slot:item="{ item, props: itemProps }">
+                    <div v-if="unwrapSelectItem(item).isDivider" class="mt-1"></div>
+                    <v-list-item
+                        v-else-if="unwrapSelectItem(item).isGroup"
+                        density="compact"
+                        class="type-group-header"
+                        @click.stop.prevent="onToggleTypeGroup(unwrapSelectItem(item).childValues)">
+                      <template v-slot:prepend>
+                        <v-checkbox-btn
+                            :model-value="isTypeGroupAllSelected(unwrapSelectItem(item).childValues)"
+                            :indeterminate="isTypeGroupIndeterminate(unwrapSelectItem(item).childValues)"
+                            color="amber"
+                            @click.stop="onToggleTypeGroup(unwrapSelectItem(item).childValues)"></v-checkbox-btn>
+                      </template>
+                      <v-list-item-title class="d-flex ga-2 align-center">
+                        {{ unwrapSelectItem(item).text }}
+                        <v-divider/>
+                      </v-list-item-title>
+                      <template v-slot:append>
+                        <span class="text-caption opacity-60">
+                          {{ countSelectedInTypeGroup(unwrapSelectItem(item).childValues) }}/{{ unwrapSelectItem(item).childValues?.length || 0 }}
+                        </span>
+                      </template>
+                    </v-list-item>
+                    <v-list-item
+                        v-else
+                        v-bind="itemProps"
+                        density="compact"
+                        :class="{ 'pl-8': unwrapSelectItem(item).isChild }">
+                      <template v-slot:prepend="{ isSelected }">
+                        <v-checkbox-btn
+                            :model-value="isSelected"
+                            color="amber"></v-checkbox-btn>
+                      </template>
+                    </v-list-item>
+                  </template>
+                </v-select>
               </v-col>
 
               <v-col cols="12">

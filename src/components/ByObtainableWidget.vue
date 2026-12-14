@@ -12,9 +12,10 @@ import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import MapLocationNameWidget from "@/components/snbWidget/mapLocationName.vue";
 
 const props = withDefaults(
-        defineProps<{ data: Item | Material | Commodity | Cosmetic | TreasureMap, byType: string }>(),
+        defineProps<{ data: Item | Material | Commodity | Cosmetic | TreasureMap, byType: string, isWidget?: boolean }>(),
         {
-          byType: ''
+          byType: '',
+          isWidget: false
         }
     ),
     {tm} = useI18n(),
@@ -25,9 +26,11 @@ const props = withDefaults(
     route = useRoute()
 
 /**
- * 判断当前路由是否在 widgets/ 路径下
+ * 判断当前是否处于 widget 展示模式（显式 isWidget 属性或带/不带语言前缀的 /widgets/ 路由）
  */
-const isWidgetRoute = computed(() => route.path.startsWith('/widgets/'))
+const isWidgetMode = computed(() =>
+    Boolean(props.isWidget) || /^(\/[^/]+)?\/widgets(\/|$)/.test(route.path)
+)
 
 let obtainable = computed(() => {
       return filterByObtainable(props.data)
@@ -210,11 +213,11 @@ defineOptions({
   <p class="text-no-wrap font-weight-bold mb-2 mt-2" v-if="slots.default">
     <slot></slot>
   </p>
-  <v-chip-group :column="true">
+  <v-chip-group :column="true" class="obtainable-chip-group">
     <v-chip v-for="(o,oIndex) in obtainable"
-            class="mb-1 mr-1 py-2 "
+            :class="['mb-1 mr-1 py-2', { 'obtainable-chip--multiline': isWidgetMode }]"
             exact
-            pill
+            :pill="!isWidgetMode"
             replace
             target="_blank"
             :key="oIndex"
@@ -226,8 +229,8 @@ defineOptions({
           </v-card>
         </template>
         <template v-slot:activator="{props}">
-          <div class="d-flex align-center blueprint-item" :class="{ 'is-widget': isWidgetRoute }" v-bind="props">
-            <ItemSlotBase size="26px" class="mr-1" v-if="o && o.type=='Item'">
+          <div class="d-flex align-center blueprint-item" :class="{ 'is-widget': isWidgetMode }" v-bind="props">
+            <ItemSlotBase size="26px" class="mr-1 flex-shrink-0" v-if="o && o.type=='Item'">
               <ItemIconWidget :margin="0" :id="o.id" :is-open-new-window="false" :is-open-detail="false" :is-show-open-detail="false"></ItemIconWidget>
             </ItemSlotBase>
 
@@ -236,10 +239,10 @@ defineOptions({
             </template>
             <template v-else-if="o && o.type == 'MapLocation'">
               <MapLocationNameWidget :id="o.id"></MapLocationNameWidget>
-              <v-icon icon="mdi-open-in-new" class="ml-1 opacity-60"/>
+              <v-icon icon="mdi-open-in-new" class="ml-1 opacity-60 flex-shrink-0"/>
             </template>
             <template v-else>
-              <div class="obtainable-item" :class="{ 'no-limit': isWidgetRoute }">
+              <div class="obtainable-item" :class="{ 'no-limit': isWidgetMode }">
                 {{ getChipText(o) }}
               </div>
             </template>
@@ -254,6 +257,35 @@ defineOptions({
 <style scoped lang="less">
 @import "@/assets/styles/text.less";
 
+.obtainable-chip-group {
+  max-width: 100%;
+}
+
+.obtainable-chip--multiline {
+  height: auto !important;
+  min-height: 32px;
+  max-width: 100%;
+  white-space: normal !important;
+  border-radius: 12px !important;
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+
+  :deep(.v-chip__content) {
+    white-space: normal !important;
+    overflow: visible !important;
+    height: auto !important;
+    line-height: 1.45;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    flex-wrap: wrap;
+  }
+}
+
+.blueprint-item.is-widget {
+  align-items: flex-start !important;
+  max-width: 100%;
+}
+
 .obtainable-item {
   max-width: 200px;
   overflow: hidden;
@@ -261,10 +293,12 @@ defineOptions({
   white-space: nowrap;
 
   &.no-limit {
-    max-width: unset;
+    max-width: 100%;
     overflow: visible;
     text-overflow: unset;
     white-space: normal;
+    word-break: break-word;
+    overflow-wrap: anywhere;
   }
 }
 </style>

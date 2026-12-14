@@ -198,7 +198,7 @@ defineOptions({
             </div>
           </template>
           <template v-slot:text>
-            <ByObtainableWidget :data="shipData" byType="ship"></ByObtainableWidget>
+            <ByObtainableWidget :data="shipData" byType="ship" :is-widget="isWidget"></ByObtainableWidget>
           </template>
         </v-expansion-panel>
       </v-expansion-panels>

@@ -3193,6 +3193,10 @@
     },
     "meta": {
       "description": "《碧海黑帆 (Skull and Bones)》百科：船只、武器、护甲、家具、材料、外观与藏宝图等全数据图鉴。"
+    },
+    "typeGroups": {
+      "weapon": "武器",
+      "furniture": "陈设"
     }
   },
   "quest": {

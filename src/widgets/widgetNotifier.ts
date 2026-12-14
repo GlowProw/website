@@ -21,6 +21,9 @@ export interface WidgetReadyDetail {
 // 全局预加载遮罩最长等待时间，异常情况下不永久阻塞就绪通知
 const GLOBAL_PRELOAD_MAX_WAIT = 12000;
 
+// 已派发就绪通知的页面路径，同一页面只通知一次
+let notifiedPath: string | null = null;
+
 /**
  * 等待全局预加载遮罩退出
  * 以预加载状态机为准，appLoading 为 false 且 pageReady 为 true 时视为完成，
@@ -97,10 +100,15 @@ const emitWidgetReady = async (meta?: Record<string, any>): Promise<void> => {
 
 /**
  * 触发 Widget 就绪通知
- * 内部先等待全局预加载遮罩退出，再派发就绪信号，调用方无需关心全局 loading 状态
+ * 内部先等待全局预加载遮罩退出，再派发就绪信号，调用方无需关心全局 loading 状态；
+ * 同一页面路径只派发一次，组件挂载、容器 mounted、路由监听等多处重复触发会被忽略
  */
 export function notifyWidgetReady(meta?: Record<string, any>): void {
   if (typeof window === 'undefined') return;
+
+  const currentPath = window.location.pathname;
+  if (notifiedPath === currentPath) return;
+  notifiedPath = currentPath;
 
   void emitWidgetReady(meta);
 }

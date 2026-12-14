@@ -171,7 +171,7 @@ defineOptions({
             </div>
           </template>
           <template v-slot:text>
-            <ByObtainableWidget :data="i" byType="set"></ByObtainableWidget>
+            <ByObtainableWidget :data="i" byType="set" :is-widget="isWidget"></ByObtainableWidget>
           </template>
         </v-expansion-panel>
       </v-expansion-panels>

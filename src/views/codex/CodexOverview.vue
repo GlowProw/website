@@ -68,7 +68,7 @@ useHead(() => {
                   <v-card class="card-enlargement-mask-flavor card px-8 py-5">
                     <v-img v-if="codexIcons[n.value]" :src="codexIcons[n.value]" height="100"></v-img>
                     <div v-else class="d-flex align-center justify-center" style="height: 100px;">
-                      <v-icon size="60" color="amber">{{ n.icon || 'mdi-compass-outline' }}</v-icon>
+                      <v-icon size="5rem">{{ n.icon || 'mdi-compass-outline' }}</v-icon>
                     </div>
                   </v-card>
                 </div>

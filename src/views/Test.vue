@@ -42,7 +42,5 @@ let result = ref(
 
     <!-- 装备词条插槽/精通说明部件 -->
     <ModSlotWidget class="mb-10"/>
-
-
   </v-container>
 </template>

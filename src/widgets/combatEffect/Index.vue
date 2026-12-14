@@ -24,8 +24,11 @@ import imgPicture13 from "@/assets/images/snb/statusEffects/Picture13.webp";
 import imgPicture14 from "@/assets/images/snb/statusEffects/Picture14.webp";
 import imgPicture15 from "@/assets/images/snb/statusEffects/Picture15.webp";
 import imgPicture16 from "@/assets/images/snb/statusEffects/Picture16.webp";
-import imgPicture17 from "@/assets/images/snb/statusEffects/Picture17.webp";
 import imgPicture18 from "@/assets/images/snb/statusEffects/Picture18.webp";
+import imgAvenger from "@/assets/images/snb/statusEffects/avenger.webp";
+import imgDetonator from "@/assets/images/snb/statusEffects/detonator.webp";
+import imgStormbringer from "@/assets/images/snb/statusEffects/stormbringer.webp";
+import imgMartyrsCall from "@/assets/images/snb/statusEffects/martyrsCall.webp";
 
 const damageTypes = [
   {
@@ -63,6 +66,14 @@ const damageTypes = [
     name: "剧毒型",
     icon: imgToxic,
     desc: "腐蚀剧毒伤害，持续消耗船员体力并部分无视防御。"
+  },
+  {
+    id: "repair",
+    name: "维修型",
+    icon: "",
+    mdiIcon: "mdi-plus-thick",
+    iconColor: "#4caf50",
+    desc: "船体维修属性，命中友方船只时可为其恢复船身生命值，部分维修武器还可清除严重伤害。"
   }
 ];
 
@@ -169,14 +180,32 @@ const seasonModifiers = [
   {
     id: "avenger",
     name: "复仇者",
-    icon: imgPicture17,
-    desc: "在 300 米范围内，每有一名盟友被击杀，可获得一层 4 / 5 ％伤害提升（持续 15 秒），最高可达 32 / 40 %。\n如果被击沉的是非精英船只，则每次获得的伤害提升翻倍。"
+    icon: imgAvenger,
+    desc: "在 300 米范围内，每有一名盟友被击杀，可获得一层 4/5% 伤害提升（持续 15 秒），最高可达 32/40%。\n如果被击沉的是非精英船只，则每次获得的伤害提升翻倍。"
   },
   {
     id: "tightFormation",
     name: "密集队形",
     icon: imgPicture18,
     desc: "附近每有一个盟友，获得 10 / 12 ％伤害抗性，最多可达 5 层。"
+  },
+  {
+    id: "detonator",
+    name: "引爆装置",
+    icon: imgDetonator,
+    desc: "武器命中玩家时会施加一次延时爆炸，在 4 秒后造成相当于 25/35% 船身最大生命值的伤害。处于防御状态时，伤害会降至最大生命值的 5%。\n该效果每 30 秒只能触发一次。"
+  },
+  {
+    id: "stormbringer",
+    name: "风暴使者",
+    icon: imgStormbringer,
+    desc: "对 150 米内的敌人降下致命闪电攻击，每 30 秒造成 40000/60000 电击伤害，并施加雷暴。\n如果目标受到屏障保护，则该攻击会被反弹，造成相当于 50% 原效果的伤害。"
+  },
+  {
+    id: "martyrsCall",
+    name: "殉道者之呼",
+    icon: imgMartyrsCall,
+    desc: "死亡时，使 300 米内盟友的伤害提升 5/10%，持续 15 秒（最多叠加 3 层）。"
   }
 ];
 </script>
@@ -201,7 +230,8 @@ const seasonModifiers = [
           md="4"
           class="text-center py-4">
           <v-card class="icon-wrapper d-inline-flex align-center justify-center mb-3">
-            <v-img :src="item.icon" width="55" height="55" class="icon-img" contain />
+            <v-img v-if="item.icon" :src="item.icon" width="55" height="55" class="icon-img" contain />
+            <v-icon v-else-if="item.mdiIcon" :icon="item.mdiIcon" :color="item.iconColor" size="42" />
           </v-card>
           <div>
             <p class="text-h6 font-weight-bold mb-1">{{ item.name }}</p>
