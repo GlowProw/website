@@ -179,9 +179,9 @@ export function useAssemblyApi() {
     /**
      * 搜索站内用户（公开接口，供转移配装所有权与添加合作创作者）
      */
-    const searchAssemblyUsers = async (keyword: string, limit = 15) => {
+    const searchAssemblyUsers = async (keyword: string, limit = 10) => {
         try {
-            const result = await http.get('users/search', {
+            const result = await http.get('user/search', {
                 params: {keyword, limit}
             })
             return handleResponse(result)

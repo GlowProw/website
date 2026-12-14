@@ -96,7 +96,7 @@ const runUserSearch = async (
   }
   try {
     loadingRef.value = true;
-    const res = await apis.assemblyApi().searchAssemblyUsers(kw, 15);
+    const res = await apis.userApi().searchUsers(kw, 10);
     const list = res?.data?.data || res?.data || [];
     const selfId = String((authStore.user as any)?.userId || (authStore.user as any)?.uuid || '');
     resultsRef.value = Array.isArray(list)

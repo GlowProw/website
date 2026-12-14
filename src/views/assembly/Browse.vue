@@ -527,6 +527,87 @@ const getBrowseList = async () => {
                     item-value="value"
                     :items="browseFilter.assumption.slotOrders"></v-select>
               </v-col>
+              <div class="w-100 v-col-12">
+                <v-expand-transition>
+                  <div v-show="isShowMoreFilters">
+                    <v-row no-gutters>
+                      <v-col cols="12">
+                        <v-combobox
+                            tile
+                            multiple
+                            chips
+                            closable-chips
+                            clearable
+                            hide-no-data
+                            :items="[]"
+                            :label="t('assembly.browse.filter.author')"
+                            v-model="browseFilter.data.authors"></v-combobox>
+                      </v-col>
+                      <v-col cols="12">
+                        <v-select
+                            tile
+                            multiple
+                            chips
+                            closable-chips
+                            clearable
+                            :label="t('assembly.browse.filter.season')"
+                            v-model="browseFilter.data.seasons"
+                            :items="seasonOptions"
+                            item-title="label"
+                            item-value="value"></v-select>
+                      </v-col>
+                      <v-col cols="12">
+                        <v-select
+                            tile
+                            multiple
+                            chips
+                            closable-chips
+                            clearable
+                            :label="t('assembly.browse.filter.tags')"
+                            v-model="browseFilter.data.tags"
+                            :items="groupedTagSelectItems"
+                            item-title="label"
+                            item-value="value">
+                          <template v-slot:item="{ item }">
+                            <v-divider v-if="unwrapTagSelectItem(item).kind === 'divider'" class="my-1" />
+                            <v-list-item
+                                v-else-if="unwrapTagSelectItem(item).kind === 'group'"
+                                density="compact"
+                                class="font-weight-bold"
+                                @click.stop="toggleTagGroup(unwrapTagSelectItem(item).childValues)">
+                              <template v-slot:prepend>
+                                <v-checkbox-btn
+                                    :model-value="isTagGroupAllSelected(unwrapTagSelectItem(item).childValues)"
+                                    :indeterminate="isTagGroupIndeterminate(unwrapTagSelectItem(item).childValues)"
+                                    color="amber"
+                                    @click.stop="toggleTagGroup(unwrapTagSelectItem(item).childValues)" />
+                              </template>
+                              <v-list-item-title class="font-weight-bold text-amber">
+                                {{ unwrapTagSelectItem(item).label }}
+                              </v-list-item-title>
+                            </v-list-item>
+                            <v-list-item
+                                v-else
+                                density="compact"
+                                class="pl-8"
+                                @click.stop="toggleSingleTag(unwrapTagSelectItem(item).value)">
+                              <template v-slot:prepend>
+                                <v-checkbox-btn
+                                    :model-value="browseFilter.data.tags.includes(unwrapTagSelectItem(item).value)"
+                                    color="amber"
+                                    @click.stop="toggleSingleTag(unwrapTagSelectItem(item).value)" />
+                              </template>
+                              <v-list-item-title>
+                                {{ unwrapTagSelectItem(item).label }}
+                              </v-list-item-title>
+                            </v-list-item>
+                          </template>
+                        </v-select>
+                      </v-col>
+                    </v-row>
+                  </div>
+                </v-expand-transition>
+              </div>
               <v-col cols="12" sm="6" md="6" lg="12">
                 <div class="mb-4">
                   <p class="mb-2 ">{{ t('assembly.browse.createdTimeRange') }}</p>
@@ -565,86 +646,6 @@ const getBrowseList = async () => {
                 <v-icon v-else :icon="isShowMoreFilters ? 'mdi-chevron-up' : 'mdi-chevron-down'"></v-icon>
               </v-btn>
             </div>
-
-            <v-expand-transition>
-              <div v-show="isShowMoreFilters" class="mt-4">
-                <v-row no-gutters>
-                  <v-col cols="12">
-                    <v-combobox
-                        tile
-                        multiple
-                        chips
-                        closable-chips
-                        clearable
-                        hide-no-data
-                        :items="[]"
-                        :label="t('assembly.browse.filter.author')"
-                        v-model="browseFilter.data.authors"></v-combobox>
-                  </v-col>
-                  <v-col cols="12">
-                    <v-select
-                        tile
-                        multiple
-                        chips
-                        closable-chips
-                        clearable
-                        :label="t('assembly.browse.filter.season')"
-                        v-model="browseFilter.data.seasons"
-                        :items="seasonOptions"
-                        item-title="label"
-                        item-value="value"></v-select>
-                  </v-col>
-                  <v-col cols="12">
-                    <v-select
-                        tile
-                        multiple
-                        chips
-                        closable-chips
-                        clearable
-                        :label="t('assembly.browse.filter.tags')"
-                        v-model="browseFilter.data.tags"
-                        :items="groupedTagSelectItems"
-                        item-title="label"
-                        item-value="value">
-                      <template v-slot:item="{ item }">
-                        <v-divider v-if="unwrapTagSelectItem(item).kind === 'divider'" class="my-1" />
-                        <v-list-item
-                            v-else-if="unwrapTagSelectItem(item).kind === 'group'"
-                            density="compact"
-                            class="font-weight-bold"
-                            @click.stop="toggleTagGroup(unwrapTagSelectItem(item).childValues)">
-                          <template v-slot:prepend>
-                            <v-checkbox-btn
-                                :model-value="isTagGroupAllSelected(unwrapTagSelectItem(item).childValues)"
-                                :indeterminate="isTagGroupIndeterminate(unwrapTagSelectItem(item).childValues)"
-                                color="amber"
-                                @click.stop="toggleTagGroup(unwrapTagSelectItem(item).childValues)" />
-                          </template>
-                          <v-list-item-title class="font-weight-bold text-amber">
-                            {{ unwrapTagSelectItem(item).label }}
-                          </v-list-item-title>
-                        </v-list-item>
-                        <v-list-item
-                            v-else
-                            density="compact"
-                            class="pl-8"
-                            @click.stop="toggleSingleTag(unwrapTagSelectItem(item).value)">
-                          <template v-slot:prepend>
-                            <v-checkbox-btn
-                                :model-value="browseFilter.data.tags.includes(unwrapTagSelectItem(item).value)"
-                                color="amber"
-                                @click.stop="toggleSingleTag(unwrapTagSelectItem(item).value)" />
-                          </template>
-                          <v-list-item-title>
-                            {{ unwrapTagSelectItem(item).label }}
-                          </v-list-item-title>
-                        </v-list-item>
-                      </template>
-                    </v-select>
-                  </v-col>
-                </v-row>
-              </div>
-            </v-expand-transition>
 
             <template v-slot:title>
               <v-icon icon="mdi-filter"></v-icon>

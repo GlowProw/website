@@ -751,10 +751,23 @@ export function useUserApi() {
         }
     }
 
+    /**
+     * 公开站内用户搜索
+     */
+    const searchUsers = async (keyword: string, limit = 10) => {
+        try {
+            const result = await http.get('user/search', { params: { keyword, limit } })
+            return handleResponse(result)
+        } catch (error) {
+            return handleError(error)
+        }
+    }
+
     return {
         signin,
         signout,
         signup,
+        searchUsers,
         getMe,
         updateMeAttr,
         getUserInfo,
