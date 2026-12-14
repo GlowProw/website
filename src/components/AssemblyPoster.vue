@@ -166,7 +166,7 @@ defineExpose({
 
         <Textarea class="mt-5" v-if="assemblyDetailData.description && generateImageValue.isShowDescription"
                   readonly
-                  :toolbar="['emote', 'item', 'ship', 'mod', 'ultimate']"
+                  :toolbar="['emote', 'item', 'ship', 'mod', 'ultimate', 'mastery']"
                   :min-height="'0'"
                   :model-value="assemblyDetailData.description"
                   :locale="generateImageValue.language"

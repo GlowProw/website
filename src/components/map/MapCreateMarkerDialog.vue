@@ -77,7 +77,7 @@
                     :maxlength="2000"
                     :value="newMarkerData.description || t('map.markerDescription')"
                     :placeholder="t('map.markerDescription')"
-                    :toolbar="['emote', 'item', 'ship', 'mod', 'ultimate']">
+                    :toolbar="['emote', 'item', 'ship', 'mod', 'ultimate', 'mastery']">
                 </Textarea>
               </v-card>
             </v-col>

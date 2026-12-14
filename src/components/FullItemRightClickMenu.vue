@@ -116,12 +116,32 @@ const props = defineProps({
           "category": "mapLocation"
         },
         {
+          "label": "codex.itemMenu.npc",
+          "value": [],
+          "category": "npc"
+        },
+        {
+          "label": "codex.itemMenu.enemy",
+          "value": [],
+          "category": "enemy"
+        },
+        {
+          "label": "codex.itemMenu.quest",
+          "value": [],
+          "category": "quest"
+        },
+        {
           "divider": true
         },
         {
           "label": "codex.itemMenu.ultimate",
           "value": [],
           "category": "ultimate"
+        },
+        {
+          "label": "codex.itemMenu.mastery",
+          "value": [],
+          "category": "mastery"
         },
         {
           "label": "codex.itemMenu.modification",
@@ -140,7 +160,8 @@ const props = defineProps({
             },
             {
               "label": "codex.itemMenu.mastery",
-              "category": "mastery"
+              "category": "mastery",
+              "customOnly": true
             },
             {
               "label": "codex.itemMenu.wheel",
@@ -188,6 +209,11 @@ const filteredMenuConfig = computed(() => {
       for (const m of root.menus) {
         if (m.divider) {
           filteredMenus.push(m);
+        } else if (m.customOnly) {
+          // 自定义数据子菜单下的精通仅在显式允许自定义数据（如 assembly）时显示
+          if (visibleCats.includes('assembly') || visibleCats.includes('customData')) {
+            filteredMenus.push(m);
+          }
         } else if (m.category && visibleCats.includes(m.category)) {
           filteredMenus.push(m);
         }

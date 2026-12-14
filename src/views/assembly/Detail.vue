@@ -342,7 +342,7 @@ const onPenPassword = () => {
                 <v-btn variant="text" v-if="detailData.uuid" @click="getAssemblyDetail(true)" icon="mdi-refresh"></v-btn>
               </div>
 
-              <template v-if="detailData.isVisibility && authStore.isLogin && detailData.isOwner">
+              <template v-if="detailData.isVisibility && authStore.isLogin && (detailData.isOwner || detailData.isCollaborator || detailData.canEdit)">
                 <v-btn-group class="ml-2">
                   <v-btn variant="flat" :to="`/assembly/workshop/${detailData.uuid}/edit`">
                     <v-icon icon="mdi-pencil" class="mr-2"></v-icon>
@@ -365,6 +365,9 @@ const onPenPassword = () => {
               <v-chip-group column>
                 <v-chip v-if="detailData.isOwner">
                   {{ t('assembly.owner') }}
+                </v-chip>
+                <v-chip v-else-if="detailData.isCollaborator" color="amber" variant="tonal">
+                  {{ t('assembly.collaborator') }}
                 </v-chip>
                 <v-chip v-if="detailData.isPassword">
                   {{ t('assembly.hasPassword') }}
@@ -422,7 +425,7 @@ const onPenPassword = () => {
 
           <Textarea class="mt-5 mb-2"
                     :readonly="true"
-                    :toolbar="['emote', 'item', 'ship', 'mod', 'ultimate']"
+                    :toolbar="['emote', 'item', 'ship', 'mod', 'ultimate', 'mastery', 'mapLocation', 'npc', 'enemy', 'quest']"
                     v-model="detailData.description"
                     :placeholder="t('assembly.publish.descriptionPlaceholder')"></Textarea>
 
@@ -448,6 +451,28 @@ const onPenPassword = () => {
                   <p class="u text-amber">{{ detailData.username || t('assembly.anonymous') }}</p>
                 </AccountCardWidget>
               </router-link>
+            </v-col>
+          </v-row>
+
+          <v-row align="center" v-if="detailData.collaboratorsDetail && detailData.collaboratorsDetail.length > 0">
+            <v-col>
+              <v-icon icon="mdi-account-multiple-outline"></v-icon>
+              {{ t('assembly.collaborator') }}
+            </v-col>
+            <v-col cols="auto">
+              <div class="d-flex align-center flex-wrap ga-1">
+                <router-link
+                    v-for="collab in detailData.collaboratorsDetail"
+                    :key="collab.uuid"
+                    :to="{ name: 'AccountSpace', params: { id: collab.uuid } }"
+                    :title="collab.username">
+                  <AccountCardWidget :id="collab.uuid">
+                    <v-card>
+                      <UserAvatar size="25" :src="collab.userAvatar"></UserAvatar>
+                    </v-card>
+                  </AccountCardWidget>
+                </router-link>
+              </div>
             </v-col>
           </v-row>
 

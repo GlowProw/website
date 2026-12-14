@@ -70,11 +70,14 @@ onMounted(() => {
 })
 
 const onReady = async () => {
-  i.value = npcs[props?.data?.key || props?.id] || null
+  const lookupKey = props?.data?.key || props?.data?.id || props?.id || '';
+  i.value = npcs[lookupKey]
+      || (lookupKey ? (Object.values(npcs) as any[]).find((n: any) => n?.id === lookupKey || n?.key === lookupKey) : null)
+      || null
 
   if (!i.value) return
 
-  npcsCardData.value.icon = currentImageService.url({
+  npcsCardData.value.icon = cdnStore.currentService.image.url({
     'glow-prow':{
       id: i.value.id,
       category: 'npcs',

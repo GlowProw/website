@@ -252,7 +252,9 @@
     "gesture": "Gesture",
     "hangouts-blob": "Blob",
     "party": "Party",
-    "snb-infamy": "Infamy"
+    "snb-infamy": "Infamy",
+    "snb-attributes-aggressivity": "Attack Attributes",
+    "snb-attributes-armor": "Armor Attributes"
   },
   "pwa": {
     "title": "PWA",
@@ -601,6 +603,15 @@
           "notFound": "Corresponding assembly not found or not owner",
           "forbidden": "Operation forbidden, illegal deletion",
           "error": "Error: {context}",
+          "bad": "Bad request format, please check the network tool interface"
+        },
+        "transfer": {
+          "ok": "Assembly ownership transferred successfully",
+          "notFound": "Corresponding assembly not found",
+          "targetNotFound": "Target user not found",
+          "forbidden": "Only the assembly owner can transfer ownership",
+          "cannotSelf": "Cannot transfer ownership to yourself",
+          "error": "Transfer failed: {context}",
           "bad": "Bad request format, please check the network tool interface"
         },
         "detail": {
@@ -2479,6 +2490,9 @@
       "set": "Cosmetic Set",
       "treasureMap": "Treasure Map",
       "mapLocation": "Map Location",
+      "npc": "NPC",
+      "enemy": "Enemy",
+      "quest": "Quest",
       "ultimate": "Ultimate",
       "modification": "Modification",
       "customData": "Data",
@@ -2631,7 +2645,10 @@
       "dutchMerchantCompany": "Dutch Merchant Company",
       "seaPeople": "Sea People",
       "theHelm": "The Helm",
-      "theHelmEmpire": "The Helm Empire"
+      "theHelmEmpire": "The Helm Empire",
+      "domains": "Domains",
+      "tower": "Tower",
+      "requiemOfTheLost": "Requiem of the Lost"
     },
     "tier": "Tier {num}",
     "category": {
@@ -4079,6 +4096,7 @@
   "assembly": {
     "title": "Assembly Workshop",
     "owner": "Owner",
+    "collaborator": "Co-creator",
     "hasPassword": "Has Password",
     "byCloningUuid": "Clone",
     "clone": "Clone to my account",
@@ -4178,6 +4196,21 @@
       "allowCloneDescription": "When disabled, others cannot clone this assembly",
       "allowSearch": "Allow search",
       "allowSearchDescription": "When disabled, this assembly will not appear in assembly browser search results, but can still be accessed directly via link",
+      "collaborators": "Co-creators",
+      "collaboratorsDescription": "Co-creators can view without password, bypass private visibility, and edit this assembly, but cannot delete it. Up to {max} co-creators can be added.",
+      "collaboratorsSearchPlaceholder": "Search by username or user ID to add co-creators",
+      "collaboratorsEmpty": "No co-creators added yet",
+      "collaboratorExists": "This user is already in the co-creators list",
+      "collaboratorLimitReached": "You can add at most {max} co-creators",
+      "transferOwnership": "Transfer Ownership",
+      "transferOwnershipDescription": "Transfer full ownership of this assembly (including linked wheel, warehouse, and mastery) to another user. You will no longer own this assembly afterward.",
+      "transferOwnershipBtn": "Transfer Ownership",
+      "transferOwnershipConfirmTitle": "Confirm Ownership Transfer",
+      "transferOwnershipWarning": "Ownership of this assembly and its linked data will be transferred immediately and cannot be undone. Please confirm carefully.",
+      "transferOwnershipTargetLabel": "New Owner",
+      "transferOwnershipSearchPlaceholder": "Search by username or user ID",
+      "transferOwnershipConfirmCheck": "I understand the risks and confirm transferring ownership to \"{user}\"",
+      "transferOwnershipConfirmBtn": "Confirm Transfer",
       "other": "Other",
       "rendererVersion": "Assembly Renderer Version",
       "rendererVersionDescription": "Determines the format in which the assembly data is loaded. If you don't know what this does, you don't need to set it; the system will use the latest version to initialize the load.",
@@ -4294,6 +4327,19 @@
       "insertShipTitle": "Insert Ship",
       "insertShipFrigateUpgradeTitle": "Insert Upgrade Part",
       "mainWeapon": "Main Weapon",
+      "weaponMenu": {
+        "moveUp": "Move Up",
+        "moveDown": "Move Down",
+        "cloneWeapon": "Clone Weapon",
+        "cloneModifications": "Clone Perks",
+        "cloneWeaponAndModifications": "Clone Weapon & Perks",
+        "paste": "Paste",
+        "clonedWeapon": "Weapon cloned",
+        "clonedModifications": "Perks cloned",
+        "clonedBoth": "Weapon & perks cloned",
+        "pasted": "Pasted successfully",
+        "pasteModSameWeaponOnly": "Perks can only be pasted onto the same weapon"
+      },
       "secondaryWeapon": "Secondary Weapon",
       "insertWeaponTips": "Please enter the ID to select the item. The list of IDs is available <a target=\"_blank\" href=\"{link}\">here</a>",
       "insertWeaponTitle": "Insert Weapon",
@@ -4444,6 +4490,10 @@
         "createdTime": "Creation Time",
         "updatedTime": "Update Time",
         "likes": "Likes",
+        "browseCount": "Views",
+        "author": "Author",
+        "season": "Season",
+        "tags": "Tags",
         "desc": "Descending",
         "asc": "Ascending"
       },

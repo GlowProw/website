@@ -1,8 +1,9 @@
 <script lang="ts" setup>
-import {Commodities, Cosmetics, Items, MapLocations, Materials, Modifications, Sets, Ships, TreasureMaps, Ultimates} from "glow-prow-data";
+import {Commodities, Cosmetics, Enemies, Items, MapLocations, Masterys, Materials, Modifications, Npcs, Quests, Sets, Ships, TreasureMaps, Ultimates} from "glow-prow-data";
 import {computed, onMounted, provide, ref, useSlots, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {useI18nUtils} from "@/assets/sripts/i18n_util";
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 import {AssemblyClassificationShowListProps, AvailableDataStructure, GroupedData} from "@/assets/types";
 import {useCollectionStore} from "~/stores/collectionStore";
 
@@ -17,6 +18,8 @@ import ShipIconWidget from "@/components/snbWidget/shipIconWidget.vue";
 import ShipName from "@/components/snbWidget/shipName.vue";
 import UltimateIconWidget from "@/components/snbWidget/ultimateIconWidget.vue";
 import UltimateName from "@/components/snbWidget/ultimateName.vue";
+import MasteryIconWidget from "@/components/snbWidget/masteryIconWidget.vue";
+import MasteryName from "@/components/snbWidget/masteryName.vue";
 import ModIconWidget from "@/components/snbWidget/modIconWidget.vue";
 import ModName from "@/components/snbWidget/modName.vue";
 import MaterialIconWidget from "@/components/snbWidget/materialIconWidget.vue";
@@ -31,6 +34,12 @@ import TreasureMapIconWidget from "@/components/snbWidget/treasureMapIconWidget.
 import TreasureMapName from "@/components/snbWidget/treasureMapName.vue";
 import MapLocationIconWidget from "@/components/snbWidget/mapLocationIconWidget.vue";
 import MapLocationName from "@/components/snbWidget/mapLocationName.vue";
+import NpcIconWidget from "@/components/snbWidget/npcIconWidget.vue";
+import NpcName from "@/components/snbWidget/npcName.vue";
+import EnemiesIconWidget from "@/components/snbWidget/enemiesIconWidget.vue";
+import EnemiesName from "@/components/snbWidget/enemiesName.vue";
+import QuestIconWidget from "@/components/snbWidget/questIconWidget.vue";
+import QuestName from "@/components/snbWidget/questName.vue";
 import AffixContainerView from "@/components/AffixContainerView.vue";
 
 const castToAny = (v: any) => v;
@@ -52,6 +61,7 @@ const props = withDefaults(
 
 
 const {asString, sanitizeString} = useI18nUtils()
+const {season: readSeason, mastery: readMastery, npc: readNpc, enemy: readEnemy, quest: readQuest} = useI18nReadName()
 const {t} = useI18n()
 const collectionStore = useCollectionStore()
 const resultData = ref<GroupedData[]>([])
@@ -93,6 +103,28 @@ const rawData = computed<any>(() => {
       return Cosmetics;
     case "ultimate":
       return Ultimates;
+    case "mastery": {
+      // 将各赛季精通树节点按赛季展开并去重，使用 season 作为分组 type 供按赛季筛选
+      const result: Record<string, any> = {};
+      const seasonKeys = Object.keys(Masterys || {}).reverse();
+      for (const seasonKey of seasonKeys) {
+        const tree = (Masterys as Record<string, any>)[seasonKey];
+        if (!tree?.nodes) continue;
+        const seenIds = new Set<string>();
+        for (const node of Object.values(tree.nodes) as any[]) {
+          const nodeId = node?.id || node?.skill;
+          if (!nodeId || seenIds.has(nodeId)) continue;
+          seenIds.add(nodeId);
+          result[`${seasonKey}:${nodeId}`] = {
+            ...node,
+            id: nodeId,
+            season: seasonKey,
+            type: seasonKey,
+          };
+        }
+      }
+      return result;
+    }
     case "modification":
       return Modifications;
     case "set":
@@ -103,6 +135,12 @@ const rawData = computed<any>(() => {
       return TreasureMaps;
     case "mapLocation":
       return MapLocations;
+    case "npc":
+      return Npcs;
+    case "enemy":
+      return Enemies;
+    case "quest":
+      return Quests;
     default:
       return {};
   }
@@ -121,6 +159,27 @@ const handleIDataName = (id: string) => {
 
   const rawId = id;
   const sanitizeId = sanitizeString(id).cleaned;
+
+  if (props.loadDataType === 'mastery') {
+    const masteryName = readMastery(rawId).name() || rawId;
+    nameCache.set(id, masteryName);
+    return masteryName;
+  }
+  if (props.loadDataType === 'npc') {
+    const npcName = readNpc(rawId).name() || rawId;
+    nameCache.set(id, npcName);
+    return npcName;
+  }
+  if (props.loadDataType === 'enemy') {
+    const enemyName = readEnemy(rawId).name() || rawId;
+    nameCache.set(id, enemyName);
+    return enemyName;
+  }
+  if (props.loadDataType === 'quest') {
+    const questName = readQuest(rawId).name() || rawId;
+    nameCache.set(id, questName);
+    return questName;
+  }
 
   const name = asString([
     `snb.ships.${rawId}.name`,
@@ -310,6 +369,42 @@ function groupByType(data: AvailableDataStructure[]): GroupedData[] {
 }
 
 /**
+ * 获取赛季显示名称（复用 AssemblyTagsWidget 的 readSeason(id).name() 规则）
+ */
+const getSeasonLabel = (seasonId: any): string => {
+  const idStr = typeof seasonId === 'object' && seasonId !== null
+      ? String(seasonId.id || seasonId.season || '')
+      : String(seasonId || '');
+  if (!idStr) return t('codex.types.none');
+  const raw = readSeason(idStr).name();
+  const translated = typeof raw === 'string' ? raw : '';
+  return translated && translated !== idStr ? translated : idStr;
+};
+
+/**
+ * 筛选下拉框选项（精通模式按赛季筛选，其他模式按 tags 类型筛选）
+ */
+const filterSelectItems = computed(() => {
+  if (props.loadDataType === 'mastery') {
+    const seasonKeys = Object.keys(Masterys || {}).reverse();
+    return [
+      { value: '', text: t('assembly.workshop.filter.all') },
+      ...seasonKeys.map(seasonKey => ({
+        value: seasonKey,
+        text: getSeasonLabel(seasonKey),
+      }))
+    ];
+  }
+  return [
+    { value: '', text: t('assembly.workshop.filter.all') },
+    ...props.tags.map(tag => ({
+      value: tag,
+      text: t(`codex.types.${tag}`)
+    }))
+  ];
+});
+
+/**
  * 首字母大写
  */
 const capitalizeFLetter = (str: string) => {
@@ -418,14 +513,8 @@ defineOptions({
         <v-col cols="3">
           <v-select
               v-model="filterType"
-              :items="[
-            { value: '', text: t('assembly.workshop.filter.all') },
-            ...props.tags.map(tag => ({
-              value: tag,
-              text: t(`codex.types.${tag}`)
-            }))
-          ]"
-              :label="t('assembly.workshop.filter.byType')"
+              :items="filterSelectItems"
+              :label="props.loadDataType === 'mastery' ? t('assembly.tags.titles.seasons') : t('assembly.workshop.filter.byType')"
               clearable
               hide-details
               item-title="text"
@@ -524,7 +613,7 @@ defineOptions({
                    class="d-flex align-center cursor-pointer text-center text-amber font-weight-bold bg-surface px-4 py-4"
                    @click="toggleCategory(castToAny(category))">
                 <span v-if="category.type">
-                  {{ t(`codex.types.${category.type}`) }} ({{ category.child.length }})
+                  {{ loadDataType === 'mastery' ? getSeasonLabel(category.type) : t(`codex.types.${category.type}`) }} ({{ category.child.length }})
                 </span>
                 <span v-else>
                   {{ t(`codex.types.none`) }}
@@ -634,6 +723,26 @@ defineOptions({
                     </div>
                   </template>
 
+                  <template v-else-if="loadDataType === 'mastery'">
+                    <ItemSlotBase
+                        :class="[isSelected(item.id) ? 'bg-amber' : '']"
+                        size="99px">
+                      <MasteryIconWidget
+                          :id="item.id"
+                          :is-open-detail="false"
+                          :is-show-tooltip="false"
+                      ></MasteryIconWidget>
+                    </ItemSlotBase>
+                    <div
+                        :class="[isSelected(item.id) ? 'text-amber' : '']"
+                        class="text-center d-flex justify-center"
+                        style="width: 99px">
+                      <div class="singe-line">
+                        <MasteryName :id="item.id" :is-show-tooltip="false"></MasteryName>
+                      </div>
+                    </div>
+                  </template>
+
                   <template v-else-if="loadDataType === 'cosmetic'">
                     <ItemSlotBase
                         :class="[isSelected(item.id) ? 'bg-amber' : '']"
@@ -734,6 +843,66 @@ defineOptions({
                     </div>
                   </template>
 
+                  <template v-else-if="loadDataType === 'npc'">
+                    <ItemSlotBase
+                        :class="[isSelected(item.id) ? 'bg-amber' : '']"
+                        size="99px">
+                      <NpcIconWidget
+                          :id="item.id"
+                          :is-open-detail="false"
+                          :is-show-tooltip="false"
+                      ></NpcIconWidget>
+                    </ItemSlotBase>
+                    <div
+                        :class="[isSelected(item.id) ? 'text-amber' : '']"
+                        class="text-center d-flex justify-center"
+                        style="width: 99px">
+                      <div class="singe-line">
+                        <NpcName :id="item.id" :is-show-tooltip="false"></NpcName>
+                      </div>
+                    </div>
+                  </template>
+
+                  <template v-else-if="loadDataType === 'enemy'">
+                    <ItemSlotBase
+                        :class="[isSelected(item.id) ? 'bg-amber' : '']"
+                        size="99px">
+                      <EnemiesIconWidget
+                          :id="item.id"
+                          :is-open-detail="false"
+                          :is-show-tooltip="false"
+                      ></EnemiesIconWidget>
+                    </ItemSlotBase>
+                    <div
+                        :class="[isSelected(item.id) ? 'text-amber' : '']"
+                        class="text-center d-flex justify-center"
+                        style="width: 99px">
+                      <div class="singe-line">
+                        <EnemiesName :id="item.id" :is-show-tooltip="false"></EnemiesName>
+                      </div>
+                    </div>
+                  </template>
+
+                  <template v-else-if="loadDataType === 'quest'">
+                    <ItemSlotBase
+                        :class="[isSelected(item.id) ? 'bg-amber' : '']"
+                        size="99px">
+                      <QuestIconWidget
+                          :id="item.id"
+                          :is-open-detail="false"
+                          :is-show-tooltip="false"
+                      ></QuestIconWidget>
+                    </ItemSlotBase>
+                    <div
+                        :class="[isSelected(item.id) ? 'text-amber' : '']"
+                        class="text-center d-flex justify-center"
+                        style="width: 99px">
+                      <div class="singe-line">
+                        <QuestName :id="item.id" :is-show-tooltip="false"></QuestName>
+                      </div>
+                    </div>
+                  </template>
+
                   <template v-else-if="loadDataType === 'material'">
                     <ItemSlotBase
                         :class="[isSelected(item.id) ? 'bg-amber' : '']"
@@ -770,6 +939,26 @@ defineOptions({
                         style="width: 99px">
                       <div class="singe-line">
                         <UltimateName :id="item.id"></UltimateName>
+                      </div>
+                    </div>
+                  </template>
+
+                  <template v-else-if="loadDataType === 'mastery'">
+                    <ItemSlotBase
+                        :class="[isSelected(item.id) ? 'bg-amber' : '']"
+                        size="99px">
+                      <MasteryIconWidget
+                          :id="item.id"
+                          :is-open-detail="false"
+                          :is-show-tooltip="false"
+                      ></MasteryIconWidget>
+                    </ItemSlotBase>
+                    <div
+                        :class="[isSelected(item.id) ? 'text-amber' : '']"
+                        class="text-center d-flex justify-center"
+                        style="width: 99px">
+                      <div class="singe-line">
+                        <MasteryName :id="item.id" :is-show-tooltip="false"></MasteryName>
                       </div>
                     </div>
                   </template>

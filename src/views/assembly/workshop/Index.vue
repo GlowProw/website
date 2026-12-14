@@ -135,7 +135,7 @@ let
           return Boolean(route.params.uid);
       }
     }),
-    isAssemblyByUser = computed(() => isEditModel.value ? (shareData.value.isOwner !== false) : true);
+    isAssemblyByUser = computed(() => isEditModel.value ? (shareData.value.isOwner !== false || Boolean(shareData.value.isCollaborator) || Boolean(shareData.value.canEdit)) : true);
 
 /**
  * 提取标签纯文本字符串

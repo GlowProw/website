@@ -1,3 +1,85 @@
+<script lang="ts">
+import {Seasons as _Seasons} from "glow-prow-data";
+
+export interface AssemblyTagGroupMeta {
+  key: string;
+  titleKey: string;
+  tags: Array<{
+    value: string;
+    labelKey?: string;
+    seasonId?: string;
+  }>;
+}
+
+export const ASSEMBLY_TAGS_CONFIG = {
+  seasons: Object.keys(_Seasons),
+  archeTypes: ['dps', 'tank', 'support'],
+  difficultyOfAcquisitions: ['simple', 'medium', 'difficulties'],
+  damageTypes: [
+    'explosive',
+    'flooding',
+    'fire',
+    'tearing',
+    'piercing',
+    'electric',
+    'lifesteal',
+    'toxic',
+    'repair',
+  ],
+};
+
+export const ASSEMBLY_TAG_GROUPS: AssemblyTagGroupMeta[] = [
+  {
+    key: 'modes',
+    titleKey: 'assembly.tags.titles.applicableModes',
+    tags: [
+      { value: 'pvp', labelKey: 'assembly.tags.modes.pvp' },
+      { value: 'pve', labelKey: 'assembly.tags.modes.pve' },
+    ],
+  },
+  {
+    key: 'teamFormation',
+    titleKey: 'assembly.tags.titles.teamFormation',
+    tags: [
+      { value: 'teamFormationMethod_singlePlayer', labelKey: 'assembly.tags.teamFormationMethods.singlePlayer' },
+      { value: 'teamFormationMethod_multiPlayer', labelKey: 'assembly.tags.teamFormationMethods.multiPlayer' },
+    ],
+  },
+  {
+    key: 'seasons',
+    titleKey: 'assembly.tags.titles.seasons',
+    tags: ASSEMBLY_TAGS_CONFIG.seasons.map((s) => ({
+      value: `season_${s}`,
+      seasonId: s,
+    })),
+  },
+  {
+    key: 'damageTypes',
+    titleKey: 'assembly.tags.titles.damageTypes',
+    tags: ASSEMBLY_TAGS_CONFIG.damageTypes.map((d) => ({
+      value: `damageType_${d}`,
+      labelKey: `assembly.tags.damageTypes.${d}`,
+    })),
+  },
+  {
+    key: 'archetypes',
+    titleKey: 'assembly.tags.titles.archetypes',
+    tags: ASSEMBLY_TAGS_CONFIG.archeTypes.map((a) => ({
+      value: `archetype_${a}`,
+      labelKey: `codex.ships.archetypes.${a}.name`,
+    })),
+  },
+  {
+    key: 'difficulty',
+    titleKey: 'assembly.tags.titles.difficultyOfAcquisition',
+    tags: ASSEMBLY_TAGS_CONFIG.difficultyOfAcquisitions.map((d) => ({
+      value: `difficultyOfAcquisition_${d}`,
+      labelKey: `assembly.tags.difficultyOfAcquisitions.${d}`,
+    })),
+  },
+];
+</script>
+
 <script setup lang="ts">
 import {useI18n} from "vue-i18n";
 import {computed, onMounted, ref, toRaw, watch} from "vue";
@@ -14,22 +96,7 @@ const poops = withDefaults(defineProps<{ modelValue: any[], readonly?: boolean, 
     {t} = useI18n(),
     {season: readSeason} = useI18nReadName()
 
-const tagsConfig = {
-  seasons: Object.keys(Seasons),
-  archeTypes: ['dps', 'tank', 'support'],
-  difficultyOfAcquisitions: ['simple', 'medium', 'difficulties'],
-  damageTypes: [
-    'explosive',
-    'flooding',
-    'fire',
-    'tearing',
-    'piercing',
-    'electric',
-    'lifesteal',
-    'toxic',
-    'repair',
-  ]
-};
+const tagsConfig = ASSEMBLY_TAGS_CONFIG;
 
 const knownTagPrefixes = [
   'teamFormationMethod_',

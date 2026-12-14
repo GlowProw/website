@@ -496,7 +496,7 @@ onMounted(async () => {
           <Textarea
               class="mt-5 mb-2"
               :readonly="true"
-              :toolbar="['emote', 'item', 'ship', 'mod', 'ultimate']"
+              :toolbar="['emote', 'item', 'ship', 'mod', 'ultimate', 'mastery']"
               v-model="detailData.description"
               :placeholder="t('assembly.publish.descriptionPlaceholder')"
           ></Textarea>

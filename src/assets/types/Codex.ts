@@ -36,7 +36,7 @@ export type SortOrder = 'asc' | 'desc'
 // ItemView.vue
 
 // 选择器所加载的类型
-export type ContentSelectorOption = "ship" | "item" | "material" | "cosmetic" | "ultimate" | "modification" | "set" | "treasureMap" | "commoditie" | "mapLocation"
+export type ContentSelectorOption = "ship" | "item" | "material" | "cosmetic" | "ultimate" | "mastery" | "modification" | "set" | "treasureMap" | "commoditie" | "mapLocation" | "npc" | "enemy" | "quest"
 
 // codex_detail_hotkeys.ts
 

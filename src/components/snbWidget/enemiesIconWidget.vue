@@ -60,7 +60,10 @@ onMounted(() => {
 })
 
 const onReady = () => {
-  i.value = enemies[props?.data?.key || props?.data?.id || props?.id || ''] || null
+  const lookupKey = props?.data?.key || props?.data?.id || props?.id || '';
+  i.value = enemies[lookupKey]
+      || (lookupKey ? (Object.values(enemies) as any[]).find((e: any) => e?.id === lookupKey || e?.key === lookupKey) : null)
+      || null
   onSetIcon()
 }
 
@@ -121,7 +124,7 @@ defineOptions({
               `ma-${computedMargin}`,
               `pa-${computedPadding}`
           ]">
-        <div class="d-flex align-center justify-center w-100 h-100 pa-lg-5">
+        <div class="d-flex align-center justify-center w-100 h-100" :class="computedPadding ? 'pa-lg-5' : 'pa-1'">
           <v-img
               aspect-ratio="1"
               referrerpolicy="no-referrer"

@@ -33,18 +33,74 @@ const props = withDefaults(defineProps<{
     emit = defineEmits(['update:tab', 'update:item-change', 'ready'])
 
 /**
- * 检查模块在详情标签栏中是否可见
+ * 递归判断轮盘 / 船仓等模块数据是否包含有效内容（排除空对象、空数组、全 null 槽位）
+ */
+const hasMeaningfulModuleData = (val: any): boolean => {
+  if (val === null || val === undefined || val === '') return false;
+  if (Array.isArray(val)) {
+    return val.some((item) => hasMeaningfulModuleData(item));
+  }
+  if (typeof val === 'object') {
+    const keys = Object.keys(val);
+    if (keys.length === 0) return false;
+    return keys.some((k) => {
+      if (k === 'version' || k === 'v') return false;
+      return hasMeaningfulModuleData(val[k]);
+    });
+  }
+  return Boolean(val);
+};
+
+/**
+ * 计算精通已点节点数量（兼容 nodes/n 及嵌套 data 结构）
+ */
+const masteryPointsCount = computed<number>(() => {
+  const raw = toRaw(props.modelValue?.mastery?.data);
+  if (!raw || typeof raw !== 'object') return 0;
+  const payload = raw.data && typeof raw.data === 'object' ? raw.data : raw;
+  const nodes = Array.isArray(payload.nodes)
+      ? payload.nodes
+      : (Array.isArray(payload.n) ? payload.n : []);
+  if (nodes.length > 0) return nodes.length;
+  const perks = Array.isArray(payload.perks)
+      ? payload.perks
+      : (Array.isArray(payload.sp) ? payload.sp : []);
+  return perks.length;
+});
+
+/**
+ * 检查模块在详情标签栏中是否可见（仅当明确关闭 isShowTab 时隐藏）
  */
 const isTabVisible = (key: string): boolean => {
   if (['mastery', 'wheel', 'warehouse'].includes(key)) {
     const item = props.modelValue?.[key];
-    if (props.readonly) {
-      if (!item) return false;
-      if (item.attr?.isShowTab === false || item.isShowTab === false) return false;
-      if (!item.data) return false;
+    if (props.readonly && item && (item.attr?.isShowTab === false || item.isShowTab === false)) {
+      return false;
     }
   }
   return true;
+};
+
+/**
+ * 判断标签页是否禁用（只读详情模式下，精通无点数、轮盘/船仓无数据时禁用且不可切换）
+ */
+const isTabDisabled = (key: string): boolean => {
+  if ((key === 'warehouse' || key === 'info') && hasShip.value) {
+    return true;
+  }
+  if (!props.readonly) {
+    return false;
+  }
+  if (key === 'mastery') {
+    return masteryPointsCount.value <= 0;
+  }
+  if (key === 'wheel') {
+    return !hasMeaningfulModuleData(toRaw(props.modelValue?.wheel?.data));
+  }
+  if (key === 'warehouse') {
+    return !hasMeaningfulModuleData(toRaw(props.modelValue?.warehouse?.data));
+  }
+  return false;
 };
 
 // 实际可用的标签页列表
@@ -54,7 +110,7 @@ const availableTabs = computed(() => {
 
 const getValidTag = (rawTag: any): string | null => {
   const tagStr = Array.isArray(rawTag) ? rawTag[0] : rawTag;
-  if (typeof tagStr === 'string' && availableTabs.value.includes(tagStr)) {
+  if (typeof tagStr === 'string' && availableTabs.value.includes(tagStr) && !isTabDisabled(tagStr)) {
     return tagStr;
   }
   return null;
@@ -79,7 +135,7 @@ let viewRootRef = ref(null),
     warehouseWorkshopRef: Ref<any> = ref(null),
     masteryWorkshopRef: Ref<any> = ref(null),
     infoWorkshopRef: Ref<any> = ref(null),
-    tab = ref(getValidTag(route?.query?.tag) || availableTabs.value[0] || 'assembly'),
+    tab = ref('assembly'),
     refs: Ref<any> = ref({
       zoomableAreaRef: null,
       assembly: null,
@@ -147,6 +203,11 @@ const updateSubjectRefs = () => {
 onMounted(() => {
   assemblyViewModel.value = storage_account.getConfigurationItem('assembly', 'viewModel', {defaultValue: 'lock-window'});
 
+  const initialTag = getValidTag(route?.query?.tag);
+  if (initialTag) {
+    tab.value = initialTag;
+  }
+
   updateSubjectRefs();
 
   emit('ready', refs);
@@ -193,6 +254,7 @@ const onUpdateEvent = (workshopName: string) => {
  */
 const onTabs = (newTab?: any) => {
   if (typeof newTab === 'string') {
+    if (isTabDisabled(newTab)) return;
     tab.value = newTab;
   }
   syncAssemblyData()
@@ -283,9 +345,9 @@ defineOptions({
             align-tabs="center">
           <v-tab :value="i"
                  v-for="(i,index) in availableTabs"
-                 :disabled="(i === 'warehouse' || i === 'info') && hasShip || (i !== 'info' && hasData(i))"
-                 @click="updateUrlTag(i)"
-                 :key="index">{{ t(`assembly.additions.${i}`) }}
+                 :disabled="isTabDisabled(i)"
+                 @click="!isTabDisabled(i) && updateUrlTag(i)"
+                 :key="index">{{ t(`assembly.additions.${i}`) }}<template v-if="i === 'mastery' && masteryPointsCount > 0">({{ masteryPointsCount }})</template>
           </v-tab>
         </v-tabs>
         <v-divider opacity=".06"></v-divider>

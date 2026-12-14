@@ -164,9 +164,52 @@ export function useAssemblyApi() {
         }
     };
 
+    /**
+     * 获取公开配装作者列表（供配装浏览页作者筛选）
+     */
+    const getAssemblyAuthors = async (params?: { keyword?: string; limit?: number }) => {
+        try {
+            const result = await http.get('assembly/authors', {params})
+            return handleResponse(result)
+        } catch (error) {
+            return handleError(error)
+        }
+    };
+
+    /**
+     * 搜索站内用户（公开接口，供转移配装所有权与添加合作创作者）
+     */
+    const searchAssemblyUsers = async (keyword: string, limit = 15) => {
+        try {
+            const result = await http.get('users/search', {
+                params: {keyword, limit}
+            })
+            return handleResponse(result)
+        } catch (error) {
+            return handleError(error)
+        }
+    };
+
+    /**
+     * 转移配装所有权
+     */
+    const transferAssemblyOwnership = async (uuid: string, targetUserId: string) => {
+        try {
+            const result = await http.post('assembly/transfer', {
+                data: {uuid, targetUserId}
+            })
+            return handleResponse(result)
+        } catch (error) {
+            return handleError(error)
+        }
+    };
+
     return {
         publishAssembly,
         getAssemblyList,
+        getAssemblyAuthors,
+        searchAssemblyUsers,
+        transferAssemblyOwnership,
         getAssemblyItem,
         editAssembly,
         deleteAssembly,

@@ -210,7 +210,7 @@ defineExpose({
             class="mt-5"
             v-if="detailData.description && generateImageValue.isShowDescription"
             readonly
-            :toolbar="['emote', 'item', 'ship', 'mod', 'ultimate']"
+            :toolbar="['emote', 'item', 'ship', 'mod', 'ultimate', 'mastery']"
             :min-height="'0'"
             :model-value="detailData.description"
             :locale="generateImageValue.language"

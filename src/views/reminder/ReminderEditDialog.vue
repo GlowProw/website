@@ -742,7 +742,7 @@ const onSave = () => {
                     :maxlength="MAX_NOTE_LENGTH"
                     height="140px"
                     min-height="120px"
-                    :toolbar="['emote', 'item', 'ship', 'mod', 'ultimate', 'lang']">
+                    :toolbar="['emote', 'item', 'ship', 'mod', 'ultimate', 'mastery', 'lang']">
                 </Textarea>
               </v-card>
             </div>

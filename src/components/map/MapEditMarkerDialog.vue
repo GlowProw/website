@@ -164,7 +164,7 @@
                         :label="t('map.markerDescription')"
                         variant="outlined"
                         density="compact"
-                        :toolbar="['emote', 'item', 'ship', 'mod', 'ultimate']"></Textarea>
+                        :toolbar="['emote', 'item', 'ship', 'mod', 'ultimate', 'mastery']"></Textarea>
                   </v-card>
                 </v-col>
 

@@ -1782,6 +1782,172 @@
           "imageUrl": "/images/emote/snb-Infamy/kingpin gold-1500.webp"
         }
       ]
+    },
+    {
+      "name": "snb-attributes-aggressivity",
+      "titleEmoteName": "snb-attributes-aggressivity|burning",
+      "child": [
+        {
+          "name": "burning",
+          "config": {
+            "type": "webp",
+            "cdn": {
+              "category": "damages/aggressivity",
+              "id": "burning"
+            }
+          },
+          "imageUrl": "https://assets.glow-prow.top/damages/aggressivity/burning.webp"
+        },
+        {
+          "name": "explosive",
+          "config": {
+            "type": "webp",
+            "cdn": {
+              "category": "damages/aggressivity",
+              "id": "explosive"
+            }
+          },
+          "imageUrl": "https://assets.glow-prow.top/damages/aggressivity/explosive.webp"
+        },
+        {
+          "name": "flooding",
+          "config": {
+            "type": "webp",
+            "cdn": {
+              "category": "damages/aggressivity",
+              "id": "flooding"
+            }
+          },
+          "imageUrl": "https://assets.glow-prow.top/damages/aggressivity/flooding.webp"
+        },
+        {
+          "name": "piercing",
+          "config": {
+            "type": "webp",
+            "cdn": {
+              "category": "damages/aggressivity",
+              "id": "piercing"
+            }
+          },
+          "imageUrl": "https://assets.glow-prow.top/damages/aggressivity/piercing.webp"
+        },
+        {
+          "name": "electric",
+          "config": {
+            "type": "webp",
+            "cdn": {
+              "category": "damages/aggressivity",
+              "id": "electric"
+            }
+          },
+          "imageUrl": "https://assets.glow-prow.top/damages/aggressivity/electric.webp"
+        },
+        {
+          "name": "tearing",
+          "config": {
+            "type": "webp",
+            "cdn": {
+              "category": "damages/aggressivity",
+              "id": "tearing"
+            }
+          },
+          "imageUrl": "https://assets.glow-prow.top/damages/aggressivity/tearing.webp"
+        },
+        {
+          "name": "toxic",
+          "config": {
+            "type": "webp",
+            "cdn": {
+              "category": "damages/aggressivity",
+              "id": "toxic"
+            }
+          },
+          "imageUrl": "https://assets.glow-prow.top/damages/aggressivity/toxic.webp"
+        }
+      ]
+    },
+    {
+      "name": "snb-attributes-armor",
+      "titleEmoteName": "snb-attributes-armor|armor",
+      "child": [
+        {
+          "name": "armor",
+          "config": {
+            "type": "webp",
+            "cdn": {
+              "category": "damages/armor",
+              "id": "armor"
+            }
+          },
+          "imageUrl": "https://assets.glow-prow.top/damages/armor/armor.webp"
+        },
+        {
+          "name": "burning",
+          "config": {
+            "type": "webp",
+            "cdn": {
+              "category": "damages/armor",
+              "id": "burning"
+            }
+          },
+          "imageUrl": "https://assets.glow-prow.top/damages/armor/burning.webp"
+        },
+        {
+          "name": "explosive",
+          "config": {
+            "type": "webp",
+            "cdn": {
+              "category": "damages/armor",
+              "id": "explosive"
+            }
+          },
+          "imageUrl": "https://assets.glow-prow.top/damages/armor/explosive.webp"
+        },
+        {
+          "name": "flooding",
+          "config": {
+            "type": "webp",
+            "cdn": {
+              "category": "damages/armor",
+              "id": "flooding"
+            }
+          },
+          "imageUrl": "https://assets.glow-prow.top/damages/armor/flooding.webp"
+        },
+        {
+          "name": "piercing",
+          "config": {
+            "type": "webp",
+            "cdn": {
+              "category": "damages/armor",
+              "id": "piercing"
+            }
+          },
+          "imageUrl": "https://assets.glow-prow.top/damages/armor/piercing.webp"
+        },
+        {
+          "name": "electric",
+          "config": {
+            "type": "webp",
+            "cdn": {
+              "category": "damages/armor",
+              "id": "electric"
+            }
+          },
+          "imageUrl": "https://assets.glow-prow.top/damages/armor/electric.webp"
+        },
+        {
+          "name": "toxic",
+          "config": {
+            "type": "webp",
+            "cdn": {
+              "category": "damages/armor",
+              "id": "toxic"
+            }
+          },
+          "imageUrl": "https://assets.glow-prow.top/damages/armor/toxic.webp"
+        }
+      ]
     }
   ]
 }

@@ -27,6 +27,7 @@ import AssemblySvgIcon from "@/components/AssemblySvgIcon.vue";
 import ItemView from "@/components/ItemView.vue";
 import {useDisplay} from "vuetify/framework";
 import {useAppStore} from "~/stores/appStore";
+import {useNoticeStore} from "~/stores/noticeStore";
 
 const poops = withDefaults(defineProps<AssemblyWidgetProps>(), {
       readonly: false,
@@ -475,16 +476,137 @@ const getOptionalShipWeaponDirection = () => {
  * @param type
  * @param index
  */
+const noticeStore = useNoticeStore();
+
+// 主武器插槽剪贴板（用于克隆武器、克隆词条、克隆武器和词条与粘贴）
+interface WeaponSlotClipboard {
+  mode: 'weapon' | 'modifications' | 'both';
+  weaponId: string;
+  weaponData?: any;
+  modifications?: any;
+}
+const weaponClipboard = ref<WeaponSlotClipboard | null>(null);
+
+const deepCloneSafe = <T,>(val: T): T => {
+  if (val === null || val === undefined) return val;
+  return JSON.parse(JSON.stringify(toRaw(val)));
+};
+
+const hasWeaponAt = (index: number): boolean => {
+  const slot = workshopData.value.data.weaponSlots?.[index];
+  return Boolean(slot && slot.id);
+};
+
+const hasWeaponModificationsAt = (index: number): boolean => {
+  if (!hasWeaponAt(index)) return false;
+  const mods = workshopData.value.data.weaponModifications?.[index];
+  if (!mods) return false;
+  if (Array.isArray(mods)) return mods.some((m: any) => Boolean(m && (m.id || Object.keys(m).length > 0)));
+  if (typeof mods === 'object') return Object.values(mods).some((v: any) => Boolean(v));
+  return false;
+};
+
+/**
+ * 上移 / 下移主武器插槽（同步交换方向、武器与词条）
+ */
+const moveWeaponSlot = (index: number, delta: -1 | 1) => {
+  const slots = workshopData.value.data.weaponSlots;
+  const directions = workshopData.value.data.weaponDirections;
+  const mods = workshopData.value.data.weaponModifications;
+  const target = index + delta;
+  if (!Array.isArray(slots) || target < 0 || target >= slots.length) return;
+
+  const tmpSlot = slots[index];
+  slots[index] = slots[target];
+  slots[target] = tmpSlot;
+
+  if (Array.isArray(directions)) {
+    const tmpDir = directions[index];
+    directions[index] = directions[target];
+    directions[target] = tmpDir;
+  }
+
+  if (Array.isArray(mods)) {
+    const tmpMod = mods[index];
+    mods[index] = mods[target];
+    mods[target] = tmpMod;
+  }
+};
+
+/**
+ * 克隆主武器插槽内容到剪贴板
+ */
+const cloneWeaponSlot = (index: number, mode: 'weapon' | 'modifications' | 'both') => {
+  const slot = workshopData.value.data.weaponSlots?.[index];
+  if (!slot || !slot.id) return;
+  const mods = workshopData.value.data.weaponModifications?.[index] ?? null;
+
+  if (mode === 'modifications' && !hasWeaponModificationsAt(index)) return;
+
+  weaponClipboard.value = {
+    mode,
+    weaponId: String(slot.id),
+    weaponData: mode !== 'modifications' ? deepCloneSafe(slot) : undefined,
+    modifications: mode !== 'weapon' ? deepCloneSafe(mods) : undefined,
+  };
+
+  const tipKey = mode === 'weapon'
+      ? 'assembly.workshop.weaponMenu.clonedWeapon'
+      : mode === 'modifications'
+          ? 'assembly.workshop.weaponMenu.clonedModifications'
+          : 'assembly.workshop.weaponMenu.clonedBoth';
+  noticeStore.success(t(tipKey));
+};
+
+/**
+ * 粘贴剪贴板中的武器或词条（粘贴词条仅允许相同武器）
+ */
+const pasteWeaponSlot = (index: number) => {
+  const clip = weaponClipboard.value;
+  if (!clip) return;
+
+  const slots = workshopData.value.data.weaponSlots;
+  const mods = workshopData.value.data.weaponModifications;
+  if (!Array.isArray(slots) || index < 0 || index >= slots.length) return;
+
+  const targetSlot = slots[index];
+  const targetWeaponId = targetSlot?.id ? String(targetSlot.id) : '';
+
+  if (clip.mode === 'modifications') {
+    if (!targetWeaponId || targetWeaponId !== clip.weaponId) {
+      noticeStore.warning(t('assembly.workshop.weaponMenu.pasteModSameWeaponOnly'));
+      return;
+    }
+    if (Array.isArray(mods)) {
+      mods[index] = deepCloneSafe(clip.modifications);
+    }
+    noticeStore.success(t('assembly.workshop.weaponMenu.pasted'));
+    return;
+  }
+
+  if (clip.mode === 'weapon') {
+    slots[index] = Item.fromRawData(deepCloneSafe(clip.weaponData || {}));
+    // 替换为不同武器时清空旧词条，避免词条与武器不匹配
+    if (Array.isArray(mods) && targetWeaponId !== clip.weaponId) {
+      mods[index] = null;
+    }
+    noticeStore.success(t('assembly.workshop.weaponMenu.pasted'));
+    return;
+  }
+
+  // mode === 'both'
+  slots[index] = Item.fromRawData(deepCloneSafe(clip.weaponData || {}));
+  if (Array.isArray(mods)) {
+    mods[index] = deepCloneSafe(clip.modifications ?? null);
+  }
+  noticeStore.success(t('assembly.workshop.weaponMenu.pasted'));
+};
+
 const onSlotRemove = (type: string, index?: number) => {
   switch (type) {
     case 'ship':
+      // 删除船只时保留已配置的陈设、武器、词条与船甲，方便重选船只时自动继承
       workshopData.value.data.shipSlot = null
-      workshopData.value.data.weaponSlots = []
-      workshopData.value.data.weaponModifications = []
-      workshopData.value.data.displaySlots = []
-      workshopData.value.data.shipUpgradeSlot = null
-      workshopData.value.data.secondaryWeaponSlots = []
-      workshopData.value.data.secondaryWeaponModifications = []
       return;
     case 'weapon':
       if (typeof index === 'number') {
@@ -1287,6 +1409,68 @@ defineOptions({name: 'AssemblyWidget'})
                               <div class="opacity-80 text-deck-information d-flex align-center singe-line w-100 mt-2 mb-2">
                                 <span class="u" v-if="workshopData.data.weaponDirections[index]">{{ t(`codex.ship.${workshopData.data.weaponDirections[index]}`) }}</span>
                                 <v-divider thickness="2" opacity=".2"></v-divider>
+                                <v-menu v-if="!readonly" location="bottom end">
+                                  <template v-slot:activator="{ props: menuProps }">
+                                    <v-btn
+                                        v-bind="menuProps"
+                                        icon="mdi-dots-vertical"
+                                        size="x-small"
+                                        variant="text"
+                                        density="compact"
+                                        class="ml-1">
+                                    </v-btn>
+                                  </template>
+                                  <v-list density="compact" min-width="180" border rounded="lg" class="pa-1">
+                                    <v-list-item
+                                        rounded="lg"
+                                        prepend-icon="mdi-arrow-up"
+                                        :disabled="index === 0"
+                                        @click="moveWeaponSlot(index, -1)">
+                                      <v-list-item-title>{{ t('assembly.workshop.weaponMenu.moveUp') }}</v-list-item-title>
+                                    </v-list-item>
+                                    <v-list-item
+                                        rounded="lg"
+                                        prepend-icon="mdi-arrow-down"
+                                        :disabled="index >= workshopData.data.weaponSlots.length - 1"
+                                        @click="moveWeaponSlot(index, 1)">
+                                      <v-list-item-title>{{ t('assembly.workshop.weaponMenu.moveDown') }}</v-list-item-title>
+                                    </v-list-item>
+
+                                    <v-divider class="my-1"></v-divider>
+
+                                    <v-list-item
+                                        rounded="lg"
+                                        prepend-icon="mdi-content-copy"
+                                        :disabled="!hasWeaponAt(index)"
+                                        @click="cloneWeaponSlot(index, 'weapon')">
+                                      <v-list-item-title>{{ t('assembly.workshop.weaponMenu.cloneWeapon') }}</v-list-item-title>
+                                    </v-list-item>
+                                    <v-list-item
+                                        rounded="lg"
+                                        prepend-icon="mdi-auto-fix"
+                                        :disabled="!hasWeaponModificationsAt(index)"
+                                        @click="cloneWeaponSlot(index, 'modifications')">
+                                      <v-list-item-title>{{ t('assembly.workshop.weaponMenu.cloneModifications') }}</v-list-item-title>
+                                    </v-list-item>
+                                    <v-list-item
+                                        rounded="lg"
+                                        prepend-icon="mdi-content-duplicate"
+                                        :disabled="!hasWeaponAt(index)"
+                                        @click="cloneWeaponSlot(index, 'both')">
+                                      <v-list-item-title>{{ t('assembly.workshop.weaponMenu.cloneWeaponAndModifications') }}</v-list-item-title>
+                                    </v-list-item>
+
+                                    <v-divider class="my-1"></v-divider>
+
+                                    <v-list-item
+                                        rounded="lg"
+                                        prepend-icon="mdi-content-paste"
+                                        :disabled="!weaponClipboard"
+                                        @click="pasteWeaponSlot(index)">
+                                      <v-list-item-title>{{ t('assembly.workshop.weaponMenu.paste') }}</v-list-item-title>
+                                    </v-list-item>
+                                  </v-list>
+                                </v-menu>
                               </div>
                               <p class="opacity-80 text-deck-information">{{ t('codex.ship.topDeck') }}
                                 <v-chip size="x-small" density="compact" :variant="getDeckInformation(index).top ? 'flat' : 'tonal'">{{ getDeckInformation(index).top || 0 }}</v-chip>
@@ -1461,14 +1645,14 @@ defineOptions({name: 'AssemblyWidget'})
                   {{ t('assembly.workshop.armorTitle') }}
                 </v-card>
 
-                <div>
+                <div class="d-flex align-center justify-center">
                   <template v-if="isShowEmpty || workshopData.data.armorSlot">
                     <v-hover v-slot="{ isHovering, props : propsHoverClose }" v-if="workshopData.data.armorSlot">
-                      <v-card variant="text" v-bind="propsHoverClose" class="position-relative">
+                      <v-card variant="text" v-bind="propsHoverClose" class="position-relative d-flex flex-column align-center">
                         <ItemSlotBase size="80px" class="pa-1 mx-auto" :id="workshopData.data.armorSlot.id">
                           <ItemIconWidget :id="workshopData.data.armorSlot.id" :is-open-detail="false" :is-show-tooltip="readonly"></ItemIconWidget>
                         </ItemSlotBase>
-                        <div class="text-center text-caption text-grey w-100 " :class="{'singe-line': !(isFullName || attr.isFullName)}" v-if="attr.isShowItemName">
+                        <div class="text-center text-caption text-grey w-100" :class="{'singe-line': !(isFullName || attr.isFullName)}" v-if="attr.isShowItemName">
                           <ItemName :data="castToAny(workshopData.data.armorSlot)" :locale="poops.locale"></ItemName>
                         </div>
                         <v-overlay
@@ -1501,7 +1685,7 @@ defineOptions({name: 'AssemblyWidget'})
 
                 <template v-if="workshopData.data.armorSlot != null">
                   <!-- 船甲模组插槽 -->
-                  <div class="mb-2 mt-1">
+                  <div class="d-flex justify-center mb-2 mt-1">
                     <WeaponModificationWidget :readonly="readonly"
                                               :data="workshopData.data.armorSlot"
                                               size="14"

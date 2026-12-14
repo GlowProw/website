@@ -13,20 +13,27 @@ const injectedIsEditable = inject<Ref<boolean>>('isEditable', ref(true));
 const isEditable = computed(() => Boolean(injectedIsEditable.value && props.editor?.isEditable));
 
 /**
- * 点击图片：编辑模式下打开图片编辑弹窗；只读模式下打开全屏媒体查看器
+ * 点击图片：编辑模式下不触发任何操作；只读模式下打开全屏媒体查看器
  */
-const onClickImage = (event: MouseEvent) => {
+const onClickImage = () => {
   if (isEditable.value) {
-    event.preventDefault();
-    event.stopPropagation();
-    openImgEditor?.(props.node?.attrs?.src || '', (newSrc: string) => {
-      props.updateAttributes({
-        src: newSrc,
-      });
-    });
     return;
   }
   onPreviewImage();
+};
+
+/**
+ * 点击右上角「编辑」按钮：打开图片编辑弹窗
+ */
+const onClickEditButton = (event: MouseEvent) => {
+  if (!isEditable.value) return;
+  event.preventDefault();
+  event.stopPropagation();
+  openImgEditor?.(props.node?.attrs?.src || '', (newSrc: string) => {
+    props.updateAttributes({
+      src: newSrc,
+    });
+  });
 };
 
 /**
@@ -97,13 +104,20 @@ const onPreviewImage = () => {
     <!-- 图片卡片 S -->
     <v-card
         border
-        class="my-3 bg-black img-card cursor-pointer position-relative"
+        class="my-3 bg-black img-card position-relative"
+        :class="{ 'cursor-pointer': !isEditable }"
         @click="onClickImage">
       <v-img :src="props.node.attrs.src" max-height="400"></v-img>
 
-      <!-- 编辑模式提示角标 -->
+      <!-- 编辑模式右上角编辑按钮（仅点击此按钮触发编辑） -->
       <div v-if="isEditable" class="img-edit-badge position-absolute top-0 right-0 ma-2">
-        <v-chip color="amber" size="x-small" variant="flat" prepend-icon="mdi-pencil" class="font-weight-bold">
+        <v-chip
+            color="amber"
+            size="x-small"
+            variant="flat"
+            prepend-icon="mdi-pencil"
+            class="font-weight-bold cursor-pointer"
+            @click.stop="onClickEditButton">
           {{ t('basic.button.edit') || '编辑图片' }}
         </v-chip>
       </div>

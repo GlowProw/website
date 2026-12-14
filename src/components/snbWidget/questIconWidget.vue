@@ -66,7 +66,7 @@ const computedMargin = useIconImageMargin(props.margin);
               `pa-${computedPadding}`,
           ]">
         <div class="d-flex align-center justify-center w-100 h-100 overflow-hidden">
-          <v-icon class="w-100 h-100" size="2.5rem">mdi-script-text-outline</v-icon>
+          <v-icon class="w-100 h-100" :size="props.size || '2.5rem'">mdi-script-text-outline</v-icon>
         </div>
       </v-card>
     </template>

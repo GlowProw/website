@@ -97,7 +97,7 @@
                          :maxlength="2000"
                          :value="form.description || t('map.shapeDescription')"
                          :placeholder="t('map.shapeDescription')"
-                         :toolbar="['emote', 'item', 'ship', 'mod', 'ultimate']">
+                         :toolbar="['emote', 'item', 'ship', 'mod', 'ultimate', 'mastery']">
                     </Textarea>
                   </v-card>
                 </v-col>

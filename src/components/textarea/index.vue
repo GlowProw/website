@@ -7,6 +7,7 @@ import {ItemNode as ItemWidget} from './item/index'
 import {ShipNode as ShipWidget} from './ship/index'
 import {EmoteNode as EmoteWidget} from './emote/index'
 import {UltimateNode as UltimatesWidget} from './ultimate/index'
+import {MasteryNode as MasteryWidget} from './mastery/index'
 import {ModNode as ModWidget} from './mod/index'
 import {LinkNode as LinkWidget} from './link/index'
 import {ImgNode as ImgWidget} from './img/index'
@@ -18,6 +19,9 @@ import {SetNode as SetWidget} from './set/index'
 import {TreasureMapNode as TreasureMapWidget} from './treasureMap/index'
 import {CommoditieNode as CommoditieWidget} from './commoditie/index'
 import {MapLocationNode as MapLocationWidget} from './mapLocation/index'
+import {NpcNode as NpcWidget} from './npc/index'
+import {EnemyNode as EnemyWidget} from './enemy/index'
+import {QuestNode as QuestWidget} from './quest/index'
 
 import ShipView from '../ShipView.vue'
 import ItemView from '../ItemView.vue'
@@ -83,7 +87,7 @@ const props = defineProps({
   },
   toolbar: {
     type: Array as () => Array<string | ToolbarItem>,
-    default: () => ['link', 'img', 'video', 'emote', 'item', 'ship', 'mod', 'ultimate', 'lang']
+    default: () => ['link', 'img', 'video', 'emote', 'item', 'ship', 'mod', 'ultimate', 'mastery', 'mapLocation', 'npc', 'enemy', 'quest', 'lang']
   },
   textization: {
     type: Array as () => string[],
@@ -335,9 +339,12 @@ const onInsertLink = (href: string, text: string) => {
   isOpenLink.value = false
 }
 
-const onInsertImg = (src: string) => {
+const onInsertImg = (src: string | string[]) => {
   if (editingImgCallback.value) {
-    editingImgCallback.value(src)
+    const singleSrc = Array.isArray(src) ? (src[0] || '') : src
+    if (singleSrc) {
+      editingImgCallback.value(singleSrc)
+    }
     editingImgCallback.value = null
   } else if (editor.value) {
     editor.value.commands.focus()
@@ -374,6 +381,8 @@ const onInsertItem = (id: string | any, data?: any) => {
     editor.value?.commands.insertSet({id: actualId})
   } else if (currentItemCategory.value === 'ultimate') {
     editor.value?.commands.insertUltimate({id: actualId})
+  } else if (currentItemCategory.value === 'mastery') {
+    editor.value?.commands.insertMastery({id: actualId})
   } else if (currentItemCategory.value === 'modification') {
     editor.value?.commands.insertMod({id: actualId})
   } else if (currentItemCategory.value === 'treasureMap') {
@@ -382,6 +391,12 @@ const onInsertItem = (id: string | any, data?: any) => {
     editor.value?.commands.insertCommoditie({id: actualId})
   } else if (currentItemCategory.value === 'mapLocation') {
     editor.value?.commands.insertMapLocation({id: actualId})
+  } else if (currentItemCategory.value === 'npc') {
+    editor.value?.commands.insertNpc({id: actualId})
+  } else if (currentItemCategory.value === 'enemy') {
+    editor.value?.commands.insertEnemy({id: actualId})
+  } else if (currentItemCategory.value === 'quest') {
+    editor.value?.commands.insertQuest({id: actualId})
   } else {
     // 默认按照物品(item)插入
     editor.value?.commands.insertItem({id: actualId})
@@ -465,10 +480,14 @@ const buildActiveExtensions = () => {
   if (allowAllForReadonly || hasItemMenu || tools.has('set')) list.push(SetWidget);
   if (allowAllForReadonly || tools.has('ship')) list.push(ShipWidget);
   if (allowAllForReadonly || tools.has('ultimate')) list.push(UltimatesWidget);
+  if (allowAllForReadonly || tools.has('mastery')) list.push(MasteryWidget);
   if (allowAllForReadonly || tools.has('mod')) list.push(ModWidget);
   if (allowAllForReadonly || tools.has('treasureMap')) list.push(TreasureMapWidget);
   if (allowAllForReadonly || tools.has('commoditie')) list.push(CommoditieWidget);
   if (allowAllForReadonly || tools.has('mapLocation')) list.push(MapLocationWidget);
+  if (allowAllForReadonly || tools.has('npc')) list.push(NpcWidget);
+  if (allowAllForReadonly || tools.has('enemy')) list.push(EnemyWidget);
+  if (allowAllForReadonly || tools.has('quest')) list.push(QuestWidget);
 
   return list;
 }
@@ -487,7 +506,11 @@ const visibleItemCategories = computed(() => {
   if (tools.has('commoditie')) categories.push('commoditie');
   if (tools.has('treasureMap')) categories.push('treasureMap');
   if (tools.has('mapLocation')) categories.push('mapLocation');
+  if (tools.has('npc')) categories.push('npc');
+  if (tools.has('enemy')) categories.push('enemy');
+  if (tools.has('quest')) categories.push('quest');
   if (tools.has('ultimate')) categories.push('ultimate');
+  if (tools.has('mastery')) categories.push('mastery');
   if (tools.has('mod')) categories.push('modification');
   return categories;
 })
@@ -769,7 +792,7 @@ defineOptions({
 
     <template v-if="!readonly">
       <LinkView ref="linkWidget" :editor="tiptap" @finish="onInsertLink" @close="() => { isOpenLink = false; editingLinkCallback = null; linkInsertRange = null; }"/>
-      <ImgView ref="imgWidget" :editor="tiptap" @finish="onInsertImg" @close="() => { isOpenImg = false; editingImgCallback = null; }"/>
+      <ImgView ref="imgWidget" :editor="tiptap" :multiple="!editingImgCallback" :max-files="10" @finish="onInsertImg" @close="() => { isOpenImg = false; editingImgCallback = null; }"/>
       <VideoView ref="videoWidget" :editor="tiptap" @finish="onInsertVideo" @close="() => { isOpenVideo = false; editingVideoCallback = null; }"/>
       <ItemView ref="itemWidget" :editor="tiptap" @finish="onInsertItem" @close="() => isOpenItem = false"/>
       <ShipView ref="shipWidget" :editor="tiptap" @finish="onInsertShip" @close="() => isOpenShip = false"/>

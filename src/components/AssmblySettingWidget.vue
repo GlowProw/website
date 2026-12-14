@@ -11,16 +11,170 @@ import MasteryDataProcessing from "@/assets/sripts/mastery_data_processing";
 import {useNoticeStore} from "~/stores/noticeStore";
 import {handleApiError} from "@/assets/sripts/error_handler";
 import ImgView from "@/components/ImgView.vue";
+import UserAvatar from "@/components/UserAvatar.vue";
 import languagesConfig from "@/config/languages";
 import VerticalScrollList from "./VerticalScrollList.vue";
+import {useAuthStore} from "~/stores/userAccountStore";
 
 const {t, messages} = useI18n(),
     route = useRoute(),
     router = useRouter(),
     notice = useNoticeStore(),
+    authStore = useAuthStore(),
     props = withDefaults(defineProps<{ modelValue: any, isShowDelete?: boolean }>(), {
       isShowDelete: true
     })
+
+const MAX_COLLABORATORS = 25;
+const isOwnerUser = computed(() => props.modelValue?.isOwner !== false);
+const currentAssemblyUuid = computed(() => String(props.modelValue?.uuid || route.params?.uuid || route.params?.uid || ''));
+
+interface SimpleUserItem {
+  uuid: string;
+  username: string;
+  userAvatar?: string | null;
+}
+
+// 合作创作者相关状态
+const collaboratorSearch = ref('');
+const collaboratorSearchLoading = ref(false);
+const collaboratorSearchResults = ref<SimpleUserItem[]>([]);
+const collaboratorProfiles = ref<Record<string, SimpleUserItem>>({});
+let collaboratorSearchTimer: any = null;
+
+// 转移所有权相关状态
+const transferDialog = ref(false);
+const transferSearch = ref('');
+const transferSearchLoading = ref(false);
+const transferSearchResults = ref<SimpleUserItem[]>([]);
+const transferTargetUser = ref<SimpleUserItem | null>(null);
+const transferConfirmed = ref(false);
+const transferLoading = ref(false);
+let transferSearchTimer: any = null;
+
+const collaboratorIds = computed<string[]>({
+  get() {
+    const list = props.modelValue?.assembly?.attr?.collaborators;
+    return Array.isArray(list) ? list : [];
+  },
+  set(val: string[]) {
+    if (!props.modelValue?.assembly) return;
+    if (!props.modelValue.assembly.attr) props.modelValue.assembly.attr = {};
+    props.modelValue.assembly.attr.collaborators = val.slice(0, MAX_COLLABORATORS);
+  }
+});
+
+// 同步后端返回的 collaboratorsDetail 到本地展示缓存
+watch(() => props.modelValue?.collaboratorsDetail, (list) => {
+  if (!Array.isArray(list)) return;
+  const next = { ...collaboratorProfiles.value };
+  for (const u of list) {
+    if (u?.uuid) {
+      next[String(u.uuid)] = {
+        uuid: String(u.uuid),
+        username: u.username || String(u.uuid),
+        userAvatar: u.userAvatar || null,
+      };
+    }
+  }
+  collaboratorProfiles.value = next;
+}, { immediate: true, deep: true });
+
+const unwrapUserItem = (item: any): SimpleUserItem => {
+  return (item?.raw ?? item ?? {}) as SimpleUserItem;
+};
+
+const runUserSearch = async (
+  keyword: string,
+  loadingRef: typeof collaboratorSearchLoading,
+  resultsRef: typeof collaboratorSearchResults
+) => {
+  const kw = String(keyword || '').trim();
+  if (!kw) {
+    resultsRef.value = [];
+    return;
+  }
+  try {
+    loadingRef.value = true;
+    const res = await apis.assemblyApi().searchAssemblyUsers(kw, 15);
+    const list = res?.data?.data || res?.data || [];
+    const selfId = String((authStore.user as any)?.userId || (authStore.user as any)?.uuid || '');
+    resultsRef.value = Array.isArray(list)
+      ? list.filter((u: any) => u?.uuid && String(u.uuid) !== selfId)
+      : [];
+  } catch {
+    resultsRef.value = [];
+  } finally {
+    loadingRef.value = false;
+  }
+};
+
+const onCollaboratorSearchChange = (val: string) => {
+  collaboratorSearch.value = val;
+  clearTimeout(collaboratorSearchTimer);
+  collaboratorSearchTimer = setTimeout(() => {
+    runUserSearch(val, collaboratorSearchLoading, collaboratorSearchResults);
+  }, 300);
+};
+
+const addCollaborator = (user: SimpleUserItem | null) => {
+  if (!user?.uuid || !isOwnerUser.value) return;
+  const uid = String(user.uuid);
+  if (collaboratorIds.value.includes(uid)) {
+    notice.warning(t('assembly.setting.collaboratorExists'));
+    return;
+  }
+  if (collaboratorIds.value.length >= MAX_COLLABORATORS) {
+    notice.warning(t('assembly.setting.collaboratorLimitReached', { max: MAX_COLLABORATORS }));
+    return;
+  }
+  collaboratorProfiles.value = {
+    ...collaboratorProfiles.value,
+    [uid]: user,
+  };
+  collaboratorIds.value = [...collaboratorIds.value, uid];
+  collaboratorSearch.value = '';
+};
+
+const removeCollaborator = (uid: string) => {
+  if (!isOwnerUser.value) return;
+  collaboratorIds.value = collaboratorIds.value.filter((id) => id !== uid);
+};
+
+const openTransferDialog = () => {
+  transferTargetUser.value = null;
+  transferSearch.value = '';
+  transferSearchResults.value = [];
+  transferConfirmed.value = false;
+  transferDialog.value = true;
+};
+
+const onTransferSearchChange = (val: string) => {
+  transferSearch.value = val;
+  clearTimeout(transferSearchTimer);
+  transferSearchTimer = setTimeout(() => {
+    runUserSearch(val, transferSearchLoading, transferSearchResults);
+  }, 300);
+};
+
+const submitTransferOwnership = async () => {
+  const uuid = currentAssemblyUuid.value;
+  const target = transferTargetUser.value;
+  if (!uuid || !target?.uuid || !transferConfirmed.value) return;
+
+  try {
+    transferLoading.value = true;
+    const res = await apis.assemblyApi().transferAssemblyOwnership(uuid, target.uuid);
+    const d = res?.data;
+    notice.success(t(`basic.tips.${d?.code || 'assembly.transfer.ok'}`));
+    transferDialog.value = false;
+    await router.push('/assembly');
+  } catch (e) {
+    handleApiError(e, notice, t, { component: 'AssmblySettingWidget' });
+  } finally {
+    transferLoading.value = false;
+  }
+};
 
 let emit = defineEmits(['update:modelValue']),
     settingConfig = ref({
@@ -350,6 +504,100 @@ defineOptions({
                   ></v-checkbox>
                 </v-col>
               </v-row>
+
+              <v-divider class="my-6"></v-divider>
+
+              <!-- 合作创作 -->
+              <v-row>
+                <v-col cols="12" md="5">
+                  <div class="d-flex align-center ga-2">
+                    <b>{{ t('assembly.setting.collaborators') }}</b>
+                    <v-chip size="x-small" color="amber" variant="tonal">
+                      {{ collaboratorIds.length }} / {{ MAX_COLLABORATORS }}
+                    </v-chip>
+                  </div>
+                  <p class="text-caption">{{ t('assembly.setting.collaboratorsDescription', { max: MAX_COLLABORATORS }) }}</p>
+                </v-col>
+                <v-col cols="12" md="7">
+                  <v-autocomplete
+                      v-if="isOwnerUser"
+                      :model-value="null"
+                      :search="collaboratorSearch"
+                      :items="collaboratorSearchResults"
+                      :loading="collaboratorSearchLoading"
+                      :disabled="collaboratorIds.length >= MAX_COLLABORATORS"
+                      item-title="username"
+                      item-value="uuid"
+                      return-object
+                      clearable
+                      no-filter
+                      density="compact"
+                      variant="outlined"
+                      hide-details
+                      :placeholder="t('assembly.setting.collaboratorsSearchPlaceholder')"
+                      @update:search="onCollaboratorSearchChange"
+                      @update:model-value="addCollaborator">
+                    <template v-slot:item="{ props: itemProps, item }">
+                      <v-list-item v-bind="itemProps" :title="unwrapUserItem(item).username" :subtitle="unwrapUserItem(item).uuid">
+                        <template v-slot:prepend>
+                          <UserAvatar :src="unwrapUserItem(item).userAvatar" :size="24" class="mr-2" />
+                        </template>
+                      </v-list-item>
+                    </template>
+                  </v-autocomplete>
+
+                  <div class="d-flex flex-wrap ga-2 mt-3" v-if="collaboratorIds.length > 0">
+                    <v-chip
+                        v-for="uid in collaboratorIds"
+                        :key="uid"
+                        size="small"
+                        variant="tonal"
+                        :closable="isOwnerUser"
+                        @click:close="removeCollaborator(uid)">
+                      <template v-slot:prepend>
+                        <UserAvatar :src="collaboratorProfiles[uid]?.userAvatar" :size="18" class="mr-1" />
+                      </template>
+                      {{ collaboratorProfiles[uid]?.username || uid }}
+                    </v-chip>
+                  </div>
+                  <div v-else class="text-caption text-medium-emphasis mt-2">
+                    {{ t('assembly.setting.collaboratorsEmpty') }}
+                  </div>
+                </v-col>
+              </v-row>
+
+              <!-- 转移配装所有权（仅当前所有者在编辑已有配装时可见） -->
+              <v-row v-if="isOwnerUser && currentAssemblyUuid" class="mt-4">
+                <v-col cols="12" md="5">
+                  <b class="text-warning">{{ t('assembly.setting.transferOwnership') }}</b>
+                  <p class="text-caption">{{ t('assembly.setting.transferOwnershipDescription') }}</p>
+                </v-col>
+                <v-col cols="12" md="7" class="d-flex align-center">
+                  <v-btn
+                      color="warning"
+                      variant="tonal"
+                      prepend-icon="mdi-account-switch-outline"
+                      @click="openTransferDialog">
+                    {{ t('assembly.setting.transferOwnershipBtn') }}
+                  </v-btn>
+                </v-col>
+              </v-row>
+
+              <!-- 删除配装（仅当前所有者可见） -->
+              <v-row v-if="isShowDelete && isOwnerUser" class="mt-4">
+                <v-col cols="12" md="5">
+                  <b class="text-error">{{ t('basic.button.delete') }}</b>
+                  <p class="text-caption">{{ t('assembly.setting.deleteDescription') }}</p>
+                </v-col>
+                <v-col cols="12" md="7" class="d-flex align-center">
+                  <v-btn
+                      class="bg-red"
+                      @click="deleteDialog = true"
+                      :loading="delAssemblyLoading">
+                    {{ t('basic.button.delete') }}
+                  </v-btn>
+                </v-col>
+              </v-row>
             </v-tabs-window-item>
 
             <v-tabs-window-item value="assembly">
@@ -477,21 +725,6 @@ defineOptions({
                       v-model="modelValue.assembly.attr.assemblyUseVersion"
                       :label="t('assembly.setting.version')"
                   ></v-select>
-                </v-col>
-              </v-row>
-
-              <v-row v-if="isShowDelete">
-                <v-col>
-                  <b>{{ t('basic.button.delete') }}</b>
-                  <p class="text-caption">{{ t('assembly.setting.deleteDescription') }}</p>
-                </v-col>
-                <v-col>
-                  <v-btn
-                      class="bg-red"
-                      @click="deleteDialog = true"
-                      :loading="delAssemblyLoading">
-                    {{ t('basic.button.delete') }}
-                  </v-btn>
                 </v-col>
               </v-row>
             </v-tabs-window-item>
@@ -673,6 +906,67 @@ defineOptions({
                :disabled="!passwordValue || passwordInvalid"
                @click="submitPassword">
           {{ t('basic.button.submit') }}
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+
+  <!-- 转移配装所有权确认对话框 -->
+  <v-dialog v-model="transferDialog" max-width="520">
+    <v-card>
+      <v-card-title class="text-h6 d-flex align-center ga-2">
+        <v-icon icon="mdi-account-switch-outline" color="warning"></v-icon>
+        {{ t('assembly.setting.transferOwnershipConfirmTitle') }}
+      </v-card-title>
+      <v-card-text>
+        <v-alert type="warning" variant="tonal" density="compact" class="mb-4 text-caption">
+          {{ t('assembly.setting.transferOwnershipWarning') }}
+        </v-alert>
+
+        <v-autocomplete
+            v-model="transferTargetUser"
+            :search="transferSearch"
+            :items="transferSearchResults"
+            :loading="transferSearchLoading"
+            item-title="username"
+            item-value="uuid"
+            return-object
+            clearable
+            no-filter
+            density="comfortable"
+            variant="outlined"
+            :label="t('assembly.setting.transferOwnershipTargetLabel')"
+            :placeholder="t('assembly.setting.transferOwnershipSearchPlaceholder')"
+            @update:search="onTransferSearchChange">
+          <template v-slot:item="{ props: itemProps, item }">
+            <v-list-item v-bind="itemProps" :title="unwrapUserItem(item).username" :subtitle="unwrapUserItem(item).uuid">
+              <template v-slot:prepend>
+                <UserAvatar :src="unwrapUserItem(item).userAvatar" :size="24" class="mr-2" />
+              </template>
+            </v-list-item>
+          </template>
+        </v-autocomplete>
+
+        <v-checkbox
+            v-model="transferConfirmed"
+            color="warning"
+            density="compact"
+            hide-details
+            class="mt-2"
+            :disabled="!transferTargetUser"
+            :label="t('assembly.setting.transferOwnershipConfirmCheck', { user: transferTargetUser?.username || '-' })">
+        </v-checkbox>
+      </v-card-text>
+      <v-card-actions>
+        <v-spacer></v-spacer>
+        <v-btn @click="transferDialog = false">{{ t('basic.button.cancel') }}</v-btn>
+        <v-btn
+            color="warning"
+            variant="flat"
+            :disabled="!transferTargetUser || !transferConfirmed"
+            :loading="transferLoading"
+            @click="submitTransferOwnership">
+          {{ t('assembly.setting.transferOwnershipConfirmBtn') }}
         </v-btn>
       </v-card-actions>
     </v-card>

@@ -458,7 +458,7 @@ defineOptions({
                 </label>
                 <Textarea
                     v-model="userAccountData.attr.introduction"
-                    :toolbar="['emote', 'item', 'ship', 'mod', 'ultimate']"
+                    :toolbar="['emote', 'item', 'ship', 'mod', 'ultimate', 'mastery']"
                     :placeholder="t('account.information.form.introduction.placeholder')">
                   </Textarea>
               </v-col>

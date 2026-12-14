@@ -11,6 +11,14 @@ const props = defineProps({
   editor: {
     type: Editor,
   },
+  multiple: {
+    type: Boolean,
+    default: false,
+  },
+  maxFiles: {
+    type: Number,
+    default: 10,
+  },
 });
 
 const {t} = useI18n();
@@ -24,10 +32,17 @@ const activeTab = ref<'media' | 'local' | 'url'>('media');
 const data = ref({
   src: '',
 });
+// 是否处于单图替换编辑模式（openPanel 传入了已有 src）
+const isEditSingleMode = ref(false);
+const allowMultiple = computed(() => props.multiple && !isEditSingleMode.value);
 
-// 本地上传相关
+// 本地上传相关（支持最多 maxFiles 张多图上传）
 const uploading = ref(false);
 const uploadProgress = ref(0);
+const uploadedCount = ref(0);
+const totalUploadCount = ref(0);
+const uploadedUrls = ref<string[]>([]);
+const localUploadFiles = ref<File[] | File | null>(null);
 const fileInputRef = ref<HTMLInputElement | null>(null);
 
 // 单文件上限（从媒体配额接口动态获取；null 表示不限）
@@ -46,8 +61,9 @@ const ensureQuota = async () => {
   }
 };
 
-// 媒体库选择相关
+// 媒体库选择相关（支持单选或多选最多 maxFiles 张）
 const selectedMediaId = ref<string | null>(null);
+const selectedMediaItems = ref<Array<{ id: string; url: string }>>([]);
 const mediaLoading = ref(false);
 const mediaList = ref<MediaItem[]>([]);
 const mediaTotalCount = ref(0);
@@ -110,17 +126,51 @@ const loadMediaList = async (page = 1) => {
 };
 
 /**
- * 选中媒体项
+ * 选中媒体项（多选模式下点击切换选中状态，最多 maxFiles 张）
  */
 const selectMediaItem = (item: MediaItem) => {
+  if (allowMultiple.value) {
+    const idx = selectedMediaItems.value.findIndex((i) => i.id === item.id);
+    if (idx >= 0) {
+      selectedMediaItems.value.splice(idx, 1);
+    } else {
+      if (selectedMediaItems.value.length >= props.maxFiles) {
+        notice.warning(`最多只能选择 ${props.maxFiles} 张图片`);
+        return;
+      }
+      selectedMediaItems.value.push({ id: item.id, url: item.url });
+    }
+    selectedMediaId.value = selectedMediaItems.value[selectedMediaItems.value.length - 1]?.id || null;
+    data.value.src = selectedMediaItems.value[0]?.url || '';
+    return;
+  }
   selectedMediaId.value = item.id;
   data.value.src = item.url;
+};
+
+const isMediaSelected = (itemId: string) => {
+  if (allowMultiple.value) {
+    return selectedMediaItems.value.some((i) => i.id === itemId);
+  }
+  return selectedMediaId.value === itemId;
+};
+
+const getMediaSelectedOrder = (itemId: string) => {
+  const idx = selectedMediaItems.value.findIndex((i) => i.id === itemId);
+  return idx >= 0 ? idx + 1 : 0;
 };
 
 /**
  * 双击媒体项直接插入
  */
 const onMediaItemDblClick = (item: MediaItem) => {
+  if (allowMultiple.value) {
+    if (!selectedMediaItems.value.some((i) => i.id === item.id)) {
+      selectedMediaItems.value = [{ id: item.id, url: item.url }];
+    }
+    onFinish();
+    return;
+  }
   selectMediaItem(item);
   onFinish();
 };
@@ -144,56 +194,110 @@ const triggerFileInput = () => {
 };
 
 /**
- * 处理选择文件上传 (直传)
- * @param eventOrFile 事件或文件对象
+ * 处理选择文件上传（支持多图上传，最多 maxFiles 张并一并插入）
+ * @param eventOrFile 事件或文件对象/数组
  */
 const onFileSelected = async (eventOrFile: any) => {
-  let file: File | undefined;
+  let rawFiles: File[] = [];
   if (eventOrFile instanceof Event) {
     const target = eventOrFile.target as HTMLInputElement;
-    file = target?.files?.[0];
+    rawFiles = target?.files ? Array.from(target.files) : [];
     if (target) target.value = '';
   } else if (Array.isArray(eventOrFile)) {
-    file = eventOrFile[0];
+    rawFiles = eventOrFile.filter((f: any) => f instanceof File);
   } else if (eventOrFile instanceof File) {
-    file = eventOrFile;
+    rawFiles = [eventOrFile];
   }
-  if (!file) return;
+  if (rawFiles.length === 0) return;
 
-  // 校验大小（随贡献者等级与重复订阅升级动态变化）
-  if (maxFileSize.value !== null && file.size > maxFileSize.value) {
-    notice.error('文件体积过大，超过当前单文件上传上限');
-    return;
+  const limit = allowMultiple.value ? props.maxFiles : 1;
+  if (rawFiles.length > limit) {
+    notice.warning(`单次最多上传 ${limit} 张图片，已自动截取前 ${limit} 张`);
+    rawFiles = rawFiles.slice(0, limit);
   }
 
-  // 校验格式 (webp, png, jpg)
+  // 校验格式与体积
   const validTypes = ['image/webp', 'image/png', 'image/jpeg', 'image/jpg'];
-  if (!validTypes.includes(file.type)) {
-    notice.error('不支持的格式，仅允许上传 webp, png, jpg 格式图片');
+  const validFiles: File[] = [];
+  for (const file of rawFiles) {
+    if (!validTypes.includes(file.type)) {
+      notice.error(`${file.name}: 不支持的格式，仅允许上传 webp, png, jpg 格式图片`);
+      continue;
+    }
+    if (maxFileSize.value !== null && file.size > maxFileSize.value) {
+      notice.error(`${file.name}: 文件体积过大，超过当前单文件上传上限`);
+      continue;
+    }
+    validFiles.push(file);
+  }
+
+  if (validFiles.length === 0) {
+    localUploadFiles.value = null;
     return;
   }
 
   try {
     uploading.value = true;
-    uploadProgress.value = 30;
-    const res = await mediaApi.uploadMedia(file);
-    uploadProgress.value = 100;
-    data.value.src = res.url;
-    notice.success('本地图片上传成功！');
-    // 上传完毕自动插入到编辑器正文
-    onFinish();
-  } catch (e: any) {
-    notice.error(e?.message || '图片上传失败，请检查配额或稍后重试');
+    uploadedCount.value = 0;
+    totalUploadCount.value = validFiles.length;
+    uploadProgress.value = 10;
+    const urls: string[] = [];
+
+    for (const file of validFiles) {
+      try {
+        const res = await mediaApi.uploadMedia(file);
+        if (res?.url) {
+          urls.push(res.url);
+        }
+      } catch (err: any) {
+        notice.error(`${file.name}: ${err?.message || '上传失败'}`);
+      } finally {
+        uploadedCount.value += 1;
+        uploadProgress.value = Math.round((uploadedCount.value / validFiles.length) * 100);
+      }
+    }
+
+    if (urls.length > 0) {
+      uploadedUrls.value = urls;
+      data.value.src = urls[0];
+      notice.success(urls.length > 1 ? `成功上传 ${urls.length} 张图片！` : '本地图片上传成功！');
+      // 上传完毕自动一并插入到编辑器正文
+      onPanelToggle();
+      emit('finish', allowMultiple.value && urls.length > 1 ? urls : urls[0]);
+    }
   } finally {
     uploading.value = false;
     uploadProgress.value = 0;
+    uploadedCount.value = 0;
+    totalUploadCount.value = 0;
+    localUploadFiles.value = null;
   }
 };
+
+/**
+ * 当前是否可点击插入按钮
+ */
+const canInsert = computed(() => {
+  if (activeTab.value === 'media' && allowMultiple.value) {
+    return selectedMediaItems.value.length > 0;
+  }
+  return Boolean((data.value.src || '').trim());
+});
 
 /**
  * 完成插入图片
  */
 const onFinish = () => {
+  if (activeTab.value === 'media' && allowMultiple.value) {
+    if (selectedMediaItems.value.length === 0) {
+      notice.warning('请先选择或上传图片，或填入有效的图片地址');
+      return;
+    }
+    const urls = selectedMediaItems.value.map((i) => i.url);
+    onPanelToggle();
+    emit('finish', urls.length > 1 ? urls : urls[0]);
+    return;
+  }
   const src = (data.value.src || '').trim();
   if (!src) {
     notice.warning('请先选择或上传图片，或填入有效的图片地址');
@@ -209,8 +313,12 @@ const onFinish = () => {
 const openPanel = (src?: string) => {
   onPanelToggle();
   ensureQuota();
+  isEditSingleMode.value = Boolean(src);
   data.value.src = src || '';
   selectedMediaId.value = null;
+  selectedMediaItems.value = [];
+  uploadedUrls.value = [];
+  localUploadFiles.value = null;
   if (src) {
     activeTab.value = 'url';
   } else if (authStore.isLogin) {
@@ -322,9 +430,18 @@ defineOptions({
                   v-for="item in filteredMediaList"
                   :key="item.id"
                   class="media-gallery-card rounded border overflow-hidden cursor-pointer position-relative"
-                  :class="{ 'media-gallery-card--active': selectedMediaId === item.id }"
+                  :class="{ 'media-gallery-card--active': isMediaSelected(item.id) }"
                   @click="selectMediaItem(item)"
                   @dblclick="onMediaItemDblClick(item)">
+                <v-chip
+                    v-if="allowMultiple && getMediaSelectedOrder(item.id) > 0"
+                    size="x-small"
+                    color="amber"
+                    variant="flat"
+                    class="position-absolute top-0 right-0 ma-1 font-weight-bold"
+                    style="z-index: 2;">
+                  {{ getMediaSelectedOrder(item.id) }}
+                </v-chip>
                 <v-img :src="item.url" aspect-ratio="1" cover class="bg-black">
                   <template #placeholder>
                     <div class="d-flex align-center justify-center fill-height">
@@ -355,13 +472,26 @@ defineOptions({
         <!-- 本地上传面板 -->
         <div v-else-if="activeTab === 'local'">
           <v-file-upload
+              v-model="localUploadFiles"
               density="comfortable"
               scrim="primary"
               accept=".webp,.png,.jpg,.jpeg"
+              :multiple="allowMultiple"
               :disabled="!authStore.isLogin || uploading"
               :loading="uploading"
               @update:model-value="onFileSelected"
           ></v-file-upload>
+
+          <div v-if="allowMultiple" class="text-caption text-medium-emphasis mt-2 text-center">
+            支持一次最多选择 {{ props.maxFiles }} 张图片批量上传并一并插入（WebP / PNG / JPG）
+          </div>
+
+          <div v-if="uploading && totalUploadCount > 0" class="mt-3">
+            <v-progress-linear :model-value="uploadProgress" color="amber" height="6" rounded></v-progress-linear>
+            <div class="text-caption text-center text-amber mt-1">
+              正在上传 {{ uploadedCount }} / {{ totalUploadCount }} ...
+            </div>
+          </div>
 
           <div v-if="!authStore.isLogin" class="text-caption text-warning mt-2 text-center">
             * 提示：未登录用户无法使用图床上传，请先登录账号
@@ -389,14 +519,19 @@ defineOptions({
 
       <v-card-actions class="pa-4">
         <span class="text-caption text-medium-emphasis ml-2" v-if="activeTab === 'media' && authStore.isLogin">
-          * 双击图片卡片可快速插入
+          <template v-if="allowMultiple && selectedMediaItems.length > 0">
+            已选 {{ selectedMediaItems.length }} / {{ props.maxFiles }} 张
+          </template>
+          <template v-else>
+            * 双击图片卡片可快速插入{{ allowMultiple ? `（支持多选，最多 ${props.maxFiles} 张）` : '' }}
+          </template>
         </span>
         <v-spacer></v-spacer>
         <v-btn variant="text" @click="onClose">{{ t('basic.button.cancel') }}</v-btn>
         <v-btn
             color="amber"
             variant="flat"
-            :disabled="!data.src"
+            :disabled="!canInsert"
             :loading="uploading"
             @click="onFinish">
           {{ t('basic.button.insert') }}

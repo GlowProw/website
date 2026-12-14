@@ -252,7 +252,9 @@
     "gesture": "手势",
     "hangouts-blob": "圆脸",
     "party": "派对",
-    "snb-infamy": "恶名等级"
+    "snb-infamy": "恶名等级",
+    "snb-attributes-aggressivity": "攻击属性",
+    "snb-attributes-armor": "护甲属性"
   },
   "pwa": {
     "title": "渐进式网页应用(PWA)",
@@ -601,6 +603,15 @@
           "notFound": "没找到对应配装或非所有者",
           "forbidden": "不允许操作，非法删除",
           "error": "错误: {context}",
+          "bad": "错误请求格式，请检查网络工具接口"
+        },
+        "transfer": {
+          "ok": "配装所有权转移成功",
+          "notFound": "未找到对应配装",
+          "targetNotFound": "未找到目标用户",
+          "forbidden": "仅配装所有者可以转移所有权",
+          "cannotSelf": "不能将配装转移给自己",
+          "error": "转移失败: {context}",
           "bad": "错误请求格式，请检查网络工具接口"
         },
         "detail": {
@@ -1253,9 +1264,11 @@
         "commoditie": "商品",
         "empireSkill": "帝国技能",
         "mapLocation": "地图地点",
+        "npc": "NPC",
+        "enemy": "敌人",
+        "quest": "剧情",
         "mastery": "专精",
         "mod": "模组",
-        "npc": "NPC",
         "set": "集合",
         "treasureMap": "藏宝图",
         "ultimate": "终结技"
@@ -2480,6 +2493,9 @@
       "set": "装饰品集",
       "treasureMap": "藏宝图",
       "mapLocation": "地图地点",
+      "npc": "NPC",
+      "enemy": "敌人",
+      "quest": "剧情",
       "ultimate": "终极技能",
       "modification": "模组",
       "customData": "数据",
@@ -2632,7 +2648,10 @@
       "dutchMerchantCompany": "荷兰商会",
       "seaPeople": "海民",
       "theHelm": "海舵社",
-      "theHelmEmpire": "海舵帝国"
+      "theHelmEmpire": "海舵帝国",
+      "domains": "领主",
+      "tower": "防御塔",
+      "requiemOfTheLost": "失落安魂曲"
     },
     "tier": "{num}级",
     "category": {
@@ -4077,6 +4096,7 @@
   "assembly": {
     "title": "配装厂",
     "owner": "所有者",
+    "collaborator": "合作创作",
     "hasPassword": "包含密码",
     "byCloningUuid": "克隆",
     "clone": "克隆到我的账户",
@@ -4176,6 +4196,21 @@
       "allowCloneDescription": "关闭后其他人无法克隆此配装",
       "allowSearch": "允许搜索",
       "allowSearchDescription": "关闭后此配装不会出现在配装浏览器的搜索结果中，但仍可通过链接直接访问",
+      "collaborators": "合作创作",
+      "collaboratorsDescription": "合作创作者无需密码、无视私密设置，并拥有编辑权限，但无法删除配装；最多可添加 {max} 名合作创作者",
+      "collaboratorsSearchPlaceholder": "输入用户名或用户 ID 搜索并添加合作创作者",
+      "collaboratorsEmpty": "暂未添加合作创作者",
+      "collaboratorExists": "该用户已在合作创作者列表中",
+      "collaboratorLimitReached": "最多只能添加 {max} 名合作创作者",
+      "transferOwnership": "转移配装所有权",
+      "transferOwnershipDescription": "将该配装（包含关联轮盘、船仓、精通）的完整所有权转移给其他站内用户，转移后你将不再是该配装的所有者",
+      "transferOwnershipBtn": "转移所有权",
+      "transferOwnershipConfirmTitle": "确认转移配装所有权",
+      "transferOwnershipWarning": "转移后配装及其关联数据的所有权将立即归目标用户所有，此操作不可撤销，请谨慎确认。",
+      "transferOwnershipTargetLabel": "目标新所有者",
+      "transferOwnershipSearchPlaceholder": "输入用户名或用户 ID 搜索目标用户",
+      "transferOwnershipConfirmCheck": "我已知晓风险，确认将配装所有权转移给「{user}」",
+      "transferOwnershipConfirmBtn": "确认转移",
       "other": "其他",
       "rendererVersion": "配装渲染器版本",
       "rendererVersionDescription": "决定对配装数据以何种格式加载，如果你不清楚作用可以不需要设置，让系统以最新版本来初始加载",
@@ -4287,6 +4322,19 @@
       "insertShipTitle": "插入船只",
       "insertShipFrigateUpgradeTitle": "插入升级部件",
       "mainWeapon": "主武器",
+      "weaponMenu": {
+        "moveUp": "上移",
+        "moveDown": "下移",
+        "cloneWeapon": "克隆武器",
+        "cloneModifications": "克隆词条",
+        "cloneWeaponAndModifications": "克隆武器和词条",
+        "paste": "粘贴",
+        "clonedWeapon": "已克隆武器",
+        "clonedModifications": "已克隆词条",
+        "clonedBoth": "已克隆武器和词条",
+        "pasted": "粘贴成功",
+        "pasteModSameWeaponOnly": "粘贴词条仅限相同武器"
+      },
       "secondaryWeapon": "副武器",
       "insertWeaponTips": "请输入id来选中物体，id列表可见<a target=\"_blank\" href=\"{link}\">这里</a>",
       "insertWeaponTitle": "插入武器",
@@ -4439,6 +4487,10 @@
         "createdTime": "创建时间",
         "updatedTime": "更新时间",
         "likes": "赞",
+        "browseCount": "浏览量",
+        "author": "作者",
+        "season": "赛季",
+        "tags": "标签",
         "desc": "正序",
         "asc": "反序"
       },

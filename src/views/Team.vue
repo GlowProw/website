@@ -758,7 +758,7 @@ usePageHotkeys({
                                 <Textarea
                                     :min-height="'auto'"
                                     :value="i.description || t('teamUp.emptyDescription')"
-                                    :toolbar="['emote', 'item', 'ship', 'mod', 'ultimate']"
+                                    :toolbar="['emote', 'item', 'ship', 'mod', 'ultimate', 'mastery']"
                                     readonly>
                                   </Textarea>
                           </div>
@@ -1034,7 +1034,7 @@ usePageHotkeys({
                         v-model="description"
                         :maxlength="300"
                         :placeholder="t('teamUp.form.descriptionPlaceholder')"
-                        :toolbar="['emote', 'item', 'ship', 'mod', 'ultimate']"
+                        :toolbar="['emote', 'item', 'ship', 'mod', 'ultimate', 'mastery']"
                         :height="'300px'"
                         @focused="onStoragePlayer"
                         @blur="onStoragePlayer"></Textarea>

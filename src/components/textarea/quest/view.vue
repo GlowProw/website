@@ -1,0 +1,54 @@
+<script setup lang="ts">
+import {nodeViewProps, NodeViewWrapper} from "@tiptap/vue-3";
+
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import QuestIconWidget from "@/components/snbWidget/questIconWidget.vue";
+import QuestName from "@/components/snbWidget/questName.vue";
+
+const props = defineProps(nodeViewProps)
+</script>
+
+<template>
+  <node-view-wrapper :as="'span'" class="ultimate-span-box mx-1">
+    <ItemSlotBase size="30px"
+                  :is-auto-size="false"
+                  :is-auto-margin="false"
+                  :is-auto-padding="false"
+                  :padding="0"
+                  :margin="0"
+                  class="item-icon">
+      <QuestIconWidget :id="node.attrs.id" size="18px" :padding="0" :margin="0" class="ma-0 rounded-lg"></QuestIconWidget>
+    </ItemSlotBase>
+    <u class="u item-name text-no-wrap">
+      <QuestName :id="node.attrs.id"></QuestName>
+    </u>
+  </node-view-wrapper>
+</template>
+
+<style scoped lang="less">
+@import "@/assets/styles/link";
+
+.ultimate-span-box {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  gap: 4px;
+  line-height: 1;
+
+  .item-icon {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  > .item-name,
+  .item-name {
+    display: inline-flex;
+    align-items: center;
+    line-height: inherit;
+    z-index: 1;
+  }
+}
+</style>

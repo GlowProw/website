@@ -1,5 +1,6 @@
 <script>
 import emojis from "@/config/emoji.json"
+import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore"
 
 export default {
   props: {
@@ -22,7 +23,9 @@ export default {
   },
   data() {
     return {
-      emojiItemData: null
+      emojiItemData: null,
+      cdnStore: useCDNAssetsServiceStore(),
+      useFallbackUrl: false
     }
   },
   created() {
@@ -31,8 +34,13 @@ export default {
   watch: {
     id: {
       handler(val) {
+        this.useFallbackUrl = false
         this.getInquireEmojiItem(val)
       }
+    },
+    'cdnStore.selectedService'() {
+      this.useFallbackUrl = false
+      this.getInquireEmojiItem(this.id)
     }
   },
   methods: {
@@ -81,8 +89,30 @@ export default {
         }
       }
 
+      if (result && result.config && result.config.cdn && !this.useFallbackUrl) {
+        const cdnCfg = result.config.cdn;
+        if (this.cdnStore && this.cdnStore.selectedService === 'local-test') {
+          result.fallbackImageUrl = result.imageUrl;
+          result.imageUrl = this.cdnStore.currentService.image.url({
+            'local-test': {
+              category: cdnCfg.category,
+              id: cdnCfg.id
+            }
+          });
+        }
+      }
+
       this.emojiItemData = result;
       return result;
+    },
+    onCdnImageError() {
+      if (!this.useFallbackUrl && this.emojiItemData && this.emojiItemData.fallbackImageUrl) {
+        this.useFallbackUrl = true;
+        this.emojiItemData = {
+          ...this.emojiItemData,
+          imageUrl: this.emojiItemData.fallbackImageUrl
+        };
+      }
     }
   },
   computed: {
@@ -103,6 +133,7 @@ export default {
           <img class="emote"
                :alt="emojiItemData.name"
                :src="emojiItemData.imageUrl"
+               @error="onCdnImageError"
                :class="[
                  isSpan ? 'emote-none-padding': ''
               ]"

@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import {nextTick, onMounted, Ref, ref, watch} from "vue";
+import {computed, nextTick, onMounted, Ref, ref, watch} from "vue";
 import {apis, isImeComposing} from "@/assets/sripts";
 import {useI18n} from "vue-i18n";
 import {AssemblyListResult, ResultData} from "@/assets/types";
-import {useRoute} from "vue-router";
+import {useRoute, useRouter, type LocationQueryRaw} from "vue-router";
 import {ApiError} from "@/assets/types/Api";
 import {useNoticeStore} from "~/stores/noticeStore";
+import {Seasons} from "glow-prow-data";
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
+import {ASSEMBLY_TAG_GROUPS} from "@/components/AssemblyTagsWidget.vue";
 
 import AssemblyWidget from "@/components/AssemblyWidget.vue";
 import AssemblyTouring from "@/components/AssemblyTouring.vue";
@@ -23,7 +26,9 @@ import PaginationBar from "@/components/PaginationBar.vue";
 import AffixContainerView from "@/components/AffixContainerView.vue";
 
 const {t} = useI18n(),
+    {season: readSeason} = useI18nReadName(),
     route = useRoute(),
+    router = useRouter(),
     notice = useNoticeStore()
 
 let browsePagination = ref({
@@ -37,6 +42,9 @@ let browsePagination = ref({
       data: {
         keyword: '',
         userId: null,
+        authors: [] as string[],
+        seasons: [] as string[],
+        tags: [] as string[],
         isHasPassword: false,
         sortField: 'createdTime',
         sortOrder: 'desc',
@@ -52,11 +60,264 @@ let browsePagination = ref({
           {value: 'createdTime', label: t('assembly.browse.filter.createdTime')},
           {value: 'updatedTime', label: t('assembly.browse.filter.updatedTime')},
           {value: 'likes', label: t('assembly.browse.filter.likes')},
+          {value: 'browseCount', label: t('assembly.browse.filter.browseCount')},
         ]
       }
     }),
     browseAssemblyWidgetRefs = ref([]),
-    browseLoading = ref(true)
+    browseLoading = ref(true),
+    isShowMoreFilters = ref(false)
+
+const FILTER_QUERY_KEYS = [
+  'keyword',
+  'sortField',
+  'sortOrder',
+  'authors',
+  'seasons',
+  'tags',
+  'createdStart',
+  'createdEnd',
+  'updatedStart',
+  'updatedEnd',
+  'page',
+] as const;
+
+const VALID_SORT_FIELDS = ['createdTime', 'updatedTime', 'likes', 'browseCount'];
+const VALID_SORT_ORDERS = ['asc', 'desc'];
+
+let isSyncingRouteQuery = false;
+
+const activeMoreFiltersCount = computed(() => {
+  const {authors, seasons, tags} = browseFilter.value.data;
+  return authors.length + seasons.length + tags.length;
+});
+
+/**
+ * 读取单个字符串形式的路由查询参数
+ */
+const readQueryString = (value: unknown): string => {
+  if (Array.isArray(value)) {
+    const first = value.find((item) => typeof item === 'string' && item.trim() !== '');
+    return typeof first === 'string' ? first.trim() : '';
+  }
+  return typeof value === 'string' ? value.trim() : '';
+};
+
+/**
+ * 读取多值（逗号分隔或重复参数）形式的路由查询参数
+ */
+const readQueryList = (value: unknown): string[] => {
+  const rawList = Array.isArray(value) ? value : [value];
+  const result: string[] = [];
+  for (const entry of rawList) {
+    if (typeof entry !== 'string') continue;
+    for (const part of entry.split(',')) {
+      const trimmed = part.trim();
+      if (trimmed && !result.includes(trimmed)) {
+        result.push(trimmed);
+      }
+    }
+  }
+  return result;
+};
+
+/**
+ * 将 URL 查询参数回填到左侧筛选条件与分页状态
+ */
+const syncFilterFromRouteQuery = () => {
+  const q = route.query;
+
+  browseFilter.value.data.keyword = readQueryString(q.keyword);
+
+  const sortField = readQueryString(q.sortField);
+  browseFilter.value.data.sortField = VALID_SORT_FIELDS.includes(sortField) ? sortField : 'createdTime';
+
+  const sortOrder = readQueryString(q.sortOrder);
+  browseFilter.value.data.sortOrder = VALID_SORT_ORDERS.includes(sortOrder) ? sortOrder : 'desc';
+
+  const authors = readQueryList(q.authors);
+  const seasons = readQueryList(q.seasons);
+  const tags = readQueryList(q.tags);
+  browseFilter.value.data.authors = authors;
+  browseFilter.value.data.seasons = seasons;
+  browseFilter.value.data.tags = tags;
+
+  if (authors.length > 0 || seasons.length > 0 || tags.length > 0) {
+    isShowMoreFilters.value = true;
+  }
+
+  const createdStart = readQueryString(q.createdStart);
+  const createdEnd = readQueryString(q.createdEnd);
+  browseFilter.value.data.createdStartAndEnd = createdStart && createdEnd ? `${createdStart},${createdEnd}` : null;
+
+  const updatedStart = readQueryString(q.updatedStart);
+  const updatedEnd = readQueryString(q.updatedEnd);
+  browseFilter.value.data.updatedStartAndEnd = updatedStart && updatedEnd ? `${updatedStart},${updatedEnd}` : null;
+
+  const parsedPage = Number.parseInt(readQueryString(q.page), 10);
+  browsePagination.value.page = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+};
+
+/**
+ * 将当前筛选条件与分页同步到 URL 查询参数
+ */
+const syncFilterToRouteQuery = async () => {
+  const {keyword, sortField, sortOrder, authors, seasons, tags, createdStartAndEnd, updatedStartAndEnd} = browseFilter.value.data;
+  const {page} = browsePagination.value;
+
+  const nextQuery: LocationQueryRaw = {...route.query};
+  for (const key of FILTER_QUERY_KEYS) {
+    delete nextQuery[key];
+  }
+
+  const trimmedKeyword = keyword?.trim();
+  if (trimmedKeyword) nextQuery.keyword = trimmedKeyword;
+  if (sortField && sortField !== 'createdTime') nextQuery.sortField = sortField;
+  if (sortOrder && sortOrder !== 'desc') nextQuery.sortOrder = sortOrder;
+
+  const cleanAuthors = (authors || []).map((v) => String(v).trim()).filter(Boolean);
+  if (cleanAuthors.length > 0) nextQuery.authors = cleanAuthors.join(',');
+
+  const cleanSeasons = (seasons || []).map((v) => String(v).trim()).filter(Boolean);
+  if (cleanSeasons.length > 0) nextQuery.seasons = cleanSeasons.join(',');
+
+  const cleanTags = (tags || []).map((v) => String(v).trim()).filter(Boolean);
+  if (cleanTags.length > 0) nextQuery.tags = cleanTags.join(',');
+
+  if (createdStartAndEnd) {
+    const [start, end] = String(createdStartAndEnd).split(',');
+    if (start && end) {
+      nextQuery.createdStart = start;
+      nextQuery.createdEnd = end;
+    }
+  }
+
+  if (updatedStartAndEnd) {
+    const [start, end] = String(updatedStartAndEnd).split(',');
+    if (start && end) {
+      nextQuery.updatedStart = start;
+      nextQuery.updatedEnd = end;
+    }
+  }
+
+  if (page > 1) nextQuery.page = String(page);
+
+  const normalize = (obj: Record<string, any>) =>
+      Object.keys(obj)
+          .sort()
+          .reduce((acc, k) => {
+            if (obj[k] !== undefined && obj[k] !== null && obj[k] !== '') {
+              acc[k] = String(obj[k]);
+            }
+            return acc;
+          }, {} as Record<string, string>);
+
+  if (JSON.stringify(normalize(route.query)) === JSON.stringify(normalize(nextQuery))) {
+    return;
+  }
+
+  isSyncingRouteQuery = true;
+  try {
+    await router.replace({query: nextQuery});
+  } finally {
+    isSyncingRouteQuery = false;
+  }
+};
+
+/**
+ * 赛季多选下拉选项（按最新赛季倒序展示）
+ */
+const seasonOptions = computed(() => {
+  return Object.keys(Seasons || {}).reverse().map((seasonId) => {
+    const raw = readSeason(seasonId).name();
+    const label = typeof raw === 'string' ? raw : '';
+    return {
+      value: seasonId,
+      label: label && label !== seasonId ? label : seasonId,
+    };
+  });
+});
+
+interface TagSelectRow {
+  kind: 'group' | 'tag' | 'divider';
+  value: string;
+  label?: string;
+  groupKey?: string;
+  childValues?: string[];
+  disabled?: boolean;
+}
+
+const getTagDisplayLabel = (tag: { value: string; labelKey?: string; seasonId?: string }): string => {
+  if (tag.seasonId) {
+    const raw = readSeason(tag.seasonId).name();
+    const label = typeof raw === 'string' ? raw : '';
+    return label && label !== tag.seasonId ? label : tag.seasonId;
+  }
+  return tag.labelKey ? t(tag.labelKey) : tag.value;
+};
+
+/**
+ * 组装带大类复选与分割线的分组标签下拉选项（参考 Codex 类型筛选）
+ */
+const groupedTagSelectItems = computed<TagSelectRow[]>(() => {
+  const rows: TagSelectRow[] = [];
+  ASSEMBLY_TAG_GROUPS.forEach((group, groupIdx) => {
+    if (groupIdx > 0) {
+      rows.push({ kind: 'divider', value: `__divider_${group.key}`, disabled: true });
+    }
+    const childValues = group.tags.map((item) => item.value);
+    rows.push({
+      kind: 'group',
+      value: `__group_${group.key}`,
+      label: t(group.titleKey),
+      groupKey: group.key,
+      childValues,
+    });
+    for (const tagItem of group.tags) {
+      rows.push({
+        kind: 'tag',
+        value: tagItem.value,
+        label: getTagDisplayLabel(tagItem),
+        groupKey: group.key,
+      });
+    }
+  });
+  return rows;
+});
+
+const unwrapTagSelectItem = (item: any): TagSelectRow => {
+  return (item?.raw ?? item ?? {}) as TagSelectRow;
+};
+
+const isTagGroupAllSelected = (childValues: string[] = []): boolean => {
+  return childValues.length > 0 && childValues.every((v) => browseFilter.value.data.tags.includes(v));
+};
+
+const isTagGroupIndeterminate = (childValues: string[] = []): boolean => {
+  const count = childValues.filter((v) => browseFilter.value.data.tags.includes(v)).length;
+  return count > 0 && count < childValues.length;
+};
+
+const toggleTagGroup = (childValues: string[] = []) => {
+  const current = new Set(browseFilter.value.data.tags);
+  const allSelected = isTagGroupAllSelected(childValues);
+  if (allSelected) {
+    childValues.forEach((v) => current.delete(v));
+  } else {
+    childValues.forEach((v) => current.add(v));
+  }
+  browseFilter.value.data.tags = Array.from(current);
+};
+
+const toggleSingleTag = (tagVal: string) => {
+  const current = new Set(browseFilter.value.data.tags);
+  if (current.has(tagVal)) {
+    current.delete(tagVal);
+  } else {
+    current.add(tagVal);
+  }
+  browseFilter.value.data.tags = Array.from(current);
+};
 
 /**
  * 监听配装数据加载完成，批量触发每个 AssemblyWidget 的载入
@@ -89,7 +350,14 @@ watch(browseData, (newList: ResultData) => {
 }, {deep: true})
 
 onMounted(() => {
-  getBrowseList()
+  syncFilterFromRouteQuery();
+  getBrowseList();
+})
+
+watch(() => route.query, () => {
+  if (isSyncingRouteQuery) return;
+  syncFilterFromRouteQuery();
+  getBrowseList();
 })
 
 /**
@@ -97,6 +365,15 @@ onMounted(() => {
  */
 const onSearch = () => {
   browsePagination.value.page = 1;
+  syncFilterToRouteQuery();
+  getBrowseList();
+};
+
+/**
+ * 分页切换并同步到 URL
+ */
+const onPageChange = () => {
+  syncFilterToRouteQuery();
   getBrowseList();
 };
 
@@ -115,7 +392,7 @@ const getBrowseList = async () => {
   try {
     browseLoading.value = true
 
-    const {keyword, sortField, sortOrder, isHasPassword, createdStartAndEnd, updatedStartAndEnd} = browseFilter.value.data;
+    const {keyword, sortField, sortOrder, isHasPassword, createdStartAndEnd, updatedStartAndEnd, authors, seasons, tags} = browseFilter.value.data;
     const {page, pageSize} = browsePagination.value;
 
     let createdStart = createdStartAndEnd && createdStartAndEnd.split(',')[0] || null,
@@ -123,14 +400,22 @@ const getBrowseList = async () => {
         updatedStart = updatedStartAndEnd && updatedStartAndEnd.split(',')[0] || null,
         updatedEnd = updatedStartAndEnd && updatedStartAndEnd.split(',')[1] || null;
 
+    const extraQuery: Record<string, any> = {...route.query};
+    for (const key of FILTER_QUERY_KEYS) {
+      delete extraQuery[key];
+    }
+
     const result = await apis.assemblyApi().getAssemblyList({
-          ...route.query,
+          ...extraQuery,
           page,
           pageSize,
           keyword: keyword?.trim() || undefined,
           sortField,
           sortOrder,
           isHasPassword,
+          authors: authors && authors.length > 0 ? authors.join(',') : undefined,
+          seasons: seasons && seasons.length > 0 ? seasons.join(',') : undefined,
+          tags: tags && tags.length > 0 ? tags.join(',') : undefined,
           createdStart,
           createdEnd,
           updatedStart,
@@ -259,9 +544,107 @@ const getBrowseList = async () => {
               <!--            </v-col>-->
             </v-row>
 
-            <v-btn block class="mt-2" @click="onSearch">
-              {{ t('basic.button.submit') }}
-            </v-btn>
+            <div class="d-flex align-center ga-2 mt-2">
+              <v-btn class="flex-grow-1" @click="onSearch">
+                {{ t('basic.button.submit') }}
+              </v-btn>
+              <v-btn
+                  variant="tonal"
+                  min-width="36"
+                  width="36"
+                  class="px-0"
+                  :color="activeMoreFiltersCount > 0 ? 'amber' : undefined"
+                  @click="isShowMoreFilters = !isShowMoreFilters">
+                <v-badge
+                    v-if="activeMoreFiltersCount > 0"
+                    :content="activeMoreFiltersCount"
+                    color="amber"
+                    floating>
+                  <v-icon :icon="isShowMoreFilters ? 'mdi-chevron-up' : 'mdi-chevron-down'"></v-icon>
+                </v-badge>
+                <v-icon v-else :icon="isShowMoreFilters ? 'mdi-chevron-up' : 'mdi-chevron-down'"></v-icon>
+              </v-btn>
+            </div>
+
+            <v-expand-transition>
+              <div v-show="isShowMoreFilters" class="mt-4">
+                <v-row no-gutters>
+                  <v-col cols="12">
+                    <v-combobox
+                        tile
+                        multiple
+                        chips
+                        closable-chips
+                        clearable
+                        hide-no-data
+                        :items="[]"
+                        :label="t('assembly.browse.filter.author')"
+                        v-model="browseFilter.data.authors"></v-combobox>
+                  </v-col>
+                  <v-col cols="12">
+                    <v-select
+                        tile
+                        multiple
+                        chips
+                        closable-chips
+                        clearable
+                        :label="t('assembly.browse.filter.season')"
+                        v-model="browseFilter.data.seasons"
+                        :items="seasonOptions"
+                        item-title="label"
+                        item-value="value"></v-select>
+                  </v-col>
+                  <v-col cols="12">
+                    <v-select
+                        tile
+                        multiple
+                        chips
+                        closable-chips
+                        clearable
+                        :label="t('assembly.browse.filter.tags')"
+                        v-model="browseFilter.data.tags"
+                        :items="groupedTagSelectItems"
+                        item-title="label"
+                        item-value="value">
+                      <template v-slot:item="{ item }">
+                        <v-divider v-if="unwrapTagSelectItem(item).kind === 'divider'" class="my-1" />
+                        <v-list-item
+                            v-else-if="unwrapTagSelectItem(item).kind === 'group'"
+                            density="compact"
+                            class="font-weight-bold"
+                            @click.stop="toggleTagGroup(unwrapTagSelectItem(item).childValues)">
+                          <template v-slot:prepend>
+                            <v-checkbox-btn
+                                :model-value="isTagGroupAllSelected(unwrapTagSelectItem(item).childValues)"
+                                :indeterminate="isTagGroupIndeterminate(unwrapTagSelectItem(item).childValues)"
+                                color="amber"
+                                @click.stop="toggleTagGroup(unwrapTagSelectItem(item).childValues)" />
+                          </template>
+                          <v-list-item-title class="font-weight-bold text-amber">
+                            {{ unwrapTagSelectItem(item).label }}
+                          </v-list-item-title>
+                        </v-list-item>
+                        <v-list-item
+                            v-else
+                            density="compact"
+                            class="pl-8"
+                            @click.stop="toggleSingleTag(unwrapTagSelectItem(item).value)">
+                          <template v-slot:prepend>
+                            <v-checkbox-btn
+                                :model-value="browseFilter.data.tags.includes(unwrapTagSelectItem(item).value)"
+                                color="amber"
+                                @click.stop="toggleSingleTag(unwrapTagSelectItem(item).value)" />
+                          </template>
+                          <v-list-item-title>
+                            {{ unwrapTagSelectItem(item).label }}
+                          </v-list-item-title>
+                        </v-list-item>
+                      </template>
+                    </v-select>
+                  </v-col>
+                </v-row>
+              </div>
+            </v-expand-transition>
 
             <template v-slot:title>
               <v-icon icon="mdi-filter"></v-icon>
@@ -301,7 +684,7 @@ const getBrowseList = async () => {
                        v-model:page="browsePagination.page"
                        :pagination="browseData.pagination"
                        class="mt-8"
-                       @change="getBrowseList" />
+                       @change="onPageChange" />
         <!-- 分页 E -->
 
         <AdsWidget id="assembly-browse-down"></AdsWidget>
