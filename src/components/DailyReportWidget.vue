@@ -139,14 +139,38 @@ const seasonProgressPercent = computed<number>(() => {
 const factionAKey = computed<string>(() => warStore.factionAKey || "compagnieRoyale");
 const factionBKey = computed<string>(() => warStore.factionBKey || "phoenixsTalon");
 
-// 比分统计与比例
+// 比分统计与总体资源对抗占比（与 stateOfWar/View.vue 阵营总体资源对抗保持一致）
 const scoreFactionA = computed<number>(() => previousCycleFactionAScore.value || 0);
 const scoreFactionB = computed<number>(() => previousCycleFactionBScore.value || 0);
-const totalFactionScore = computed<number>(() => scoreFactionA.value + scoreFactionB.value || 1);
-const percentFactionA = computed<number>(() => {
-  return Math.round((scoreFactionA.value / totalFactionScore.value) * 100);
+const overallTotals = computed<Record<string, any>>(() => (warData.value?.totals as any) || {});
+const overallTotalValue = computed<number>(() => {
+  const valA = Number(overallTotals.value[factionAKey.value] ?? 0);
+  const valB = Number(overallTotals.value[factionBKey.value] ?? 0);
+  const explicitTotal = Number(overallTotals.value.total ?? 0);
+  return explicitTotal > 0 ? explicitTotal : (valA + valB);
 });
-const percentFactionB = computed<number>(() => 100 - percentFactionA.value);
+const percentFactionA = computed<number>(() => {
+  if (overallTotalValue.value > 0) {
+    const valA = Number(overallTotals.value[factionAKey.value] ?? 0);
+    return calculatePercent(valA, overallTotalValue.value);
+  }
+  const scoreTotal = scoreFactionA.value + scoreFactionB.value;
+  if (scoreTotal > 0) {
+    return calculatePercent(scoreFactionA.value, scoreTotal);
+  }
+  return 50;
+});
+const percentFactionB = computed<number>(() => {
+  if (overallTotalValue.value > 0) {
+    const valB = Number(overallTotals.value[factionBKey.value] ?? 0);
+    return calculatePercent(valB, overallTotalValue.value);
+  }
+  const scoreTotal = scoreFactionA.value + scoreFactionB.value;
+  if (scoreTotal > 0) {
+    return calculatePercent(scoreFactionB.value, scoreTotal);
+  }
+  return 50;
+});
 
 // 进行中活动与即将开启活动列表
 const ongoingEvents = computed<DailyCalendarEventItem[]>(() => {

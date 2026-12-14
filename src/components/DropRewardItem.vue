@@ -61,7 +61,14 @@ const matched = computed(() => {
 const fallbackTitle = computed(() => props.drop.benefits?.[0]?.name || props.drop.name || '');
 
 // 回退模式展示的图片
-const fallbackImage = computed(() => props.drop.benefits?.[0]?.imageAssetURL || props.bannerImage || '/favicon.ico');
+const fallbackImage = computed(() => {
+  const asset = props.drop.benefits?.[0]?.imageAssetURL || '';
+  // Twitch 对未配置封面的奖励统一返回 default.png，该图没有实际信息量，交给通用奖励占位展示
+  if (!asset || /\/REWARD\/default\.png$/i.test(asset)) {
+    return '';
+  }
+  return asset;
+});
 
 /**
  * 格式化所需时长文案
@@ -166,6 +173,7 @@ defineOptions({
               :is-auto-margin="false"
               class="w-100 h-100">
             <v-img
+                v-if="fallbackImage"
                 :src="fallbackImage"
                 :alt="fallbackTitle"
                 width="100%"
@@ -174,16 +182,19 @@ defineOptions({
                 class="reward-img w-100 h-100"
                 cover>
               <template v-slot:placeholder>
-                <div class="d-flex align-center justify-center fill-height bg-grey-darken-4">
+                <div class="d-flex align-center justify-center fill-height">
                   <Loading size="28" />
                 </div>
               </template>
               <template v-slot:error>
-                <div class="d-flex align-center justify-center fill-height bg-grey-darken-4">
+                <div class="d-flex align-center justify-center fill-height">
                   <v-icon icon="mdi-gift-outline" size="28" color="grey" />
                 </div>
               </template>
             </v-img>
+            <div v-else class="d-flex align-center justify-center fill-height">
+              <v-icon icon="mdi-gift-outline" size="28" color="grey" />
+            </div>
           </ItemSlotCard>
         </ItemSlotBase>
       </div>

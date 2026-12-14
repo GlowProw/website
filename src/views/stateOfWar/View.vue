@@ -413,14 +413,17 @@ const getZoneData = (zoneName: string) => {
   </v-card>
   <v-divider opacity=".06"></v-divider>
 
-  <div class="state-of-war-page" :style="{ '--faction-a-color': factionAColor, '--faction-b-color': factionBColor }">
+  <div
+      class="state-of-war-page"
+      :data-ready="!loading && !historyLoading && Boolean(warData)"
+      :style="{ '--faction-a-color': factionAColor, '--faction-b-color': factionBColor }">
     <!-- 状态条 S -->
     <div class="bg-black">
       <v-container class="py-5">
         <v-row align="start">
           <v-col cols="12" :lg="isWidgetMode ? 12 : 8">
             <!-- 阵营大概 S -->
-            <v-card :width="isWidgetMode ? '50%' : ''" variant="text" class="mx-auto my-n5 overflow-visible" v-if="!loading">
+            <v-card :width="isWidgetMode ? '80%' : ''" variant="text" class="mx-auto my-n5 overflow-visible" v-if="!loading">
               <v-row>
                 <v-col cols="6" class="position-relative d-flex align-center">
                   <div class="mr-10 d-flex align-center ga-1">

@@ -279,6 +279,10 @@ defineOptions({
     overflow-wrap: anywhere;
     flex-wrap: wrap;
   }
+
+  :deep(.blueprint-item.is-widget) {
+    align-items: center !important;
+  }
 }
 
 .blueprint-item.is-widget {
