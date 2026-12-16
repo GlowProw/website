@@ -70,7 +70,7 @@ const notifyIconMap: Record<string, string> = {
 const POLL_INTERVAL = 15_000;
 let pollTimer: ReturnType<typeof setInterval> | null = null;
 let pollInflight = false;
-// 本地缓存 messages — key 按会话 ID 区分
+// 本地缓存 messages — key 按会话 uuid 区分
 const LS_MSGS_PREFIX = 'gp:msgs:';
 const LS_MAX_MSGS_PER_CONV = 200; // 本地最多存 200 条
 
@@ -94,11 +94,11 @@ const scrollToBottom = async () => {
   if (bottomEl.value) bottomEl.value.scrollIntoView({behavior: 'smooth'});
 };
 
-const cacheMessagesLocal = (convId: number, msgs: MessageItem[]) => {
+const cacheMessagesLocal = (convUuid: string, msgs: MessageItem[]) => {
   try {
-    const key = LS_MSGS_PREFIX + convId;
+    const key = LS_MSGS_PREFIX + convUuid;
     // 合并已有缓存，去重
-    const existing = loadMessagesLocal(convId);
+    const existing = loadMessagesLocal(convUuid);
     const merged = [...existing];
     for (const m of msgs) {
       if (!merged.find(x => Number(x.id) === Number(m.id))) merged.push(m);
@@ -110,9 +110,9 @@ const cacheMessagesLocal = (convId: number, msgs: MessageItem[]) => {
   }
 };
 
-const loadMessagesLocal = (convId: number): MessageItem[] => {
+const loadMessagesLocal = (convUuid: string): MessageItem[] => {
   try {
-    const res = storage.local.get(LS_MSGS_PREFIX + convId);
+    const res = storage.local.get(LS_MSGS_PREFIX + convUuid);
     if (res.code !== 0 || !Array.isArray(res.data?.value)) return [];
     return res.data.value as MessageItem[];
   } catch {
@@ -142,10 +142,10 @@ const markAllRead = async () => {
 const doDeleteConv = async () => {
   const c = confirmDelete.value;
   if (!c) return;
-  await api.deleteConversation(c.id);
+  await api.deleteConversation(c.uuid);
   unreadStore.subtract(c.unreadCount || 0);
-  conversations.value = conversations.value.filter(x => x.id !== c.id);
-  if (activeConv.value?.id === c.id) {
+  conversations.value = conversations.value.filter(x => x.uuid !== c.uuid);
+  if (activeConv.value?.uuid === c.uuid) {
     activeConv.value = null;
     messages.value = [];
     pendingPeerId.value = null;
@@ -154,7 +154,7 @@ const doDeleteConv = async () => {
 };
 
 const onTogglePin = async (conv: Conversation) => {
-  await api.togglePin(conv.id, !conv.pinned);
+  await api.togglePin(conv.uuid, !conv.pinned);
   conv.pinned = conv.pinned ? 0 : 1;
   // 重排
   conversations.value.sort((a, b) => {
@@ -171,25 +171,25 @@ const deleteDialog = computed({
 });
 
 const openConversation = async (conv: Conversation) => {
-  if (!conv?.id) return;
+  if (!conv?.uuid) return;
   pendingPeerId.value = null;
   loadingHistory.value = false;
   activeConv.value = conv;
-  await api.markRead(conv.id);
+  await api.markRead(conv.uuid);
   unreadStore.subtract(conv.unreadCount || 0);
   conv.unreadCount = 0;
 
   // 先展示本地缓存（秒开体验），同时从服务器拉最新
-  const localMsgs = loadMessagesLocal(conv.id);
+  const localMsgs = loadMessagesLocal(conv.uuid);
   messages.value = localMsgs;
 
-  const data = await api.getConversation(conv.id, {limit: 50});
+  const data = await api.getConversation(conv.uuid, {limit: 50});
   if (data) {
     messages.value = data.messages;
     totalMessages.value = data.total;
     // 判断是否还有更早的消息 — 服务器返回的条数 < total 就说明有更多
     hasMoreMessages.value = data.messages.length < data.total;
-    cacheMessagesLocal(conv.id, data.messages);
+    cacheMessagesLocal(conv.uuid, data.messages);
   }
 };
 
@@ -204,7 +204,7 @@ const loadMoreHistory = async () => {
   try {
     // 用最老一条消息的 id 作为 beforeId
     const oldestId = messages.value[0]?.id;
-    const data = await api.getConversation(activeConv.value.id, {
+    const data = await api.getConversation(activeConv.value.uuid, {
       beforeId: oldestId,
       limit: 50,
     });
@@ -212,7 +212,7 @@ const loadMoreHistory = async () => {
       messages.value = [...data.messages, ...messages.value];
       // 判断还有没有更多
       hasMoreMessages.value = messages.value.length < (data.total || totalMessages.value);
-      cacheMessagesLocal(activeConv.value.id, data.messages);
+      cacheMessagesLocal(activeConv.value.uuid, data.messages);
 
       // 恢复滚动位置
       await nextTick();
@@ -275,26 +275,26 @@ const sendMessage = async () => {
       input.value = '';
       if (data.conversation) {
         // 后端自动创建了会话 → 绑定 + 拉完整消息列表
-        const existing = conversations.value.find(c => Number(c.id) === Number(data.conversation.id));
+        const existing = conversations.value.find(c => c.uuid === data.conversation.uuid);
         if (!existing) conversations.value.unshift(data.conversation);
         activeConv.value = data.conversation;
         pendingPeerId.value = null;
         // 新建 conv → 后端返回里 conv.peerName 可能还是创建者视角的名字 → reload 一次
         await loadConversations();
-        const reloaded = conversations.value.find(c => Number(c.id) === Number(data.conversation.id));
+        const reloaded = conversations.value.find(c => c.uuid === data.conversation.uuid);
         if (reloaded) activeConv.value = reloaded;
         // 拉这条 conv 的完整消息列表（新建 conv 后端返回的 data.conversation 没 messages）
-        const detail = await api.getConversation(data.conversation.id, {limit: 50});
+        const detail = await api.getConversation(data.conversation.uuid, {limit: 50});
         if (detail) {
           messages.value = detail.messages;
           totalMessages.value = detail.total;
           hasMoreMessages.value = detail.messages.length < detail.total;
-          cacheMessagesLocal(data.conversation.id, detail.messages);
+          cacheMessagesLocal(data.conversation.uuid, detail.messages);
         }
       } else if (activeConv.value) {
         // 已有会话 → 直接 push 新消息 + 更新本地缓存
         messages.value.push(data.message);
-        cacheMessagesLocal(activeConv.value.id, [data.message]);
+        cacheMessagesLocal(activeConv.value.uuid, [data.message]);
         activeConv.value.lastMessage = content;
         activeConv.value.lastTime = new Date().toISOString();
       }
@@ -311,14 +311,14 @@ const runPollTick = async () => {
   if (pollInflight || document.hidden) return;
   pollInflight = true;
   try {
-    const convId = activeConv.value?.id;
+    const convId = activeConv.value?.uuid;
     const lastId = convId ? messages.value[messages.value.length - 1]?.id : undefined;
     const data = await api.pollMessages(convId && lastId ? {conversationId: convId, afterMessageId: lastId} : {});
     if (!data) return;
 
     // 会话列表以服务端为准整体替换，同时同步当前打开会话的引用
     conversations.value = data.conversations;
-    const freshActive = convId ? data.conversations.find(c => Number(c.id) === Number(convId)) : null;
+    const freshActive = convId ? data.conversations.find(c => c.uuid === convId) : null;
     if (freshActive && activeConv.value) {
       activeConv.value = freshActive;
       // 会话正打开着就算在读，未读数乐观置零，避免与 markRead 竞态时闪一下旧角标
@@ -331,8 +331,8 @@ const runPollTick = async () => {
       const fresh = data.messages.filter(m => !existingIds.has(Number(m.id)));
       if (fresh.length) {
         messages.value.push(...fresh);
-        cacheMessagesLocal(freshActive.id, fresh);
-        await api.markRead(freshActive.id);
+        cacheMessagesLocal(freshActive.uuid, fresh);
+        await api.markRead(freshActive.uuid);
         freshActive.unreadCount = 0;
       }
     }
@@ -459,10 +459,10 @@ defineOptions({
               ripple
               class="pa-3 cursor-pointer border-bottom"
               v-for="conv in displayedConvs"
-              :variant="activeConv?.id === conv.id ? 'tonal' : 'flat'"
-              :key="conv.id"
+              :variant="activeConv?.uuid === conv.uuid ? 'tonal' : 'flat'"
+              :key="conv.uuid"
               :class="{
-                'bg-tr': conv.unreadCount > 0 && activeConv?.id !== conv.id
+                'bg-tr': conv.unreadCount > 0 && activeConv?.uuid !== conv.uuid
               }"
               @click="openConversation(conv)">
             <div class="d-flex justify-space-between align-center">

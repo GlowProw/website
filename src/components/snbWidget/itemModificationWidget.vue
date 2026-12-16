@@ -16,8 +16,16 @@ import AffixContainerView from "@/components/AffixContainerView.vue";
 import RhombusWidget from "@/components/snbWidget/rhombusWidget.vue";
 import DamageIconWidget from "@/components/snbWidget/damageIconWidget.vue";
 import type {ModRarity} from "@/assets/types/Codex";
+import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
 
-const modImages = import.meta.glob('@/assets/images/snb/modTypeIcons/*.*', {eager: true})
+// 模组品质图标统一走 CDN，本地不再打包这些图片
+const MOD_TYPE_ICON_CATEGORY = 'modifications/slotTypeIcons'
+const cdnStore = useCDNAssetsServiceStore()
+const getModTypeIconUrl = (type: string) => cdnStore.currentService.image.url({
+  'glow-prow': {id: type, category: MOD_TYPE_ICON_CATEGORY},
+  'glow-prow-zh-cn': {id: type, category: MOD_TYPE_ICON_CATEGORY},
+  'local-test': {id: type, category: MOD_TYPE_ICON_CATEGORY}
+})
 const props = withDefaults(defineProps<{ id: string, type: string | null, data?: any }>(), {
       id: null,
       type: null,
@@ -156,15 +164,6 @@ onMounted(() => {
 })
 
 const onReady = () => {
-  const imageMap = {};
-  for (const path in modImages) {
-    const key = path.split('/').pop()
-        ?.toString()
-        .replace('.webp', '')
-        .replace('.png', '')
-    imageMap[key] = modImages[path];
-  }
-
   displayMode.value = Number(route.query.modeShowType) || 0;
 
   // 滚动
@@ -180,9 +179,7 @@ const onReady = () => {
 
   // 插槽图标
   for (let key in modData.value) {
-    if (imageMap[key]) {
-      modIcons.value[key] = imageMap[key].default;
-    }
+    modIcons.value[key] = getModTypeIconUrl(key);
   }
 }
 

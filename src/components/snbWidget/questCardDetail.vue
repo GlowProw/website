@@ -38,7 +38,7 @@ defineOptions({
 </script>
 
 <template>
-  <v-card class="demo-reel bg-black" flat border v-if="quest">
+  <v-card class="demo-reel bg-black" flat :border="!isWidget" v-if="quest">
     <Banner class="demo-reel-header pa-6">
       <h1 class="font-weight-bold">
         <QuestName :id="props.id"></QuestName>

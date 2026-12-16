@@ -9,7 +9,6 @@ import EmptyView from "@/components/EmptyView.vue";
 import ModName from "@/components/snbWidget/modName.vue";
 import ModDescription from "@/components/snbWidget/modDescription.vue";
 import BtnWidget from "@/components/snbWidget/btnWidget.vue";
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
 import ModIconWidget from "@/components/snbWidget/modIconWidget.vue";
 import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
@@ -21,6 +20,15 @@ import {
   filterAvailableModifications,
   getWeaponAllowedGrades,
 } from "@/assets/sripts/modification_util";
+import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
+
+const MOD_TYPE_ICON_CATEGORY = 'modifications/slotTypeIcons'
+const cdnStore = useCDNAssetsServiceStore()
+const getModTypeIconUrl = (type: string) => cdnStore.currentService.image.url({
+  'glow-prow': {id: type, category: MOD_TYPE_ICON_CATEGORY},
+  'glow-prow-zh-cn': {id: type, category: MOD_TYPE_ICON_CATEGORY},
+  'local-test': {id: type, category: MOD_TYPE_ICON_CATEGORY}
+})
 
 const WEAPON_MOD_CONFIG: Record<Rarity, { slotType: ModRarity[] }> = {
   common: { slotType: WEAPON_MOD_SLOT_CONFIG.common },
@@ -72,8 +80,6 @@ const emit = defineEmits<{
 }>()
 
 const {t} = useI18n()
-const {sanitizeString} = useI18nUtils()
-
 const allowedGrades = computed(() => getWeaponAllowedGrades(props.data?.rarity));
 
 const MOD_CATEGORIES = computed<{ value: ModCategory; label: string }[]>(() => {
@@ -95,7 +101,6 @@ const availableModulesData = ref<Record<ModRarity, ModItem[]>>({
   special: [],
   mythic: []
 })
-const searchQuery = ref('')
 const selectedCategory = ref<ModCategory>('all')
 const filteredMods = ref<Record<ModRarity, ModItem[]>>({
   basic: [],
@@ -117,15 +122,11 @@ const slotStats = computed(() => ({
 
 // 无视模组条件
 let isIgnoreConditions = ref(false)
+let searchQuery = ref('');
 
 const totalAvailableMods = computed(() => {
   return Object.values(filteredMods.value).reduce((total, mods) => total + (mods?.length || 0), 0)
 })
-
-const getExpectedSlotTypes = (): ModRarity[] => {
-  const rarity = (props.data?.rarity || 'common') as Rarity;
-  return WEAPON_MOD_CONFIG[rarity]?.slotType || WEAPON_MOD_CONFIG.common.slotType;
-};
 
 const displaySlots = computed(() => {
   if (props.modelValue && props.modelValue.length > 0) {
@@ -137,142 +138,6 @@ const displaySlots = computed(() => {
     value: null
   }));
 });
-
-const syncSlots = (forceReset = false) => {
-  if (props.readonly) return;
-  const slotTypes = getExpectedSlotTypes();
-  const currentSlots = props.modelValue || [];
-
-  if (forceReset || !currentSlots || currentSlots.length === 0) {
-    emit('update:modelValue',
-        slotTypes.map((type: ModRarity) => ({
-          type,
-          value: null
-        })));
-    return;
-  }
-
-  // 检查现有卡槽数量与类型是否与当前武器稀有度完全匹配
-  const isMatch = currentSlots.length === slotTypes.length &&
-      currentSlots.every((slot, idx) => slot?.type === slotTypes[idx]);
-
-  if (!isMatch) {
-    // 保留已有的已装配模组数据如果槽位类型匹配，不足的补充新槽位，多余的截断
-    const newSlots: ModSlot[] = slotTypes.map((type, idx) => {
-      if (idx < currentSlots.length && currentSlots[idx]?.type === type) {
-        return currentSlots[idx];
-      }
-      return {
-        type,
-        rarity: 'none',
-        value: null
-      };
-    });
-    emit('update:modelValue', newSlots);
-  }
-};
-
-const initializeSlots = () => {
-  syncSlots(true);
-};
-
-const loadModImages = () => {
-  const modImages = import.meta.glob('@/assets/images/snb/modTypeIcons/*.*', {eager: true})
-  const imageMap: Record<string, string> = {};
-
-  for (const path in modImages) {
-    const key = path.split('/').pop()
-        ?.toString()
-        .replace('.webp', '')
-        .replace('.png', '') || '';
-    if (modImages[path] && typeof modImages[path] === 'object' && 'default' in modImages[path]) {
-      imageMap[key] = (modImages[path] as any).default;
-    }
-  }
-  modIconImages.value = imageMap;
-};
-
-const matchesSearchQuery = (mod: ModItem, query: string): boolean => {
-  if (!query.trim()) return true;
-
-  const searchTerm = query.toLowerCase()
-
-  // 搜索模组名称和ID
-  if (
-      t(`snb.modifications.${mod.id}.name`)?.toLowerCase().includes(searchTerm) ||
-      mod.id?.toLowerCase().includes(searchTerm)
-  ) {
-    return true;
-  }
-
-  // 搜索效果关键词
-  if (mod.effects?.some((effect: string) =>
-      effect.toLowerCase().includes(searchTerm)
-  )) {
-    return true;
-  }
-
-  // 搜索伤害类型
-  if (mod.damageType?.toLowerCase().includes(searchTerm)) {
-    return true;
-  }
-
-  return false;
-};
-
-const categorizeModificationsByGrade = (modificationsRaw: any): Record<ModRarity, ModItem[]> => {
-  if (!props.data?.type) {
-    return {
-      basic: [],
-      advanced: [],
-      special: [],
-      mythic: [],
-    };
-  }
-
-  return filterAvailableModifications(props.data, modificationsRaw, {
-    installedMods: props.modelValue,
-    ignoreConditions: isIgnoreConditions.value,
-    filterByAllowedGrades: true,
-  });
-};
-
-const updateFilteredMods = () => {
-  const result: Record<ModRarity, ModItem[]> = {
-    basic: [],
-    advanced: [],
-    special: [],
-    mythic: []
-  };
-
-  Object.entries(availableModulesData.value).forEach(([grade, mods]) => {
-    const ModRarity = grade as ModRarity;
-
-    // 分类筛选
-    if (selectedCategory.value !== 'all' && selectedCategory.value !== ModRarity) {
-      return;
-    }
-
-    // 搜索筛选
-    const filtered = (mods || []).filter(mod => matchesSearchQuery(mod, searchQuery.value))
-
-    if (filtered.length > 0) {
-      result[ModRarity] = filtered;
-    }
-  })
-
-  filteredMods.value = result;
-};
-
-const updateAvailableMods = () => {
-  availableModulesData.value = categorizeModificationsByGrade(Modifications)
-  updateFilteredMods()
-};
-
-const initializeResources = () => {
-  loadModImages()
-  updateAvailableMods()
-};
 
 watch(() => props.data, (newData: Item, oldData: Item) => {
   if (newData) {
@@ -315,6 +180,182 @@ onMounted(() => {
   nextTick(() => syncSlots(false))
 })
 
+/**
+ * 获取槽位颜色
+ * @param slot 槽位
+ * @param inactive 是否为禁用状态
+ * @returns 槽位颜色
+ */
+const getModSlotColor = (slot: any, inactive = false) => {
+  const style = MOD_STYLE_CONFIG[slot?.type as ModRarity];
+  if (!style) return undefined;
+  return style.replace(/[\d.]+\)$/, `${inactive ? 0.45 : 1})`);
+};
+
+/**
+ * 获取武器当前稀有度的槽位类型
+ * @returns 武器当前稀有度的槽位类型
+ */
+const getExpectedSlotTypes = (): ModRarity[] => {
+  const rarity = (props.data?.rarity || 'common') as Rarity;
+  return WEAPON_MOD_CONFIG[rarity]?.slotType || WEAPON_MOD_CONFIG.common.slotType;
+};
+
+/**
+ * 同步槽位数据
+ * @param forceReset 是否强制重置槽位数据
+ */
+const syncSlots = (forceReset = false) => {
+  if (props.readonly) return;
+  const slotTypes = getExpectedSlotTypes();
+  const currentSlots = props.modelValue || [];
+
+  if (forceReset || !currentSlots || currentSlots.length === 0) {
+    emit('update:modelValue',
+        slotTypes.map((type: ModRarity) => ({
+          type,
+          value: null
+        })));
+    return;
+  }
+
+  // 检查现有卡槽数量与类型是否与当前武器稀有度完全匹配
+  const isMatch = currentSlots.length === slotTypes.length &&
+      currentSlots.every((slot, idx) => slot?.type === slotTypes[idx]);
+
+  if (!isMatch) {
+    // 保留已有的已装配模组数据如果槽位类型匹配，不足的补充新槽位，多余的截断
+    const newSlots: ModSlot[] = slotTypes.map((type, idx) => {
+      if (idx < currentSlots.length && currentSlots[idx]?.type === type) {
+        return currentSlots[idx];
+      }
+      return {
+        type,
+        rarity: 'none',
+        value: null
+      };
+    });
+    emit('update:modelValue', newSlots);
+  }
+};
+
+/**
+ * 加载模组图标
+ */
+const loadModImages = () => {
+  modIconImages.value = {
+    basic: getModTypeIconUrl('basic'),
+    advanced: getModTypeIconUrl('advanced'),
+    special: getModTypeIconUrl('special'),
+    mythic: getModTypeIconUrl('mythic')
+  };
+};
+
+/**
+ * 检查模组是否匹配搜索查询
+ * @param mod 模组
+ * @param query 搜索查询
+ * @returns 是否匹配
+ */
+const matchesSearchQuery = (mod: ModItem, query: string): boolean => {
+  if (!query.trim()) return true;
+
+  const searchTerm = query.toLowerCase()
+
+  // 搜索模组名称和ID
+  if (
+      t(`snb.modifications.${mod.id}.name`)?.toLowerCase().includes(searchTerm) ||
+      mod.id?.toLowerCase().includes(searchTerm)
+  ) {
+    return true;
+  }
+
+  // 搜索效果关键词
+  if (mod.effects?.some((effect: string) =>
+      effect.toLowerCase().includes(searchTerm)
+  )) {
+    return true;
+  }
+
+  // 搜索伤害类型
+  if (mod.damageType?.toLowerCase().includes(searchTerm)) {
+    return true;
+  }
+
+  return false;
+};
+
+/**
+ * 按武器稀有度分类模组
+ * @param modificationsRaw 原始模组数据
+ * @returns 按武器稀有度分类的模组数据
+ */
+const categorizeModificationsByGrade = (modificationsRaw: any): Record<ModRarity, ModItem[]> => {
+  if (!props.data?.type) {
+    return {
+      basic: [],
+      advanced: [],
+      special: [],
+      mythic: [],
+    };
+  }
+
+  return filterAvailableModifications(props.data, modificationsRaw, {
+    installedMods: props.modelValue,
+    ignoreConditions: isIgnoreConditions.value,
+    filterByAllowedGrades: true,
+  });
+};
+
+/**
+ * 更新筛选后的模组数据
+ */
+const updateFilteredMods = () => {
+  const result: Record<ModRarity, ModItem[]> = {
+    basic: [],
+    advanced: [],
+    special: [],
+    mythic: []
+  };
+
+  Object.entries(availableModulesData.value).forEach(([grade, mods]) => {
+    const ModRarity = grade as ModRarity;
+
+    // 分类筛选
+    if (selectedCategory.value !== 'all' && selectedCategory.value !== ModRarity) {
+      return;
+    }
+
+    // 搜索筛选
+    const filtered = (mods || []).filter(mod => matchesSearchQuery(mod, searchQuery.value))
+
+    if (filtered.length > 0) {
+      result[ModRarity] = filtered;
+    }
+  })
+
+  filteredMods.value = result;
+};
+
+/**
+ * 更新可用模组数据
+ */
+const updateAvailableMods = () => {
+  availableModulesData.value = categorizeModificationsByGrade(Modifications)
+  updateFilteredMods()
+};
+
+/**
+ * 初始化资源
+ */
+const initializeResources = () => {
+  loadModImages()
+  updateAvailableMods()
+};
+
+/**
+ * 确认修改
+ */
 const onConfirm = () => {
   if (!show.value) return;
 
@@ -322,6 +363,11 @@ const onConfirm = () => {
   emit('update:modelValue', toRaw(props.modelValue))
 };
 
+/**
+ * 开始拖动模组
+ * @param event 拖动事件
+ * @param modItem 斖动的模组
+ */
 const onDragStart = (event: DragEvent, modItem: ModItem) => {
   if (event.dataTransfer) {
     event.dataTransfer.setData('application/json', JSON.stringify(modItem))
@@ -392,6 +438,11 @@ const cleanLockedSlots = () => {
   }
 };
 
+/**
+ * 处理模组拖拽到卡槽
+ * @param event 拖拽事件
+ * @param slotIndex 目标卡槽索引
+ */
 const onDrop = (event: DragEvent, slotIndex: number) => {
   event.preventDefault()
   if (isSlotLocked(slotIndex)) {
@@ -418,6 +469,11 @@ const onDrop = (event: DragEvent, slotIndex: number) => {
   }
 };
 
+/**
+ * 处理模组拖拽到卡槽时的 over 事件
+ * @param event 拖拽事件
+ * @param slotIndex 目标卡槽索引
+ */
 const onDragOver = (event: DragEvent, slotIndex?: number) => {
   if (slotIndex !== undefined && isSlotLocked(slotIndex)) {
     return;
@@ -425,6 +481,10 @@ const onDragOver = (event: DragEvent, slotIndex?: number) => {
   event.preventDefault()
 };
 
+/**
+ * 移除卡槽中的模组
+ * @param slotIndex 目标卡槽索引
+ */
 const removeModification = (slotIndex: number) => {
   if (props.modelValue && props.modelValue[slotIndex]) {
     props.modelValue[slotIndex].value = null;
@@ -433,6 +493,10 @@ const removeModification = (slotIndex: number) => {
   }
 };
 
+/**
+ * 处理模组列表点击事件
+ * @param modItem 点击的模组
+ */
 const onModItemClick = (modItem: ModItem) => {
   if (!props.modelValue || props.readonly) return;
   // 查找第一个未锁定且类型匹配的空卡槽
@@ -447,14 +511,26 @@ const onModItemClick = (modItem: ModItem) => {
   }
 };
 
+/**
+ * 清除搜索查询
+ */
 const clearSearch = () => {
   searchQuery.value = '';
 };
 
+/**
+ * 获取卡槽显示名称
+ * @param type 卡槽类型
+ * @returns 卡槽显示名称
+ */
 const getSlotDisplayName = (type: ModRarity): string => {
   return t(`assembly.modification.${type}`)
 };
 
+/**
+ * 处理打开模组配置弹窗事件
+ * @param e 事件对象
+ */
 const onOpenDialog = (e?: Event) => {
   if (e) {
     e.stopPropagation();
@@ -486,8 +562,7 @@ defineOptions({
       :disabled="disabled"
       :class="btnClass"
       :link="isClickOpen && !disabled"
-      v-bind="$attrs"
-      @click="onOpenDialog">
+      v-bind="$attrs">
     <div class="d-inline-flex align-center ga-1">
       <div
           v-for="(i, index) in displaySlots"
@@ -495,7 +570,9 @@ defineOptions({
           class="d-inline-flex align-center">
         <RhombusWidget
             :size="size"
-            :type="i?.rarity || (i?.value ? 'normal' : 'none')"></RhombusWidget>
+            :type="i?.rarity || (i?.value ? 'normal' : 'none')"
+            :activate-color="getModSlotColor(i)"
+            :inactive-color="getModSlotColor(i, true)"></RhombusWidget>
       </div>
     </div>
   </v-chip>

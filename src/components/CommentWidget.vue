@@ -597,6 +597,7 @@ defineOptions({
           <Textarea
               v-model="content"
               :disabled="!authStore.isLogin"
+              :fullscreen="false"
               :maxlength="commentMaxLength"
               :min-height="'60px'"
               :max-height="'100px'"
@@ -717,6 +718,7 @@ defineOptions({
                       :min-height="'auto'"
                       :maxlength="commentMaxLength"
                       :placeholder="props.placeholder"
+                      :fullscreen="false"
                       :toolbar="effectiveCommentToolbar"
                       :readonly="false"></Textarea>
                   <div class="d-flex justify-end ga-2 mt-2">
@@ -782,6 +784,7 @@ defineOptions({
                     :placeholder="`${t('comment.reply')} @${(i as any).alternativeName || i.username} ${t('comment.replyPlaceholder')}`"
                     :min-height="'60px'"
                     :maxlength="replyMaxLength"
+                    :fullscreen="false"
                     :toolbar="effectiveReplyToolbar"></Textarea>
                 <div class="d-flex justify-end ga-2 mt-2">
                   <v-btn size="small" variant="text" @click="i.showReplyInput = false">
@@ -840,6 +843,7 @@ defineOptions({
                               v-model="reply.editContent"
                               :min-height="'60px'"
                               :maxlength="replyMaxLength"
+                              :fullscreen="false"
                               :toolbar="effectiveReplyToolbar"></Textarea>
                           <div class="d-flex justify-end ga-2 mt-1">
                             <v-btn size="small" variant="text" @click="reply.isEdit = false">

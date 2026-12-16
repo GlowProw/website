@@ -91,7 +91,7 @@ defineOptions({
 </script>
 
 <template>
-  <v-card class="demo-reel bg-black" flat border v-if="i && i.id">
+  <v-card class="demo-reel bg-black" flat :border="!isWidget" v-if="i && i.id">
     <Banner class="demo-reel-header pa-10" :class="[
                   `cosmetic-card-header-rarity-${i?.rarity}`
               ]">

@@ -3,6 +3,7 @@ import {ref, computed, onMounted, nextTick} from "vue";
 import {useRoute} from "vue-router";
 import {useI18n} from "vue-i18n";
 import {apis, getAppHost} from "@/assets/sripts/index";
+import {notifyWidgetReady} from "@/widgets/widgetNotifier";
 import MasteryPoster from "@/components/mastery/MasteryPoster.vue";
 import {useMasteryController} from "@/assets/sripts/use_mastery_controller";
 import MasteryDataProcessing from "@/assets/sripts/mastery_data_processing";
@@ -93,6 +94,7 @@ onMounted(async () => {
 });
 
 const getAssemblyDetail = async (uid: string) => {
+  let isLoaded = false;
   try {
     const {password} = route.query;
     masteryLoading.value = true;
@@ -133,16 +135,19 @@ const getAssemblyDetail = async (uid: string) => {
     } else {
       hasMastery.value = false;
     }
+    isLoaded = true;
   } catch (e) {
     console.error('Failed to load assembly mastery detail:', e);
     hasMastery.value = false;
   } finally {
     await nextTick();
     masteryLoading.value = false;
+    if (isLoaded) notifyWidgetReady({category: 'mastery', id: uid});
   }
 };
 
 const initMasteryData = async () => {
+  let isLoaded = false;
   try {
     masteryLoading.value = true;
     initFromUrlParams();
@@ -158,11 +163,13 @@ const initMasteryData = async () => {
     if (captureRef.value?.loadMasteryData) {
       await captureRef.value.loadMasteryData();
     }
+    isLoaded = true;
   } catch (e) {
     console.error('Failed to init mastery data from url params:', e);
   } finally {
     await nextTick();
     masteryLoading.value = false;
+    if (isLoaded) notifyWidgetReady({category: 'mastery'});
   }
 };
 </script>

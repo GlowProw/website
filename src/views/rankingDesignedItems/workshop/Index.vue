@@ -603,6 +603,7 @@ onMounted(() => {
                 <Textarea
                     v-model="publishData.description"
                     :maxlength="10000"
+                    :toolbar="['bold', 'underline', 'link', 'img', 'video', 'emote', 'item', 'ship', 'mod', 'ultimate', 'mastery', 'mapLocation', 'npc', 'enemy', 'quest', 'lang']"
                     class="mt-3 mb-2"
                     :placeholder="t('rankingDesignedItems.publish.descriptionPlaceholder')">
                 </Textarea>

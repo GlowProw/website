@@ -158,7 +158,7 @@ defineOptions({
 </script>
 
 <template>
-  <v-card border class="demo-reel bg-black" flat v-if="i && i.id">
+  <v-card :border="!isWidget" class="demo-reel bg-black" flat v-if="i && i.id">
     <Banner class="demo-reel-header pa-10">
       <div class="v-skeleton-loader__bone v-skeleton-loader__image opacity-30 position-absolute left-0 top-0 w-100 h-100"></div>
 

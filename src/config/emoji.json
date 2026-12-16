@@ -1958,33 +1958,44 @@
           "config": {
             "type": "webp",
             "cdn": {
-              "category": "items",
-              "id": "basicModification"
+              "category": "modifications/slotTypeIcons",
+              "id": "basic"
             }
           },
-          "imageUrl": "https://assets.glow-prow.top/items/basicModification.webp"
+          "imageUrl": "https://assets.glow-prow.top/modifications/slotTypeIcons/basic.webp"
         },
         {
           "name": "advancedModification",
           "config": {
             "type": "webp",
             "cdn": {
-              "category": "items",
-              "id": "advancedModification"
+              "category": "modifications/slotTypeIcons",
+              "id": "advanced"
             }
           },
-          "imageUrl": "https://assets.glow-prow.top/items/advancedModification.webp"
+          "imageUrl": "https://assets.glow-prow.top/modifications/slotTypeIcons/advanced.webp"
         },
         {
           "name": "specialModification",
           "config": {
             "type": "webp",
             "cdn": {
-              "category": "items",
-              "id": "specialModification"
+              "category": "modifications/slotTypeIcons",
+              "id": "special"
             }
           },
-          "imageUrl": "https://assets.glow-prow.top/items/specialModification.webp"
+          "imageUrl": "https://assets.glow-prow.top/modifications/slotTypeIcons/special.webp"
+        },
+        {
+          "name": "specialModification",
+          "config": {
+            "type": "webp",
+            "cdn": {
+              "category": "modifications/slotTypeIcons",
+              "id": "mythic"
+            }
+          },
+          "imageUrl": "https://assets.glow-prow.top/modifications/slotTypeIcons/mythic.webp"
         }
       ]
     }

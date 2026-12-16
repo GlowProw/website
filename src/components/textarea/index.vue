@@ -35,6 +35,8 @@ import VideoView from "@/components/VideoView.vue";
 import languagesConfig from '@/config/languages';
 import FullItemRightClickMenu from "@/components/FullItemRightClickMenu.vue";
 import type {ToolbarItem} from '@/assets/types/Ui';
+import AffixContainerView from "@/components/AffixContainerView.vue";
+import HorizontalScrollList from '../HorizontalScrollList.vue'
 
 const props = defineProps({
   index: {
@@ -60,6 +62,15 @@ const props = defineProps({
   readonly: {
     type: Boolean,
     default: false
+  },
+  toolbarAffix: {
+    type: Boolean,
+    default: false
+  },
+  // 是否在工具栏右侧显示全屏编辑按钮，评论与回复场景可关闭
+  fullscreen: {
+    type: Boolean,
+    default: true
   },
   forceShowAllLang: {
     type: Boolean,
@@ -87,7 +98,7 @@ const props = defineProps({
   },
   toolbar: {
     type: Array as () => Array<string | ToolbarItem>,
-    default: () => ['link', 'img', 'video', 'emote', 'item', 'ship', 'mod', 'ultimate', 'mastery', 'mapLocation', 'npc', 'enemy', 'quest', 'lang']
+    default: () => ['bold', 'underline', 'link', 'img', 'video', 'emote', 'item', 'ship', 'mod', 'ultimate', 'mastery', 'mapLocation', 'npc', 'enemy', 'quest', 'lang']
   },
   textization: {
     type: Array as () => string[],
@@ -116,6 +127,9 @@ const emit = defineEmits([
     isOpenLang = ref(false),
     isLangActive = ref(false),
     activeLang = ref<string | null>(null),
+    isBoldActive = ref(false),
+    isUnderlineActive = ref(false),
+    isFullscreen = ref(false),
     isOpenShip = ref(false),
     isOpenItem = ref(false),
 
@@ -169,9 +183,12 @@ watch(() => props.modelValue, (newVal) => {
 
 onMounted(() => {
   onInitEdit()
+  window.addEventListener('keydown', handleFullscreenKeydown)
 })
 
 onBeforeUnmount(() => {
+  window.removeEventListener('keydown', handleFullscreenKeydown)
+  document.body.style.overflow = ''
   tiptap.value?.destroy()
 })
 
@@ -240,6 +257,38 @@ provide('openVideoEditor', (src: string, updateFn: (src: string) => void) => {
   videoWidget.value?.openPanel(src)
 })
 
+const onBold = () => {
+  if (props.disabled || props.readonly) return
+  editor.value?.chain().focus().toggleBold().run()
+}
+
+const onUnderline = () => {
+  if (props.disabled || props.readonly) return
+  editor.value?.chain().focus().toggleUnderline().run()
+}
+
+const toggleFullscreen = () => {
+  if (props.disabled || props.readonly) return
+  isFullscreen.value = !isFullscreen.value
+}
+
+const handleFullscreenKeydown = (event: KeyboardEvent) => {
+  if (event.key === 'Escape' && isFullscreen.value) {
+    isFullscreen.value = false
+  }
+}
+
+// 全屏时锁定页面滚动，退出时恢复
+watch(isFullscreen, (val) => {
+  if (typeof document === 'undefined') return
+  document.body.style.overflow = val ? 'hidden' : ''
+})
+
+// 外部关闭全屏能力时立即退出，避免残留全屏容器
+watch(() => props.fullscreen, (val) => {
+  if (!val) isFullscreen.value = false
+})
+
 const onLink = () => {
   if (props.disabled || props.readonly) return
   editingLinkCallback.value = null
@@ -247,11 +296,11 @@ const onLink = () => {
   // 获取当前编辑器的选中文本，并在插入时预填入链接展示文字
   let selectedText = ''
   if (editor.value) {
-    const { from, to } = editor.value.state.selection
+    const {from, to} = editor.value.state.selection
     if (from !== to) {
       selectedText = editor.value.state.doc.textBetween(from, to, ' ')
     }
-    linkInsertRange.value = from !== to ? { from, to } : null
+    linkInsertRange.value = from !== to ? {from, to} : null
   } else {
     linkInsertRange.value = null
   }
@@ -450,6 +499,8 @@ const buildActiveExtensions = () => {
   const allowAllForReadonly = Boolean(props.readonly);
   const tools = new Set(toolbarAs.value);
   const hasItemMenu = tools.has('item');
+  const allowBold = allowAllForReadonly || tools.has('bold');
+  const allowUnderline = allowAllForReadonly || tools.has('underline');
 
   const list: any[] = [
     StarterKit.configure({
@@ -458,6 +509,8 @@ const buildActiveExtensions = () => {
       heading: false,
       paragraph: {},
       link: false,
+      bold: allowBold ? {} : false,
+      underline: allowUnderline ? {HTMLAttributes: {class: 'u'}} : false,
     }),
     Placeholder.configure({
       placeholder: () => {
@@ -540,10 +593,14 @@ const onInitEdit = () => {
     onSelectionUpdate({editor}) {
       isLangActive.value = editor.isActive('Lang')
       activeLang.value = isLangActive.value ? (editor.getAttributes('Lang')?.lang || null) : null
+      isBoldActive.value = editor.isActive('bold')
+      isUnderlineActive.value = editor.isActive('underline')
     },
     onUpdate({editor}) {
       isLangActive.value = editor.isActive('Lang')
       activeLang.value = isLangActive.value ? (editor.getAttributes('Lang')?.lang || null) : null
+      isBoldActive.value = editor.isActive('bold')
+      isUnderlineActive.value = editor.isActive('underline')
       // const html = editor.getHTML(
       // if (html.length > props.maxlength) {
       //  // 撤销最后一步操作
@@ -695,107 +752,157 @@ defineOptions({
          'force-show-all-lang': forceShowAllLang,
          'is-textized': textization && textization.length > 0,
          'textarea-disabled': props.disabled,
-         'readonly': props.readonly
+         'readonly': props.readonly,
+         'is-fullscreen': isFullscreen
        }"
        :data-locale="effectiveLocale">
-    <div class="mb-3 control-group editor-toolbar" :class="{ 'opacity-40 pointer-events-none': props.disabled }" v-if="!props.readonly">
-      <v-row :gutter="20" type="flex" align="center">
-        <v-col>
-          <div class="bg-transparent d-flex ga-2">
-            <v-icon-btn
-                class="btn"
-                density="compact"
-                elevation="0"
-                @click="onLink"
-                :disabled="props.disabled || isOpenLink"
-                v-if="toolbarAs.indexOf('link') >= 0">
-              <v-icon icon="mdi-link"></v-icon>
-            </v-icon-btn>
-            <v-icon-btn
-                class="btn"
-                density="compact"
-                elevation="0"
-                @click="onImg"
-                :disabled="props.disabled || isOpenImg"
-                v-if="toolbarAs.indexOf('img') >= 0">
-              <v-icon icon="mdi-image-outline"></v-icon>
-            </v-icon-btn>
-            <v-icon-btn
-                class="btn"
-                density="compact"
-                elevation="0"
-                @click="onVideo"
-                :disabled="props.disabled || isOpenVideo"
-                v-if="toolbarAs.indexOf('video') >= 0">
-              <v-icon icon="mdi-video-outline"></v-icon>
-            </v-icon-btn>
+    <AffixContainerView v-if="!props.readonly"
+                        :class="{
+                          'opacity-40 pointer-events-none': props.disabled,
+                        }"
+                        :disabled="!props.toolbarAffix"
+                        :offset-top="3"
+                        :offset-bottom="3">
+      <template v-slot:default="{isAffix}">
+        <v-card class="control-group editor-toolbar"
+                :rounded="isAffix ? 'lg' : ''"
+                :variant="isAffix ? 'flat' : 'text'"
+                :style="{'margin': isAffix ? '0 5px' : '0'}"
+                :class="{
+                  'mb-0': !isAffix,
+                  'py-1 px-2 elevation-24':isAffix
+                }">
+          <div class="editor-toolbar-layout">
+            <HorizontalScrollList class="editor-toolbar-scroll" :is-indicator="false">
+              <div class="bg-transparent d-flex ga-2">
+                  <v-icon-btn
+                      class="btn"
+                      density="compact"
+                      elevation="0"
+                      @click="onBold"
+                      :color="isBoldActive ? 'amber' : undefined"
+                      :disabled="props.disabled"
+                      v-if="toolbarAs.indexOf('bold') >= 0">
+                    <v-icon icon="mdi-format-bold"></v-icon>
+                  </v-icon-btn>
+                  <v-icon-btn
+                      class="btn"
+                      density="compact"
+                      elevation="0"
+                      @click="onUnderline"
+                      :color="isUnderlineActive ? 'amber' : undefined"
+                      :disabled="props.disabled"
+                      v-if="toolbarAs.indexOf('underline') >= 0">
+                    <v-icon icon="mdi-format-underline"></v-icon>
+                  </v-icon-btn>
+                  <v-icon-btn
+                      class="btn"
+                      density="compact"
+                      elevation="0"
+                      @click="onLink"
+                      :disabled="props.disabled || isOpenLink"
+                      v-if="toolbarAs.indexOf('link') >= 0">
+                    <v-icon icon="mdi-link"></v-icon>
+                  </v-icon-btn>
+                  <v-icon-btn
+                      class="btn"
+                      density="compact"
+                      elevation="0"
+                      @click="onImg"
+                      :disabled="props.disabled || isOpenImg"
+                      v-if="toolbarAs.indexOf('img') >= 0">
+                    <v-icon icon="mdi-image-outline"></v-icon>
+                  </v-icon-btn>
+                  <v-icon-btn
+                      class="btn"
+                      density="compact"
+                      elevation="0"
+                      @click="onVideo"
+                      :disabled="props.disabled || isOpenVideo"
+                      v-if="toolbarAs.indexOf('video') >= 0">
+                    <v-icon icon="mdi-video-outline"></v-icon>
+                  </v-icon-btn>
+
+                  <v-icon-btn
+                      class="btn"
+                      density="compact"
+                      elevation="0"
+                      @click="onEmote"
+                      :disabled="props.disabled || isOpenEmoji"
+                      v-if="toolbarAs.indexOf('emote') >= 0">
+                    <v-icon icon="mdi-emoticon-happy-outline"></v-icon>
+                  </v-icon-btn>
+
+                  <FullItemRightClickMenu
+                      :disabled="props.disabled"
+                      :visible-categories="visibleItemCategories"
+                      @clickMenuItem="(e) => onItem(e)">
+                    <template v-slot>
+                      <v-icon-btn
+                          class="btn"
+                          density="compact"
+                          elevation="0"
+                          :disabled="props.disabled || isOpenItem"
+                          v-if="visibleItemCategories.length > 0">
+                        <v-icon icon="mdi-cube-outline"></v-icon>
+                      </v-icon-btn>
+                    </template>
+                  </FullItemRightClickMenu>
+
+                  <v-menu location="bottom right"
+                          :disabled="props.disabled"
+                          v-if="toolbarAs.indexOf('lang') >= 0">
+                    <template v-slot:activator="{ props: langMenuProps }">
+                      <v-icon-btn
+                          class="btn"
+                          density="compact"
+                          elevation="0"
+                          v-bind="langMenuProps"
+                          :color="isLangActive ? 'amber' : undefined"
+                          :disabled="props.disabled || isOpenLang"
+                          :v-tooltip="t('basic.language')">
+                        <v-icon icon="mdi-translate"></v-icon>
+                      </v-icon-btn>
+                    </template>
+
+                    <v-list min-width="150" border class="pa-2" rounded="lg">
+                      <v-list-item
+                          link
+                          rounded="lg"
+                          v-for="l in languagesConfig.child"
+                          :key="l.value"
+                          :active="activeLang === l.value"
+                          :color="activeLang === l.value ? 'amber' : undefined"
+                          @click="onInsertLang(l.value)">
+                        <v-list-item-title>{{ l.label }}</v-list-item-title>
+                        <template v-slot:append v-if="activeLang === l.value">
+                          <v-icon icon="mdi-check" size="16"></v-icon>
+                        </template>
+                      </v-list-item>
+                    </v-list>
+                  </v-menu>
+                </div>
+            </HorizontalScrollList>
 
             <v-icon-btn
-                class="btn"
+                v-if="props.fullscreen"
+                class="btn editor-toolbar-fullscreen"
                 density="compact"
                 elevation="0"
-                @click="onEmote"
-                :disabled="props.disabled || isOpenEmoji"
-                v-if="toolbarAs.indexOf('emote') >= 0">
-              <v-icon icon="mdi-emoticon-happy-outline"></v-icon>
-            </v-icon-btn>
-
-            <FullItemRightClickMenu
+                @click="toggleFullscreen"
                 :disabled="props.disabled"
-                :visible-categories="visibleItemCategories"
-                @clickMenuItem="(e) => onItem(e)">
-              <template v-slot>
-                <v-icon-btn
-                    class="btn"
-                    density="compact"
-                    elevation="0"
-                    :disabled="props.disabled || isOpenItem"
-                    v-if="visibleItemCategories.length > 0">
-                  <v-icon icon="mdi-cube-outline"></v-icon>
-                </v-icon-btn>
-              </template>
-            </FullItemRightClickMenu>
-
-            <v-menu location="bottom right"
-                    :disabled="props.disabled"
-                    v-if="toolbarAs.indexOf('lang') >= 0">
-              <template v-slot:activator="{ props: langMenuProps }">
-                <v-icon-btn
-                    class="btn"
-                    density="compact"
-                    elevation="0"
-                    v-bind="langMenuProps"
-                    :color="isLangActive ? 'amber' : undefined"
-                    :disabled="props.disabled || isOpenLang"
-                    :v-tooltip="t('basic.language')">
-                  <v-icon icon="mdi-translate"></v-icon>
-                </v-icon-btn>
-              </template>
-
-              <v-list min-width="150" border class="pa-2" rounded="lg">
-                <v-list-item
-                    link
-                    rounded="lg"
-                    v-for="l in languagesConfig.child"
-                    :key="l.value"
-                    :active="activeLang === l.value"
-                    :color="activeLang === l.value ? 'amber' : undefined"
-                    @click="onInsertLang(l.value)">
-                  <v-list-item-title>{{ l.label }}</v-list-item-title>
-                  <template v-slot:append v-if="activeLang === l.value">
-                    <v-icon icon="mdi-check" size="16"></v-icon>
-                  </template>
-                </v-list-item>
-              </v-list>
-            </v-menu>
+                :aria-label="isFullscreen ? 'Exit fullscreen' : 'Fullscreen editor'">
+              <v-icon :icon="isFullscreen ? 'mdi-fullscreen-exit' : 'mdi-fullscreen'"></v-icon>
+            </v-icon-btn>
           </div>
-        </v-col>
-      </v-row>
-    </div>
+        </v-card>
+      </template>
+    </AffixContainerView>
 
     <slot></slot>
 
     <v-card :border="!props.readonly" :variant="props.readonly ? 'text' : 'text'"
+            class="editor-content-card"
             :class="{'my-2 px-3 py-2 bg-surface': !props.readonly}">
       <EditorContent
           class="editor html-widget-size-default timeline-description"
@@ -882,6 +989,69 @@ each(@languages-list, {
 
   p .ProseMirror-separator {
     display: none;
+  }
+}
+
+.editor-toolbar-layout {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 4px 8px;
+}
+
+// 滚动列表占满剩余宽度，全屏按钮始终固定在右侧
+.editor-toolbar-scroll {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.editor-toolbar-fullscreen {
+  flex: 0 0 auto;
+}
+
+// 全屏编辑复用当前编辑器实例，只改布局，避免重复初始化 Tiptap
+.textarea-wrapper.is-fullscreen {
+  position: fixed;
+  inset: 12px;
+  z-index: 1900;
+  display: flex;
+  flex-direction: column;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 12px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: rgb(var(--v-theme-surface));
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+
+  .affix-container-content {
+    flex: 0 0 auto;
+  }
+
+  .editor-content-card {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0 !important;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    .editor {
+      flex: 1 1 auto;
+      min-height: 0 !important;
+      max-height: none !important;
+      overflow-y: auto;
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .textarea-wrapper.is-fullscreen {
+    inset: 0;
+    padding: 8px;
+    border-radius: 0;
   }
 }
 

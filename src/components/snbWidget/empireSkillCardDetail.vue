@@ -81,7 +81,7 @@ defineOptions({
 </script>
 
 <template>
-  <v-card class="demo-reel bg-black" flat border v-if="skill">
+  <v-card class="demo-reel bg-black" flat :border="!isWidget" v-if="skill">
     <Banner class="demo-reel-header pa-6">
       <div class="d-flex align-center mb-2" v-if="skill.type">
         <FactionIconWidget :name="skill.type" size="24px" class="mr-2"></FactionIconWidget>

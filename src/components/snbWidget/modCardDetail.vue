@@ -81,7 +81,7 @@ defineOptions({
 </script>
 
 <template>
-  <v-card class="demo-reel bg-black" flat border v-if="i">
+  <v-card class="demo-reel bg-black" flat :border="!isWidget" v-if="i">
     <Banner class="demo-reel-header pa-10">
       <h1 class="font-weight-bold">
         <ModName v-if="i?.id" :id="i.id" :grade="i.grade"></ModName>

@@ -7,6 +7,7 @@ import {type Season, Seasons} from "glow-prow-data";
 import {apis, formatRemainingTime, time} from "@/assets/sripts";
 import {getCurrentSeason, getCurrentSeasonId} from "@/assets/sripts/season";
 import {useStateOfWarStore} from "~/stores/stateOfWarStore";
+import {notifyWidgetReady} from "@/widgets/widgetNotifier";
 import type {CalendarData, CalendarEvent, DailyCalendarEventItem} from "@/assets/types/Calendar";
 import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 
@@ -461,7 +462,7 @@ const parsedCalendarEvents = computed<DailyCalendarEventItem[]>(() => {
 /**
  * 获取日历数据
  */
-const fetchCalendarData = async () => {
+const fetchCalendarData = async (): Promise<boolean> => {
   try {
     calendarLoading.value = true;
     const res = await apis.calendarApi().get(targetSeasonId.value);
@@ -471,9 +472,11 @@ const fetchCalendarData = async () => {
     } else {
       rawCalendarData.value = null;
     }
+    return true;
   } catch (err) {
     console.error("Failed to load calendar events for daily report:", err);
     rawCalendarData.value = null;
+    return false;
   } finally {
     calendarLoading.value = false;
   }
@@ -482,8 +485,8 @@ const fetchCalendarData = async () => {
 /**
  * 获取掉宝数据
  */
-const fetchDropData = async () => {
-  if (!props.showDrop) return;
+const fetchDropData = async (): Promise<boolean> => {
+  if (!props.showDrop) return true;
   try {
     dropLoading.value = true;
     const res = await apis.dropApi().getCurrent();
@@ -498,9 +501,11 @@ const fetchDropData = async () => {
     } else {
       activeCampaigns.value = [];
     }
+    return true;
   } catch (err) {
     console.error("Failed to load active drops for daily report:", err);
     activeCampaigns.value = [];
+    return false;
   } finally {
     dropLoading.value = false;
   }
@@ -509,8 +514,8 @@ const fetchDropData = async () => {
 /**
  * 获取本周鉴赏家周报与评论
  */
-const fetchConnoisseurData = async () => {
-  if (!props.showConnoisseur) return;
+const fetchConnoisseurData = async (): Promise<boolean> => {
+  if (!props.showConnoisseur) return true;
   try {
     connoisseurLoading.value = true;
     const res = await apis.smugglersApi().getRangeTimeReport();
@@ -524,10 +529,12 @@ const fetchConnoisseurData = async () => {
       const commentRes = await apis.smugglersApi().getReportComments(report.id);
       connoisseurComments.value = commentRes?.data?.data?.data || [];
     }
+    return true;
   } catch (err) {
     console.error("Failed to load connoisseur report for daily report:", err);
     connoisseurReport.value = {};
     connoisseurComments.value = [];
+    return false;
   } finally {
     connoisseurLoading.value = false;
   }
@@ -535,18 +542,34 @@ const fetchConnoisseurData = async () => {
 
 /**
  * 刷新全部数据
+ * 只有战事、日历、掉宝、鉴赏家四路数据全部成功才算全量就绪，
+ * 就绪后写入 data-ready 标记，并在挂件模式下派发 widget:ready 通知机器人截图
  */
 const refreshAll = async () => {
-  await Promise.allSettled([
+  const results = await Promise.allSettled([
     warStore.getStateOfWarData(targetSeasonId.value),
     fetchCalendarData(),
     fetchDropData(),
     fetchConnoisseurData(),
   ]);
+  const allSucceeded = results.every(result =>
+      result.status === 'fulfilled'
+      && result.value !== false
+      && result.value !== null
+      && result.value !== undefined
+  );
+
   await nextTick();
   // 留出充分时间让周报及掉宝等动态子组件完成首次 DOM 挂载
   await new Promise(resolve => setTimeout(resolve, 300));
-  hasInitialLoaded.value = true;
+  hasInitialLoaded.value = allSucceeded;
+
+  if (props.isWidget && allSucceeded) {
+    notifyWidgetReady({
+      category: 'dailyReport',
+      seasonId: targetSeasonId.value,
+    });
+  }
 };
 </script>
 
@@ -831,7 +854,7 @@ const refreshAll = async () => {
                       <ItemSlotBase
                           v-for="(dropInfo, dropId) in Object.entries(ev.droppeds).slice(0, 4)"
                           :key="dropId"
-                          size="40px"
+                          size="55px"
                           class="d-flex justify-center align-center mini-drop-slot">
                         <template v-if="(dropInfo[1] as any).category === 'item' && !(dropInfo[1] as any).isUnknown">
                           <ItemIconWidget :id="dropInfo[0]" :padding="0" :margin="0" :size="28"></ItemIconWidget>

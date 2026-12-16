@@ -6,8 +6,17 @@ import {Item} from "glow-prow-data";
 import ModIconWidget from "@/components/snbWidget/modIconWidget.vue";
 import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import RhombusWidget from "@/components/snbWidget/rhombusWidget.vue";
+import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
 
-const modImages = import.meta.glob('@/assets/images/snb/modTypeIcons/*.*', {eager: true})
+// 模组品质图标统一走 CDN，本地不再打包这些图片
+const MOD_TYPE_ICON_CATEGORY = 'modifications/slotTypeIcons'
+const cdnStore = useCDNAssetsServiceStore()
+const getModTypeIconUrl = (type: string) => cdnStore.currentService.image.url({
+  'glow-prow': {id: type, category: MOD_TYPE_ICON_CATEGORY},
+  'glow-prow-zh-cn': {id: type, category: MOD_TYPE_ICON_CATEGORY},
+  'local-test': {id: type, category: MOD_TYPE_ICON_CATEGORY}
+})
+
 const props = withDefaults(defineProps<{
   itemData?: Item | null
   modData?: any[] | null
@@ -29,15 +38,12 @@ onMounted(() => {
 })
 
 const onReady = () => {
-  const imageMap = {};
-  for (const path in modImages) {
-    const key = path.split('/').pop()
-        ?.toString()
-        .replace('.webp', '')
-        .replace('.png', '')
-    imageMap[key] = (modImages[path] as any).default;
-  }
-  modIconImages.value = imageMap;
+  modIconImages.value = {
+    basic: getModTypeIconUrl('basic'),
+    advanced: getModTypeIconUrl('advanced'),
+    special: getModTypeIconUrl('special'),
+    mythic: getModTypeIconUrl('mythic')
+  };
 }
 
 defineOptions({name: 'WeaponModificationOnlyShowWidget'})

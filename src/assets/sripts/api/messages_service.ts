@@ -22,10 +22,10 @@ export function useMessagesApi() {
 
     /**
      * 获取单个会话详情与消息
-     * @param id 会话 ID
+     * @param id 会话 uuid
      * @param opts 翻页参数
      */
-    const getConversation = async (id: number, opts?: { beforeId?: number; limit?: number }): Promise<ConversationDetail | null> => {
+    const getConversation = async (id: string, opts?: { beforeId?: number; limit?: number }): Promise<ConversationDetail | null> => {
         try {
             const params: Record<string, any> = {};
             if (opts?.beforeId) params.beforeId = opts.beforeId;
@@ -54,9 +54,9 @@ export function useMessagesApi() {
 
     /**
      * 标记会话已读
-     * @param conversationId 会话 ID
+     * @param conversationId 会话 uuid
      */
-    const markRead = async (conversationId: number) => {
+    const markRead = async (conversationId: string) => {
         try {
             const res = await http.post('messages/read', { data: { conversationId } });
             const body = (res as any).data;
@@ -77,9 +77,9 @@ export function useMessagesApi() {
 
     /**
      * 删除会话
-     * @param conversationId 会话 ID
+     * @param conversationId 会话 uuid
      */
-    const deleteConversation = async (conversationId: number) => {
+    const deleteConversation = async (conversationId: string) => {
         try {
             const res = await http.post('messages/delete', { data: { conversationId } });
             const body = (res as any).data;
@@ -89,10 +89,10 @@ export function useMessagesApi() {
 
     /**
      * 置顶或取消置顶会话
-     * @param conversationId 会话 ID
+     * @param conversationId 会话 uuid
      * @param pinned 是否置顶
      */
-    const togglePin = async (conversationId: number, pinned: boolean) => {
+    const togglePin = async (conversationId: string, pinned: boolean) => {
         try {
             const res = await http.post('messages/pin', { data: { conversationId, pinned } });
             const body = (res as any).data;
@@ -115,9 +115,9 @@ export function useMessagesApi() {
     /**
      * 消息中心短轮询：会话列表 + 未读总数，可顺带拿回打开会话的增量消息
      */
-    const pollMessages = async (params?: { conversationId?: number; afterMessageId?: number }): Promise<MessagesPollResult | null> => {
+    const pollMessages = async (params?: { conversationId?: string; afterMessageId?: number }): Promise<MessagesPollResult | null> => {
         try {
-            const query: Record<string, number> = {};
+            const query: Record<string, string | number> = {};
             if (params?.conversationId) query.conversationId = params.conversationId;
             if (params?.afterMessageId) query.afterMessageId = params.afterMessageId;
             const res = await http.get('messages/poll', {data: {}, params: query});

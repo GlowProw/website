@@ -86,7 +86,7 @@ defineOptions({
 </script>
 
 <template>
-  <v-card class="demo-reel bg-black" flat border v-if="shipData && shipData.id">
+  <v-card class="demo-reel bg-black" flat :border="!isWidget" v-if="shipData && shipData.id">
     <Banner class="demo-reel-header pa-10">
       <h1 class="font-weight-bold">
         <ShinyText :text="t(`snb.ships.${props.id}.name`)" :speed="1" class-name="text-amber" ></ShinyText>

@@ -424,6 +424,7 @@ const onPenPassword = () => {
           </div>
 
           <Textarea class="mt-5 mb-2"
+                    :toolbarAffix="true"
                     :readonly="true"
                     :toolbar="['emote', 'item', 'ship', 'mod', 'ultimate', 'mastery', 'mapLocation', 'npc', 'enemy', 'quest']"
                     v-model="detailData.description"

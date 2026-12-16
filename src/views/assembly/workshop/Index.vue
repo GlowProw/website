@@ -322,7 +322,7 @@ const getVerifyMessage = (v: { required: boolean; message: string; title?: strin
       weaponName = asString([`snb.items.${v.targetId}.name`, `snb.items.${cleanId}.name`]) || weaponName;
     }
     const tipKey = 'assembly.workshop.verifyTips.weaponModificationMissing';
-    const translated = t(tipKey, { name: weaponName || v.targetId });
+    const translated = t(tipKey, {name: weaponName || v.targetId});
     if (translated && translated !== tipKey) {
       return translated;
     }
@@ -595,8 +595,8 @@ const onSubmit = async () => {
       assembly: {
         ...publishData.value.assembly,
         tags: Array.isArray(publishData.value.assembly?.tags)
-          ? publishData.value.assembly.tags.map(extractTagString).filter(Boolean)
-          : [],
+            ? publishData.value.assembly.tags.map(extractTagString).filter(Boolean)
+            : [],
         data: exportAssembly
       },
       wheel: {
@@ -1241,9 +1241,11 @@ usePageHotkeys({
             </v-col>
             <v-col cols="12">
               <Textarea v-model="publishData.description"
-                          :maxlength="10000"
-                          class="mt-3 mb-2"
-                          :placeholder="t('basic.assembly.publish.descriptionPlaceholder')"></Textarea>
+                        :toolbarAffix="true"
+                        :maxlength="10000"
+                        :toolbar="['bold', 'underline', 'link', 'img', 'video', 'emote', 'item', 'ship', 'mod', 'ultimate', 'mastery', 'mapLocation', 'npc', 'enemy', 'quest', 'lang']"
+                        class="mt-3 mb-2"
+                        :placeholder="t('basic.assembly.publish.descriptionPlaceholder')"></Textarea>
               <template v-if="appStore.isDebug">
                 {{ publishData.description }}
               </template>
@@ -1284,7 +1286,7 @@ usePageHotkeys({
 
             <VerticalScrollList>
               <AssemblyTagsWidget
-              v-model="publishData.assembly.tags"></AssemblyTagsWidget>
+                  v-model="publishData.assembly.tags"></AssemblyTagsWidget>
             </VerticalScrollList>
           </AffixContainerView>
         </v-col>

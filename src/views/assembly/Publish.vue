@@ -406,6 +406,7 @@ const onPublish = async () => {
               <v-card :color="`hsl(from var(--main-color) h s calc(l * 0.05))`" border class="pl-3 pr-3">
                 <Textarea v-model="publishData.description"
                           :maxlength="10000"
+                          :toolbar="['bold', 'underline', 'link', 'img', 'video', 'emote', 'item', 'ship', 'mod', 'ultimate', 'mastery', 'mapLocation', 'npc', 'enemy', 'quest', 'lang']"
                           class="mt-3 mb-2"
                           :placeholder="t('basic.assembly.publish.descriptionPlaceholder')"></Textarea>
                 <template v-if="appStore.isDebug">
