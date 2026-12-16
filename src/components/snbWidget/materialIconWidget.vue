@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useIconGlobalStyle } from "@/assets/sripts/use_icon_global_style";
 import {computed, onMounted, type Ref, ref, watch} from "vue";
-import {useI18n} from "vue-i18n";
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
 import {useAssetsStore} from "~/stores/assetsStore";
 import {rarity} from "@/assets/sripts/index";
 import {Material, Materials} from "glow-prow-data";
@@ -34,7 +34,7 @@ const props = withDefaults(defineProps<{
       margin: 1
     }),
     appStore = useAppStore(),
-    {t} = useI18n(),
+    {t} = useI18nUtils(),
     {raritys: raritysAssets} = useAssetsStore(),
     {currentService: currentImageService} = useCDNAssetsServiceStore(),
     materials = Materials,

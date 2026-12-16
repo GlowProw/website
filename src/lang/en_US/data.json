@@ -254,7 +254,8 @@
     "party": "Party",
     "snb-infamy": "Infamy",
     "snb-attributes-aggressivity": "Attack Attributes",
-    "snb-attributes-armor": "Armor Attributes"
+    "snb-attributes-armor": "Armor Attributes",
+    "snb-modification-types": "Modification Types"
   },
   "pwa": {
     "title": "PWA",

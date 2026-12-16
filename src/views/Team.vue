@@ -780,8 +780,8 @@ usePageHotkeys({
                       <v-row class="mt-4 font-weight-light" align="center">
                         <v-col cols="auto">
                           <v-icon icon="mdi-account" class="mr-1" size="17"></v-icon>
-                          <template v-if="i.username">
-                            {{ i.username || t('teamUp.emptyUsername') }}
+                          <template v-if="i.alternativeName || i.username">
+                            {{ i.alternativeName || i.username || t('teamUp.emptyUsername') }}
                           </template>
                           <template v-else>
                             {{ t('teamUp.emptyUsername') }}

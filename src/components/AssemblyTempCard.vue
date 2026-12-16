@@ -17,13 +17,13 @@
                 <v-card v-if="item.userAvatar" class="mr-1">
                   <UserAvatar size="20" :src="item.userAvatar"></UserAvatar>
                 </v-card>
-                <span class="u">{{ item.username || t('assembly.anonymous') }}</span>
+                <span class="u">{{ item.alternativeName || item.username || t('assembly.anonymous') }}</span>
               </router-link>
               <div v-else class="d-flex align-center">
                 <v-card v-if="item.userAvatar" class="mr-1">
                   <UserAvatar size="20" :src="item.userAvatar"></UserAvatar>
                 </v-card>
-                <span class="u">{{ item.username || t('assembly.anonymous') }}</span>
+                <span class="u">{{ item.alternativeName || item.username || t('assembly.anonymous') }}</span>
               </div>
             </AccountCardWidget>
           </v-col>

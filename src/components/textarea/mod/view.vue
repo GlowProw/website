@@ -5,8 +5,10 @@ import {useI18n} from "vue-i18n";
 import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import ModIconWidget from "@/components/snbWidget/modIconWidget.vue";
 import ModName from "@/components/snbWidget/modName.vue";
+import {useTextareaLangContext} from "@/components/textarea/lang/useTextareaLangContext";
 
 const props = defineProps(nodeViewProps)
+useTextareaLangContext(props)
 </script>
 
 <template>

@@ -271,7 +271,7 @@ const onPenPassword = () => {
 </script>
 
 <template>
-  <v-card height="250px">
+  <v-card min-height="250px">
     <template v-slot:image>
       <Silk
           :speed="3"
@@ -448,7 +448,7 @@ const onPenPassword = () => {
                   <v-card v-if="detailData.userAvatar" class="mr-1">
                     <UserAvatar size="25" :src="detailData.userAvatar"></UserAvatar>
                   </v-card>
-                  <p class="u text-amber">{{ detailData.username || t('assembly.anonymous') }}</p>
+                  <p class="u text-amber">{{ detailData.alternativeName || detailData.username || t('assembly.anonymous') }}</p>
                 </AccountCardWidget>
               </router-link>
             </v-col>
@@ -465,7 +465,7 @@ const onPenPassword = () => {
                     v-for="collab in detailData.collaboratorsDetail"
                     :key="collab.uuid"
                     :to="{ name: 'AccountSpace', params: { id: collab.uuid } }"
-                    :title="collab.username">
+                    :title="collab.alternativeName || collab.username">
                   <AccountCardWidget :id="collab.uuid">
                     <v-card>
                       <UserAvatar size="25" :src="collab.userAvatar"></UserAvatar>

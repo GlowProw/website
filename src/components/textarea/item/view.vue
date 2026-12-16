@@ -6,8 +6,10 @@ import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
 import ItemNameRarity from "@/components/snbWidget/itemNameRarity.vue"
 import ItemName from "@/components/snbWidget/itemName.vue";
 import {Items} from "glow-prow-data";
+import {useTextareaLangContext} from "@/components/textarea/lang/useTextareaLangContext";
 
 const props = defineProps(nodeViewProps)
+useTextareaLangContext(props)
 const items = Items
 </script>
 

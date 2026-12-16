@@ -130,7 +130,7 @@ defineOptions({
                          class="px-0 h-auto"
                          :to="`/space/${userInfo.userId || id}`">
               <div class="text-center">
-                <p class="text-h4 u">{{ userInfo.username || t('assembly.anonymous') }}</p>
+                <p class="text-h4 u">{{ userInfo.alternativeName || userInfo.username || t('assembly.anonymous') }}</p>
               </div>
             </router-link>
           </div>

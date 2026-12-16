@@ -254,7 +254,8 @@
     "party": "派对",
     "snb-infamy": "恶名等级",
     "snb-attributes-aggressivity": "攻击属性",
-    "snb-attributes-armor": "护甲属性"
+    "snb-attributes-armor": "护甲属性",
+    "snb-modification-types": "模组类型"
   },
   "pwa": {
     "title": "渐进式网页应用(PWA)",

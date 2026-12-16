@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useIconGlobalStyle } from "@/assets/sripts/use_icon_global_style";
 import {useRoute, useRouter} from "vue-router";
-import {useI18n} from "vue-i18n";
 import {computed, onMounted, type Ref, ref, watch} from "vue";
 import {useI18nUtils} from "@/assets/sripts/i18n_util";
 import {useIntersectionObserver} from "@/assets/sripts/intersection_observer";
@@ -17,7 +16,7 @@ import {TreasureMap, TreasureMaps} from "glow-prow-data";
 const
     {asString, sanitizeString} = useI18nUtils(),
     router = useRouter(),
-    {t} = useI18n(),
+    {t} = useI18nUtils(),
     {raritys: raritysAssets} = useAssetsStore(),
     {currentService: currentImageService} = useCDNAssetsServiceStore(),
     props = withDefaults(defineProps<{

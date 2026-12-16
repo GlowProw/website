@@ -455,7 +455,7 @@ const masonryColumns = computed(() => {
               </v-col>
               <v-col class="ml-3 min-w-0">
                 <AccountCardWidget :id="i.userId">
-                  <b class="u">{{ i.username || '' }}</b>
+                  <b class="u">{{ i.alternativeName || i.username || '' }}</b>
                 </AccountCardWidget>
 
                 <div class="opacity-60">

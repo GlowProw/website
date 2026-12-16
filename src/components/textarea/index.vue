@@ -115,6 +115,7 @@ const emit = defineEmits([
     isOpenVideo = ref(false),
     isOpenLang = ref(false),
     isLangActive = ref(false),
+    activeLang = ref<string | null>(null),
     isOpenShip = ref(false),
     isOpenItem = ref(false),
 
@@ -538,9 +539,11 @@ const onInitEdit = () => {
     },
     onSelectionUpdate({editor}) {
       isLangActive.value = editor.isActive('Lang')
+      activeLang.value = isLangActive.value ? (editor.getAttributes('Lang')?.lang || null) : null
     },
     onUpdate({editor}) {
       isLangActive.value = editor.isActive('Lang')
+      activeLang.value = isLangActive.value ? (editor.getAttributes('Lang')?.lang || null) : null
       // const html = editor.getHTML(
       // if (html.length > props.maxlength) {
       //  // 撤销最后一步操作
@@ -762,15 +765,26 @@ defineOptions({
                     density="compact"
                     elevation="0"
                     v-bind="langMenuProps"
-                    :disabled="props.disabled || isOpenLang || isLangActive"
+                    :color="isLangActive ? 'amber' : undefined"
+                    :disabled="props.disabled || isOpenLang"
                     :v-tooltip="t('basic.language')">
                   <v-icon icon="mdi-translate"></v-icon>
                 </v-icon-btn>
               </template>
 
               <v-list min-width="150" border class="pa-2" rounded="lg">
-                <v-list-item link rounded="lg" v-for="l in languagesConfig.child" :key="l.value" @click="onInsertLang(l.value)">
+                <v-list-item
+                    link
+                    rounded="lg"
+                    v-for="l in languagesConfig.child"
+                    :key="l.value"
+                    :active="activeLang === l.value"
+                    :color="activeLang === l.value ? 'amber' : undefined"
+                    @click="onInsertLang(l.value)">
                   <v-list-item-title>{{ l.label }}</v-list-item-title>
+                  <template v-slot:append v-if="activeLang === l.value">
+                    <v-icon icon="mdi-check" size="16"></v-icon>
+                  </template>
                 </v-list-item>
               </v-list>
             </v-menu>

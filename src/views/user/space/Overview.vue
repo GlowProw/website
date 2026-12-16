@@ -103,7 +103,7 @@
                   </v-avatar>
                   <div class="min-w-0 flex-grow-1">
                     <div class="text-amber text-h4 font-weight-bold singe-line">
-                      {{ item.player || userData.username || t('assembly.anonymous') }}
+                      {{ item.player || userData.alternativeName || userData.username || t('assembly.anonymous') }}
                     </div>
                     <div v-if="item.createdTime" class="text-caption opacity-60 d-flex align-center ga-1">
                       <v-icon size="12">mdi-clock-outline</v-icon>
@@ -152,7 +152,7 @@
             <UserAvatar :size="56" :src="userData.userAvatar" class="rounded-lg flex-shrink-0"></UserAvatar>
             <div class="min-w-0 flex-grow-1">
               <div class="singe-line">
-                {{ userData.username || 'Captain' }}
+                {{ userData.alternativeName || userData.username || 'Captain' }}
               </div>
               <RolesTagWidget
                   v-if="userRoles.length > 0"

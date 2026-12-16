@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {computed, inject, onMounted, type Ref, ref, watch} from "vue";
-import {useI18n} from "vue-i18n";
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
 import {useRouter} from "vue-router";
 import {Enemy, Enemies} from "glow-prow-data";
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
@@ -24,7 +24,7 @@ const props = withDefaults(defineProps<{
   isWidget: false,
 })
 
-const {t} = useI18n(),
+const {t} = useI18nUtils(),
     router = useRouter(),
     cdnStore = useCDNAssetsServiceStore(),
     {enemy} = useI18nReadName(),

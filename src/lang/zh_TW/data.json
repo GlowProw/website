@@ -256,7 +256,8 @@
     "party": "派對",
     "snb-infamy": "惡名等級",
     "snb-attributes-aggressivity": "攻擊屬性",
-    "snb-attributes-armor": "護甲屬性"
+    "snb-attributes-armor": "護甲屬性",
+    "snb-modification-types": "模組類型"
   },
   "pwa": {
     "title": "漸進式網頁應用(PWA)",

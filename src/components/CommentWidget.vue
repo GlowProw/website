@@ -683,7 +683,7 @@ defineOptions({
                 <v-col>
                   <div class="text-h6 d-flex align-center ga-2">
                     <UserAvatar :src="i.userAvatar" :size="45" class="rounded-lg"></UserAvatar>
-                    <AccountCardWidget :id="i.userId">{{ i.username }}</AccountCardWidget>
+                    <AccountCardWidget :id="i.userId">{{ (i as any).alternativeName || i.username }}</AccountCardWidget>
                     <v-chip v-if="authStore.user?.userId == i.userId" size="x-small" color="amber" variant="tonal">
                       {{ t('comment.me') }}
                     </v-chip>
@@ -779,7 +779,7 @@ defineOptions({
               <v-card v-if="i.showReplyInput" class="mt-3 pa-2 bg-grey-darken-4 rounded" border>
                 <Textarea
                     v-model="i.replyContent"
-                    :placeholder="`${t('comment.reply')} @${i.username} ${t('comment.replyPlaceholder')}`"
+                    :placeholder="`${t('comment.reply')} @${(i as any).alternativeName || i.username} ${t('comment.replyPlaceholder')}`"
                     :min-height="'60px'"
                     :maxlength="replyMaxLength"
                     :toolbar="effectiveReplyToolbar"></Textarea>
@@ -816,7 +816,7 @@ defineOptions({
                     <template #title>
                       <div class="d-flex align-center justify-space-between mb-1">
                         <div class="text-subtitle-2 font-weight-bold d-flex align-center ga-2">
-                          <AccountCardWidget :id="reply.userId">{{ reply.username }}</AccountCardWidget>
+                          <AccountCardWidget :id="reply.userId">{{ (reply as any).alternativeName || reply.username }}</AccountCardWidget>
                           <v-chip v-if="authStore.user?.userId == reply.userId" size="x-small" color="amber" variant="tonal">
                             {{ t('comment.me') }}
                           </v-chip>

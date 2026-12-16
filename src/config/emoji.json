@@ -1948,6 +1948,45 @@
           "imageUrl": "https://assets.glow-prow.top/damages/armor/toxic.webp"
         }
       ]
+    },
+    {
+      "name": "snb-modification-types",
+      "titleEmoteName": "snb-modification-types|basicModification",
+      "child": [
+        {
+          "name": "basicModification",
+          "config": {
+            "type": "webp",
+            "cdn": {
+              "category": "items",
+              "id": "basicModification"
+            }
+          },
+          "imageUrl": "https://assets.glow-prow.top/items/basicModification.webp"
+        },
+        {
+          "name": "advancedModification",
+          "config": {
+            "type": "webp",
+            "cdn": {
+              "category": "items",
+              "id": "advancedModification"
+            }
+          },
+          "imageUrl": "https://assets.glow-prow.top/items/advancedModification.webp"
+        },
+        {
+          "name": "specialModification",
+          "config": {
+            "type": "webp",
+            "cdn": {
+              "category": "items",
+              "id": "specialModification"
+            }
+          },
+          "imageUrl": "https://assets.glow-prow.top/items/specialModification.webp"
+        }
+      ]
     }
   ]
 }

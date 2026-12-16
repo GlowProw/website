@@ -6,8 +6,10 @@ import MaterialIconWidget from "@/components/snbWidget/materialIconWidget.vue";
 import MaterialNameRarity from "@/components/snbWidget/materialNameRarity.vue"
 import MaterialName from "@/components/snbWidget/materialName.vue";
 import {Materials} from "glow-prow-data";
+import {useTextareaLangContext} from "@/components/textarea/lang/useTextareaLangContext";
 
 const props = defineProps(nodeViewProps)
+useTextareaLangContext(props)
 </script>
 
 <template>

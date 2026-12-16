@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useIconGlobalStyle } from "@/assets/sripts/use_icon_global_style";
 import {useRouter} from "vue-router";
-import {useI18n} from "vue-i18n";
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
 import Loading from "../Loading.vue";
 import {computed, onMounted, type Ref, ref, UnwrapRef, watch} from "vue";
 import {useIntersectionObserver} from "@/assets/sripts/intersection_observer";
@@ -16,7 +16,7 @@ import ItemCardTooltip from "@/components/snbWidget/itemCardTooltip.vue";
 const {raritys} = useAssetsStore(),
     {currentService: currentImageService} = useCDNAssetsServiceStore(),
 
-    {t} = useI18n(),
+    {t} = useI18nUtils(),
     router = useRouter(),
     props = withDefaults(defineProps<{
       id: string,

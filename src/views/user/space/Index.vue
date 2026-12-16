@@ -95,7 +95,7 @@
                 <div class="d-flex align-center">
                   <template v-if="!isSelf">
                     <h2 class="singe-line text-h4 font-weight-bold d-flex align-center">
-                      <u class="u">{{ userData.username || 'Captain' }}</u>
+                      <u class="u">{{ userData.alternativeName || userData.username || 'Captain' }}</u>
                     </h2>
                   </template>
                 </div>

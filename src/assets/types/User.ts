@@ -30,6 +30,7 @@ export interface User {
     privilege: UserPrivilege[]
     userAvatar?: string
     username: string
+    alternativeName?: string
 }
 
 /**

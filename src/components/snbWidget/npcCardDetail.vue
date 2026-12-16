@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {computed, inject, onMounted, type Ref, ref, watch} from "vue";
-import {useI18n} from "vue-i18n";
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
 import {useRouter} from "vue-router";
 import {rarity} from "@/assets/sripts/index";
 import {Npc, Npcs} from "glow-prow-data";
@@ -25,7 +25,7 @@ const props = withDefaults(defineProps<{
   isWidget: false,
 })
 
-const {t} = useI18n()
+const {t} = useI18nUtils()
 const router = useRouter()
 const cdnStore = useCDNAssetsServiceStore()
 const {currentService: currentImageService} = cdnStore

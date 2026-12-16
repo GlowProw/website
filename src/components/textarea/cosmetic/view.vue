@@ -4,8 +4,10 @@ import {nodeViewProps, NodeViewWrapper} from "@tiptap/vue-3";
 import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import CosmeticIconWidget from "@/components/snbWidget/cosmeticIconWidget.vue";
 import CosmeticName from "@/components/snbWidget/cosmeticName.vue";
+import {useTextareaLangContext} from "@/components/textarea/lang/useTextareaLangContext";
 
 const props = defineProps(nodeViewProps)
+useTextareaLangContext(props)
 </script>
 
 <template>

@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import {useRoute, useRouter} from "vue-router";
-import {useI18n} from "vue-i18n";
 import {computed, onMounted, type Ref, ref, watch} from "vue";
 import {useI18nUtils} from "@/assets/sripts/i18n_util";
 import {useIntersectionObserver} from "@/assets/sripts/intersection_observer";
@@ -20,7 +19,7 @@ const
     route = useRoute(),
     router = useRouter(),
     appStore = useAppStore(),
-    {t} = useI18n(),
+    {t} = useI18nUtils(),
     {raritys: raritysAssets} = useAssetsStore(),
     cdnStore = useCDNAssetsServiceStore(),
     {currentService: currentImageService} = cdnStore,
