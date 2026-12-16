@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {useI18n} from "vue-i18n";
-import {computed, onMounted, type Ref, ref, watch} from "vue";
+import {computed, nextTick, onMounted, type Ref, ref, watch} from "vue";
 import {useNoticeStore} from "~/stores/noticeStore";
 import {useStateOfWarStore} from "~/stores/stateOfWarStore";
 import {storeToRefs} from "pinia";
@@ -23,6 +23,7 @@ import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
 import Loading from "@/components/Loading.vue";
 import TimeView from "@/components/TimeView.vue";
 import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
+import {notifyWidgetReady} from "@/widgets/widgetNotifier";
 
 const {t} = useI18n(),
     {season: readSeason} = useI18nReadName(),
@@ -359,6 +360,26 @@ const getZoneData = (zoneName: string) => {
   if (match) return match;
   return {name: zoneName, region: '', total: 0};
 };
+
+// Widget 模式下，等待战事主数据与历史曲线数据全部就绪后再派发 widget:ready 信号
+watch(
+    () => [isWidgetMode.value, loading.value, historyLoading.value, Boolean(warData.value)],
+    ([inWidget, isLoading, isHistoryLoading, hasWarData]) => {
+      if (inWidget && !isLoading && !isHistoryLoading && hasWarData) {
+        nextTick(() => {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              notifyWidgetReady({
+                category: 'stateOfWar',
+                seasonId: selectedSeasonId.value,
+              });
+            });
+          });
+        });
+      }
+    },
+    {immediate: true}
+);
 </script>
 
 <template>

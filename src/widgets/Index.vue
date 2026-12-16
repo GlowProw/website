@@ -14,9 +14,22 @@ import { notifyWidgetReady } from '@/widgets/widgetNotifier';
 const route = useRoute();
 
 const triggerReadyNotification = () => {
+  // 异步拉取数据的挂件（如战争态势、日报、配装、精通）由组件自身在数据加载完成后通知，避免提前触发
+  if (
+    route.path.includes('/widgets/stateOfWar') ||
+    route.path.includes('/widgets/dailyReport') ||
+    route.path.includes('/widgets/assembly') ||
+    route.path.includes('/widgets/mastery')
+  ) {
+    return;
+  }
+
   nextTick(() => {
     // 检查并等待组件内所有 img 标签完成加载
     const root = document.getElementById('glow-prow-widget-root');
+    if (root && root.querySelector('[data-ready="false"], .loading-img, .v-overlay--active')) {
+      return;
+    }
     const images = root ? Array.from(root.querySelectorAll('img')) : [];
 
     const imagePromises = images.map(img => {
