@@ -4828,6 +4828,13 @@
   "mastery": {
     "title": "Mastery Skill Simulation",
     "panelTitle": "Mastery Control",
+    "categorys": {
+      "offensive": "Offensive",
+      "defensive": "Defensive",
+      "support": "Support",
+      "unique": "Unique",
+      "impetus": "Impetus"
+    },
     "share": {
       "title": "Share Poster",
       "dialogTitle": "Share Build",
@@ -4961,6 +4968,7 @@
       "season": "Season",
       "perkActiveOne": "Active seasonal perk",
       "perkPointsRequired": "Enough mastery points required",
+      "pointsRequired": "Required Points Spent",
       "perkSelectOne": "Select active seasonal perk",
       "perkSwitched": "Only one perk per tier can be active: \"{from}\" has been replaced by \"{to}\"",
       "pointCost": "Mastery point cost"

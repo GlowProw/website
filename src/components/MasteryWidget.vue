@@ -236,6 +236,7 @@ defineOptions({
           :is-node-available="isNodeAvailable"
           :initial-scale=".6"
           :readonly="readonly"
+          :center-on-node-click="false"
           @select-node="selectNode"
           @toggle-activation="toggleNodeActivation"
       />

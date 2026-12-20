@@ -35,6 +35,7 @@ const props = withDefaults(defineProps<{
   draggable?: boolean;
   zoomable?: boolean;
   openInMasteryView?: boolean;
+  centerOnNodeClick?: boolean;
   seasonId?: string;
   dimInactive?: boolean;
   isolateTarget?: boolean;
@@ -44,6 +45,7 @@ const props = withDefaults(defineProps<{
   draggable: true,
   zoomable: true,
   openInMasteryView: false,
+  centerOnNodeClick: false,
   dimInactive: false,
   isolateTarget: false,
   edges: () => [],
@@ -118,8 +120,8 @@ const effectiveNodes = computed<Record<string, Mastery>>(() => {
   return (defaultTree as any)?.nodes || {};
 });
 
-// 目标节点解析
-const effectiveTargetNode = computed<Mastery | null>(() => {
+// 显式指定的目标节点（仅由 targetNode / targetKey 驱动，不受点击选中影响）
+const explicitTargetNode = computed<Mastery | null>(() => {
   if (props.targetNode) return props.targetNode;
   if (props.targetKey) {
     const nodes = effectiveNodes.value;
@@ -129,7 +131,20 @@ const effectiveTargetNode = computed<Mastery | null>(() => {
       }
     }
   }
+  return null;
+});
+
+// 目标节点解析
+const effectiveTargetNode = computed<Mastery | null>(() => {
+  if (explicitTargetNode.value) return explicitTargetNode.value;
   if (props.selectedNode) return props.selectedNode;
+  return null;
+});
+
+// 需要自动居中的目标节点：显式 target 始终居中，点击选中节点仅在开启 centerOnNodeClick 时居中
+const autoCenterNode = computed<Mastery | null>(() => {
+  if (explicitTargetNode.value) return explicitTargetNode.value;
+  if (props.centerOnNodeClick && props.selectedNode) return props.selectedNode;
   return null;
 });
 
@@ -818,6 +833,10 @@ function onClick(event: MouseEvent) {
       const nodeId = hit.key || hit.id;
       emit('toggle-activation', nodeId);
     }
+
+    if (props.centerOnNodeClick) {
+      locateNode(hit, props.readonly ? 0 : 500);
+    }
   } else {
     if (!props.readonly) {
       emit('select-node', null);
@@ -1016,8 +1035,8 @@ function resizeCanvas() {
   // 首次获得有效尺寸时重置视图居中
   if (!hasInitiallySized) {
     hasInitiallySized = true;
-    if (effectiveTargetNode.value) {
-      locateNode(effectiveTargetNode.value, 0);
+    if (autoCenterNode.value) {
+      locateNode(autoCenterNode.value, 0);
     } else {
       resetView(0);
     }
@@ -1167,8 +1186,8 @@ onMounted(() => {
   }
 
   // 初始居中定位：优先定位目标节点
-  if (effectiveTargetNode.value) {
-    locateNode(effectiveTargetNode.value, 0);
+  if (autoCenterNode.value) {
+    locateNode(autoCenterNode.value, 0);
   } else {
     resetView(0);
   }
@@ -1179,8 +1198,8 @@ onMounted(() => {
   if (typeof ResizeObserver !== 'undefined' && containerRef.value) {
     resizeObserver = new ResizeObserver(() => {
       resizeCanvas();
-      if (effectiveTargetNode.value) {
-        locateNode(effectiveTargetNode.value, 0);
+      if (autoCenterNode.value) {
+        locateNode(autoCenterNode.value, 0);
       }
     });
     resizeObserver.observe(containerRef.value);
@@ -1201,15 +1220,21 @@ watch([effectiveNodes, resolvedEdges, () => props.selectedNodeIds, () => props.s
   requestRender();
 }, { deep: true });
 
-watch([() => props.targetKey, () => props.targetNode, effectiveTargetNode], () => {
-  if (effectiveTargetNode.value) {
-    locateNode(effectiveTargetNode.value, props.readonly ? 0 : 500);
+watch([() => props.targetKey, () => props.targetNode, explicitTargetNode], () => {
+  if (explicitTargetNode.value) {
+    locateNode(explicitTargetNode.value, props.readonly ? 0 : 500);
+  }
+});
+
+watch(() => props.selectedNode, (node) => {
+  if (props.centerOnNodeClick && node) {
+    locateNode(node, props.readonly ? 0 : 500);
   }
 });
 
 watch([() => props.initialScale, () => props.initialTx, () => props.initialTy], () => {
-  if (effectiveTargetNode.value) {
-    locateNode(effectiveTargetNode.value, 0);
+  if (autoCenterNode.value) {
+    locateNode(autoCenterNode.value, 0);
   } else {
     resetView(0);
   }

@@ -243,4 +243,47 @@ export function isItemSupportsModification(item: any): boolean {
   return MOD_SUPPORTED_ITEM_TYPES.has(itemType);
 }
 
+/**
+ * 判断模组描述模板中的数值占位符是否为百分比形态（如 `%s-%s%`、`%s%`）
+ *
+ * @param template 描述文案或文案数组
+ */
+export function isPercentageModificationTemplate(template?: string | string[] | null): boolean {
+  if (!template) return false;
+  const text = Array.isArray(template) ? template.join(' ') : String(template);
+  return /%s\s*-\s*%s\s*%|%s\s*%/.test(text);
+}
+
+/**
+ * 格式化单个模组数值
+ * - 百分比形态统一乘以 100（修复 >=1 比率如 1.25 / 2.5 / 3.55 未转成 125% / 250% / 355% 的问题）
+ * - 最多保留 3 位有效小数并去除末尾多余 0，避免 floor/ceil 截断导致极小概率变 0% 或浮点尾数误差
+ *
+ * @param num 原始数值
+ * @param isPercent 是否按百分比缩放
+ */
+function formatSingleModificationNumber(num: number, isPercent: boolean): number {
+  if (typeof num !== 'number' || Number.isNaN(num)) return 0;
+  const scaled = isPercent ? num * 100 : num;
+  return Number(scaled.toFixed(3));
+}
+
+/**
+ * 格式化模组变种的数值区间
+ *
+ * @param range 原始数值区间（如 [0.075, 0.125]、[0.75, 1.25]、[38, 63]）
+ * @param template 可选的描述文案模板，用于判断占位符是否带 `%`
+ * @returns 格式化后的数值数组，可直接传入 i18n `__` 参数
+ */
+export function formatModificationRange(
+  range?: number[],
+  template?: string | string[] | null
+): number[] {
+  if (!Array.isArray(range) || range.length === 0) return [];
+  const hasPercent = isPercentageModificationTemplate(template);
+  // 若模板明确含 `%s%` / `%s-%s%`，或整组数值均为 (0, 1) 小数比率（如 vigor 的 [0.1, 0.2]），按百分比缩放
+  const isPercent = hasPercent || range.every((n) => typeof n === 'number' && n > 0 && n < 1);
+  return range.map((num) => formatSingleModificationNumber(num, isPercent));
+}
+
 

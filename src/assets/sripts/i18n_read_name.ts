@@ -1,4 +1,5 @@
 import { useI18nUtils } from "@/assets/sripts/i18n_util";
+import { formatModificationRange } from "@/assets/sripts/modification_util";
 
 import { Cosmetics, EmpireSkills, Enemies, Item, Items, MapLocations, Masterys, Materials, Modifications, Npcs, Sets, Ship, Ships, TreasureMaps, Quests } from "glow-prow-data";
 import { Ultimates } from "glow-prow-data/src/entity/Ultimates";
@@ -175,21 +176,11 @@ export function useI18nReadName() {
                     }
 
                     return variants.map((v: any) => {
-                        let variable: any = null;
-                        if (v && v.range) {
-                            variable = {
-                                __: v.range.map((num: number, index: number) => {
-                                    if (num < 1) {
-                                        return [Math.floor(num * 100 * 10) / 10, Math.ceil(num * 100 * 10) / 10][index];
-                                    } else {
-                                        return num;
-                                    }
-                                })
-                            }
-                        }
-
                         for (const key of keysDescription) {
                             const content = tm(key, lang);
+                            const variable = v && v.range
+                                ? { __: formatModificationRange(v.range, content) }
+                                : null;
                             if (content) {
                                 if (Array.isArray(content)) {
                                     return content.map((_, idx) => {

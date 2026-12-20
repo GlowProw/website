@@ -4880,6 +4880,13 @@
   "mastery": {
     "title": "專精技能模擬",
     "panelTitle": "專精控制",
+    "categorys": {
+      "offensive": "進攻",
+      "defensive": "防禦",
+      "support": "支援",
+      "unique": "獨特",
+      "impetus": "動力"
+    },
     "share": {
       "title": "海報分享",
       "dialogTitle": "分享加點",
@@ -5013,6 +5020,7 @@
       "season": "所屬賽季",
       "perkActiveOne": "已激活生效的賽季特長",
       "perkPointsRequired": "需足夠專精點數",
+      "pointsRequired": "必須投入點數",
       "perkSelectOne": "選擇生效賽季特長",
       "perkSwitched": "同階僅可生效一個：「{from}」已替換為「{to}」",
       "pointCost": "專精點數消耗"

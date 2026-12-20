@@ -234,6 +234,7 @@ onMounted(() => {
           :get-skill-name="getSkillName"
           :is-node-active="isNodeActive"
           :is-node-available="isNodeAvailable"
+          :center-on-node-click="true"
           @select-node="selectNode"
           @toggle-activation="toggleNodeActivation"
           @update:transform="transform = $event"

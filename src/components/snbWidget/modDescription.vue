@@ -2,6 +2,7 @@
 import {useI18nUtils} from "@/assets/sripts/i18n_util";
 import {computed} from "vue";
 import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
+import {formatModificationRange} from "@/assets/sripts/modification_util";
 
 const props = defineProps<{ id: string, variants?: any, grade?: any, type?: string, range?: any[], class?: string }>(),
     {t, tm, te, rt, locale: localLocale} = useI18nUtils(),
@@ -25,14 +26,8 @@ let
  * 格式数据
  * @param data
  */
-const onFormatRange = (data: []) => {
-  return data.map((num, index) => {
-    if (num < 1) {
-      return [Math.floor(num * 100 * 10) / 10, Math.ceil(num * 100 * 10) / 10][index];
-    } else {
-      return num;
-    }
-  })
+const onFormatRange = (data: number[]) => {
+  return formatModificationRange(data, getModDescription());
 }
 
 const getRange = (v: any) => props.range || v?.range || []
