@@ -99,6 +99,44 @@
         </AffixBoxHasTitleView>
       </v-col>
 
+      <!-- 请求重连机制设置 S -->
+      <v-col cols="12" md="6" lg="4">
+        <AffixBoxHasTitleView>
+          <p class="text-caption opacity-60 mb-5">
+            {{ t('setting.advanced.reconnect.description') }}
+          </p>
+
+          <v-select
+              v-model="httpRetryCount"
+              :items="reconnectOptions"
+              item-title="title"
+              item-value="value"
+              variant="outlined"
+              density="compact"
+              color="amber"
+              hide-details
+              @update:model-value="onReconnectChange">
+            <template v-slot:item="{ props, item }">
+              <v-list-item v-bind="props">
+                <template v-slot:title>
+                  <div class="d-flex align-center ga-2">
+                    <span>{{ ((item as any).raw ?? item).title }}</span>
+                    <v-chip v-if="((item as any).raw ?? item).recommend" size="x-small" color="success" variant="tonal">
+                      {{ t('setting.advanced.captcha.recommend') }}
+                    </v-chip>
+                  </div>
+                </template>
+              </v-list-item>
+            </template>
+          </v-select>
+
+          <template v-slot:title>
+            {{ t('setting.advanced.reconnect.title') }}
+          </template>
+        </AffixBoxHasTitleView>
+      </v-col>
+      <!-- 请求重连机制设置 E -->
+
       <!-- 时区设置 S -->
       <v-col id="timezone" cols="12" md="6" lg="4">
         <AffixBoxHasTitleView>
@@ -351,6 +389,22 @@ const captchaOptions = computed(() => [
 const onCaptchaProviderChange = (val: any) => {
   appStore.setCaptchaType(val)
   notice.success(t('basic.tips.captcha.ok'), {mode: 'minimal'})
+}
+
+// 请求重连次数设定
+const httpRetryCount = ref<number>(appStore.httpRetryCount)
+
+const reconnectOptions = computed(() => [
+  { title: t('setting.advanced.reconnect.disabled'), value: 0, recommend: false },
+  { title: t('setting.advanced.reconnect.times', { count: 2 }), value: 2, recommend: false },
+  { title: t('setting.advanced.reconnect.times', { count: 3 }), value: 3, recommend: true },
+  { title: t('setting.advanced.reconnect.times', { count: 4 }), value: 4, recommend: false },
+  { title: t('setting.advanced.reconnect.times', { count: 5 }), value: 5, recommend: false },
+])
+
+const onReconnectChange = (val: number) => {
+  appStore.setHttpRetryCount(val)
+  notice.success(t('setting.advanced.reconnect.changeSuccess'), { mode: 'minimal' })
 }
 
 // 通知设置相关

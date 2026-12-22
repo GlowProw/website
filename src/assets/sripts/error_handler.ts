@@ -41,6 +41,21 @@ export function handleApiError(
         component
     } = options;
 
+    // 若底层重连过程中出现多种不同类型的错误，分别弹出每种不同错误；同类错误已去重合并只弹一次
+    const retryErrors = (e as any)?.__retryErrors;
+    if (Array.isArray(retryErrors) && retryErrors.length > 1) {
+        for (const subErr of retryErrors) {
+            if (subErr && typeof subErr === 'object' && subErr.__retryErrors) {
+                const clone = Object.assign(Object.create(Object.getPrototypeOf(subErr)), subErr);
+                delete clone.__retryErrors;
+                handleApiError(clone, notice, t, options);
+            } else {
+                handleApiError(subErr, notice, t, options);
+            }
+        }
+        return;
+    }
+
     if (e instanceof ApiError) {
         // API 业务错误 - 用 HTTP 4xx 类别记录
         const apiErr = e as ApiError;

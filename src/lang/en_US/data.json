@@ -4492,6 +4492,7 @@
         "updatedTime": "Update Time",
         "likes": "Likes",
         "browseCount": "Views",
+        "pageSize": "Items per page",
         "author": "Author",
         "season": "Season",
         "tags": "Tags",
@@ -5208,6 +5209,10 @@
       "clearBtn": "Clear Session Logs",
       "emptyState": "No error records in current session, system is running normally",
       "filterAll": "All Errors",
+      "filterPage": "Page",
+      "filterErrorCode": "Error Code",
+      "filterComponent": "Component",
+      "sortCreatedTime": "Sort by Created Time",
       "testTitle": "Simulate Fault Capture",
       "noticeTestTitle": "Notice Test",
       "testSingleNotice": "Test Single Notice",
@@ -5522,6 +5527,13 @@
         "turnstileDesc": "Smart privacy verification without tedious character inputs (Recommended).",
         "svg": "SVG Captcha",
         "svgDesc": "Traditional character image captcha requiring manual input."
+      },
+      "reconnect": {
+        "title": "Request Reconnect",
+        "description": "Automatically retries transient network or server failures with backoff before displaying a merged error notice and logging attempts.",
+        "disabled": "Disabled",
+        "times": "{count} times",
+        "changeSuccess": "Request reconnect setting saved"
       },
       "timezone": {
         "title": "Timezone Settings",

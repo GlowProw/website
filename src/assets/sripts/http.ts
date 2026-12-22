@@ -3,6 +3,61 @@ import Api_config from './api_config';
 import type {GetUrlOptions, RequestOptions} from "../types/Http";
 import { generateAuthGpHeader } from './fingerprint_auth';
 import { getCurrentLang, isSupportedLang } from '@/config/languages';
+import { ERROR_CODES, logError } from './error_logger';
+
+const ALLOWED_RETRY_COUNTS = [0, 2, 3, 4, 5];
+
+/**
+ * 读取用户配置的 HTTP 重连次数（默认 3 次，0 表示不重连）
+ */
+export function getConfiguredHttpRetryCount(): number {
+    if (typeof window !== 'undefined' && window.localStorage) {
+        try {
+            const raw = window.localStorage.getItem('app_http_retry_count');
+            if (raw !== null && raw !== '') {
+                const parsed = Number(raw);
+                if (ALLOWED_RETRY_COUNTS.includes(parsed)) {
+                    return parsed;
+                }
+            }
+        } catch {
+            // ignore
+        }
+    }
+    return 3;
+}
+
+/**
+ * 判断该请求错误是否属于可自动重连的瞬时网络/服务端故障
+ */
+function isRetryableHttpError(error: any): boolean {
+    if (!error) return false;
+    // 请求被主动取消时不重连
+    if (error.code === 'ERR_CANCELED' || error.name === 'CanceledError') return false;
+    const status = error?.response?.status;
+    // 无响应（网络断开、超时、CORS/边缘中断）
+    if (!status) return true;
+    // 408 请求超时、5xx 服务端异常、52x 边缘回源超时
+    return status === 408 || status >= 500;
+}
+
+/**
+ * 提取用于错误归类合并的指纹（相同类型错误合并，不同类型分别保留）
+ */
+function getHttpErrorSignature(error: any): string {
+    const status = error?.response?.status;
+    const apiCode = error?.response?.data?.code;
+    if (status) {
+        return `HTTP:${status}:${apiCode || ''}`;
+    }
+    const code = error?.code || error?.name || '';
+    const msg = typeof error?.message === 'string' ? error.message.trim().toLowerCase() : '';
+    return `NET:${code}:${msg}`;
+}
+
+function sleep(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 export enum HttpMethod {
     GET = 'get',
@@ -201,7 +256,7 @@ export default class Http extends Api_config {
     }
 
     /**
-     * 请求核心
+     * 请求核心（内置可配置重连机制：前 N-1 次失败静默退避重试并记入日志，最后一次仍失败才抛出并附带去重后的错误类型列表）
      * @param url
      * @param options
      * @returns {Promise<*>}
@@ -214,15 +269,70 @@ export default class Http extends Api_config {
             delete headers['content-type'];
         }
 
-        return await this.HTTP({
-            url: url,
-            headers: headers,
-            method: options.method,
-            data: options.data,
-            params: options.params,
-            ...(options.timeout !== undefined ? { timeout: options.timeout } : {}),
-            ...((options as any).isExternal !== undefined ? { isExternal: (options as any).isExternal } : {})
-        })
+        const allowRetry = (options as any).retry !== false;
+        const maxAttempts = allowRetry ? Math.max(1, getConfiguredHttpRetryCount() || 1) : 1;
+        const seenSignatures = new Set<string>();
+        const distinctErrors: any[] = [];
+        let lastError: any = null;
+
+        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+            try {
+                return await this.HTTP({
+                    url: url,
+                    headers: headers,
+                    method: options.method,
+                    data: options.data,
+                    params: options.params,
+                    ...(options.timeout !== undefined ? { timeout: options.timeout } : {}),
+                    ...((options as any).isExternal !== undefined ? { isExternal: (options as any).isExternal } : {})
+                });
+            } catch (error: any) {
+                lastError = error;
+                const sig = getHttpErrorSignature(error);
+                if (!seenSignatures.has(sig)) {
+                    seenSignatures.add(sig);
+                    distinctErrors.push(error);
+                }
+
+                const canRetry = attempt < maxAttempts && isRetryableHttpError(error);
+                const status = error?.response?.status;
+                const logCode = status
+                    ? (status >= 500 ? ERROR_CODES.GP_HTTP_5XX : ERROR_CODES.GP_HTTP_4XX)
+                    : ERROR_CODES.GP_NET_001;
+
+                if (canRetry) {
+                    const delayMs = Math.min(600 * attempt, 3000);
+                    logError(
+                        logCode,
+                        `[HTTP 重连 ${attempt}/${maxAttempts}] ${String(options.method || 'GET').toUpperCase()} ${url} 失败，${delayMs}ms 后重试: ${error?.message || sig}`,
+                        error?.stack,
+                        'HttpRetry',
+                        { attempt, maxAttempts, url, status, code: error?.code, signature: sig }
+                    );
+                    await sleep(delayMs);
+                    continue;
+                }
+
+                // 最终失败：记录最终日志，并在错误对象上挂载去重后的不同类型错误列表供上层合并/分别弹窗
+                if (maxAttempts > 1 && isRetryableHttpError(error)) {
+                    logError(
+                        logCode,
+                        `[HTTP 重连耗尽 ${attempt}/${maxAttempts}] ${String(options.method || 'GET').toUpperCase()} ${url} 仍失败: ${error?.message || sig}`,
+                        error?.stack,
+                        'HttpRetry',
+                        { attempt, maxAttempts, url, status, distinctErrorCount: distinctErrors.length, signatures: Array.from(seenSignatures) }
+                    );
+                }
+
+                if (lastError && typeof lastError === 'object') {
+                    lastError.__retryAttempts = attempt;
+                    lastError.__retryErrors = distinctErrors;
+                }
+                throw lastError;
+            }
+        }
+
+        throw lastError;
     }
 
     /**

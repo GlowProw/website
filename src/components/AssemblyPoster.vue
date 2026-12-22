@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, nextTick, onMounted, ref, watch} from "vue";
+import {computed, nextTick, onMounted, provide, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {useI18nUtils} from "@/assets/sripts/i18n_util";
 import QRCode from "qrcode";
@@ -55,8 +55,14 @@ const props = defineProps({
   pageInfo: {
     type: Object as () => { current: number; total: number },
     default: () => ({ current: 1, total: 1 })
+  },
+  isShowSlotTopView: {
+    type: Boolean,
+    default: false
   }
 });
+
+provide('item-slot-show-top-view', computed(() => props.isShowSlotTopView));
 
 const captureRef = ref(null);
 const assemblyDetailRef = ref(null);

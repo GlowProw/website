@@ -7,7 +7,8 @@ import AssemblyPoster from "@/components/AssemblyPoster.vue";
 const route = useRoute();
 
 const assemblyDetailData = ref<any>({});
-const assemblyLoading = ref(false);
+const assemblyLoading = ref(true);
+const assemblyLoadedOk = ref(false);
 
 const generateImageValue = ref({
   isShowEmptySlot: true,
@@ -71,9 +72,12 @@ const getAssemblyDetail = async () => {
     generateImageValue.value.filename = assemblyDetailData.value.name as string;
 
     await loadAssemblyData();
+    assemblyLoadedOk.value = Boolean(d?.data?.uuid || d?.data?.name);
   } catch (e) {
     console.error(e);
+    assemblyLoadedOk.value = false;
   } finally {
+    await nextTick();
     assemblyLoading.value = false;
   }
 };
@@ -89,7 +93,7 @@ const loadAssemblyData = async () => {
 </script>
 
 <template>
-  <div class="assembly-widget" :data-loaded="!assemblyLoading">
+  <div class="assembly-widget" :data-loaded="!assemblyLoading && assemblyLoadedOk">
     <AssemblyPoster
       ref="captureRef"
       :assembly-detail-data="assemblyDetailData"

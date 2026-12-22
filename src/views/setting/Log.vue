@@ -1,20 +1,132 @@
 <script setup lang="ts">
-import {computed, ref} from "vue";
+import {computed, onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
+import {useRoute, useRouter} from "vue-router";
+import {useDisplay} from "vuetify/framework";
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
 import EmptyView from "@/components/EmptyView.vue";
+import VerticalScrollList from "@/components/VerticalScrollList.vue";
 import {ERROR_CODES, logError, useErrorLogger} from "@/assets/sripts/error_logger";
 import {useNoticeStore} from "~/stores/noticeStore";
-import AffixContainerView from "@/components/AffixContainerView.vue";
 import HtmlLink from "@/components/HtmlLink.vue";
 import TimeView from "@/components/TimeView.vue";
 
 const {t} = useI18n();
+const route = useRoute();
+const router = useRouter();
+const {mobile} = useDisplay();
 const {CLIENT_ID, SESSION_ID, sessionLogs, exportLogsJSON, clearSessionLogs} = useErrorLogger();
 const noticeStore = useNoticeStore();
 
-const filterCategory = ref('all');
+const LOG_CATEGORIES = [
+  'javascript',
+  'promise',
+  'vue',
+  'network',
+  'http',
+  'router',
+  'storage',
+  'resource',
+  'data',
+] as const;
+
+const filterMenuOpen = ref(false);
+const selectedCategories = ref<string[]>([]);
+const selectedPages = ref<string[]>([]);
+const selectedCodes = ref<string[]>([]);
+const selectedComponents = ref<string[]>([]);
+const sortOrder = ref<'desc' | 'asc'>('desc');
+const searchKeyword = ref('');
 const expandedLogs = ref<string[]>([]);
+
+/**
+ * 提取日志 URL 的页面路径用于按页面筛选
+ */
+const normalizeLogPage = (rawUrl?: string): string => {
+  if (!rawUrl) return '';
+  try {
+    const parsed = new URL(rawUrl, typeof window !== 'undefined' ? window.location.origin : 'http://localhost');
+    return parsed.pathname || rawUrl;
+  } catch {
+    return rawUrl;
+  }
+};
+
+const parseQueryList = (raw: unknown): string[] => {
+  const arr = Array.isArray(raw) ? raw : [raw];
+  const res: string[] = [];
+  for (const entry of arr) {
+    if (typeof entry !== 'string') continue;
+    for (const part of entry.split(',')) {
+      const k = part.trim();
+      if (k && !res.includes(k)) {
+        res.push(k);
+      }
+    }
+  }
+  return res;
+};
+
+const syncFiltersFromRoute = () => {
+  const validCats = new Set<string>(LOG_CATEGORIES);
+  selectedCategories.value = parseQueryList(route.query.type).filter((v) => validCats.has(v));
+  selectedPages.value = parseQueryList(route.query.page);
+  selectedCodes.value = parseQueryList(route.query.code);
+  selectedComponents.value = parseQueryList(route.query.component);
+  sortOrder.value = route.query.sort === 'asc' ? 'asc' : 'desc';
+  searchKeyword.value = typeof route.query.keyword === 'string' ? route.query.keyword : '';
+};
+
+const syncFiltersToRoute = () => {
+  const nextQuery = {...route.query};
+  if (selectedCategories.value.length > 0) nextQuery.type = selectedCategories.value.join(',');
+  else delete nextQuery.type;
+
+  if (selectedPages.value.length > 0) nextQuery.page = selectedPages.value.join(',');
+  else delete nextQuery.page;
+
+  if (selectedCodes.value.length > 0) nextQuery.code = selectedCodes.value.join(',');
+  else delete nextQuery.code;
+
+  if (selectedComponents.value.length > 0) nextQuery.component = selectedComponents.value.join(',');
+  else delete nextQuery.component;
+
+  if (sortOrder.value !== 'desc') nextQuery.sort = sortOrder.value;
+  else delete nextQuery.sort;
+
+  const kw = searchKeyword.value.trim();
+  if (kw) nextQuery.keyword = kw;
+  else delete nextQuery.keyword;
+
+  router.replace({query: nextQuery});
+};
+
+const hasActiveFilters = computed(() =>
+  selectedCategories.value.length > 0 ||
+  selectedPages.value.length > 0 ||
+  selectedCodes.value.length > 0 ||
+  selectedComponents.value.length > 0 ||
+  sortOrder.value !== 'desc' ||
+  searchKeyword.value.trim().length > 0
+);
+
+const onResetFilters = () => {
+  selectedCategories.value = [];
+  selectedPages.value = [];
+  selectedCodes.value = [];
+  selectedComponents.value = [];
+  sortOrder.value = 'desc';
+  searchKeyword.value = '';
+  syncFiltersToRoute();
+};
+
+watch(() => route.query, () => {
+  syncFiltersFromRoute();
+});
+
+onMounted(() => {
+  syncFiltersFromRoute();
+});
 
 const toggleExpand = (id: string) => {
   const index = expandedLogs.value.indexOf(id);
@@ -26,16 +138,6 @@ const toggleExpand = (id: string) => {
 };
 
 const isExpanded = (id: string) => expandedLogs.value.includes(id);
-
-/**
- * 依据分类筛选日志
- */
-const filteredLogs = computed(() => {
-  if (filterCategory.value === 'all') {
-    return sessionLogs.value;
-  }
-  return sessionLogs.value.filter(log => log.category === filterCategory.value);
-});
 
 /**
  * 分类数量统计
@@ -59,6 +161,104 @@ const categoryStats = computed(() => {
     }
   });
   return stats;
+});
+
+const categoryLabelMap = computed<Record<string, string>>(() => ({
+  javascript: t('setting.log.categoryJs'),
+  promise: t('setting.log.categoryPromise'),
+  vue: t('setting.log.categoryVue'),
+  network: t('setting.log.categoryNet'),
+  http: 'HTTP',
+  router: 'Router',
+  storage: 'Storage',
+  resource: 'Resource',
+  data: 'Data',
+}));
+
+const categorySelectItems = computed(() =>
+  LOG_CATEGORIES.map((cat) => ({
+    value: cat,
+    text: `${categoryLabelMap.value[cat] || cat} (${categoryStats.value[cat] || 0})`,
+  }))
+);
+
+const pageSelectItems = computed(() => {
+  const counts = new Map<string, number>();
+  sessionLogs.value.forEach((log) => {
+    const p = normalizeLogPage(log.url);
+    if (p) counts.set(p, (counts.get(p) || 0) + 1);
+  });
+  return Array.from(counts.entries()).map(([val, cnt]) => ({
+    value: val,
+    text: `${val} (${cnt})`,
+  }));
+});
+
+const codeSelectItems = computed(() => {
+  const counts = new Map<string, number>();
+  sessionLogs.value.forEach((log) => {
+    const c = String(log.code || '').trim();
+    if (c) counts.set(c, (counts.get(c) || 0) + 1);
+  });
+  return Array.from(counts.entries()).map(([val, cnt]) => ({
+    value: val,
+    text: `${val} (${cnt})`,
+  }));
+});
+
+const componentSelectItems = computed(() => {
+  const counts = new Map<string, number>();
+  sessionLogs.value.forEach((log) => {
+    const comp = String(log.component || '').trim();
+    if (comp) counts.set(comp, (counts.get(comp) || 0) + 1);
+  });
+  return Array.from(counts.entries()).map(([val, cnt]) => ({
+    value: val,
+    text: `${val} (${cnt})`,
+  }));
+});
+
+const sortOrderOptions = computed(() => [
+  {value: 'desc', text: t('assembly.browse.filter.desc')},
+  {value: 'asc', text: t('assembly.browse.filter.asc')},
+]);
+
+/**
+ * 依据多选分类、页面、错误代码、组件、关键字及创建时间排序筛选日志
+ */
+const filteredLogs = computed(() => {
+  let list = [...sessionLogs.value];
+  if (selectedCategories.value.length > 0) {
+    const set = new Set(selectedCategories.value);
+    list = list.filter(log => set.has(log.category));
+  }
+  if (selectedPages.value.length > 0) {
+    const set = new Set(selectedPages.value);
+    list = list.filter(log => set.has(normalizeLogPage(log.url)));
+  }
+  if (selectedCodes.value.length > 0) {
+    const set = new Set(selectedCodes.value);
+    list = list.filter(log => set.has(String(log.code || '').trim()));
+  }
+  if (selectedComponents.value.length > 0) {
+    const set = new Set(selectedComponents.value);
+    list = list.filter(log => set.has(String(log.component || '').trim()));
+  }
+  const kw = searchKeyword.value.trim().toLowerCase();
+  if (kw) {
+    list = list.filter(log =>
+      String(log.message || '').toLowerCase().includes(kw) ||
+      String(log.code || '').toLowerCase().includes(kw) ||
+      String(log.component || '').toLowerCase().includes(kw) ||
+      String(log.url || '').toLowerCase().includes(kw)
+    );
+  }
+  list.sort((a, b) => {
+    const ta = new Date(a.timestamp).getTime() || 0;
+    const tb = new Date(b.timestamp).getTime() || 0;
+    return sortOrder.value === 'asc' ? ta - tb : tb - ta;
+  });
+  return list;
 });
 
 /**
@@ -223,61 +423,175 @@ const copyClientId = () => {
     <!-- 日志明细列表 S -->
     <v-col cols="12" lg="8">
       <AffixBoxHasTitleView>
-        <!-- 筛选标签 S -->
-        <v-row density="compact" align="center">
+        <!-- 筛选栏 S -->
+        <v-row align="center" class="mb-4">
           <v-col cols="auto">
-            <v-icon>mdi-filter</v-icon>
+            <v-icon>mdi-format-list-bulleted-type</v-icon>
           </v-col>
           <v-col>
-            <v-chip-group>
-              <v-chip
-                  size="small"
-                  :color="filterCategory === 'all' ? 'var(--main-color)' : undefined"
-                  :variant="'tonal'"
-                  @click="filterCategory = 'all'">
-                {{ t('setting.log.filterAll') }} ({{ categoryStats.all }})
-              </v-chip>
-              <v-chip
-                  size="small"
-                  :color="filterCategory === 'javascript' ? 'error' : undefined"
-                  :variant="'tonal'"
-                  @click="filterCategory = 'javascript'">
-                {{ t('setting.log.categoryJs') }} ({{ categoryStats.javascript }})
-              </v-chip>
-              <v-chip
-                  size="small"
-                  :color="filterCategory === 'promise' ? 'warning' : undefined"
-                  :variant="'tonal'"
-                  @click="filterCategory = 'promise'">
-                {{ t('setting.log.categoryPromise') }} ({{ categoryStats.promise }})
-              </v-chip>
-              <v-chip
-                  size="small"
-                  :color="filterCategory === 'vue' ? 'purple' : undefined"
-                  :variant="'tonal'"
-                  @click="filterCategory = 'vue'">
-                {{ t('setting.log.categoryVue') }} ({{ categoryStats.vue }})
-              </v-chip>
-              <v-chip
-                  size="small"
-                  :color="filterCategory === 'network' ? 'info' : undefined"
-                  :variant="'tonal'"
-                  @click="filterCategory = 'network'">
-                {{ t('setting.log.categoryNet') }} ({{ categoryStats.network }})
-              </v-chip>
-            </v-chip-group>
+            <v-divider opacity=".2" thickness="2"></v-divider>
           </v-col>
           <v-col cols="auto">
-            <v-btn
-                size="smail"
+            <v-icon-btn
+                variant="text"
                 @click="clearSessionLogs"
                 :disabled="sessionLogs.length === 0"
                 :title="t('setting.log.clearBtn')">
               <v-icon>mdi-delete-outline</v-icon>
-            </v-btn>
+            </v-icon-btn>
+          </v-col>
+          <v-divider vertical inset></v-divider>
+          <v-col cols="auto">
+            <v-menu v-model="filterMenuOpen"
+                    open-on-click
+                    :close-on-content-click="false">
+              <template v-slot:activator="{ props }">
+                <div v-bind="props" class="cursor-pointer d-flex align-center">
+                  <v-icon :color="hasActiveFilters ? 'amber' : undefined">
+                    {{ hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline' }}
+                  </v-icon>
+                  <v-icon>mdi-dots-vertical</v-icon>
+                </div>
+              </template>
+
+              <v-card border :min-width="mobile ? '100%' : 350" :width="mobile ? '100%' : 580" class="pa-2" rounded="lg">
+                <v-card-title class="py-8 text-center bg-black mb-4 rounded-lg">
+                  <v-icon size="64" :color="hasActiveFilters ? 'amber' : undefined">
+                    {{ hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline' }}
+                  </v-icon>
+                </v-card-title>
+
+                <v-card-text class="px-5 overflow-y-auto" style="max-height: 65vh;">
+                  <VerticalScrollList :is-indicator="false">
+                    <v-row>
+                      <v-col cols="12">
+                        <v-text-field
+                            v-model="searchKeyword"
+                            :placeholder="t('basic.button.search')"
+                            hide-details
+                            variant="filled"
+                            density="comfortable"
+                            clearable
+                            @update:model-value="syncFiltersToRoute">
+                          <template v-slot:append-inner>
+                            <v-icon icon="mdi-magnify"></v-icon>
+                          </template>
+                        </v-text-field>
+                      </v-col>
+
+                      <v-col cols="12">
+                        <div class="mb-2">{{ t('codex.filter.byType') }} ({{ categorySelectItems.length }})</div>
+                        <v-select
+                            v-model="selectedCategories"
+                            :items="categorySelectItems"
+                            item-value="value"
+                            item-title="text"
+                            variant="filled"
+                            density="comfortable"
+                            :placeholder="t('codex.filter.byType')"
+                            hide-details
+                            multiple
+                            chips
+                            closable-chips
+                            clearable
+                            @update:model-value="syncFiltersToRoute">
+                        </v-select>
+                      </v-col>
+
+                      <v-col cols="12">
+                        <div class="mb-2">{{ t('setting.log.filterPage') }} ({{ pageSelectItems.length }})</div>
+                        <v-select
+                            v-model="selectedPages"
+                            :items="pageSelectItems"
+                            item-value="value"
+                            item-title="text"
+                            variant="filled"
+                            density="comfortable"
+                            :disabled="pageSelectItems.length === 0"
+                            :placeholder="t('setting.log.filterPage')"
+                            hide-details
+                            multiple
+                            chips
+                            closable-chips
+                            clearable
+                            @update:model-value="syncFiltersToRoute">
+                        </v-select>
+                      </v-col>
+
+                      <v-col cols="12">
+                        <div class="mb-2">{{ t('setting.log.filterErrorCode') }} ({{ codeSelectItems.length }})</div>
+                        <v-select
+                            v-model="selectedCodes"
+                            :items="codeSelectItems"
+                            item-value="value"
+                            item-title="text"
+                            variant="filled"
+                            density="comfortable"
+                            :disabled="codeSelectItems.length === 0"
+                            :placeholder="t('setting.log.filterErrorCode')"
+                            hide-details
+                            multiple
+                            chips
+                            closable-chips
+                            clearable
+                            @update:model-value="syncFiltersToRoute">
+                        </v-select>
+                      </v-col>
+
+                      <v-col cols="12">
+                        <div class="mb-2">{{ t('setting.log.filterComponent') }} ({{ componentSelectItems.length }})</div>
+                        <v-select
+                            v-model="selectedComponents"
+                            :items="componentSelectItems"
+                            item-value="value"
+                            item-title="text"
+                            variant="filled"
+                            density="comfortable"
+                            :disabled="componentSelectItems.length === 0"
+                            :placeholder="t('setting.log.filterComponent')"
+                            hide-details
+                            multiple
+                            chips
+                            closable-chips
+                            clearable
+                            @update:model-value="syncFiltersToRoute">
+                        </v-select>
+                      </v-col>
+
+                      <v-col cols="12">
+                        <div class="mb-2">{{ t('setting.log.sortCreatedTime') }}</div>
+                        <v-select
+                            v-model="sortOrder"
+                            :items="sortOrderOptions"
+                            item-value="value"
+                            item-title="text"
+                            variant="filled"
+                            density="comfortable"
+                            hide-details
+                            @update:model-value="syncFiltersToRoute">
+                        </v-select>
+                      </v-col>
+                    </v-row>
+                  </VerticalScrollList>
+                </v-card-text>
+
+                <v-card-actions class="px-5 pt-2">
+                  <v-btn
+                      variant="text"
+                      :disabled="!hasActiveFilters"
+                      @click="onResetFilters">
+                    {{ t('basic.button.reset') }}
+                  </v-btn>
+                  <v-spacer></v-spacer>
+                  <v-btn color="amber" variant="tonal" @click="filterMenuOpen = false">
+                    {{ t('basic.button.close') }}
+                  </v-btn>
+                </v-card-actions>
+              </v-card>
+            </v-menu>
           </v-col>
         </v-row>
-        <!-- 筛选标签 E -->
+        <!-- 筛选栏 E -->
 
         <!-- 日志条目 S -->
         <div v-if="filteredLogs.length > 0" class="log-list">

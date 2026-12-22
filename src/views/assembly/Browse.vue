@@ -80,16 +80,19 @@ const FILTER_QUERY_KEYS = [
   'updatedStart',
   'updatedEnd',
   'page',
+  'pageSize',
 ] as const;
 
 const VALID_SORT_FIELDS = ['createdTime', 'updatedTime', 'likes', 'browseCount'];
 const VALID_SORT_ORDERS = ['asc', 'desc'];
+const PAGE_SIZE_OPTIONS = [6, 12, 24];
 
 let isSyncingRouteQuery = false;
 
 const activeMoreFiltersCount = computed(() => {
   const {authors, seasons, tags} = browseFilter.value.data;
-  return authors.length + seasons.length + tags.length;
+  const pageSizeActive = browsePagination.value.pageSize !== 6 ? 1 : 0;
+  return authors.length + seasons.length + tags.length + pageSizeActive;
 });
 
 /**
@@ -156,6 +159,12 @@ const syncFilterFromRouteQuery = () => {
 
   const parsedPage = Number.parseInt(readQueryString(q.page), 10);
   browsePagination.value.page = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+
+  const parsedPageSize = Number.parseInt(readQueryString(q.pageSize), 10);
+  browsePagination.value.pageSize = PAGE_SIZE_OPTIONS.includes(parsedPageSize) ? parsedPageSize : 6;
+  if (browsePagination.value.pageSize !== 12) {
+    isShowMoreFilters.value = true;
+  }
 };
 
 /**
@@ -163,7 +172,7 @@ const syncFilterFromRouteQuery = () => {
  */
 const syncFilterToRouteQuery = async () => {
   const {keyword, sortField, sortOrder, authors, seasons, tags, createdStartAndEnd, updatedStartAndEnd} = browseFilter.value.data;
-  const {page} = browsePagination.value;
+  const {page, pageSize} = browsePagination.value;
 
   const nextQuery: LocationQueryRaw = {...route.query};
   for (const key of FILTER_QUERY_KEYS) {
@@ -201,6 +210,7 @@ const syncFilterToRouteQuery = async () => {
   }
 
   if (page > 1) nextQuery.page = String(page);
+  if (pageSize && pageSize !== 6) nextQuery.pageSize = String(pageSize);
 
   const normalize = (obj: Record<string, any>) =>
       Object.keys(obj)
@@ -603,6 +613,13 @@ const getBrowseList = async () => {
                             </v-list-item>
                           </template>
                         </v-select>
+                      </v-col>
+                      <v-col cols="12">
+                        <v-select
+                            tile
+                            :label="t('assembly.browse.filter.pageSize')"
+                            v-model="browsePagination.pageSize"
+                            :items="PAGE_SIZE_OPTIONS"></v-select>
                       </v-col>
                     </v-row>
                   </div>

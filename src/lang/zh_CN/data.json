@@ -4489,6 +4489,7 @@
         "updatedTime": "更新时间",
         "likes": "赞",
         "browseCount": "浏览量",
+        "pageSize": "每页数量",
         "author": "作者",
         "season": "赛季",
         "tags": "标签",
@@ -5205,6 +5206,10 @@
       "clearBtn": "清空会话日志",
       "emptyState": "当前会话暂无错误记录，系统运行良好",
       "filterAll": "全部错误",
+      "filterPage": "页面",
+      "filterErrorCode": "错误代码",
+      "filterComponent": "组件",
+      "sortCreatedTime": "创建时间排序",
       "testTitle": "模拟故障捕获",
       "noticeTestTitle": "通知测试",
       "testSingleNotice": "测试单条通知",
@@ -5519,6 +5524,13 @@
         "turnstileDesc": "智能人机验证，无需繁琐字符输入，快速流畅（推荐）。",
         "svg": "图形验证码",
         "svgDesc": "传统字符图形验证码，需要手动识别并输入图片中的字母与数字。"
+      },
+      "reconnect": {
+        "title": "请求重连机制",
+        "description": "当网络波动或服务端临时无响应时，底层请求将按间隔自动静默重试，仅在最后一次仍失败时弹出错误提示并写入日志。",
+        "disabled": "不重连",
+        "times": "{count} 次",
+        "changeSuccess": "已保存请求重连设定"
       },
       "timezone": {
         "title": "时区设置",

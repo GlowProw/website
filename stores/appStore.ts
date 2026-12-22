@@ -11,7 +11,8 @@ const CONFIG_KEYS = {
     SIDEBAR_COLLAPSED: 'sidebarCollapsed',
     DEBUG: 'debug',
     CAPTCHA_TYPE: 'captchaType',
-    CDN_LANG_SOURCE: 'cdnLangSource'
+    CDN_LANG_SOURCE: 'cdnLangSource',
+    HTTP_RETRY_COUNT: 'httpRetryCount'
 } as const
 
 // 全局预捕获 PWA 安装事件
@@ -36,6 +37,9 @@ export const useAppStore = defineStore('app', () => {
 
     // CDN 远程翻译文本源（'glow-prow' | 'local-test'）
     const cdnLangSource = ref<string>('glow-prow')
+
+    // 请求底层重连次数（0=不重连，默认3次，可选 0/2/3/4/5）
+    const httpRetryCount = ref<number>(3)
 
     // 是否在新窗口打开项目
     const itemOpenNewWindow = ref(false)
@@ -142,6 +146,20 @@ export const useAppStore = defineStore('app', () => {
             {defaultValue: 'glow-prow'}
         )
 
+        const storedRetry = storage_account.getConfigurationItem(
+            'app',
+            CONFIG_KEYS.HTTP_RETRY_COUNT,
+            {defaultValue: 3}
+        )
+        httpRetryCount.value = [0, 2, 3, 4, 5].includes(Number(storedRetry)) ? Number(storedRetry) : 3
+        if (typeof window !== 'undefined' && window.localStorage) {
+            try {
+                window.localStorage.setItem('app_http_retry_count', String(httpRetryCount.value))
+            } catch {
+                // ignore
+            }
+        }
+
         // 应用主题
         applyTheme(theme.value)
     }
@@ -174,6 +192,24 @@ export const useAppStore = defineStore('app', () => {
         cdnLangSource.value = source
         storage_account.updateConfiguration('app', CONFIG_KEYS.CDN_LANG_SOURCE, source)
         return source
+    }
+
+    /**
+     * 设置请求底层重连次数
+     * @param count - 0（不重连）或 2~5 次
+     */
+    const setHttpRetryCount = (count: number) => {
+        const normalized = [0, 2, 3, 4, 5].includes(Number(count)) ? Number(count) : 3
+        httpRetryCount.value = normalized
+        storage_account.updateConfiguration('app', CONFIG_KEYS.HTTP_RETRY_COUNT, normalized)
+        if (typeof window !== 'undefined' && window.localStorage) {
+            try {
+                window.localStorage.setItem('app_http_retry_count', String(normalized))
+            } catch {
+                // ignore
+            }
+        }
+        return normalized
     }
 
     /**
@@ -377,6 +413,7 @@ export const useAppStore = defineStore('app', () => {
         globalSearchDrawer,
         captchaType,
         cdnLangSource,
+        httpRetryCount,
         itemOpenNewWindow,
         iconSize,
         theme,
@@ -399,6 +436,7 @@ export const useAppStore = defineStore('app', () => {
         setDebug,
         setCaptchaType,
         setCdnLangSource,
+        setHttpRetryCount,
         toggleItemOpenNewWindow,
         setIconSize,
         setTheme,

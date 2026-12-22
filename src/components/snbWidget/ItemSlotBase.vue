@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed} from 'vue';
+import {computed, inject, unref, type Ref} from 'vue';
 import {useIconGlobalStyle} from '@/assets/sripts/use_icon_global_style';
 import {useWishlistStore} from '~/stores/wishlistStore';
 import CollectionToggle from '@/components/CollectionToggle.vue';
@@ -21,6 +21,10 @@ const props = withDefaults(
        * 收藏角标对应的图鉴条目 ID
        */
       collectId?: string,
+      /**
+       * 是否显示卡槽顶部角标层
+       */
+      isShowTopView?: boolean,
     }>(),
     {
       isAutoSize: true,
@@ -29,8 +33,16 @@ const props = withDefaults(
       id: '',
       collectType: '',
       collectId: '',
+      isShowTopView: undefined,
     }
 );
+
+const injectedShowTopView = inject<Ref<boolean> | boolean | null>('item-slot-show-top-view', null);
+const showTopView = computed<boolean>(() => {
+  if (props.isShowTopView !== undefined) return props.isShowTopView;
+  if (injectedShowTopView !== null) return Boolean(unref(injectedShowTopView));
+  return true;
+});
 
 const {useIconAdaptiveSize, useIconBoxPadding, useIconBoxMargin} = useIconGlobalStyle();
 const wishlistStore = useWishlistStore();
@@ -80,7 +92,7 @@ defineOptions({
 
     <slot></slot>
 
-    <div class="item-slot-base-top-view py-1 px-1 d-flex" v-if="wishlistMatch || (props.collectType && props.collectId)">
+    <div class="item-slot-base-top-view py-1 px-1 d-flex" v-if="showTopView && (wishlistMatch || (props.collectType && props.collectId))">
       <v-btn
           v-if="wishlistMatch"
           class="wishlist-badge pointer-events-none"

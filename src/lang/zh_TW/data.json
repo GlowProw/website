@@ -4549,6 +4549,7 @@
         "updatedTime": "更新时间",
         "likes": "赞",
         "browseCount": "瀏覽量",
+        "pageSize": "每頁數量",
         "author": "作者",
         "season": "賽季",
         "tags": "標籤",
@@ -5260,6 +5261,10 @@
       "clearBtn": "清空會話日誌",
       "emptyState": "當前會話暫無錯誤記錄，系統運作良好",
       "filterAll": "全部錯誤",
+      "filterPage": "頁面",
+      "filterErrorCode": "錯誤代碼",
+      "filterComponent": "元件",
+      "sortCreatedTime": "建立時間排序",
       "testTitle": "模擬故障擷取",
       "noticeTestTitle": "通知測試",
       "testSingleNotice": "測試單條通知",
@@ -5574,6 +5579,13 @@
         "turnstileDesc": "智慧人機驗證，無需繁瑣字元輸入，快速流暢（推薦）。",
         "svg": "圖形驗證碼",
         "svgDesc": "傳統字元圖形驗證碼，需要手動識別並輸入圖片中的字母與數字。"
+      },
+      "reconnect": {
+        "title": "請求重連機制",
+        "description": "當網路波動或伺服器暫時無回應時，底層請求將按間隔自動靜默重試，僅在最後一次仍失敗時彈出錯誤提示並寫入日誌。",
+        "disabled": "不重連",
+        "times": "{count} 次",
+        "changeSuccess": "已儲存請求重連設定"
       },
       "timezone": {
         "title": "時區設定",

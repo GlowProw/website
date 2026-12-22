@@ -44,6 +44,7 @@ const likeCount = ref(0)
 
 let detailData: Ref<any> = ref({
       cloningUuid: '',
+      cloningName: '',
       uuid: '',
       userId: null,
       name: '',
@@ -381,8 +382,12 @@ const onPenPassword = () => {
                   <v-icon start icon="mdi-thumb-up-outline"></v-icon>
                   {{ likeCount || 0 }}
                 </v-chip>
-                <v-chip :to="`/assembly/browse/${detailData.cloningUuid}/detail`" target="_blank" v-if="detailData.cloningUuid">
-                  {{ t('assembly.byCloningUuid') }}: {{ detailData.cloningUuid }}
+                <v-chip
+                    :to="`/assembly/browse/${detailData.cloningUuid}/detail`"
+                    target="_blank"
+                    v-if="detailData.cloningUuid">
+                  <v-icon start icon="mdi-source-fork"></v-icon>
+                  {{ t('assembly.byCloningUuid') }}<template v-if="detailData.cloningName">: {{ detailData.cloningName }}</template>
                 </v-chip>
 
                 <AssemblyTagChip

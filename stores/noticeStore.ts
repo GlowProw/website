@@ -26,9 +26,20 @@ export const useNoticeStore = defineStore('notice', () => {
         defaultMode.value = mode
     }
 
-    // 添加消息到队列
+    // 添加消息到队列（同类错误在展示中或排队中时自动合并，避免重复弹窗）
     const push = (options: NoticeOptions) => {
         const mode: NoticeMode = options.mode || defaultMode.value
+        const color = options.color || 'primary'
+
+        if (color === NoticeType.ERROR) {
+            const incomingKey = `${options.errorCode || ''}::${options.text || ''}`
+            const isSameError = (item: NoticeOptions | null) =>
+                !!item && item.color === NoticeType.ERROR && `${item.errorCode || ''}::${item.text || ''}` === incomingKey
+            if (isSameError(currentMessage.value) || messages.value.some(isSameError)) {
+                return
+            }
+        }
+
         const message: NoticeOptions = {
             id: 'notice_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
             text: options.text,
@@ -36,7 +47,7 @@ export const useNoticeStore = defineStore('notice', () => {
             timeout: options.timeout !== undefined
                 ? options.timeout
                 : (mode === 'minimal' ? 3000 : 5000),
-            color: options.color || 'primary',
+            color,
             showing: false,
             mode,
             title: options.title,
