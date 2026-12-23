@@ -259,7 +259,8 @@ const fetchNews = async (isRefresh = false) => {
       page: page.value,
       limit: pageSize.value,
       platform: currentPlatform.value === 'all' ? undefined : currentPlatform.value,
-    });
+      lang: locale.value,
+    }, {force: isRefresh});
 
     const payload = res?.data?.data || res?.data || res;
     if (payload) {

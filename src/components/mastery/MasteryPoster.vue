@@ -254,61 +254,50 @@ defineExpose({
         class="share mx-auto pt-6 pb-6"
         :style="`background: ${generateImageValue.background}; width: ${generateImageValue.width}px`">
       <!-- 头部标识 S -->
-      <v-row no-gutters class="px-8 mb-4" align="center" v-if="generateImageValue.isShowHeader">
-        <v-col cols="auto" class="d-flex align-center">
+      <v-row no-gutters class="px-5" align="center" v-if="generateImageValue.isShowHeader">
+        <v-col cols="auto">
           <Logo></Logo>
         </v-col>
-        <v-col class="d-flex align-center ml-2 text-subtitle-1">
+        <v-col class="d-flex">
           {{ t('name') }}
           <v-divider vertical inset class="mx-3" thickness="2" opacity=".3"></v-divider>
-          <span class="opacity-70 text-body-2">{{ webPath }}</span>
+          {{ webPath }}
         </v-col>
-        <v-col cols="auto" class="opacity-40 text-caption font-monospace">
+        <v-col cols="auto" class="opacity-30">
           {{ seasonTitle }} · {{ t('mastery.title') }}
         </v-col>
       </v-row>
       <!-- 头部标识 E -->
 
       <!-- 方案标题与数据看板 S -->
-      <div class="px-8 mb-6" v-if="generateImageValue.isShowTitle">
-        <div class="d-flex align-center justify-space-between flex-wrap ga-4">
-          <div>
-            <h1 class="text-h3 font-weight-bold text-amber text-truncate" style="letter-spacing: -0.5px;">
-              {{ generateImageValue.filename || seasonTitle }}
-            </h1>
-          </div>
+      <div v-if="generateImageValue.isShowTitle">
+        <v-row class="px-6" :class="{'pt-5': !generateImageValue.isShowHeader}">
+          <b class="text-amber text-h4 w-100">{{ generateImageValue.filename || seasonTitle }}</b>
+        </v-row>
 
-          <!-- 概览指标卡片 -->
-          <div class="d-flex ga-3">
-            <v-card variant="text" class="pa-3 text-center bg-surface-darken-1" min-width="110" rounded="lg">
-              <div class="text-h5 font-weight-bold text-amber">
-                {{ regularPointsSpent || 0 }}<span class="text-caption opacity-50">/{{ maxPoints || 0 }}</span>
-              </div>
-              <div class="text-caption opacity-60 mb-1">{{ t('mastery.share.pointsSpent') }}</div>
-            </v-card>
-            <v-divider vertical></v-divider>
-            <v-card variant="text" class="pa-3 text-center bg-surface-darken-1" min-width="110" rounded="lg">
-              <div class="text-h5 font-weight-bold text-white">
-                {{ selectedNodeIds.size || 0 }}
-              </div>
-              <div class="text-caption opacity-60 mb-1">{{ t('mastery.share.activatedNodes') }}</div>
-            </v-card>
-            <v-divider vertical v-if="activeSeasonalPerks.length > 0"></v-divider>
-            <v-card variant="text" class="pa-3 text-center bg-surface-darken-1" min-width="110" rounded="lg"
-                    v-if="activeSeasonalPerks.length > 0">
-              <div class="text-h5 font-weight-bold text-amber-lighten-2">
-                {{ activeSeasonalPerks.length || 0 }}
-              </div>
-              <div class="text-caption opacity-60 mb-1">{{ t('mastery.share.activePerks') }}</div>
-            </v-card>
-          </div>
-        </div>
+        <div class="px-6 d-flex align-center flex-wrap ga-4 mt-2 mb-2">
+          <v-chip size="small" color="amber" variant="flat" class="font-weight-bold">
+            {{ seasonTitle }}
+          </v-chip>
 
-        <div class="d-flex align-center ga-4 text-caption opacity-75">
-          <div class="d-flex align-center ga-2 mb-1">
-            <v-chip size="small" color="amber" variant="flat" class="font-weight-bold">
-              {{ seasonTitle }}
-            </v-chip>
+          <div class="d-flex align-center ga-4 text-body-2 opacity-80">
+            <span>
+              <span class="text-amber font-weight-bold">{{ regularPointsSpent || 0 }}</span>
+              <span class="opacity-60">/{{ maxPoints || 0 }}</span>
+              <span class="opacity-60 ml-1">{{ t('mastery.share.pointsSpent') }}</span>
+            </span>
+            <v-divider vertical inset thickness="2" opacity=".3"></v-divider>
+            <span>
+              <span class="font-weight-bold">{{ selectedNodeIds.size || 0 }}</span>
+              <span class="opacity-60 ml-1">{{ t('mastery.share.activatedNodes') }}</span>
+            </span>
+            <template v-if="activeSeasonalPerks.length > 0">
+              <v-divider vertical inset thickness="2" opacity=".3"></v-divider>
+              <span>
+                <span class="text-amber-lighten-2 font-weight-bold">{{ activeSeasonalPerks.length }}</span>
+                <span class="opacity-60 ml-1">{{ t('mastery.share.activePerks') }}</span>
+              </span>
+            </template>
           </div>
         </div>
       </div>

@@ -4,6 +4,9 @@ import { initItemAssets } from '../guards';
 const WidgetIndexPage = () => import('@/widgets/Index.vue');
 const WidgetAssemblyPage = () => import('@/widgets/assembly/Index.vue');
 const WidgetMasteryPage = () => import('@/widgets/mastery/Index.vue');
+const WidgetWheelPage = () => import('@/widgets/wheel/Index.vue');
+const WidgetWarehousePage = () => import('@/widgets/warehouse/Index.vue');
+const WidgetInfoPage = () => import('@/widgets/info/Index.vue');
 const WidgetShipPage = () => import('@/widgets/ship/Index.vue');
 const WidgetItemPage = () => import('@/widgets/item/Index.vue');
 const WidgetMaterialPage = () => import('@/widgets/material/Index.vue');
@@ -39,6 +42,21 @@ export const widgetsRoutes: RouteRecordRaw[] = [
                 path: 'mastery/:uid',
                 name: 'MasteryWidget',
                 component: WidgetMasteryPage,
+            },
+            {
+                path: 'wheel/:uid',
+                name: 'WheelPosterWidget',
+                component: WidgetWheelPage,
+            },
+            {
+                path: 'warehouse/:uid',
+                name: 'WarehousePosterWidget',
+                component: WidgetWarehousePage,
+            },
+            {
+                path: 'info/:uid',
+                name: 'InfoPosterWidget',
+                component: WidgetInfoPage,
             },
             {
                 path: 'ship/:id',

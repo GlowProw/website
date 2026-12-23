@@ -12,6 +12,7 @@ import AssemblyWidget from "@/components/AssemblyWidget.vue";
 import MasteryWidget from "@/components/MasteryWidget.vue";
 import AssemblyDataInfoResultWidget from "@/components/AssemblyDataInfoResultWidget.vue";
 import AffixContainerView from "@/components/AffixContainerView.vue";
+import {hasMeaningfulModuleData} from "@/assets/sripts/assembly_poster_modules";
 
 const props = withDefaults(defineProps<{
       assemblyBackground?: string,
@@ -31,25 +32,6 @@ const props = withDefaults(defineProps<{
     router = useRouter(),
     attrs = useAttrs(),
     emit = defineEmits(['update:tab', 'update:item-change', 'ready'])
-
-/**
- * 递归判断轮盘 / 船仓等模块数据是否包含有效内容（排除空对象、空数组、全 null 槽位）
- */
-const hasMeaningfulModuleData = (val: any): boolean => {
-  if (val === null || val === undefined || val === '') return false;
-  if (Array.isArray(val)) {
-    return val.some((item) => hasMeaningfulModuleData(item));
-  }
-  if (typeof val === 'object') {
-    const keys = Object.keys(val);
-    if (keys.length === 0) return false;
-    return keys.some((k) => {
-      if (k === 'version' || k === 'v') return false;
-      return hasMeaningfulModuleData(val[k]);
-    });
-  }
-  return Boolean(val);
-};
 
 /**
  * 计算精通已点节点数量（兼容 nodes/n 及嵌套 data 结构）

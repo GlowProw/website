@@ -13,8 +13,12 @@ import { useIconGlobalStyle } from "@/assets/sripts/use_icon_global_style";
 
 const props = withDefaults(defineProps<{
       readonly?: boolean,
+      previewAll?: boolean,
+      isShowEmpty?: boolean,
     }>(), {
       readonly: false,
+      previewAll: false,
+      isShowEmpty: true,
     }),
     emit = defineEmits(['update:item-change']),
     wheelDataProcessing = new WheelDataProcessing()
@@ -59,6 +63,13 @@ let show = ref(false),
       wheelTabs.value.forEach(i => i.data.forEach(j => j == null ? szatistical++ : null))
 
       return szatistical == wheelSlotCount
+    }),
+
+    // 当前展示的轮盘列表（海报预览模式展示全部轮盘）
+    displayedTabs = computed(() => {
+      if (props.previewAll) return wheelTabs.value;
+      const currentTab = wheelTabs.value[wheelTabValue.value];
+      return currentTab ? [currentTab] : [];
     })
 
 onMounted(() => {
@@ -197,7 +208,7 @@ defineOptions({
 
 <template>
   <div class="position-relative mt-3">
-    <div class="wheel-controller">
+    <div class="wheel-controller" v-if="!previewAll">
       <v-row align="center" justify="center">
         <v-col cols="auto">
           <btn-widget keyboard-shortcut="q" size="40" class="my-2" @action-complete="prev"></btn-widget>
@@ -218,10 +229,12 @@ defineOptions({
       </v-row>
     </div>
 
-    <v-tabs-window v-model="wheelTabValue" class="wheel-padding-box">
-      <v-tabs-window-item :value="tabIndex" v-for="(tab, tabIndex) in wheelTabs" :key="tabIndex">
-        <div class="wheel-box">
-          <div class="wheel" :style="{ transform: `rotate(${rotation}deg)`, '--slot-size': `${size}px` }">
+    <div :class="previewAll ? 'wheel-preview-list' : 'wheel-padding-box'">
+      <div class="wheel-box" v-for="(tab, tabIndex) in displayedTabs" :key="tabIndex">
+        <div v-if="previewAll" class="wheel-preview-label text-caption text-amber font-weight-bold text-center">
+          {{ t('assembly.additions.wheel') }} {{ tabIndex + 1 }}
+        </div>
+        <div class="wheel" :style="{ transform: `rotate(${rotation}deg)`, '--slot-size': `${size}px` }">
             <template v-for="(i,index) in tab.data" :key="index">
 
               <!-- 1 -->
@@ -232,15 +245,15 @@ defineOptions({
                   <ItemSlotBase :size="`${baseSize}px`"
                                 :padding="0"
                                 @click=" readonly ? null :onAddItem(index)"
-                                v-if="!wheelTabs[wheelTabValue].data[index]?.id"
+                                v-if="!tab.data[index]?.id"
                                 class="overflow-hidden d-flex justify-center align-center">
-                    <v-icon size="40">
+                    <v-icon size="40" v-if="!readonly || isShowEmpty">
                       {{ !readonly ? 'mdi-plus' : 'mdi-close' }}
                     </v-icon>
                   </ItemSlotBase>
 
                   <v-hover v-slot="{ isHovering, props }"
-                           v-else-if="wheelTabs[wheelTabValue].data[index]?.id">
+                           v-else-if="tab.data[index]?.id">
                     <v-card v-bind="props">
                       <ItemSlotBase :size="`${baseSize}px`" :padding="0"
                                     class="overflow-hidden d-flex justify-center align-center">
@@ -248,7 +261,7 @@ defineOptions({
                                         :margin="0"
                                         :is-open-detail="readonly"
                                         :is-show-tooltip="readonly"
-                                        :id="wheelTabs[wheelTabValue].data[index]?.id"></ItemIconWidget>
+                                        :id="tab.data[index]?.id"></ItemIconWidget>
                       </ItemSlotBase>
 
                       <v-overlay
@@ -274,17 +287,17 @@ defineOptions({
                         class="rounded-circle position-relative">
                   <ItemSlotBase :size="`${baseSize}px`"
                                 @click="readonly ? null :onAddItem(index)"
-                                v-if="wheelTabs[wheelTabValue].data[index] == null"
+                                v-if="tab.data[index] == null"
                                 :padding="0"
                                 class="rounded-circle d-flex justify-center align-center">
-                    <v-icon size="40" class="opacity-60">
+                    <v-icon size="40" class="opacity-60" v-if="!readonly || isShowEmpty">
                       {{ !readonly ? 'mdi-plus' : 'mdi-close' }}
                     </v-icon>
                   </ItemSlotBase>
 
 
                   <v-hover v-slot="{ isHovering, props }"
-                           v-else-if="wheelTabs[wheelTabValue].data[index] != null">
+                           v-else-if="tab.data[index] != null">
                     <div v-bind="props">
                       <ItemSlotBase :size="`${baseSize}px`"
                                     :padding="0"
@@ -293,7 +306,7 @@ defineOptions({
                                         :margin="0"
                                         :is-open-detail="readonly"
                                         :is-show-tooltip="readonly"
-                                        :id="wheelTabs[wheelTabValue].data[index]?.id"></ItemIconWidget>
+                                        :id="tab.data[index]?.id"></ItemIconWidget>
                       </ItemSlotBase>
 
                       <v-overlay
@@ -312,8 +325,7 @@ defineOptions({
             </template>
           </div>
         </div>
-      </v-tabs-window-item>
-    </v-tabs-window>
+      </div>
   </div>
 
   <v-container>
@@ -345,6 +357,35 @@ defineOptions({
   width: 525px;
   height: 530px;
   margin: 0 auto;
+}
+
+.wheel-preview-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 4px 16px;
+  padding: 4px 0;
+
+  .wheel-box {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0 auto;
+
+    .wheel {
+      width: 500px;
+      height: 500px;
+      flex: 0 0 500px;
+    }
+  }
+}
+
+.wheel-preview-label {
+  margin-bottom: 30px;
+  letter-spacing: 1px;
+  font-size: 20px !important;
 }
 
 .wheel-box {

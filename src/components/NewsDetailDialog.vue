@@ -142,7 +142,7 @@ const onOpenVideoNews = () => {
 const loadNewsById = async (id: string) => {
   internalLoading.value = true;
   try {
-    const res: any = await newsApi.getNewsItem(id);
+    const res: any = await newsApi.getNewsItem(id, locale.value);
     const item = res?.data?.data || res?.data || res;
     if (item && item.id) {
       activeNews.value = item;

@@ -80,11 +80,11 @@ defineOptions({
 </script>
 
 <template>
-  <div class="assembly-data-info-result-widget">
+  <div class="assembly-data-info-result-widget px-5">
     <template v-if="calcResult && calcResult.shipId">
-      <v-row align="center">
+      <v-row align="center" dense>
         <v-col cols="auto" class="d-flex ga-2 align-center">
-          <ItemSlotBase size="40px">
+          <ItemSlotBase size="40px" class="ml-n1">
             <ShipIconWidget :id="calcResult.shipId"></ShipIconWidget>
           </ItemSlotBase>
           <ShipName :id="calcResult.shipId"></ShipName>

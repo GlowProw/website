@@ -19,7 +19,10 @@ const triggerReadyNotification = () => {
     route.path.includes('/widgets/stateOfWar') ||
     route.path.includes('/widgets/dailyReport') ||
     route.path.includes('/widgets/assembly') ||
-    route.path.includes('/widgets/mastery')
+    route.path.includes('/widgets/mastery') ||
+    route.path.includes('/widgets/wheel') ||
+    route.path.includes('/widgets/warehouse') ||
+    route.path.includes('/widgets/info')
   ) {
     return;
   }

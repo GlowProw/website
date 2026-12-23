@@ -141,7 +141,7 @@ defineExpose({
         </v-col>
       </v-row>
 
-      <v-row class="px-10" :class="{'pt-5': !generateImageValue.isShowHeader}" v-if="assemblyDetailData.name && generateImageValue.isShowTitle">
+      <v-row class="px-6" gap="10" :class="{'pt-5': !generateImageValue.isShowHeader}" v-if="assemblyDetailData.name && generateImageValue.isShowTitle">
         <b class="text-amber text-h4 w-100">{{ assemblyDetailData.name }}</b>
       </v-row>
 

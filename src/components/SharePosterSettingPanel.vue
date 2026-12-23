@@ -8,6 +8,9 @@ import languagesConfig from "@/config/languages";
 const props = withDefaults(defineProps<{
   type?: 'assembly' | 'mastery' | 'both' | 'ranking';
   hasMastery?: boolean;
+  hasWheel?: boolean;
+  hasWarehouse?: boolean;
+  hasInfo?: boolean;
   assemblyModelValue?: any;
   masteryModelValue?: any;
   rankingModelValue?: any;
@@ -15,6 +18,9 @@ const props = withDefaults(defineProps<{
 }>(), {
   type: 'assembly',
   hasMastery: false,
+  hasWheel: true,
+  hasWarehouse: true,
+  hasInfo: true,
   assemblyModelValue: () => ({}),
   masteryModelValue: () => ({}),
   rankingModelValue: () => ({}),
@@ -36,12 +42,62 @@ const emit = defineEmits<{
 const {t} = useI18n();
 const {mobile} = useDisplay();
 
-const activeTab = ref<'assembly' | 'mastery'>('assembly');
+type PanelTab = 'common' | 'assembly' | 'mastery' | 'wheel' | 'warehouse' | 'info';
 
-const isBothMode = computed(() => props.type === 'both' && props.hasMastery);
-const showMasteryOnly = computed(() => props.type === 'mastery');
-const showAssemblyOnly = computed(() => props.type === 'assembly' || (props.type === 'both' && !props.hasMastery));
+const activeTab = ref<PanelTab>('common');
+
 const showRankingOnly = computed(() => props.type === 'ranking');
+const showAssembly = computed(() => props.type === 'assembly' || props.type === 'both');
+const showMastery = computed(() => props.type === 'mastery' || (props.type === 'both' && props.hasMastery));
+const showWheel = computed(() => props.type === 'both');
+const showWarehouse = computed(() => props.type === 'both');
+const showInfo = computed(() => props.type === 'both');
+
+/**
+ * 通用配置数据源：配装/合并模式使用配装配置，精通独立模式使用精通配置
+ */
+const commonModel = computed(() => {
+  if (props.type === 'mastery') return props.masteryModelValue;
+  if (props.type === 'ranking') return props.rankingModelValue;
+  return props.assemblyModelValue;
+});
+
+/**
+ * 页签列表（排行海报无页签）
+ */
+const tabs = computed<Array<{ value: PanelTab; label: string }>>(() => {
+  if (showRankingOnly.value) return [];
+
+  const list: Array<{ value: PanelTab; label: string }> = [
+    { value: 'common', label: t('assembly.share.commonSettings') }
+  ];
+
+  if (showAssembly.value) {
+    list.push({ value: 'assembly', label: t('assembly.share.assemblySettings') });
+  }
+  if (showMastery.value) {
+    list.push({ value: 'mastery', label: t('assembly.share.masterySettings') });
+  }
+  if (showWheel.value) {
+    list.push({ value: 'wheel', label: t('assembly.share.wheelSettings') });
+  }
+  if (showWarehouse.value) {
+    list.push({ value: 'warehouse', label: t('assembly.share.warehouseSettings') });
+  }
+  if (showInfo.value) {
+    list.push({ value: 'info', label: t('assembly.share.infoSettings') });
+  }
+  return list;
+});
+
+/**
+ * 当前实际展示的窗口（页签被隐藏时自动回退到通用）
+ */
+const activeWindow = computed<PanelTab | 'ranking'>(() => {
+  if (showRankingOnly.value) return 'ranking';
+  if (tabs.value.some(tab => tab.value === activeTab.value)) return activeTab.value;
+  return tabs.value[0]?.value || 'common';
+});
 
 /**
  * 语言友好标签解析（兼容下划线和连字符格式）
@@ -56,7 +112,8 @@ const getLanguageLabel = (val: any) => {
 </script>
 
 <template>
-  <v-card border class="py-5" :min-width="mobile ? '100%' : 350" :width="mobile ? '100%' : 580">
+  <v-card border class="py-5" style="max-height: 85vh; overflow-y: auto;"
+           :min-width="mobile ? '100%' : 350" :width="mobile ? '100%' : 580">
     <v-card-title class="py-8 px-5 text-center bg-black mx-n5 mt-n5 position-relative">
       <v-icon size="60">mdi-cog</v-icon>
       <div class="text-subtitle-1 font-weight-bold mt-2">
@@ -66,22 +123,21 @@ const getLanguageLabel = (val: any) => {
 
     <!-- 标签切换 S -->
     <v-tabs
-        v-if="isBothMode"
+        v-if="tabs.length > 0"
         v-model="activeTab"
         color="amber"
-        grow
-        class="mb-4">
-      <v-tab value="assembly">
-        {{ t('assembly.share.title') }}
-      </v-tab>
-      <v-tab value="mastery">
-        {{ t('mastery.share.title') }}
+        density="compact"
+        show-arrows
+        grow>
+      <v-tab v-for="tab in tabs" :key="tab.value" :value="tab.value" class="text-caption">
+        {{ tab.label }}
       </v-tab>
     </v-tabs>
     <!-- 标签切换 E -->
-    <v-divider v-if="isBothMode"></v-divider>
+    <v-divider v-if="tabs.length > 0"
+        class="mb-4"></v-divider>
 
-    <v-window class="mt-2 px-5" :model-value="showRankingOnly ? 'ranking' : (showMasteryOnly ? 'mastery' : (showAssemblyOnly ? 'assembly' : activeTab))">
+    <v-window class="mt-2 px-5" :model-value="activeWindow">
       <!-- 排行海报设置页 S -->
       <v-window-item value="ranking" v-if="showRankingOnly">
         <v-row>
@@ -214,13 +270,13 @@ const getLanguageLabel = (val: any) => {
       </v-window-item>
       <!-- 排行海报设置页 E -->
 
-      <!-- 配装海报设置页 S -->
-      <v-window-item value="assembly" v-if="!showMasteryOnly && !showRankingOnly">
+      <!-- 通用设置页 S -->
+      <v-window-item value="common" v-if="!showRankingOnly">
         <v-row>
           <v-col cols="12">
             <div class="mb-2 text-caption opacity-80">{{ t('assembly.share.filename') }}</div>
             <v-text-field
-                v-model="assemblyModelValue.filename"
+                v-model="commonModel.filename"
                 maxlength="100"
                 density="comfortable"
                 variant="filled"
@@ -232,7 +288,7 @@ const getLanguageLabel = (val: any) => {
             <v-select
                 variant="filled"
                 density="comfortable"
-                v-model="assemblyModelValue.width"
+                v-model="commonModel.width"
                 :items="generateImageConfig.widths"
                 hide-details>
             </v-select>
@@ -243,7 +299,7 @@ const getLanguageLabel = (val: any) => {
             <v-select
                 variant="filled"
                 density="comfortable"
-                v-model="assemblyModelValue.format"
+                v-model="commonModel.format"
                 :items="generateImageConfig.formats"
                 hide-details>
             </v-select>
@@ -254,7 +310,7 @@ const getLanguageLabel = (val: any) => {
             <v-select
                 variant="filled"
                 density="comfortable"
-                v-model="assemblyModelValue.quality"
+                v-model="commonModel.quality"
                 :items="generateImageConfig.qualitys"
                 hide-details>
             </v-select>
@@ -267,11 +323,11 @@ const getLanguageLabel = (val: any) => {
                 item-value="value"
                 item-title="label"
                 density="comfortable"
-                v-model="assemblyModelValue.language"
+                v-model="commonModel.language"
                 :items="generateImageConfig.languages"
                 hide-details>
               <template v-slot:selection="{ item }">
-                {{ getLanguageLabel((item as any)?.value || assemblyModelValue.language) }}
+                {{ getLanguageLabel((item as any)?.value || commonModel.language) }}
               </template>
             </v-select>
           </v-col>
@@ -285,12 +341,12 @@ const getLanguageLabel = (val: any) => {
             <v-select
                 variant="filled"
                 density="comfortable"
-                v-model="assemblyModelValue.background"
+                v-model="commonModel.background"
                 :items="generateImageConfig.backgrounds"
                 hide-details>
               <template v-slot:append>
                 <v-card border variant="text">
-                  <ItemSlotBase size="40px" :padding="0" :style="`background: ${assemblyModelValue.background}`"></ItemSlotBase>
+                  <ItemSlotBase size="40px" :padding="0" :style="`background: ${commonModel.background}`"></ItemSlotBase>
                 </v-card>
               </template>
               <template v-slot:item="{props: itemProps, item}">
@@ -303,6 +359,27 @@ const getLanguageLabel = (val: any) => {
             </v-select>
           </v-col>
 
+          <v-col cols="12" v-if="type === 'both'">
+            <v-divider>{{ t('assembly.share.mergeTitle') }}</v-divider>
+          </v-col>
+
+          <v-col cols="12" v-if="type === 'both'">
+            <v-switch v-model="assemblyModelValue.isMergePoster" inset hide-details density="compact">
+              <template v-slot:append>
+                <span class="text-caption">{{ t('assembly.share.mergePoster') }}</span>
+              </template>
+            </v-switch>
+            <div class="text-caption opacity-60 mt-1">
+              {{ t('assembly.share.mergePosterHint') }}
+            </div>
+          </v-col>
+        </v-row>
+      </v-window-item>
+      <!-- 通用设置页 E -->
+
+      <!-- 配装海报设置页 S -->
+      <v-window-item value="assembly" v-if="showAssembly">
+        <v-row>
           <v-col cols="12">
             <v-row>
               <v-col cols="6">
@@ -368,67 +445,8 @@ const getLanguageLabel = (val: any) => {
       <!-- 配装海报设置页 E -->
 
       <!-- 精通海报设置页 S -->
-      <v-window-item value="mastery" v-if="!showAssemblyOnly">
+      <v-window-item value="mastery" v-if="showMastery">
         <v-row>
-          <v-col cols="12">
-            <div class="mb-2 text-caption opacity-80">{{ t('mastery.share.filename') }}</div>
-            <v-text-field
-                v-model="masteryModelValue.filename"
-                maxlength="100"
-                density="comfortable"
-                variant="filled"
-                hide-details></v-text-field>
-          </v-col>
-
-          <v-col cols="6">
-            <div class="mb-2 text-caption opacity-80">{{ t('mastery.share.width') }}</div>
-            <v-select
-                variant="filled"
-                density="comfortable"
-                v-model="masteryModelValue.width"
-                :items="generateImageConfig.widths"
-                hide-details>
-            </v-select>
-          </v-col>
-
-          <v-col cols="6">
-            <div class="mb-2 text-caption opacity-80">{{ t('mastery.share.format') }}</div>
-            <v-select
-                variant="filled"
-                density="comfortable"
-                v-model="masteryModelValue.format"
-                :items="generateImageConfig.formats"
-                hide-details>
-            </v-select>
-          </v-col>
-
-          <v-col cols="6">
-            <div class="mb-2 text-caption opacity-80">{{ t('mastery.share.quality') }}</div>
-            <v-select
-                variant="filled"
-                density="comfortable"
-                v-model="masteryModelValue.quality"
-                :items="generateImageConfig.qualitys"
-                hide-details>
-            </v-select>
-          </v-col>
-
-          <v-col cols="6">
-            <div class="mb-2 text-caption opacity-80">{{ t('mastery.share.language') }}</div>
-            <v-select
-                variant="filled"
-                item-value="value"
-                item-title="label"
-                density="comfortable"
-                v-model="masteryModelValue.language"
-                :items="generateImageConfig.languages"
-                hide-details>
-              <template v-slot:selection="{ item }">
-                {{ getLanguageLabel((item as any)?.value || masteryModelValue.language) }}
-              </template>
-            </v-select>
-          </v-col>
-
           <v-col cols="12">
             <div class="mb-2 text-caption opacity-80">{{ t('mastery.share.treeTitle') }} ({{ t('mastery.share.imageStyleTitle') }})</div>
             <v-btn-toggle
@@ -447,36 +465,7 @@ const getLanguageLabel = (val: any) => {
           </v-col>
 
           <v-col cols="12">
-            <v-divider>{{ t('mastery.share.imageStyleTitle') }}</v-divider>
-          </v-col>
-
-          <v-col cols="12">
-            <div class="mb-2 text-caption opacity-80 d-flex align-center ga-2">
-              {{ t('mastery.share.backgroundColor') }}
-              <span class="text-amber text-caption opacity-70">
-                ({{ t('assembly.share.backgroundSyncHint') }})
-              </span>
-            </div>
-            <v-select
-                variant="filled"
-                density="comfortable"
-                :model-value="assemblyModelValue.background"
-                :items="generateImageConfig.backgrounds"
-                disabled
-                hide-details>
-              <template v-slot:append>
-                <v-card border variant="text">
-                  <ItemSlotBase size="40px" :padding="0" :style="`background: ${assemblyModelValue.background}`"></ItemSlotBase>
-                </v-card>
-              </template>
-              <template v-slot:item="{props: itemProps, item}">
-                <v-list-item v-bind="itemProps">
-                  <template v-slot:append>
-                    <ItemSlotBase size="30px" :padding="0" :style="`background: ${(item as any).raw ?? item}`"></ItemSlotBase>
-                  </template>
-                </v-list-item>
-              </template>
-            </v-select>
+            <v-divider>{{ t('assembly.share.imageStyleTitle') }}</v-divider>
           </v-col>
 
           <v-col cols="12">
@@ -528,6 +517,126 @@ const getLanguageLabel = (val: any) => {
         </v-row>
       </v-window-item>
       <!-- 精通海报设置页 E -->
+
+      <!-- 轮盘海报设置页 S -->
+      <v-window-item value="wheel" v-if="showWheel">
+        <v-row>
+          <v-col cols="12">
+            <v-switch v-model="assemblyModelValue.isShowWheel" inset hide-details density="compact" :disabled="!hasWheel">
+              <template v-slot:append>
+                <span class="text-caption">{{ t('assembly.share.showWheelPoster') }}</span>
+              </template>
+            </v-switch>
+            <div class="text-caption opacity-60 mt-1">
+              {{ hasWheel ? t('assembly.share.modulePosterHint') : t('assembly.share.noWheelData') }}
+            </div>
+          </v-col>
+
+          <v-col cols="12">
+            <v-divider>{{ t('assembly.share.imageStyleTitle') }}</v-divider>
+          </v-col>
+
+          <v-col cols="12">
+            <v-row>
+              <v-col cols="6">
+                <v-switch v-model="assemblyModelValue.wheelShowHeader" inset hide-details density="compact" :disabled="!hasWheel || !assemblyModelValue.isShowWheel">
+                  <template v-slot:append>
+                    <span class="text-caption">{{ t('assembly.share.showHeader') }}</span>
+                  </template>
+                </v-switch>
+              </v-col>
+              <v-col cols="6">
+                <v-switch v-model="assemblyModelValue.wheelShowTitle" inset hide-details density="compact" :disabled="!hasWheel || !assemblyModelValue.isShowWheel">
+                  <template v-slot:append>
+                    <span class="text-caption">{{ t('assembly.share.showTitle') }}</span>
+                  </template>
+                </v-switch>
+              </v-col>
+            </v-row>
+          </v-col>
+        </v-row>
+      </v-window-item>
+      <!-- 轮盘海报设置页 E -->
+
+      <!-- 船仓海报设置页 S -->
+      <v-window-item value="warehouse" v-if="showWarehouse">
+        <v-row>
+          <v-col cols="12">
+            <v-switch v-model="assemblyModelValue.isShowWarehouse" inset hide-details density="compact" :disabled="!hasWarehouse">
+              <template v-slot:append>
+                <span class="text-caption">{{ t('assembly.share.showWarehousePoster') }}</span>
+              </template>
+            </v-switch>
+            <div class="text-caption opacity-60 mt-1">
+              {{ hasWarehouse ? t('assembly.share.modulePosterHint') : t('assembly.share.noWarehouseData') }}
+            </div>
+          </v-col>
+
+          <v-col cols="12">
+            <v-divider>{{ t('assembly.share.imageStyleTitle') }}</v-divider>
+          </v-col>
+
+          <v-col cols="12">
+            <v-row>
+              <v-col cols="6">
+                <v-switch v-model="assemblyModelValue.warehouseShowHeader" inset hide-details density="compact" :disabled="!hasWarehouse || !assemblyModelValue.isShowWarehouse">
+                  <template v-slot:append>
+                    <span class="text-caption">{{ t('assembly.share.showHeader') }}</span>
+                  </template>
+                </v-switch>
+              </v-col>
+              <v-col cols="6">
+                <v-switch v-model="assemblyModelValue.warehouseShowTitle" inset hide-details density="compact" :disabled="!hasWarehouse || !assemblyModelValue.isShowWarehouse">
+                  <template v-slot:append>
+                    <span class="text-caption">{{ t('assembly.share.showTitle') }}</span>
+                  </template>
+                </v-switch>
+              </v-col>
+            </v-row>
+          </v-col>
+        </v-row>
+      </v-window-item>
+      <!-- 船仓海报设置页 E -->
+
+      <!-- 信息海报设置页 S -->
+      <v-window-item value="info" v-if="showInfo">
+        <v-row>
+          <v-col cols="12">
+            <v-switch v-model="assemblyModelValue.isShowInfo" inset hide-details density="compact" :disabled="!hasInfo">
+              <template v-slot:append>
+                <span class="text-caption">{{ t('assembly.share.showInfoPoster') }}</span>
+              </template>
+            </v-switch>
+            <div class="text-caption opacity-60 mt-1">
+              {{ hasInfo ? t('assembly.share.modulePosterHint') : t('assembly.share.noInfoData') }}
+            </div>
+          </v-col>
+
+          <v-col cols="12">
+            <v-divider>{{ t('assembly.share.imageStyleTitle') }}</v-divider>
+          </v-col>
+
+          <v-col cols="12">
+            <v-row>
+              <v-col cols="6">
+                <v-switch v-model="assemblyModelValue.infoShowHeader" inset hide-details density="compact" :disabled="!hasInfo || !assemblyModelValue.isShowInfo">
+                  <template v-slot:append>
+                    <span class="text-caption">{{ t('assembly.share.showHeader') }}</span>
+                  </template>
+                </v-switch>
+              </v-col>
+              <v-col cols="6">
+                <v-switch v-model="assemblyModelValue.infoShowTitle" inset hide-details density="compact" :disabled="!hasInfo || !assemblyModelValue.isShowInfo">
+                  <template v-slot:append>
+                    <span class="text-caption">{{ t('assembly.share.showTitle') }}</span>
+                  </template>
+                </v-switch>
+              </v-col>
+            </v-row>
+          </v-col>
+        </v-row>
+      </v-window-item>
+      <!-- 信息海报设置页 E -->
     </v-window>
   </v-card>
 </template>

@@ -18,9 +18,11 @@ const props = withDefaults(defineProps<{
       readonly?: boolean,
       cargo?: any,
       ship?: Ship,
+      isShowEmpty?: boolean,
     }>(), {
       readonly: false,
-      cargo: {}
+      cargo: {},
+      isShowEmpty: true
     }),
     emit = defineEmits(['update:item-change']),
     warehouseDataProcessing = new WarehouseDataProcessing()
@@ -239,9 +241,9 @@ defineOptions({
 </script>
 
 <template>
-  <v-row align="center">
+  <v-row align="center" class="mx-5">
     <v-col cols="auto" v-if="useShip" class="d-flex ga-2 align-center">
-      <ItemSlotBase size="40px">
+      <ItemSlotBase size="40px" class="ml-n1">
         <ShipIconWidget :id="useShip"></ShipIconWidget>
       </ItemSlotBase>
       <ShipName :id="useShip"></ShipName>
@@ -266,7 +268,7 @@ defineOptions({
         <div @click="openShowPanel(index)">
           <ItemSlotBase :size="`${size}px`" class="d-flex justify-center align-center">
             <ItemIconWidget :id="String(i.id)" v-if="i && i.id" :padding="0" :margin="0"></ItemIconWidget>
-            <v-icon size="35" v-else-if="readonly && !i?.id" class="opacity-30">mdi-block-helper</v-icon>
+            <v-icon size="35" v-else-if="readonly && !i?.id && isShowEmpty" class="opacity-30">mdi-block-helper</v-icon>
             <v-icon size="35" v-if="!readonly && i && i.id == null">mdi-plus</v-icon>
           </ItemSlotBase>
         </div>
