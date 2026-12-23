@@ -63,23 +63,23 @@ export function useHttp(options: UseHttpOptions = {}) {
         }
     );
 
-    const request = (url = '', data?: { data?: {}, params?: {}, headers?: {}, timeout?: number, isExternal?: boolean }) => {
+    const request = (url = '', data?: { data?: {}, params?: {}, headers?: {}, timeout?: number, retry?: boolean, isExternal?: boolean }) => {
         return http.request(url, addHeaders(data, url));
     };
 
-    const post = (url = '', data?: { data?: {}, timeout?: number, headers?: {} }) => {
+    const post = (url = '', data?: { data?: {}, timeout?: number, headers?: {}, retry?: boolean }) => {
         return http.post(url, addHeaders(data));
     };
 
-    const get = (url = '', data?: { data?: {}, params?: {}, timeout?: number, headers?: {} }) => {
+    const get = (url = '', data?: { data?: {}, params?: {}, timeout?: number, headers?: {}, retry?: boolean }) => {
         return http.get(url, addHeaders(data));
     };
 
-    const put = (url = '', data?: { data?: {}, params?: {}, timeout?: number, headers?: {} }) => {
+    const put = (url = '', data?: { data?: {}, params?: {}, timeout?: number, headers?: {}, retry?: boolean }) => {
         return http.put(url, addHeaders(data));
     };
 
-    const del = (url = '', data?: { data?: {}, params?: {}, timeout?: number, headers?: {} }) => {
+    const del = (url = '', data?: { data?: {}, params?: {}, timeout?: number, headers?: {}, retry?: boolean }) => {
         return http.delete(url, addHeaders(data));
     };
 

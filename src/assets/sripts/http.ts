@@ -350,6 +350,7 @@ export default class Http extends Api_config {
             params: options.params,
             data: options.data,
             timeout: options.timeout,
+            retry: options.retry,
         })
     }
 
@@ -365,6 +366,7 @@ export default class Http extends Api_config {
             params: options.params,
             data: options.data,
             timeout: options.timeout,
+            retry: options.retry,
         })
     }
 
@@ -383,6 +385,7 @@ export default class Http extends Api_config {
             params: options.params,
             data: options.data,
             timeout: options.timeout,
+            retry: options.retry,
         })
     }
 
@@ -400,6 +403,7 @@ export default class Http extends Api_config {
             params: options.params,
             data: options.data,
             timeout: options.timeout,
+            retry: options.retry,
         })
     }
 }

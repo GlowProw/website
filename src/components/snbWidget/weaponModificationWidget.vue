@@ -3,7 +3,7 @@ import RhombusWidget from "@/components/snbWidget/rhombusWidget.vue";
 import {Item} from "glow-prow-data/src/entity/Items";
 import {computed, nextTick, onMounted, ref, toRaw, watch} from "vue";
 import type {Rarity} from "glow-prow-data/src/types/Rarity";
-import {Modification, Modifications} from "glow-prow-data";
+import {Modifications} from "glow-prow-data";
 import {useI18n} from "vue-i18n";
 import EmptyView from "@/components/EmptyView.vue";
 import ModName from "@/components/snbWidget/modName.vue";
@@ -14,13 +14,10 @@ import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
 import ItemName from "@/components/snbWidget/itemName.vue";
 import type {ModCategory, ModItem, ModRarity, ModSlot} from "@/assets/types/Codex";
-import {
-  WEAPON_MOD_SLOT_CONFIG,
-  getWeaponExpectedSlotTypes,
-  filterAvailableModifications,
-  getWeaponAllowedGrades,
-} from "@/assets/sripts/modification_util";
+import {filterAvailableModifications, getWeaponAllowedGrades, WEAPON_MOD_SLOT_CONFIG,} from "@/assets/sripts/modification_util";
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
+import AffixContainerView from "@/components/AffixContainerView.vue";
+import VerticalScrollList from "@/components/VerticalScrollList.vue";
 
 const MOD_TYPE_ICON_CATEGORY = 'modifications/slotTypeIcons'
 const cdnStore = useCDNAssetsServiceStore()
@@ -31,18 +28,18 @@ const getModTypeIconUrl = (type: string) => cdnStore.currentService.image.url({
 })
 
 const WEAPON_MOD_CONFIG: Record<Rarity, { slotType: ModRarity[] }> = {
-  common: { slotType: WEAPON_MOD_SLOT_CONFIG.common },
-  uncommon: { slotType: WEAPON_MOD_SLOT_CONFIG.uncommon },
-  rare: { slotType: WEAPON_MOD_SLOT_CONFIG.rare },
-  epic: { slotType: WEAPON_MOD_SLOT_CONFIG.epic },
-  legendary: { slotType: WEAPON_MOD_SLOT_CONFIG.legendary }
+  common: {slotType: WEAPON_MOD_SLOT_CONFIG.common},
+  uncommon: {slotType: WEAPON_MOD_SLOT_CONFIG.uncommon},
+  rare: {slotType: WEAPON_MOD_SLOT_CONFIG.rare},
+  epic: {slotType: WEAPON_MOD_SLOT_CONFIG.epic},
+  legendary: {slotType: WEAPON_MOD_SLOT_CONFIG.legendary}
 };
 
 const MOD_STYLE_CONFIG: Record<ModRarity, string> = {
-  'basic': 'rgba(208,255,208,0.14)',
-  'advanced': 'rgba(187,220,255,0.14)',
-  'special': 'rgba(249,235,255,0.14)',
-  'mythic': 'rgba(255,183,77,0.14)'
+  'basic': '#D0FFD024',
+  'advanced': '#BBDCFF24',
+  'special': '#F9EBFF24',
+  'mythic': '#FFB74D24'
 };
 
 const props = withDefaults(defineProps<{
@@ -317,9 +314,15 @@ const updateFilteredMods = () => {
     special: [],
     mythic: []
   };
+  const supportedTypes = new Set(allowedGrades.value);
 
   Object.entries(availableModulesData.value).forEach(([grade, mods]) => {
     const ModRarity = grade as ModRarity;
+
+    // 仅保留当前武器卡槽支持的类型，未支持的分类不展示
+    if (!supportedTypes.has(ModRarity)) {
+      return;
+    }
 
     // 分类筛选
     if (selectedCategory.value !== 'all' && selectedCategory.value !== ModRarity) {
@@ -327,12 +330,15 @@ const updateFilteredMods = () => {
     }
 
     // 搜索筛选
-    const filtered = (mods || []).filter(mod => matchesSearchQuery(mod, searchQuery.value))
+    result[ModRarity] = (mods || []).filter(mod => matchesSearchQuery(mod, searchQuery.value));
+  });
 
-    if (filtered.length > 0) {
-      result[ModRarity] = filtered;
+  // 移除武器卡槽不支持的类型
+  (Object.keys(result) as ModRarity[]).forEach((type) => {
+    if (!supportedTypes.has(type)) {
+      delete result[type];
     }
-  })
+  });
 
   filteredMods.value = result;
 };
@@ -501,7 +507,7 @@ const onModItemClick = (modItem: ModItem) => {
   if (!props.modelValue || props.readonly) return;
   // 查找第一个未锁定且类型匹配的空卡槽
   const targetIndex = props.modelValue.findIndex((slot, idx) =>
-    slot.type === modItem.grade && !slot.value && !isSlotLocked(idx)
+      slot.type === modItem.grade && !slot.value && !isSlotLocked(idx)
   );
   if (targetIndex !== -1) {
     props.modelValue[targetIndex].value = modItem;
@@ -517,6 +523,23 @@ const onModItemClick = (modItem: ModItem) => {
 const clearSearch = () => {
   searchQuery.value = '';
 };
+
+// 模组分组折叠状态
+const collapsedGroups = ref<Record<string, boolean>>({})
+
+/**
+ * 判断模组分组是否处于折叠状态
+ * @param type 分组类型
+ */
+const isGroupCollapsed = (type: string): boolean => Boolean(collapsedGroups.value[type])
+
+/**
+ * 切换模组分组折叠状态
+ * @param type 分组类型
+ */
+const toggleGroupCollapse = (type: string) => {
+  collapsedGroups.value[type] = !collapsedGroups.value[type]
+}
 
 /**
  * 获取卡槽显示名称
@@ -598,18 +621,18 @@ defineOptions({
   </v-btn>
   <!-- 武器扩展模组插槽 E -->
 
-  <v-dialog v-if="isClickOpen" v-model="show" scrollable :max-width="readonly ? 700 : 1200" :z-index="3000">
-    <v-container class="pa-0">
-      <v-card border class="bg-black py-2 px-4 modification-dialog">
-        <v-card-title class="d-flex align-center">
+  <v-dialog v-if="isClickOpen && !readonly" v-model="show" scrollable :max-width="readonly ? 700 : 1200" :z-index="3000">
+    <v-container>
+      <v-card rounded="lg" border class="pa-2 modification-dialog">
+        <v-card-title class="d-flex align-center py-5 bg-black rounded-lg">
           <ItemSlotBase size="80px" class="mr-4" :padding="0" v-if="data?.id">
             <ItemIconWidget :id="data.id" :margin="0" :padding="0" :is-open-detail="false" :is-show-open-detail="false"></ItemIconWidget>
           </ItemSlotBase>
           <div>
-            <h1 class="text-amber">
+            <div class="text-h6 text-amber">
               {{ t('assembly.weaponModification.title') }}
-            </h1>
-            <p class="text-caption mt-n2" v-if="data?.id">
+            </div>
+            <p class="u" v-if="data?.id">
               <ItemName :id="data.id"></ItemName>
             </p>
           </div>
@@ -619,244 +642,330 @@ defineOptions({
           </v-btn>
         </v-card-title>
 
-        <v-row class="pa-4">
-          <!-- 已安装模组 S -->
-          <v-col cols="12" :md="readonly ? 12 : 6" :lg="readonly ? 12 : 6">
-            <div class="font-weight-bold mb-3 d-flex align-center">
-              <span>{{ t('assembly.weaponModification.installed') }}</span>
-            </div>
+        <v-card-text style="height: calc(100vh - 300px)">
+          <v-row class="py-4">
+            <!-- 已安装模组 S -->
+            <v-col cols="12" :md="readonly ? 12 : 5" :lg="readonly ? 12 : 5">
+              <div class="font-weight-bold mb-3 d-flex align-center">
+                <span>{{ t('assembly.weaponModification.installed') }}</span>
+              </div>
 
-            <v-card
-                v-for="(mod, modIndex) in displaySlots"
-                :key="modIndex"
-                variant="flat"
-                class="mb-3 mod-slot"
-                border
-                :color="isSlotLocked(modIndex) ? 'rgba(60,60,60,0.18)' : MOD_STYLE_CONFIG[mod.type]"
-                @drop="onDrop($event, modIndex)"
-                @dragover="onDragOver($event, modIndex)"
-                :class="{
+              <v-card
+                  v-for="(mod, modIndex) in displaySlots"
+                  :key="modIndex"
+                  variant="flat"
+                  class="mb-3 mod-slot"
+                  border
+                  :color="isSlotLocked(modIndex) ? 'rgba(60,60,60,0.18)' : MOD_STYLE_CONFIG[mod.type]"
+                  @drop="onDrop($event, modIndex)"
+                  @dragover="onDragOver($event, modIndex)"
+                  :class="{
                   'slot-highlight': !mod.value && !isSlotLocked(modIndex),
                   'slot-locked': isSlotLocked(modIndex)
                 }">
-              <v-row align="center" no-gutters>
-                <v-col cols="auto" class="px-3 py-2">
-                  <v-card variant="text" :style="isSlotLocked(modIndex) ? { filter: 'grayscale(1)', opacity: 0.35 } : {}">
-                    <template v-slot:image>
-                      <v-avatar size="55" tile>
-                        <v-img
-                            :src="modIconImages[mod.type]"
-                        />
-                      </v-avatar>
-                    </template>
-                    <v-avatar size="40" tile class="ma-2">
-                      <ModIconWidget
-                          v-if="mod.value"
-                          class="bg-transparent"
-                          :is-open-detail="readonly"
-                          :id="mod.value.id"
-                          :padding="0"
-                          :margin="0"
-                      />
-                      <v-icon v-else-if="isSlotLocked(modIndex)" icon="mdi-lock" color="grey-lighten-1" size="24"/>
-                    </v-avatar>
-                  </v-card>
+                <v-row align="center" no-gutters>
+                  <v-col cols="auto" class="px-3 py-2">
+                    <v-img :src="modIconImages[mod.type]"/>
 
-                  <div>
-                    <v-select v-model="mod.rarity"
-                              variant="plain"
-                              tile
-                              density="compact"
-                              :disabled="!mod.value || readonly || isSlotLocked(modIndex)"
-                              :menu-icon="null"
-                              hide-spin-buttons
-                              hide-details
-                              persistent-clear
-                              eager
-                              width="20"
-                              class="mx-auto"
-                              :items="['normal', 'adept', 'adept-congenital']">
-                      <template v-slot:loader></template>
-                      <template v-slot:append-inner></template>
-                      <template v-slot:selection>
-                        <RhombusWidget
-                            :size="20"
-                            :type="isSlotLocked(modIndex) ? 'none' : (mod.value ? (mod.rarity ?? 'normal') : 'none')"></RhombusWidget>
-                      </template>
-                      <template v-slot:item="{props, item}">
-                        <v-list-item v-bind="props" class="text-center">
-                          <template v-slot:title>
-                            <RhombusWidget
-                                :size="30"
-                                :type="(item as any).raw ?? item"></RhombusWidget>
-                          </template>
-                        </v-list-item>
-                      </template>
-                    </v-select>
-                  </div>
-                </v-col>
-                <v-divider vertical opacity=".06"/>
-                <v-col class="pa-3">
-                  <template v-if="isSlotLocked(modIndex)">
-                    <div class="d-flex align-center text-caption text-grey opacity-60">
-                      <v-icon icon="mdi-lock-outline" size="18" class="mr-2"/>
-                      <span>{{ t('assembly.weaponModification.lockedTip') }} ({{ getSlotDisplayName(mod.type) }})</span>
-                    </div>
-                  </template>
-                  <template v-else-if="mod.value">
-                    <v-card variant="tonal" class="pa-2">
-                      <v-row align="center" no-gutters>
-                        <v-col>
-                          <ModName
-                              :id="mod.value.id"
-                              :grade="mod.value.grade"
-                          />
-                          <ModDescription
-                              class="opacity-50"
-                              :id="mod.value.id"
-                              :variants="mod.value.variants"
-                              :grade="mod.value.grade"
-                              :type="data.type"
-                          />
-                        </v-col>
-                      </v-row>
-                    </v-card>
-                  </template>
-                  <template v-else>
-                    <div class="text-caption text-grey" v-if="!readonly">
-                      {{ t('assembly.weaponModification.dragTip', {type: getSlotDisplayName(mod.type)}) }}
-                    </div>
-                    <EmptyView v-else/>
-                  </template>
-                </v-col>
-                <v-col cols="auto" v-if="!readonly && mod.value && !isSlotLocked(modIndex)">
-                  <v-btn
-                      icon
-                      variant="text"
-                      size="small"
-                      @click.stop="removeModification(modIndex)"
-                      class="mr-2">
-                    <v-icon>mdi-delete</v-icon>
-                  </v-btn>
-                </v-col>
-              </v-row>
-            </v-card>
-          </v-col>
-          <!-- 已安装模组 E -->
-
-          <!-- 可选择模组 S -->
-          <v-col cols="12" md="6" lg="6" v-if="!readonly">
-            <div class="d-flex align-center mb-2">
-              <p class="font-weight-bold ma-0">{{ t('assembly.weaponModification.available') }}</p>
-              <v-chip size="small" variant="tonal" class="ml-2">
-                {{ t('assembly.weaponModification.availableCount', {count: totalAvailableMods}) }}
-              </v-chip>
-            </div>
-
-            <!-- 搜索和筛选 -->
-            <v-card border variant="flat" class="mb-4 bg-transparent">
-              <v-row no-gutters align="center">
-                <v-col cols="12" sm="6" class="pr-sm-2">
-                  <v-text-field
-                      v-model="searchQuery"
-                      density="compact"
-                      variant="outlined"
-                      :placeholder="t('assembly.weaponModification.searchPlaceholder')"
-                      prepend-inner-icon="mdi-magnify"
-                      hide-details
-                      clearable
-                      @click:clear="clearSearch"
-                  />
-                </v-col>
-                <v-col cols="12" sm="6" class="pl-sm-2 mt-2 mt-sm-0">
-                  <v-select
-                      v-model="selectedCategory"
-                      :items="MOD_CATEGORIES"
-                      item-value="value"
-                      item-title="label"
-                      density="compact"
-                      variant="outlined"
-                      hide-details
-                  />
-                </v-col>
-              </v-row>
-            </v-card>
-
-            <v-card border variant="flat" class="overflow-auto bg-transparent mod-list">
-              <v-expansion-panels variant="accordion" tile class="bg-transparent">
-                <v-expansion-panel
-                    v-for="(mods, type) in filteredMods"
-                    :key="type"
-                    :bg-color="MOD_STYLE_CONFIG[type as ModRarity]">
-                  <template v-slot:title>
-                    <v-row class="d-flex align-center justify-start w-100">
-                      <v-col cols="auto">
-                        <v-img
-                            :src="modIconImages[type]"
-                            width="40"
-                            height="40"
-                            class="mr-4"
-                        />
-                      </v-col>
-                      <v-col class="flex-grow-1">
-                        {{ t(`assembly.modification.${type}`) }}
-                        <v-chip size="x-small" variant="tonal" class="ml-1">
-                          {{ mods?.length || 0 }}
-                        </v-chip>
-                      </v-col>
-                    </v-row>
-                  </template>
-                  <template v-slot:text>
                     <div>
-                      <v-card
-                          v-for="(modItem, modItemIndex) in mods"
-                          :key="modItemIndex"
-                          variant="tonal"
-                          class="pa-2 mb-2 mod-item"
-                          draggable="true"
-                          @click="onModItemClick(modItem)"
-                          @dragstart="onDragStart($event, modItem)">
-                        <v-row no-gutters>
+                      <v-select v-model="mod.rarity"
+                                variant="plain"
+                                tile
+                                density="compact"
+                                :disabled="!mod.value || readonly || isSlotLocked(modIndex)"
+                                :menu-icon="null"
+                                hide-spin-buttons
+                                hide-details
+                                persistent-clear
+                                eager
+                                width="20"
+                                class="mx-auto"
+                                :items="['normal', 'adept', 'adept-congenital']">
+                        <template v-slot:loader></template>
+                        <template v-slot:append-inner></template>
+                        <template v-slot:selection>
+                          <RhombusWidget
+                              :size="20"
+                              :type="isSlotLocked(modIndex) ? 'none' : (mod.value ? (mod.rarity ?? 'normal') : 'none')"></RhombusWidget>
+                        </template>
+                        <template v-slot:item="{props, item}">
+                          <v-list-item v-bind="props" class="text-center">
+                            <template v-slot:title>
+                              <RhombusWidget
+                                  :size="30"
+                                  :type="(item as any).raw ?? item"></RhombusWidget>
+                            </template>
+                          </v-list-item>
+                        </template>
+                      </v-select>
+                    </div>
+                  </v-col>
+                  <v-divider vertical opacity=".06"/>
+                  <v-col class="pa-3">
+                    <template v-if="isSlotLocked(modIndex)">
+                      <div class="d-flex align-center text-caption text-grey opacity-60">
+                        <v-icon icon="mdi-lock-outline" size="18" class="mr-2"/>
+                        <span>{{ t('assembly.weaponModification.lockedTip') }} ({{ getSlotDisplayName(mod.type) }})</span>
+                      </div>
+                    </template>
+                    <template v-else-if="mod.value">
+                      <v-card variant="tonal" class="pa-2">
+                        <v-row align="center" no-gutters>
                           <v-col cols="auto">
                             <ItemSlotBase size="40px" class="mr-2" :padding="0">
                               <ModIconWidget
-                                  :id="modItem.id"
+                                  v-if="mod.value"
+                                  class="bg-transparent"
+                                  :is-open-detail="readonly"
+                                  :id="mod.value.id"
                                   :padding="0"
                                   :margin="0"
                               />
+                              <v-icon v-else-if="isSlotLocked(modIndex)" icon="mdi-lock" color="grey-lighten-1" size="24"/>
                             </ItemSlotBase>
                           </v-col>
                           <v-col>
                             <ModName
-                                :id="modItem.id"
-                                :grade="modItem.grade"
+                                :id="mod.value.id"
+                                :grade="mod.value.grade"
                             />
                             <ModDescription
                                 class="opacity-50"
-                                :id="modItem.id"
-                                :variants="modItem.variants"
-                                :grade="modItem.grade"
+                                :id="mod.value.id"
+                                :variants="mod.value.variants"
+                                :grade="mod.value.grade"
                                 :type="data.type"
                             />
                           </v-col>
                         </v-row>
                       </v-card>
+                    </template>
+                    <template v-else>
+                      <div class="text-caption text-grey" v-if="!readonly">
+                        {{ t('assembly.weaponModification.dragTip', {type: getSlotDisplayName(mod.type)}) }}
+                      </div>
+                      <EmptyView v-else/>
+                    </template>
+                  </v-col>
+                  <v-col cols="auto" v-if="!readonly && mod.value && !isSlotLocked(modIndex)">
+                    <v-btn
+                        icon
+                        variant="text"
+                        size="small"
+                        @click.stop="removeModification(modIndex)"
+                        class="mr-2">
+                      <v-icon>mdi-delete</v-icon>
+                    </v-btn>
+                  </v-col>
+                </v-row>
 
-                      <v-alert
-                          v-if="!mods || mods.length === 0"
-                          variant="tonal"
-                          color="grey"
-                          class="text-center">
-                        {{ t('assembly.weaponModification.noMatching') }}
-                      </v-alert>
-                    </div>
-                  </template>
-                </v-expansion-panel>
-              </v-expansion-panels>
-            </v-card>
-          </v-col>
-          <!-- 可选择模组 E -->
-        </v-row>
+                <v-img :src="modIconImages[mod.type]" class="opacity-15 mod-slot-right-icon"/>
+              </v-card>
+            </v-col>
+            <!-- 已安装模组 E -->
+
+            <!-- 可选择模组 S -->
+            <v-col cols="12" md="7" lg="7" v-if="!readonly">
+              <div class="d-flex align-center mb-2">
+                <p class="font-weight-bold ma-0">{{ t('assembly.weaponModification.available') }}</p>
+                <v-chip size="small" variant="tonal" class="ml-2">
+                  {{ t('assembly.weaponModification.availableCount', {count: totalAvailableMods}) }}
+                </v-chip>
+              </div>
+
+              <!-- 搜索和筛选 -->
+              <v-card variant="flat" class="mb-4 bg-transparent">
+                <v-row no-gutters align="center">
+                  <v-col cols="12" sm="6" class="pr-sm-2">
+                    <v-text-field
+                        v-model="searchQuery"
+                        density="compact"
+                        variant="outlined"
+                        :placeholder="t('assembly.weaponModification.searchPlaceholder')"
+                        prepend-inner-icon="mdi-magnify"
+                        hide-details
+                        clearable
+                        @click:clear="clearSearch"
+                    />
+                  </v-col>
+                  <v-col cols="12" sm="6" class="pl-sm-2 mt-2 mt-sm-0">
+                    <v-select
+                        v-model="selectedCategory"
+                        :items="MOD_CATEGORIES"
+                        item-value="value"
+                        item-title="label"
+                        density="compact"
+                        variant="outlined"
+                        hide-details
+                    />
+                  </v-col>
+                </v-row>
+              </v-card>
+
+              <VerticalScrollList :is-indicator="true" :is-mask="true" class="mod-list">
+                <template #default>
+                  <div v-for="(mods, type) in filteredMods"
+                       :key="type"
+                       :style="{backgroundColor: MOD_STYLE_CONFIG[type], backdropFilter: 'blur(20px)'}"
+                       class="rounded-lg border mb-2">
+                    <AffixContainerView :offset-top="0">
+                      <template #default="{isAffix}">
+                        <v-row class="mod-group-header d-flex align-center justify-start w-100 px-3 py-3"
+                               :class="{'pt-5': isAffix}"
+                               role="button"
+                               tabindex="0"
+                               :aria-expanded="!isGroupCollapsed(type)"
+                               @click="toggleGroupCollapse(type)"
+                               @keydown.enter.prevent="toggleGroupCollapse(type)"
+                               @keydown.space.prevent="toggleGroupCollapse(type)">
+                          <v-col cols="auto">
+                            <v-img
+                                :src="modIconImages[type]"
+                                width="40"
+                                height="40"
+                            />
+                          </v-col>
+                          <v-col>
+                            <v-divider></v-divider>
+                          </v-col>
+                          <v-col cols="auto" class="d-flex align-center">
+                            {{ t(`assembly.modification.${type}`) }}
+                            <v-chip size="x-small" variant="tonal" class="ml-1">
+                              {{ mods?.length || 0 }}
+                            </v-chip>
+                            <v-icon
+                                icon="mdi-triangle-small-down"
+                                size="22"
+                                class="mod-group-arrow ml-2"
+                                :class="{'mod-group-arrow--collapsed': isGroupCollapsed(type)}"/>
+                          </v-col>
+                        </v-row>
+                      </template>
+                    </AffixContainerView>
+
+                    <v-expand-transition>
+                      <div v-if="!isGroupCollapsed(type)" class="px-2 py-2">
+                        <v-card
+                            v-for="(modItem, modItemIndex) in mods"
+                            :key="modItemIndex"
+                            variant="tonal"
+                            class="pa-2 mb-2 mod-item"
+                            draggable="true"
+                            @click="onModItemClick(modItem)"
+                            @dragstart="onDragStart($event, modItem)">
+                          <v-row no-gutters>
+                            <v-col cols="auto">
+                              <ItemSlotBase size="40px" class="mr-2" :padding="0">
+                                <ModIconWidget
+                                    :id="modItem.id"
+                                    :padding="0"
+                                    :margin="0"
+                                />
+                              </ItemSlotBase>
+                            </v-col>
+                            <v-col>
+                              <ModName
+                                  :id="modItem.id"
+                                  :grade="modItem.grade"
+                              />
+                              <ModDescription
+                                  class="opacity-50"
+                                  :id="modItem.id"
+                                  :variants="modItem.variants"
+                                  :grade="modItem.grade"
+                                  :type="data.type"
+                              />
+                            </v-col>
+                          </v-row>
+                        </v-card>
+
+                        <v-alert
+                            v-if="!mods || mods.length === 0"
+                            variant="tonal"
+                            color="grey"
+                            class="text-center">
+                          {{ t('assembly.weaponModification.noMatching') }}
+                        </v-alert>
+                      </div>
+                    </v-expand-transition>
+                  </div>
+                </template>
+
+                <!--              <v-expansion-panels variant="accordion" tile static class="bg-transparent">-->
+                <!--                <v-expansion-panel-->
+                <!--                    v-for="(mods, type) in filteredMods"-->
+                <!--                    :key="type"-->
+                <!--                    :bg-color="MOD_STYLE_CONFIG[type as ModRarity]">-->
+                <!--                  <template v-slot:title>-->
+                <!--                    <v-row class="d-flex align-center justify-start w-100">-->
+                <!--                      <v-col cols="auto">-->
+                <!--                        <v-img-->
+                <!--                            :src="modIconImages[type]"-->
+                <!--                            width="40"-->
+                <!--                            height="40"-->
+                <!--                            class="mr-4"-->
+                <!--                        />-->
+                <!--                      </v-col>-->
+                <!--                      <v-col class="flex-grow-1">-->
+                <!--                        {{ t(`assembly.modification.${type}`) }}-->
+                <!--                        <v-chip size="x-small" variant="tonal" class="ml-1">-->
+                <!--                          {{ mods?.length || 0 }}-->
+                <!--                        </v-chip>-->
+                <!--                      </v-col>-->
+                <!--                    </v-row>-->
+                <!--                  </template>-->
+                <!--                  <template v-slot:text>-->
+                <!--                    <div>-->
+                <!--                      <v-card-->
+                <!--                          v-for="(modItem, modItemIndex) in mods"-->
+                <!--                          :key="modItemIndex"-->
+                <!--                          variant="tonal"-->
+                <!--                          class="pa-2 mb-2 mod-item"-->
+                <!--                          draggable="true"-->
+                <!--                          @click="onModItemClick(modItem)"-->
+                <!--                          @dragstart="onDragStart($event, modItem)">-->
+                <!--                        <v-row no-gutters>-->
+                <!--                          <v-col cols="auto">-->
+                <!--                            <ItemSlotBase size="40px" class="mr-2" :padding="0">-->
+                <!--                              <ModIconWidget-->
+                <!--                                  :id="modItem.id"-->
+                <!--                                  :padding="0"-->
+                <!--                                  :margin="0"-->
+                <!--                              />-->
+                <!--                            </ItemSlotBase>-->
+                <!--                          </v-col>-->
+                <!--                          <v-col>-->
+                <!--                            <ModName-->
+                <!--                                :id="modItem.id"-->
+                <!--                                :grade="modItem.grade"-->
+                <!--                            />-->
+                <!--                            <ModDescription-->
+                <!--                                class="opacity-50"-->
+                <!--                                :id="modItem.id"-->
+                <!--                                :variants="modItem.variants"-->
+                <!--                                :grade="modItem.grade"-->
+                <!--                                :type="data.type"-->
+                <!--                            />-->
+                <!--                          </v-col>-->
+                <!--                        </v-row>-->
+                <!--                      </v-card>-->
+
+                <!--                      <v-alert-->
+                <!--                          v-if="!mods || mods.length === 0"-->
+                <!--                          variant="tonal"-->
+                <!--                          color="grey"-->
+                <!--                          class="text-center">-->
+                <!--                        {{ t('assembly.weaponModification.noMatching') }}-->
+                <!--                      </v-alert>-->
+                <!--                    </div>-->
+                <!--                  </template>-->
+                <!--                </v-expansion-panel>-->
+                <!--              </v-expansion-panels>-->
+              </VerticalScrollList>
+            </v-col>
+            <!-- 可选择模组 E -->
+          </v-row>
+        </v-card-text>
 
         <v-card-actions v-if="!readonly">
           <div class="d-flex ml-2 align-center">
@@ -868,7 +977,7 @@ defineOptions({
           </div>
           <v-spacer/>
           <v-btn @click="show = false">{{ t('basic.button.cancel') }}</v-btn>
-          <v-btn class="bg-amber text-black" @click="onConfirm">
+          <v-btn class="bg-amber text-black px-4" @click="onConfirm">
             <BtnWidget
                 :disabled="!show"
                 size="25"
@@ -919,8 +1028,37 @@ defineOptions({
   transition: all 0.3s ease;
 }
 
+.mod-slot-right-icon {
+  position: absolute;
+  bottom: -20px;
+  right: 5px;
+  width: 100px;
+  height: 150px;
+  z-index: -2
+}
+
 .mod-list {
-  max-height: calc(80vh - 200px);
+  height: calc(100vh - 400px);
   overflow-y: auto;
+}
+
+.mod-group-header {
+  cursor: pointer;
+  user-select: none;
+  border-radius: 8px;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.04);
+  }
+}
+
+.mod-group-arrow {
+  transition: transform 0.22s ease;
+  transform: rotate(0deg);
+}
+
+.mod-group-arrow--collapsed {
+  transform: rotate(-90deg);
 }
 </style>

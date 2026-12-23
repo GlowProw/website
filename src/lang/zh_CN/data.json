@@ -1,5 +1,6 @@
 {
   "name": "闪耀船首",
+  "gameName": "碧海黑帆",
   "apps": {
     "title": "应用程序列表",
     "description": "这里陈列由闪耀船首开发社区套件，目的集成闪耀船首开放资源链接第三方社区平台",
@@ -1155,10 +1156,11 @@
   },
   "videoEmbed": {
     "label": "视频链接",
-    "hint": "支持 YouTube、哔哩哔哩、腾讯视频、优酷或 .mp4/.webm 视频直链，粘贴网页链接后将自动转换为嵌入地址",
+    "hint": "支持 YouTube、哔哩哔哩、腾讯视频、优酷、抖音、西瓜视频、Vimeo 或 .mp4/.webm 视频直链，b23.tv、youtu.be、v.douyin.com 等短链接会自动展开并转换为播放器地址",
     "invalid": "无法识别该视频地址，请粘贴视频的网页链接",
-    "unsupported": "暂不支持该视频网站，目前支持 YouTube、哔哩哔哩、腾讯视频、优酷及视频直链",
-    "b23tv": "暂不支持 b23.tv 短链，请粘贴 bilibili.com/video/ 开头的原始链接",
+    "unsupported": "暂不支持该视频网站，目前支持 YouTube、哔哩哔哩、腾讯视频、优酷、抖音、西瓜视频、Vimeo 及视频直链",
+    "shortLinkResolving": "正在解析短链接...",
+    "shortLinkFailed": "短链接解析失败，请粘贴视频的原始网页链接",
     "externalHint": "该视频网站不允许网页内嵌，将以外部链接卡片形式插入"
   },
   "account": {
@@ -6311,6 +6313,15 @@
       "maxPerFile": "单文件 ≤ 10次"
     }
   },
+  "mediaHover": {
+    "more": "更多操作",
+    "collapse": "收起面板",
+    "moveUp": "上移",
+    "moveDown": "下移",
+    "insertEmptyBefore": "往前添加空行",
+    "insertEmptyAfter": "往后添加空行",
+    "delete": "删除"
+  },
   "mediaViewer": {
     "prev": "上一张",
     "next": "下一张",
@@ -6319,6 +6330,7 @@
     "reset": "还原默认大小",
     "rotate": "顺时针旋转",
     "close": "关闭",
+    "view": "查看",
     "original": "查看原图",
     "download": "下载媒体",
     "counter": "{current} / {total}"

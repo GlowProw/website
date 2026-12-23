@@ -254,8 +254,8 @@ const updateAffixStatus = () => {
     currentBottom = contentRect.bottom - containerRect.top;
   }
 
-  // 哨兵越过或达到吸顶线，且内容节点底部尚未完全移出吸附线，即视为正处于固钉吸附状态
-  const stuck = currentTop <= (targetTop + 1) && currentBottom > targetTop;
+  // 哨兵严格越过吸顶线才算吸附：容器未滚动时首项哨兵正好压在吸顶线上，不能判定为吸顶
+  const stuck = currentTop < targetTop && currentBottom > targetTop;
 
   if (isAffix.value !== stuck) {
     isAffix.value = stuck;

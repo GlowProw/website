@@ -45,7 +45,7 @@
         @mousedown="handleMouseDown"
         @wheel="handleWheel"
         @scroll="handleScroll"
-        @dragstart.prevent>
+        @dragstart="handleDragStart">
       <div
           class="scroll-content"
           :class="{ 'scroll-content--vertical': isVertical, 'scroll-content--horizontal': !isVertical }"
@@ -416,10 +416,26 @@ const DRAG_THRESHOLD = 5
 const isPointerDown = ref(false)
 
 /**
+ * 判断事件目标是否位于显式声明可拖拽的元素内
+ */
+const isDraggableTarget = (target: EventTarget | null): boolean => {
+  return Boolean((target as HTMLElement | null)?.closest?.('[draggable="true"]'))
+}
+
+/**
+ * 原生拖拽开始：允许内部可拖拽元素发起拖拽，其余元素禁止原生拖拽以免干扰拖拽滚动
+ */
+const handleDragStart = (e: DragEvent) => {
+  if (isDraggableTarget(e.target)) return
+  e.preventDefault()
+}
+
+/**
  * 鼠标拖拽功能
  */
 const handleMouseDown = (e: MouseEvent) => {
   if (e.button !== 0) return // 只响应左键
+  if (isDraggableTarget(e.target)) return
 
   if (!props.forceDraggable && !canScroll.value) {
     return

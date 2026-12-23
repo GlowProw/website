@@ -1,5 +1,6 @@
 {
   "name": "闪耀船首",
+  "gameName": "怒海戰記",
   "apps": {
     "title": "應用程序列表",
     "description": "這裏陳列由閃耀船首開發社區套件，目的集成閃耀船首開放資源鏈接第三方社區平臺",
@@ -1135,10 +1136,11 @@
   },
   "videoEmbed": {
     "label": "影片連結",
-    "hint": "支援 YouTube、嗶哩嗶哩、騰訊視頻、優酷或 .mp4/.webm 影片直連，貼上網頁連結後將自動轉換為嵌入位址",
+    "hint": "支援 YouTube、嗶哩嗶哩、騰訊視頻、優酷、抖音、西瓜視頻、Vimeo 或 .mp4/.webm 影片直連，b23.tv、youtu.be、v.douyin.com 等短連結會自動展開並轉換為播放器位址",
     "invalid": "無法識別該影片位址，請貼上影片的網頁連結",
-    "unsupported": "暫不支援該影片網站，目前支援 YouTube、嗶哩嗶哩、騰訊視頻、優酷及影片直連",
-    "b23tv": "暫不支援 b23.tv 短連結，請貼上 bilibili.com/video/ 開頭的原始連結",
+    "unsupported": "暫不支援該影片網站，目前支援 YouTube、嗶哩嗶哩、騰訊視頻、優酷、抖音、西瓜視頻、Vimeo 及影片直連",
+    "shortLinkResolving": "正在解析短連結...",
+    "shortLinkFailed": "短連結解析失敗，請貼上影片的原始網頁連結",
     "externalHint": "該影片網站不允許網頁內嵌，將以外部連結卡片形式插入"
   },
   "account": {
@@ -6363,6 +6365,15 @@
       "maxPerFile": "單檔案 ≤ 10次"
     }
   },
+  "mediaHover": {
+    "more": "更多操作",
+    "collapse": "收起面板",
+    "moveUp": "上移",
+    "moveDown": "下移",
+    "insertEmptyBefore": "往前新增空行",
+    "insertEmptyAfter": "往後新增空行",
+    "delete": "刪除"
+  },
   "mediaViewer": {
     "prev": "上一張",
     "next": "下一張",
@@ -6371,6 +6382,7 @@
     "reset": "還原預設大小",
     "rotate": "順時針旋轉",
     "close": "關閉",
+    "view": "檢視",
     "original": "檢視原圖",
     "download": "下載媒體",
     "counter": "{current} / {total}"

@@ -30,18 +30,29 @@
 
           <v-spacer></v-spacer>
 
-          <v-col cols="auto" class="d-flex ga-1">
-            <v-chip density="compact" variant="text" :disabled="!!item.isLiked" v-if="showLikes">
+          <v-col cols="auto" class="d-flex ga-1 align-center">
+            <v-chip v-if="showLikeStat" density="compact" variant="text" :disabled="!!item.isLiked">
               <v-icon color="red">{{ (item.likes || 0) <= 0 ? 'mdi-heart-outline' : 'mdi-heart' }}</v-icon>
               <span class="ml-1 text-red-accent-4">{{ item.likes || 0 }}</span>
             </v-chip>
 
-            <v-divider vertical inset opacity=".5" thickness="1"></v-divider>
+            <template v-if="showCommentStat">
+              <v-divider vertical inset opacity=".2" thickness="1"></v-divider>
 
-            <v-chip density="compact" variant="text">
-              <v-icon color="blue-grey-lighten-3">{{ (item.browseCount || 0) <= 0 ? 'mdi-eye-outline' : 'mdi-eye' }}</v-icon>
-              <span class="ml-1 text-blue-grey-lighten-3">{{ item.browseCount || 0 }}</span>
-            </v-chip>
+              <v-chip v-if="showCommentStat" density="compact" variant="text">
+                <v-icon color="amber">{{ (item.commentCount || 0) <= 0 ? 'mdi-comment-outline' : 'mdi-comment' }}</v-icon>
+                <span class="ml-1 text-amber">{{ item.commentCount || 0 }}</span>
+              </v-chip>
+            </template>
+
+            <template v-if="item.browseCount" >
+              <v-divider vertical inset opacity=".2" thickness="1"></v-divider>
+
+              <v-chip density="compact" variant="text">
+                <v-icon color="blue-grey-lighten-3">{{ (item.browseCount || 0) <= 0 ? 'mdi-eye-outline' : 'mdi-eye' }}</v-icon>
+                <span class="ml-1 text-blue-grey-lighten-3">{{ item.browseCount || 0 }}</span>
+              </v-chip>
+            </template>
           </v-col>
         </v-row>
       </v-col>
@@ -69,7 +80,7 @@
 </template>
 
 <script setup lang="ts">
-import {nextTick, onMounted, ref, watch} from 'vue';
+import {computed, nextTick, onMounted, ref, watch} from 'vue';
 import {useI18n} from 'vue-i18n';
 import AccountCardWidget from '@/components/AccountCardWidget.vue';
 import UserAvatar from '@/components/UserAvatar.vue';
@@ -87,6 +98,12 @@ const props = withDefaults(defineProps<{
 
 const {t} = useI18n();
 const assemblyWidgetRef = ref<any>(null);
+
+// 配装开启点赞时才展示点赞数量
+const showLikeStat = computed(() => props.showLikes && props.item?.attr?.isLike !== false);
+
+// 配装开启评论时才展示评论数量
+const showCommentStat = computed(() => props.item?.attr?.isComment !== false);
 
 const loadData = () => {
   if (assemblyWidgetRef.value?.onLoad && props.item) {

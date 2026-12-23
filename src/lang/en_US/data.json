@@ -1,5 +1,6 @@
 {
   "name": "Glow Prow",
+  "gameName": "Skull and Bones",
   "apps": {
     "title": "Application List",
     "description": "Collection of community tools developed by Glow Prow, aimed at integrating Glow Prow open resources and linking third-party community platforms.",
@@ -1156,10 +1157,11 @@
   },
   "videoEmbed": {
     "label": "Video link",
-    "hint": "Supports YouTube, Bilibili, Tencent Video, Youku or direct .mp4/.webm links. Paste the video page URL and it will be converted to an embed URL automatically",
+    "hint": "Supports YouTube, Bilibili, Tencent Video, Youku, Douyin, Xigua Video, Vimeo or direct .mp4/.webm links. Short links such as b23.tv, youtu.be and v.douyin.com are expanded and converted to player URLs automatically",
     "invalid": "Unrecognized video URL, please paste the video's webpage link",
-    "unsupported": "This video site is not supported yet. Currently supported: YouTube, Bilibili, Tencent Video, Youku and direct video links",
-    "b23tv": "b23.tv short links are not supported. Please paste the original bilibili.com/video/ link",
+    "unsupported": "This video site is not supported yet. Currently supported: YouTube, Bilibili, Tencent Video, Youku, Douyin, Xigua Video, Vimeo and direct video links",
+    "shortLinkResolving": "Resolving short link...",
+    "shortLinkFailed": "Failed to resolve the short link. Please paste the original video page URL",
     "externalHint": "This video site does not allow embedding. It will be inserted as an external link card"
   },
   "account": {
@@ -6314,6 +6316,15 @@
       "maxPerFile": "Single File ≤ 10 Times"
     }
   },
+  "mediaHover": {
+    "more": "More actions",
+    "collapse": "Collapse panel",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "insertEmptyBefore": "Add empty line before",
+    "insertEmptyAfter": "Add empty line after",
+    "delete": "Delete"
+  },
   "mediaViewer": {
     "prev": "Previous",
     "next": "Next",
@@ -6322,6 +6333,7 @@
     "reset": "Reset Size",
     "rotate": "Rotate",
     "close": "Close",
+    "view": "View",
     "original": "View Original",
     "download": "Download Media",
     "counter": "{current} / {total}"

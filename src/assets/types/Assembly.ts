@@ -35,6 +35,8 @@ export interface AssemblyItem extends AssemblyBasieIds {
     username?: string
     likes?: number
     isLiked?: boolean
+    // 评论数量
+    commentCount?: number
     attr?: AssemblyAttr
 }
 
@@ -50,8 +52,8 @@ export interface AssemblyAttr {
     isShowWeaponIconArray?: boolean
     // 是否允许评论
     isComment?: boolean
-    // 是否允许收藏
-    isLike?: true
+    // 是否允许点赞
+    isLike?: boolean
     // 配装背景
     backgroundPresentation?: string | null | any
     // 配装使用版本

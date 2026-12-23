@@ -162,7 +162,7 @@ const syncFilterFromRouteQuery = () => {
 
   const parsedPageSize = Number.parseInt(readQueryString(q.pageSize), 10);
   browsePagination.value.pageSize = PAGE_SIZE_OPTIONS.includes(parsedPageSize) ? parsedPageSize : 6;
-  if (browsePagination.value.pageSize !== 12) {
+  if (browsePagination.value.pageSize !== 6) {
     isShowMoreFilters.value = true;
   }
 };
@@ -501,14 +501,14 @@ const getBrowseList = async () => {
                       @click:prepend="onSearch"
                       @click:clear="onClearSearch"
                       :placeholder="t('assembly.browse.search')">
-          <template v-slot:prepend>
+          <template v-slot:prepend-inner>
             <v-icon icon="mdi-magnify"></v-icon>
           </template>
         </v-text-field>
       </v-col>
-      <v-col cols="auto">
+      <v-col cols="auto" class="d-flex ga-2">
         <v-btn to="/assembly/workshop" class="bg-amber text-black">{{ t('assembly.browse.newAssembly') }}</v-btn>
-        <v-btn class="ml-2" @click="getBrowseList">
+        <v-btn @click="getBrowseList">
           <v-icon icon="mdi-refresh" :class="[browseLoading ? 'spin-icon-load' : '']"></v-icon>
         </v-btn>
       </v-col>

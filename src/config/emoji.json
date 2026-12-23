@@ -1987,7 +1987,7 @@
           "imageUrl": "https://assets.glow-prow.top/modifications/slotTypeIcons/special.webp"
         },
         {
-          "name": "specialModification",
+          "name": "mythicModification",
           "config": {
             "type": "webp",
             "cdn": {

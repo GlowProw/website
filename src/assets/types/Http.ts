@@ -10,6 +10,10 @@ export interface RequestOptions {
     params?: Record<string, any>;
     headers?: Record<string, string>;
     timeout?: number;
+    /**
+     * 是否允许失败后自动重连，默认允许
+     */
+    retry?: boolean;
 }
 
 /**

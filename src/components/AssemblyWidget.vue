@@ -1766,7 +1766,7 @@ defineOptions({name: 'AssemblyWidget'})
   </v-row>
 
   <template v-if="!readonly">
-    <!-- 统一物品选择器（使用与 ranking-designed-items 统一的封装组件） S -->
+    <!-- 统一物品选择器 S -->
     <ItemView
         ref="itemSelectorRef"
         @finish="onAssemblySelectorFinish"

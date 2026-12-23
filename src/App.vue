@@ -62,7 +62,9 @@ router.onError(() => {
 const head = computed(() => {
   const siteName = t('name');
   const titleStr = route.meta.title ? t(route.meta.title as string) : '';
-  const fullTitle = titleStr && titleStr !== siteName ? `${titleStr} | ${siteName}` : siteName;
+  const baseTitle = titleStr && titleStr !== siteName ? `${titleStr} | ${siteName}` : siteName;
+  // 首页标题在站点名后补上游戏名，便于搜索引擎区分站点与游戏主题
+  const fullTitle = route.name === 'PortalHome' ? `${baseTitle} - ${t('gameName')}` : baseTitle;
   const descStr = t('apps.meta.description');
   const keywordsStr = route.meta.keywords ? t(route.meta.keywords as string) : t('home.meta.keywords');
   const origin = getAppOrigin();
