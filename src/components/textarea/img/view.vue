@@ -162,10 +162,9 @@ const onMenuAction = (action: MediaNodeAction) => {
   }
 }
 
-// 退格先选中媒体时给出高亮，提示再按一次才会删除
 .ProseMirror-selectednode .img-card {
-  outline: 2px solid #fbbf21;
-  outline-offset: 2px;
+  outline: 1px solid var(--v-border-color);
+  outline-offset: 1px;
 }
 
 .is-textized {

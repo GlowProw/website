@@ -240,7 +240,7 @@ const onMenuAction = (action: MediaNodeAction | 'collapse') => {
           v-bind="hoverProps"
           border
           tabindex="0"
-          class="my-1 bg-black video-card position-relative"
+          class="d-flex my-1 bg-black video-card position-relative"
           @click="onEmbedCardClick"
           @mouseleave="onCardMouseLeave"
           @focusin="onFocusIn"
@@ -378,13 +378,12 @@ const onMenuAction = (action: MediaNodeAction | 'collapse') => {
   z-index: 1;
 }
 
-// 退格先选中视频时给出高亮，提示再按一次才会删除
 .ProseMirror-selectednode {
   .video-card,
   .video-external-card,
   .video-invalid .v-card {
-    outline: 2px solid #fbbf21;
-    outline-offset: 2px;
+    outline: 1px solid var(--v-border-color);
+    outline-offset: 1px;
   }
 }
 
