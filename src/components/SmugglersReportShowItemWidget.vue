@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import {computed, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
-import {useDisplay} from "vuetify/framework";
 import {Commodities, Items, Materials} from "glow-prow-data";
 import {rarity} from "@/assets/sripts/index";
 import {useI18nUtils} from "@/assets/sripts/i18n_util";
@@ -13,9 +12,9 @@ import CommoditieIconWidget from "@/components/snbWidget/commoditieIconWidget.vu
 import ItemName from "@/components/snbWidget/itemName.vue";
 import MaterialName from "@/components/snbWidget/materialName.vue";
 import CommoditieName from "@/components/snbWidget/commoditieName.vue";
+import StandardDialog from "@/components/StandardDialog.vue";
 
 const {t} = useI18n();
-const {mobile} = useDisplay();
 const {asString} = useI18nUtils();
 const {item: readItemName, material: readMaterialName, commoditie: readCommodityName} = useI18nReadName();
 
@@ -321,22 +320,19 @@ defineOptions({
           </v-tabs>
         </v-col>
         <v-col cols="auto">
-          <v-menu v-model="menuModel"
-                  open-on-click
-                  :close-on-content-click="false">
-            <template v-slot:activator="{ props }">
-              <div v-bind="props" class="cursor-pointer d-flex">
-                <v-icon>{{ hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline' }}</v-icon>
-                <v-icon>mdi-dots-vertical</v-icon>
-              </div>
-            </template>
-
-            <v-card border :min-width="mobile ? '100%' : 350" :width="mobile ? '100%' : 480">
-              <v-card-title class="py-10 text-center bg-black mb-4">
-                <v-icon size="80">{{ hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline' }}</v-icon>
-              </v-card-title>
-              <div class="pa-5">
-                <v-row>
+          <div class="cursor-pointer d-flex" @click="menuModel = true">
+            <v-icon :color="hasActiveFilters ? 'amber' : undefined">
+              {{ hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline' }}
+            </v-icon>
+            <v-icon>mdi-dots-vertical</v-icon>
+          </div>
+          <StandardDialog
+              v-model="menuModel"
+              :title="t('basic.filter')"
+              :icon="hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline'"
+              max-width="560"
+              scrollable>
+            <v-row>
                   <v-col cols="12">
                     <v-text-field :placeholder="t('basic.button.search')" hide-details
                                   variant="filled"
@@ -455,29 +451,22 @@ defineOptions({
                         clearable
                     ></v-select>
                   </v-col>
-                </v-row>
-
-                <v-card-actions class="mx-n4 mt-4 px-4">
-                  <v-row>
-                    <v-spacer></v-spacer>
-                    <v-col cols="auto" class="text-right d-flex ga-2">
-                      <v-btn @click="menuModel = false">
-                        {{ t('basic.button.cancel') }}
-                      </v-btn>
-                      <v-btn
-                          @click="onResetFilters"
-                          variant="outlined"
-                          color="error"
-                          :disabled="!hasActiveFilters"
-                          prepend-icon="mdi-refresh">
-                        {{ t('basic.button.reset') }}
-                      </v-btn>
-                    </v-col>
-                  </v-row>
-                </v-card-actions>
-              </div>
-            </v-card>
-          </v-menu>
+            </v-row>
+            <template #actions>
+              <v-btn
+                  @click="onResetFilters"
+                  variant="outlined"
+                  color="error"
+                  :disabled="!hasActiveFilters"
+                  prepend-icon="mdi-refresh">
+                {{ t('basic.button.reset') }}
+              </v-btn>
+              <v-spacer></v-spacer>
+              <v-btn variant="tonal" @click="menuModel = false">
+                {{ t('common.close') }}
+              </v-btn>
+            </template>
+          </StandardDialog>
         </v-col>
       </v-row>
       <v-divider thickness="2" class="mb-5"></v-divider>

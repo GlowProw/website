@@ -48,8 +48,10 @@ import MasteryIconWidget from "@/components/snbWidget/masteryIconWidget.vue";
 import MasteryName from "@/components/snbWidget/masteryName.vue";
 import QuestIconWidget from "@/components/snbWidget/questIconWidget.vue";
 import QuestName from "@/components/snbWidget/questName.vue";
-import VerticalScrollList from "@/components/VerticalScrollList.vue";
+import StandardDialog from "@/components/StandardDialog.vue";
 import type {LoadDataType, SortField, SortOrder} from "@/assets/types/Codex";
+import type {SearchCondition} from "@/assets/types/AdvancedQuery";
+import {AdvancedQueryParser} from "@/assets/sripts/advanced_query_parser";
 
 const
     appStore = useAppStore(),
@@ -97,7 +99,7 @@ const
     route = useRoute(),
     router = useRouter(),
     slots = useSlots(),
-    {t} = useI18n(),
+    {t, te} = useI18n(),
     {mobile, sm, md, lg} = useDisplay(),
     {asString, sanitizeString} = useI18nUtils(),
     {useIconAdaptiveSize} = useIconGlobalStyle()
@@ -109,6 +111,9 @@ let data: any = ref([]),
     // 筛选
     filterData = ref({
       keyValue: '',
+      // 从查询文本中解析出的排除关键词（-关键词）与高级查询条件
+      excludeKeywords: [] as string[],
+      advancedConditions: [] as SearchCondition[],
       sets: [],
       locations: [],
       locationTags: [],
@@ -304,7 +309,9 @@ let data: any = ref([]),
           filterData.value.sortOrder !== 'desc' ||
           filterData.value.showUnobtainable !== 'no' ||
           filterData.value.keyValue !== '' ||
-          filterData.value.inputWidgetKeyValue !== '';
+          filterData.value.inputWidgetKeyValue !== '' ||
+          filterData.value.excludeKeywords.length > 0 ||
+          filterData.value.advancedConditions.length > 0;
     }),
     baseSize = computed(() => {
       let s = 120
@@ -334,11 +341,170 @@ let data: any = ref([]),
     })
 
 /**
+ * 解析搜索框 / URL 中的查询文本，拆分为普通关键词、排除关键词与高级条件
+ * @param rawKey 原始查询文本
+ */
+const parseKeyQuery = (rawKey: string) => {
+  const parsed = AdvancedQueryParser.parse(rawKey || '')
+  const keywords: string[] = []
+  const excludeKeywords: string[] = []
+  parsed.keywords.forEach(keyword => {
+    if (keyword.startsWith('-') && keyword.length > 1) {
+      excludeKeywords.push(keyword.slice(1))
+    } else if (keyword) {
+      keywords.push(keyword)
+    }
+  })
+  return {
+    keywords,
+    excludeKeywords,
+    conditions: parsed.conditions,
+  }
+}
+
+/**
+ * 构建写回 URL 的查询文本（普通关键词 + 排除关键词 + 高级条件）
+ */
+const buildKeyQuery = (): string => {
+  const parts: string[] = []
+  if (filterData.value.keyValue) parts.push(filterData.value.keyValue)
+  filterData.value.excludeKeywords.forEach(keyword => parts.push(`-${keyword}`))
+  const conditionQuery = AdvancedQueryParser.build({
+    keywords: [],
+    conditions: filterData.value.advancedConditions,
+    rawQuery: '',
+  })
+  if (conditionQuery) parts.push(conditionQuery)
+  return parts.join(' ')
+}
+
+// 实体类型与描述文案前缀映射，用于 description 字段条件匹配
+const CONDITION_DESCRIPTION_PREFIX: Record<string, string> = {
+  Ship: 'ships',
+  Item: 'items',
+  Commodity: 'commodities',
+  Material: 'materials',
+  Ultimate: 'ultimates',
+  Cosmetic: 'cosmetics',
+  Modification: 'modifications',
+  TreasureMap: 'treasureMaps',
+  MapLocation: 'mapLocations',
+  Npc: 'npcs',
+  Enemy: 'enemies',
+  EmpireSkill: 'empireSkills',
+  Mastery: 'masterys',
+  Questlog: 'quests',
+  Set: 'sets',
+}
+
+/**
+ * 解析条目用于高级条件匹配的字段值
+ * @param item 图鉴条目
+ * @param field 条件字段
+ * @param nameText 已解析的小写名称文本
+ */
+const getItemConditionValue = (item: any, field: string, nameText: string): any => {
+  switch (String(field || '').toLowerCase()) {
+    case 'name':
+      return nameText
+    case 'id':
+      return item.id
+    case 'type':
+      return item.type
+    case 'category':
+      return item.category
+    case 'tier':
+      return item.tier
+    case 'grade':
+      return item.grade
+    case 'gearscore':
+      return item.gearScore
+    case 'value':
+      return item.value
+    case 'weight':
+      return item.weight
+    case 'description': {
+      const prefix = CONDITION_DESCRIPTION_PREFIX[item._typeStringName]
+      if (!prefix) return ''
+      const cleaned = sanitizeString(item.id).cleaned
+      return asString([
+        `snb.${prefix}.${item.id}.description`,
+        `snb.${prefix}.${item.id}.description.general`,
+        `snb.${prefix}.${cleaned}.description`,
+        `snb.${prefix}.${cleaned}.description.general`,
+      ], {backRawKey: true})
+    }
+    default:
+      return item[field]
+  }
+}
+
+/**
+ * 判断条目是否满足单个高级查询条件（匹配语义与全局搜索保持一致）
+ * @param item 图鉴条目
+ * @param condition 查询条件
+ * @param nameText 已解析的小写名称文本
+ */
+const matchesAdvancedCondition = (item: any, condition: SearchCondition, nameText: string): boolean => {
+  const rawValue = getItemConditionValue(item, condition.field, nameText)
+  if (rawValue === undefined || rawValue === null || rawValue === '') return false
+
+  const itemValueStr = String(rawValue).toLowerCase()
+  const conditionValues = (Array.isArray(condition.value) ? condition.value : [condition.value])
+      .map(value => String(value).toLowerCase())
+  const operator = condition.operator
+  const isStrict = condition.isStrict ??
+      (condition.field === 'id' || ['>', '<', '>=', '<=', '!=', '='].includes(operator))
+
+  if (isStrict) {
+    switch (operator) {
+      case ':':
+      case '=':
+        return conditionValues.some(value =>
+            itemValueStr === value ||
+            (Array.isArray(rawValue) && rawValue.map((v: any) => String(v).toLowerCase()).includes(value)))
+      case '!=':
+        return !conditionValues.some(value => itemValueStr === value)
+      case '>':
+        return Number(rawValue) > Number(conditionValues[0])
+      case '<':
+        return Number(rawValue) < Number(conditionValues[0])
+      case '>=':
+        return Number(rawValue) >= Number(conditionValues[0])
+      case '<=':
+        return Number(rawValue) <= Number(conditionValues[0])
+      default:
+        return itemValueStr === conditionValues[0]
+    }
+  }
+
+  switch (operator) {
+    case ':':
+    case '=':
+      return conditionValues.some(value => itemValueStr.includes(value))
+    case '!=':
+      return !conditionValues.some(value => itemValueStr.includes(value))
+    case '>':
+      return Number(rawValue) > Number(conditionValues[0])
+    case '<':
+      return Number(rawValue) < Number(conditionValues[0])
+    case '>=':
+      return Number(rawValue) >= Number(conditionValues[0])
+    case '<=':
+      return Number(rawValue) <= Number(conditionValues[0])
+    default:
+      return itemValueStr === conditionValues[0]
+  }
+}
+
+/**
  * 处理数据
  */
 const onProcessedData = computed(() => {
       let d = originalData.value;
       let searchValue = filterData.value.keyValue.toLowerCase()
+      const excludeKeywords = filterData.value.excludeKeywords.map(keyword => keyword.toLowerCase())
+      const advancedConditions = filterData.value.advancedConditions;
       let filterItemTypes = filterData.value.types;
       let filterItemCategorys = filterData.value.categorys;
       let filterRarities = filterData.value.rarities;
@@ -350,7 +516,7 @@ const onProcessedData = computed(() => {
 
       const filteredData = d.filter(i => {
         // 检查关键词匹配
-        const nameMatch = asString([
+        const searchableName = asString([
           i.id,
           `snb.ships.${i.id}.name`,
           `snb.ships.${sanitizeString(i.id).cleaned}.name`,
@@ -386,9 +552,14 @@ const onProcessedData = computed(() => {
           `snb.sets.${i.id}`,
         ], {
           backRawKey: true
-        }).toLowerCase().indexOf(searchValue) >= 0;
-
-        const idMatch = i.id.toLowerCase().indexOf(searchValue) >= 0;
+        }).toLowerCase();
+        const searchableId = String(i.id || '').toLowerCase();
+        const nameMatch = searchableName.indexOf(searchValue) >= 0;
+        const idMatch = searchableId.indexOf(searchValue) >= 0;
+        const excludeMatch = excludeKeywords.some(keyword =>
+            searchableName.includes(keyword) || searchableId.includes(keyword));
+        const advancedMatch = advancedConditions.length === 0 ||
+            advancedConditions.every(condition => matchesAdvancedCondition(i, condition, searchableName));
 
         // 检查类型匹配
         const typeMatch = filterItemTypes.length === 0 ||
@@ -460,7 +631,7 @@ const onProcessedData = computed(() => {
         const keywordMatch = nameMatch || idMatch;
 
         // 返回匹配结果
-        return keywordMatch && typeMatch && categoryMatch && rarityMatch &&
+        return keywordMatch && !excludeMatch && advancedMatch && typeMatch && categoryMatch && rarityMatch &&
             tierMatch && seasonMatch && worldEventMatch && setMatch && locationMatch; // 添加 worldEventMatch
       })
 
@@ -510,8 +681,11 @@ const onProcessedData = computed(() => {
         return String(a.id || '').localeCompare(String(b.id || ''));
       })
 
-      if (isSearching.value)
+      if (isSearching.value) {
         exceedingItemsCount.value = Math.max(sortedData.length - maximumSearchCount, 0)
+      } else {
+        exceedingItemsCount.value = 0
+      }
       return isSearching.value ? sortedData.slice(0, maximumSearchCount) : sortedData;
     }),
     maximumSearchCount = appStore.isDebug ? 10000 : 300,
@@ -613,7 +787,10 @@ const onProcessedData = computed(() => {
         return String(a.id || '').localeCompare(String(b.id || ''));
       })
     }),
-    isSearching = computed(() => !!(filterData.value.keyValue)),
+    isSearching = computed(() =>
+        !!(filterData.value.keyValue) ||
+        filterData.value.excludeKeywords.length > 0 ||
+        filterData.value.advancedConditions.length > 0),
     isType = computed(() => filterData.value.types.length > 0),
     isCategory = computed(() => filterData.value.categorys.length > 0),
     isRarity = computed(() => filterData.value.rarities.length > 0),
@@ -659,10 +836,12 @@ watch([() => filterData.value.sortField, () => filterData.value.sortOrder], () =
 
 
 watch(() => route.query, (newQuery) => {
-  if (newQuery.key) {
-    filterData.value.inputWidgetKeyValue = newQuery.key as string;
-    filterData.value.keyValue = newQuery.key as string;
-  }
+  const rawKey = Array.isArray(newQuery.key) ? String(newQuery.key[0] || '') : String(newQuery.key || '');
+  const parsedKey = parseKeyQuery(rawKey);
+  filterData.value.keyValue = parsedKey.keywords.join(' ');
+  filterData.value.inputWidgetKeyValue = parsedKey.keywords.join(' ');
+  filterData.value.excludeKeywords = parsedKey.excludeKeywords;
+  filterData.value.advancedConditions = parsedKey.conditions;
   if (newQuery.type) {
     filterData.value.types = Array.isArray(newQuery.type) ? newQuery.type : newQuery.type.split(',')
   }
@@ -839,8 +1018,9 @@ const onInitLocationLoad = () => {
  */
 const updateQueryParams = () => {
   const query: any = {};
-  if (filterData.value.keyValue != '') {
-    query.key = filterData.value.keyValue;
+  const keyQuery = buildKeyQuery();
+  if (keyQuery != '') {
+    query.key = keyQuery;
   }
   if (filterData.value.types.length > 0) {
     query.type = filterData.value.types.join(',')
@@ -898,6 +1078,8 @@ const resetAllFilters = () => {
   filterData.value.showUnobtainable = 'no';
   filterData.value.keyValue = '';
   filterData.value.inputWidgetKeyValue = '';
+  filterData.value.excludeKeywords = [];
+  filterData.value.advancedConditions = [];
 
   // 重置并装载第一页数据
   refreshInfiniteData()
@@ -942,21 +1124,77 @@ const onLoad = ({done}: any) => {
  * 检索
  */
 const onSearchItem = () => {
-  const query: any = {};
-  filterData.value.keyValue = filterData.value.inputWidgetKeyValue;
-
-  if (filterData.value.keyValue != '') {
-    query.key = filterData.value.keyValue;
-  }
+  const parsedKey = parseKeyQuery(filterData.value.inputWidgetKeyValue);
+  filterData.value.keyValue = parsedKey.keywords.join(' ');
+  filterData.value.inputWidgetKeyValue = parsedKey.keywords.join(' ');
+  filterData.value.excludeKeywords = parsedKey.excludeKeywords;
+  filterData.value.advancedConditions = parsedKey.conditions;
 
   // 搜索时重置分页数据
-  if (filterData.value.keyValue) {
+  if (filterData.value.keyValue || filterData.value.excludeKeywords.length > 0 || filterData.value.advancedConditions.length > 0) {
     data.value = []
   }
 
-  router.replace({
-    query: Object.keys(query).length > 0 ? query : undefined
-  })
+  updateQueryParams()
+}
+
+// 高级条件运算符与多语言标签键映射
+const CONDITION_OPERATOR_I18N_KEYS: Record<string, string> = {
+  ':': 'fuzzy',
+  '=': 'exact',
+  '!=': 'notEqual',
+  '>': 'gt',
+  '>=': 'gte',
+  '<': 'lt',
+  '<=': 'lte',
+}
+
+/**
+ * 获取高级条件字段的展示名称
+ * @param field 字段名
+ */
+const getConditionFieldLabel = (field: string) => {
+  const key = `search.filters.${field}`
+  return te(key) ? t(key) : field
+}
+
+/**
+ * 获取高级条件运算符的展示名称
+ * @param operator 运算符
+ */
+const getConditionOperatorLabel = (operator: string) => {
+  const key = CONDITION_OPERATOR_I18N_KEYS[operator]
+  return key ? t(`search.operatorLabels.${key}`) : operator
+}
+
+/**
+ * 获取高级条件值的展示文本
+ * @param condition 查询条件
+ */
+const getConditionValueLabel = (condition: SearchCondition) => {
+  return Array.isArray(condition.value) ? condition.value.join(', ') : condition.value
+}
+
+/**
+ * 移除指定高级查询条件并同步 URL
+ * @param index 条件下标
+ */
+const onRemoveAdvancedCondition = (index: number) => {
+  const nextConditions = [...filterData.value.advancedConditions]
+  nextConditions.splice(index, 1)
+  filterData.value.advancedConditions = nextConditions
+  updateQueryParams()
+}
+
+/**
+ * 移除指定排除关键词并同步 URL
+ * @param index 关键词下标
+ */
+const onRemoveExcludeKeyword = (index: number) => {
+  const nextKeywords = [...filterData.value.excludeKeywords]
+  nextKeywords.splice(index, 1)
+  filterData.value.excludeKeywords = nextKeywords
+  updateQueryParams()
 }
 
 /**
@@ -1199,24 +1437,21 @@ defineOptions({
     </v-col>
     <v-divider vertical v-if="slots.action" inset></v-divider>
     <v-col cols="auto">
-      <v-menu v-model="menuModel"
-              open-on-click
-              :close-on-content-click="false">
-        <template v-slot:activator="{ props }">
-          <div v-bind="props">
-            <v-icon>{{ hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline' }}</v-icon>
-            <v-icon>mdi-dots-vertical</v-icon>
-          </div>
-        </template>
-
-        <v-card border :min-width="mobile ? '100%' : 350" :width="mobile ? '100%' : 580" class="pa-2" rounded="lg">
-          <v-card-title class="py-10 text-center bg-black mb-4 rounded-lg">
-            <v-icon size="80">{{ hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline' }}</v-icon>
-          </v-card-title>
-
-          <v-card-text class="px-5 overflow-y-auto" style="height: 65vh; ">
-           <VerticalScrollList :is-indicator="false">
-             <v-row>
+      <div class="cursor-pointer d-flex align-center" @click="menuModel = true">
+        <v-icon :color="hasActiveFilters ? 'amber' : undefined">
+          {{ hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline' }}
+        </v-icon>
+        <v-icon>mdi-dots-vertical</v-icon>
+      </div>
+      <StandardDialog
+          v-model="menuModel"
+          :title="t('basic.filter')"
+          :icon="hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline'"
+          width="580"
+          height="65vh"
+          content-class="px-5"
+          scrollable>
+        <v-row>
               <v-col cols="12">
                 <v-text-field :placeholder="t('basic.button.search')" hide-details
                               variant="filled"
@@ -1232,6 +1467,32 @@ defineOptions({
                     </v-btn>
                   </template>
                 </v-text-field>
+              </v-col>
+              <v-col cols="12" v-if="filterData.advancedConditions.length > 0 || filterData.excludeKeywords.length > 0">
+                <div class="d-flex flex-wrap ga-2">
+                  <v-chip
+                      v-for="(condition, index) in filterData.advancedConditions"
+                      :key="`condition-${index}`"
+                      size="small"
+                      closable
+                      color="amber"
+                      variant="tonal"
+                      @click:close="onRemoveAdvancedCondition(index)">
+                    <span class="font-weight-medium">{{ getConditionFieldLabel(condition.field) }}</span>
+                    <span class="mx-1">{{ getConditionOperatorLabel(condition.operator) }}</span>
+                    <span>{{ getConditionValueLabel(condition) }}</span>
+                  </v-chip>
+                  <v-chip
+                      v-for="(keyword, index) in filterData.excludeKeywords"
+                      :key="`exclude-${index}`"
+                      size="small"
+                      closable
+                      color="error"
+                      variant="tonal"
+                      @click:close="onRemoveExcludeKeyword(index)">
+                    -{{ keyword }}
+                  </v-chip>
+                </div>
               </v-col>
               <v-col cols="12">
                 <div class="mb-2">{{ t('codex.filter.byType') }} ({{ typeFilterAvailableOptions.length || 0 }})</div>
@@ -1562,29 +1823,22 @@ defineOptions({
                   </v-col>
                 </v-row>
               </v-col>
-            </v-row>
-           </VerticalScrollList>
-          </v-card-text>
-
-          <v-card-actions class="px-4">
-            <v-row>
-              <v-spacer></v-spacer>
-              <v-col cols="auto" class="text-right d-flex ga-2">
-                <v-btn @click="menuModel = false">
-                  {{ t('basic.button.cancel') }}
-                </v-btn>
-                <v-btn
-                    @click="resetAllFilters"
-                    color="error"
-                    :disabled="!hasActiveFilters"
-                    prepend-icon="mdi-refresh">
-                  {{ t('basic.button.reset') }}
-                </v-btn>
-              </v-col>
-            </v-row>
-          </v-card-actions>
-        </v-card>
-      </v-menu>
+        </v-row>
+        <template #actions>
+          <v-btn
+              @click="resetAllFilters"
+              variant="outlined"
+              color="error"
+              :disabled="!hasActiveFilters"
+              prepend-icon="mdi-refresh">
+            {{ t('basic.button.reset') }}
+          </v-btn>
+          <v-spacer></v-spacer>
+          <v-btn variant="tonal" @click="menuModel = false">
+            {{ t('common.close') }}
+          </v-btn>
+        </template>
+      </StandardDialog>
     </v-col>
   </v-row>
 

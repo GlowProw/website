@@ -9,7 +9,6 @@ import GlobalSearchCoreView from "@/components/GlobalSearchCoreView.vue";
 import SwipeDrawer from "@/components/SwipeDrawer.vue";
 import {useAppStore} from "~/stores/appStore";
 import {storeToRefs} from "pinia";
-import VerticalScrollList from "@/components/VerticalScrollList.vue";
 
 const {t} = useI18n(),
     route = useRoute(),
@@ -33,9 +32,9 @@ let isSeeIcon = computed(() => {
   return true
 })
 
-watch(route, () => {
+watch(() => route.fullPath, () => {
   model.value = false
-}, {deep: true})
+})
 
 onMounted(() => {
   getConfig()
@@ -73,28 +72,40 @@ defineOptions({
   </div>
 
   <SwipeDrawer v-model="model" side="right" width="90vw" max-width="1024px">
-    <v-card tile variant="text" class="global-search-drawer d-flex flex-column h-100 border-l">
-      <!-- 抽屉标题栏 -->
-      <div class="d-flex align-center px-4 py-2 border-bottom flex-shrink-0">
-        <span class="text-h6">{{ t('search.title') }}</span>
-        <v-spacer></v-spacer>
-        <v-btn
-            icon="mdi-close"
-            variant="text"
-            :aria-label="t('common.close')"
-            @click="model = false"></v-btn>
+    <v-card tile variant="text" class="globalSearchDrawer-card d-flex flex-column border-l">
+      <!-- 内容主体 S -->
+      <div class="globalSearchDrawer-body flex-grow-1 px-4 px-lg-8 pt-2">
+        <GlobalSearchCoreView embedded :active="model" @close="model = false">
+          <template #close>
+            <v-btn
+                icon="mdi-close"
+                variant="text"
+                :aria-label="t('common.close')"
+                @click="model = false"></v-btn>
+          </template>
+        </GlobalSearchCoreView>
       </div>
-
-      <!-- 搜索内容主体 -->
-      <VerticalScrollList :show-controls="false" class="global-search-drawer__body flex-grow-1 px-4 px-lg-8">
-        <GlobalSearchCoreView embedded :active="model" @close="model = false"/>
-      </VerticalScrollList>
+      <!-- 内容主体 E -->
     </v-card>
   </SwipeDrawer>
 </template>
 
 <style scoped lang="less">
-.global-search-drawer {
-  background-color: transparent;
+.globalSearchDrawer {
+  &-card {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: 100%;
+    overflow: hidden;
+    background-color: transparent;
+  }
+
+  &-body {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
 }
 </style>

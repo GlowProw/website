@@ -106,20 +106,17 @@
                 </v-col>
                 <v-spacer></v-spacer>
                 <v-col cols="auto">
-                  <v-menu open-on-click :close-on-content-click="false">
-                    <template v-slot:activator="{ props }">
-                      <div v-bind="props">
-                        <v-icon>{{ hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline' }}</v-icon>
-                        <v-icon>mdi-dots-vertical</v-icon>
-                      </div>
-                    </template>
-
-                    <v-card border class="pa-5" :min-width="mobile ? '100%' : 350" :width="mobile ? '100%' : 580">
-                      <v-card-title class="py-10 text-center bg-black mb-4 mx-n5 mt-n5">
-                        <v-icon size="80">{{ hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline' }}</v-icon>
-                      </v-card-title>
-
-                      <v-row>
+                  <div class="cursor-pointer" @click="filterDialogOpen = true">
+                    <v-icon>{{ hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline' }}</v-icon>
+                    <v-icon>mdi-dots-vertical</v-icon>
+                  </div>
+                  <StandardDialog
+                      v-model="filterDialogOpen"
+                      :title="t('basic.filter')"
+                      :icon="hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline'"
+                      max-width="560"
+                      scrollable>
+                    <v-row>
                         <v-col cols="12">
                           <v-select
                               v-model="selectedObtainables"
@@ -188,9 +185,8 @@
                             </template>
                           </v-checkbox>
                         </v-col>
-                      </v-row>
-                    </v-card>
-                  </v-menu>
+                    </v-row>
+                  </StandardDialog>
                 </v-col>
               </v-row>
 
@@ -459,18 +455,15 @@
           </v-col>
           <v-spacer></v-spacer>
           <v-col cols="auto">
-            <v-menu open-on-click :close-on-content-click="false">
-              <template v-slot:activator="{ props }">
-                <v-btn :icon="hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline'" variant="tonal" v-bind="props" :color="hasActiveFilters ? 'amber' : undefined">
-                </v-btn>
-              </template>
-
-              <v-card border class="pa-5" :min-width="mobile ? '100%' : 350" :width="mobile ? '100%' : 580">
-                <v-card-title class="py-10 text-center bg-black mb-4 mx-n5 mt-n5">
-                  <v-icon size="80">{{ hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline' }}</v-icon>
-                </v-card-title>
-
-                <v-row>
+            <v-btn :icon="hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline'" variant="tonal" :color="hasActiveFilters ? 'amber' : undefined" @click="filterDialogOpen = true">
+            </v-btn>
+            <StandardDialog
+                v-model="filterDialogOpen"
+                :title="t('basic.filter')"
+                :icon="hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline'"
+                max-width="560"
+                scrollable>
+              <v-row>
                   <v-col cols="12">
                     <v-select
                         v-model="selectedObtainables"
@@ -539,9 +532,8 @@
                       </template>
                     </v-checkbox>
                   </v-col>
-                </v-row>
-              </v-card>
-            </v-menu>
+              </v-row>
+            </StandardDialog>
           </v-col>
         </v-row>
 
@@ -743,6 +735,7 @@ import {Algorithm, ComparingImage, QueryImageData, SearchResult} from '@/assets/
 import Cropper from 'cropperjs';
 import 'cropperjs/dist/cropper.css';
 import ByObtainableWidget from "@/components/ByObtainableWidget.vue";
+import StandardDialog from "@/components/StandardDialog.vue";
 
 const props = withDefaults(defineProps<{
   pageMode?: boolean
@@ -881,6 +874,9 @@ const ensureTFModelLoaded = async () => {
     tfModelLoading.value = false;
   }
 };
+
+// 筛选弹窗开关
+const filterDialogOpen = ref(false);
 
 const hasActiveFilters = computed(() => {
   return selectedCategories.value.length > 0 || selectedObtainables.value.length > 0;

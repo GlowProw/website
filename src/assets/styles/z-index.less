@@ -21,16 +21,21 @@
   /* 回到顶部浮动部件 */
   --z-scroll-up: 800;
 
-  /* 网站顶部固定导航与侧边抽屉 */
+  /* 网站顶部固定导航 */
   --z-header: 1000;
-  --z-drawer: 1900;
+
+  /* 业务模态弹窗与常规页面浮层（Vuetify v-overlay 默认层级为 2000） */
+  --z-dialog: 2000;
+
+  /* 侧边抽屉（须高于页面上的 v-menu / v-dialog / v-tooltip 默认 2000 层级，避免首页浮层盖住全局搜索抽屉） */
+  --z-drawer: 2400;
 
   /* 上下文菜单与浮动气泡 */
-  --z-dropdown: 1200;
-  --z-popover: 1300;
+  --z-dropdown: 2450;
+  --z-popover: 2450;
 
-  /* 业务模态弹窗与页面浮层 */
-  --z-dialog: 2000;
+  /* 抽屉内部打开的菜单/自动完成下拉等浮层（须高于所在抽屉 2400） */
+  --z-drawer-overlay: 2480;
 
   /* 图标悬浮详情卡片（必须高于抽屉与常规弹窗，保证抽屉与弹窗内图标悬浮卡片清晰可见） */
   --z-card-tooltip: 2500;
@@ -59,10 +64,11 @@
 @z-affix: var(--z-affix, 110);
 @z-scroll-up: var(--z-scroll-up, 800);
 @z-header: var(--z-header, 1000);
-@z-drawer: var(--z-drawer, 1900);
-@z-dropdown: var(--z-dropdown, 1200);
-@z-popover: var(--z-popover, 1300);
 @z-dialog: var(--z-dialog, 2000);
+@z-drawer: var(--z-drawer, 2400);
+@z-dropdown: var(--z-dropdown, 2450);
+@z-popover: var(--z-popover, 2450);
+@z-drawer-overlay: var(--z-drawer-overlay, 2480);
 @z-card-tooltip: var(--z-card-tooltip, 2500);
 @z-global-prompt: var(--z-global-prompt, 3000);
 @z-global-overlay: var(--z-global-overlay, 5000);

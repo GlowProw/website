@@ -146,11 +146,13 @@ const useBaseAssembly = (idx: number) => {
           <div class="d-flex align-center ga-2 mb-3">
             <div class="flex-grow-1 position-relative">
               <v-menu
+                  class="drawer-overlay-menu"
                   v-model="entry.menuOpen"
                   :close-on-content-click="true"
                   location="bottom start"
                   max-height="380"
                   offset="6"
+                  :z-index="2480"
                   :disabled="!!entry.item">
                 <template v-slot:activator="{ props: menuProps }">
                   <v-text-field

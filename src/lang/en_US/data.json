@@ -290,6 +290,7 @@
     }
   },
   "basic": {
+    "filter": "Filter",
     "relativeTime": {
       "justNow": "Just now",
       "minutesAgo": "{n}m ago",
@@ -5051,6 +5052,7 @@
   },
   "search": {
     "title": "Search",
+    "description": "Search codex entries, assemblies, and site content with keywords or advanced query syntax.",
     "placeholder": "Enter keywords or use field query, e.g.: name:device or id:exact_id",
     "conditions": "Query Conditions",
     "quickFilters": "Quick Filters",
@@ -5064,7 +5066,9 @@
       "id": "ID",
       "description": "Description",
       "category": "Category",
-      "type": "Type"
+      "type": "Type",
+      "tier": "Tier",
+      "gearScore": "Gear Score"
     },
     "configTitle": "Search Configuration",
     "scope": "Search Scope",
@@ -5078,12 +5082,76 @@
     "tips": {
       "advanced": "Supports advanced queries like: {example}",
       "fuzzy": "Fuzzy Search",
-      "exactId": "Exact ID Search",
+      "exactId": "Exact Match",
+      "notEqual": "Exclude Match",
+      "compare": "Numeric Comparison (tier / gearScore)",
       "category": "Category single and combined",
       "categoryOnly": "(category only)",
       "fields": "Fields",
+      "operators": "Operators",
       "combinedFields": "Supports simultaneous use of the above fields for querying"
-    }
+    },
+    "operatorLabels": {
+      "fuzzy": "Fuzzy Match",
+      "exact": "Exact Match",
+      "notEqual": "Not Equal",
+      "gt": "Greater Than",
+      "gte": "Greater Than or Equal",
+      "lt": "Less Than",
+      "lte": "Less Than or Equal"
+    },
+    "operatorDescriptions": {
+      "fuzzy": "Fuzzy contains match, hits when the value contains the keyword",
+      "exact": "Exact equality match, the value must be identical",
+      "notEqual": "Exclude match, excludes entries containing the value",
+      "gt": "Numeric greater than, works with numeric fields like tier / gearScore",
+      "gte": "Numeric greater than or equal, works with numeric fields like tier / gearScore",
+      "lt": "Numeric less than, works with numeric fields like tier / gearScore",
+      "lte": "Numeric less than or equal, works with numeric fields like tier / gearScore"
+    },
+    "operatorExamples": {
+      "fuzzy": "name:culverin",
+      "exact": "id=exact_id",
+      "notEqual": "category!=ship",
+      "gt": "tier>1",
+      "gte": "tier>=2",
+      "lt": "tier<3",
+      "lte": "tier<=2"
+    },
+    "fieldDescriptions": {
+      "name": "Match by name: name: fuzzy contains, name= exact equality",
+      "id": "Exact match by data ID, supports id=exact_id or id:exact_id",
+      "category": "Filter by category, comma-separated values supported (e.g. ship,ships), category!=ship to exclude",
+      "type": "Filter by specific type (e.g. type:culverin), type= exact equality",
+      "description": "Match item descriptions, perk descriptions and effect text, = exact equality, != exclude",
+      "tier": "Filter by item tier (numeric, supports > >= < <= comparisons)",
+      "gearScore": "Filter by gear score (numeric, supports > >= < <= comparisons)"
+    },
+    "fieldExamples": {
+      "name": "culverin",
+      "id": "exact_id",
+      "category": "ship",
+      "type": "culverin",
+      "description": "tearing",
+      "tier": "2",
+      "gearScore": "100"
+    },
+    "fieldMenuHint": "↑↓ Select · Enter / Tab confirm · Esc close",
+    "menuTitles": {
+      "field": "Select Field",
+      "operator": "Select Operator",
+      "defaultBadge": "Default"
+    },
+    "menuHints": {
+      "navigateField": "Select field",
+      "navigateOperator": "Select operator",
+      "confirmField": "Insert",
+      "confirmOperator": "Confirm operator",
+      "close": "Close",
+      "tapField": "Tap to select a field",
+      "tapOperator": "Tap to select an operator (default :)"
+    },
+    "menuNoMatch": "No matching fields"
   },
   "setting": {
     "title": "Setting",
@@ -5752,6 +5820,7 @@
       "title": "Results",
       "listView": "List View",
       "sankeyView": "Sankey Flow",
+      "displaySettings": "Display settings",
       "columns": {
         "name": "Name",
         "id": "ID",

@@ -106,6 +106,18 @@
   }
 }
 
+/* 修复 Vuetify useStack 受局域低层级（如 :z-index="10"）遮罩污染，导致后打开的菜单/弹窗被分配 20/30 等过低内联 z-index 的问题 */
+.v-overlay.v-menu,
+.v-overlay.v-tooltip,
+.v-overlay.v-dialog {
+  z-index: var(--z-dialog, 2000) !important;
+}
+
+/* 抽屉内部打开的菜单/弹窗浮层必须高于所在抽屉（--z-drawer: 2400） */
+.v-overlay.drawer-overlay-menu {
+  z-index: var(--z-drawer-overlay, 2480) !important;
+}
+
 /* 包含式局部遮罩约束在局域层级，杜绝穿透全局提示与系统预加载层 */
 .v-overlay.v-overlay--contained {
   z-index: var(--z-local-overlay, 10) !important;

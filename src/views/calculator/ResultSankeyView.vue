@@ -7,16 +7,17 @@ import {sankey, sankeyLinkHorizontal} from 'd3-sankey';
 import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 import {Items, Materials, Ships} from 'glow-prow-data';
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
-import {useDisplay} from "vuetify/framework";
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
+import StandardDialog from "@/components/StandardDialog.vue";
 import EmptyView from "@/components/EmptyView.vue";
 import type {SNode, SLink} from "@/assets/types/views";
 
 const {t, locale} = useI18n()
-const {mobile} = useDisplay()
 const {currentService: currentImageService} = useCDNAssetsServiceStore()
 const store = useCalculatorStore()
 const i18nReadName = useI18nReadName()
+
+const filterDialogOpen = ref(false)
 
 const svgContainer = ref<HTMLElement | null>(null)
 const containerWidth = ref(900)
@@ -348,15 +349,12 @@ onBeforeUnmount(() => {
           <v-divider :thickness="4" class="mt-n1"></v-divider>
         </v-col>
         <v-col cols="auto">
-          <v-menu :close-on-content-click="false">
-            <template v-slot:activator="{props}">
-              <v-btn variant="text" icon="mdi-filter" v-bind="props"/>
-            </template>
-            <v-card border class="pa-5" :min-width="mobile ? '100%' : 350" :width="mobile ? '100%' : 580">
-              <v-card-title class="py-10 text-center bg-black mb-4 mx-n5 mt-n5">
-                <v-icon size="80">mdi-filter</v-icon>
-              </v-card-title>
-              <v-card-text class="pa-2">
+          <v-btn variant="text" icon="mdi-filter" @click="filterDialogOpen = true"/>
+          <StandardDialog
+              v-model="filterDialogOpen"
+              :title="t('calculator.results.displaySettings')"
+              icon="mdi-filter"
+              max-width="560">
                 <v-select
                     v-model="store.useColorPanel"
                     item-value="item"
@@ -413,9 +411,11 @@ onBeforeUnmount(() => {
                     density="compact"
                     hide-details
                 />
-              </v-card-text>
-            </v-card>
-          </v-menu>
+            <template #actions>
+              <v-spacer/>
+              <v-btn variant="tonal" @click="filterDialogOpen = false">{{ t('common.close') }}</v-btn>
+            </template>
+          </StandardDialog>
         </v-col>
       </v-row>
 

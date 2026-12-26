@@ -290,6 +290,7 @@
     }
   },
   "basic": {
+    "filter": "筛选",
     "relativeTime": {
       "justNow": "刚刚发布",
       "minutesAgo": "{n} 分钟前发布",
@@ -5048,6 +5049,7 @@
   },
   "search": {
     "title": "搜索",
+    "description": "支持关键词与高级查询语法，快速检索手稿、配装与站点内容。",
     "placeholder": "输入关键词或使用字段查询，如：name:设备 或 id:exact_id",
     "conditions": "查询条件",
     "quickFilters": "快速筛选",
@@ -5061,7 +5063,9 @@
       "id": "ID",
       "description": "描述",
       "category": "分类",
-      "type": "类型"
+      "type": "类型",
+      "tier": "等级",
+      "gearScore": "装备评分"
     },
     "configTitle": "搜索配置",
     "scope": "搜索范围",
@@ -5075,12 +5079,76 @@
     "tips": {
       "advanced": "支持高级查询如：{example}",
       "fuzzy": "模糊检索",
-      "exactId": "精准id检索",
+      "exactId": "精确匹配",
+      "notEqual": "排除匹配",
+      "compare": "数值比较（tier / gearScore）",
       "category": "category单一和组合",
       "categoryOnly": "(仅限category)",
       "fields": "字段",
+      "operators": "运算符",
       "combinedFields": "支持同时使用以上字段查询"
-    }
+    },
+    "operatorLabels": {
+      "fuzzy": "模糊匹配",
+      "exact": "精确匹配",
+      "notEqual": "不等于",
+      "gt": "大于",
+      "gte": "大于等于",
+      "lt": "小于",
+      "lte": "小于等于"
+    },
+    "operatorDescriptions": {
+      "fuzzy": "模糊包含匹配，值包含关键词即可命中",
+      "exact": "精确相等匹配，值必须完全一致",
+      "notEqual": "排除匹配，排除包含该值的条目",
+      "gt": "数值大于，适用于 tier / gearScore 等数字字段",
+      "gte": "数值大于等于，适用于 tier / gearScore 等数字字段",
+      "lt": "数值小于，适用于 tier / gearScore 等数字字段",
+      "lte": "数值小于等于，适用于 tier / gearScore 等数字字段"
+    },
+    "operatorExamples": {
+      "fuzzy": "name:龙炮",
+      "exact": "id=exact_id",
+      "notEqual": "category!=ship",
+      "gt": "tier>1",
+      "gte": "tier>=2",
+      "lt": "tier<3",
+      "lte": "tier<=2"
+    },
+    "fieldDescriptions": {
+      "name": "按名称匹配：name: 模糊包含，name= 精确相等",
+      "id": "精确匹配数据 ID，支持 id=exact_id 或 id:exact_id",
+      "category": "按分类过滤，支持逗号分隔多值（如 ship,ships），category!=ship 排除",
+      "type": "按具体类型过滤（如 type:culverin），type= 精确相等",
+      "description": "匹配物品描述、词条描述与效果文本，= 精确相等，!= 排除",
+      "tier": "按物品等级过滤（数字，可用 > >= < <= 比较）",
+      "gearScore": "按装备评分过滤（数字，可用 > >= < <= 比较）"
+    },
+    "fieldExamples": {
+      "name": "龙炮",
+      "id": "exact_id",
+      "category": "ship",
+      "type": "culverin",
+      "description": "撕裂",
+      "tier": "2",
+      "gearScore": "100"
+    },
+    "fieldMenuHint": "↑↓ 选择 · Enter / Tab 确认 · Esc 关闭",
+    "menuTitles": {
+      "field": "选择字段",
+      "operator": "选择运算符",
+      "defaultBadge": "默认"
+    },
+    "menuHints": {
+      "navigateField": "选择字段",
+      "navigateOperator": "选择符号",
+      "confirmField": "确认插入",
+      "confirmOperator": "确认符号",
+      "close": "关闭",
+      "tapField": "轻触选择字段",
+      "tapOperator": "轻触选择符号（默认 :）"
+    },
+    "menuNoMatch": "没有匹配的字段"
   },
   "setting": {
     "title": "设置",
@@ -5749,6 +5817,7 @@
       "title": "计算结果",
       "listView": "列表视图",
       "sankeyView": "工序图",
+      "displaySettings": "显示设置",
       "columns": {
         "name": "名称",
         "id": "标识",

@@ -10,13 +10,13 @@ import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import HtmlLink from "@/components/HtmlLink.vue";
 import TreeNodeItem from "./TreeNodeItem.vue";
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
-import {useDisplay} from "vuetify/framework";
+import StandardDialog from "@/components/StandardDialog.vue";
 import type {SortField, SortOrder} from "@/assets/types/views";
 
 const {t} = useI18n()
-const {mobile} = useDisplay()
 const store = useCalculatorStore()
 
+const filterDialogOpen = ref(false)
 const sortField = ref<SortField>('quantity')
 const sortOrder = ref<SortOrder>('desc')
 
@@ -117,42 +117,41 @@ const getSortIcon = (field: SortField) => {
           <v-divider :thickness="4" class="mt-n1"></v-divider>
         </v-col>
         <v-col cols="auto">
-          <v-menu :close-on-content-click="false">
-            <template v-slot:activator="{props}">
-              <v-btn variant="text" icon="mdi-filter" v-bind="props"/>
+          <v-btn variant="text" icon="mdi-filter" @click="filterDialogOpen = true"/>
+          <StandardDialog
+              v-model="filterDialogOpen"
+              :title="t('calculator.results.displaySettings')"
+              icon="mdi-filter"
+              max-width="560">
+            <v-checkbox
+                v-model="store.displaySettings.listColumns.name"
+                :label="t('calculator.results.columns.name')"
+                density="compact"
+                hide-details
+            />
+            <v-checkbox
+                v-model="store.displaySettings.listColumns.id"
+                :label="t('calculator.results.columns.id')"
+                density="compact"
+                hide-details
+            />
+            <v-checkbox
+                v-model="store.displaySettings.listColumns.quantity"
+                :label="t('calculator.results.columns.quantity')"
+                density="compact"
+                hide-details
+            />
+            <v-checkbox
+                v-model="store.displaySettings.listColumns.link"
+                :label="t('calculator.results.columns.link')"
+                density="compact"
+                hide-details
+            />
+            <template #actions>
+              <v-spacer/>
+              <v-btn variant="tonal" @click="filterDialogOpen = false">{{ t('common.close') }}</v-btn>
             </template>
-            <v-card border class="pa-5" :min-width="mobile ? '100%' : 350" :width="mobile ? '100%' : 580">
-              <v-card-title class="py-10 text-center bg-black mb-4 mx-n5 mt-n5">
-                <v-icon size="80">mdi-filter</v-icon>
-              </v-card-title>
-              <v-card-text class="pa-2">
-                <v-checkbox
-                    v-model="store.displaySettings.listColumns.name"
-                    :label="t('calculator.results.columns.name')"
-                    density="compact"
-                    hide-details
-                />
-                <v-checkbox
-                    v-model="store.displaySettings.listColumns.id"
-                    :label="t('calculator.results.columns.id')"
-                    density="compact"
-                    hide-details
-                />
-                <v-checkbox
-                    v-model="store.displaySettings.listColumns.quantity"
-                    :label="t('calculator.results.columns.quantity')"
-                    density="compact"
-                    hide-details
-                />
-                <v-checkbox
-                    v-model="store.displaySettings.listColumns.link"
-                    :label="t('calculator.results.columns.link')"
-                    density="compact"
-                    hide-details
-                />
-              </v-card-text>
-            </v-card>
-          </v-menu>
+          </StandardDialog>
         </v-col>
       </v-row>
       <v-card variant="text" class="mb-4 summary-card" v-if="store.flatMaterials.length > 0">

@@ -77,6 +77,10 @@ export function setupGlobalHotkeys(): () => void {
     // ESC 关闭任意打开的浮层抽屉
     const escapeKey = hotkeysStore.getKey('closeModal') || 'escape';
     if (pressedKey === escapeKey) {
+      // 存在打开的菜单/对话框时先交给浮层自行关闭，避免同一次 ESC 连抽屉一起收起
+      if (typeof document !== 'undefined' && document.querySelector('.v-overlay--active')) {
+        return;
+      }
       if (appStore.globalSearchDrawer) {
         e.preventDefault();
         appStore.globalSearchDrawer = false;

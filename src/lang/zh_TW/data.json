@@ -292,6 +292,7 @@
     }
   },
   "basic": {
+    "filter": "篩選",
     "relativeTime": {
       "justNow": "剛剛發布",
       "minutesAgo": "{n} 分鐘前發布",
@@ -5103,6 +5104,7 @@
   },
   "search": {
     "title": "搜索",
+    "description": "支援關鍵字與高級查詢語法，快速檢索手稿、配裝與站點內容。",
     "placeholder": "輸入關鍵詞或使用字段查詢，如：name:設備 或 id:exact_id",
     "conditions": "查詢條件",
     "quickFilters": "快速篩選",
@@ -5116,7 +5118,9 @@
       "id": "ID",
       "description": "描述",
       "category": "分類",
-      "type": "類型"
+      "type": "類型",
+      "tier": "等級",
+      "gearScore": "裝備評分"
     },
     "configTitle": "搜索配置",
     "scope": "搜索範圍",
@@ -5130,12 +5134,76 @@
     "tips": {
       "advanced": "支持高級查詢如：{example}",
       "fuzzy": "模糊檢索",
-      "exactId": "精準id檢索",
+      "exactId": "精確匹配",
+      "notEqual": "排除匹配",
+      "compare": "數值比較（tier / gearScore）",
       "category": "category單一和組合",
       "categoryOnly": "(僅限category)",
-      "fields": "字段",
-      "combinedFields": "支持同時使用以上字段查詢"
-    }
+      "fields": "欄位",
+      "operators": "運算符",
+      "combinedFields": "支持同時使用以上欄位查詢"
+    },
+    "operatorLabels": {
+      "fuzzy": "模糊匹配",
+      "exact": "精確匹配",
+      "notEqual": "不等於",
+      "gt": "大於",
+      "gte": "大於等於",
+      "lt": "小於",
+      "lte": "小於等於"
+    },
+    "operatorDescriptions": {
+      "fuzzy": "模糊包含匹配，值包含關鍵詞即可命中",
+      "exact": "精確相等匹配，值必須完全一致",
+      "notEqual": "排除匹配，排除包含該值的條目",
+      "gt": "數值大於，適用於 tier / gearScore 等數字欄位",
+      "gte": "數值大於等於，適用於 tier / gearScore 等數字欄位",
+      "lt": "數值小於，適用於 tier / gearScore 等數字欄位",
+      "lte": "數值小於等於，適用於 tier / gearScore 等數字欄位"
+    },
+    "operatorExamples": {
+      "fuzzy": "name:長炮",
+      "exact": "id=exact_id",
+      "notEqual": "category!=ship",
+      "gt": "tier>1",
+      "gte": "tier>=2",
+      "lt": "tier<3",
+      "lte": "tier<=2"
+    },
+    "fieldDescriptions": {
+      "name": "按名稱匹配：name: 模糊包含，name= 精確相等",
+      "id": "精確匹配資料 ID，支援 id=exact_id 或 id:exact_id",
+      "category": "按分類過濾，支援逗號分隔多值（如 ship,ships），category!=ship 排除",
+      "type": "按具體類型過濾（如 type:culverin），type= 精確相等",
+      "description": "匹配物品描述、詞條描述與效果文字，= 精確相等，!= 排除",
+      "tier": "按物品等級過濾（數字，可用 > >= < <= 比較）",
+      "gearScore": "按裝備評分過濾（數字，可用 > >= < <= 比較）"
+    },
+    "fieldExamples": {
+      "name": "長炮",
+      "id": "exact_id",
+      "category": "ship",
+      "type": "culverin",
+      "description": "撕裂",
+      "tier": "2",
+      "gearScore": "100"
+    },
+    "fieldMenuHint": "↑↓ 選擇 · Enter / Tab 確認 · Esc 關閉",
+    "menuTitles": {
+      "field": "選擇欄位",
+      "operator": "選擇運算符",
+      "defaultBadge": "預設"
+    },
+    "menuHints": {
+      "navigateField": "選擇欄位",
+      "navigateOperator": "選擇符號",
+      "confirmField": "確認插入",
+      "confirmOperator": "確認符號",
+      "close": "關閉",
+      "tapField": "輕觸選擇欄位",
+      "tapOperator": "輕觸選擇符號（預設 :）"
+    },
+    "menuNoMatch": "沒有匹配的欄位"
   },
   "setting": {
     "title": "設置",
@@ -5799,6 +5867,7 @@
       "title": "計算结果",
       "listView": "列表視圖",
       "sankeyView": "工序图",
+      "displaySettings": "顯示設定",
       "columns": {
         "name": "名称",
         "id": "標識",

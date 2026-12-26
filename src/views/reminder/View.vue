@@ -2,7 +2,6 @@
 import {computed, onMounted, onUnmounted, ref} from 'vue';
 import {useI18n} from 'vue-i18n';
 import {useRoute, useRouter} from 'vue-router';
-import {useDisplay} from 'vuetify/framework';
 import LZString from 'lz-string';
 import {useReminderStore} from '~/stores/reminderStore';
 import {useNoticeStore} from '~/stores/noticeStore';
@@ -18,9 +17,9 @@ import ReminderScheduleTimeline from './ReminderScheduleTimeline.vue';
 import AffixContainerView from "@/components/AffixContainerView.vue";
 import PaginationBar from "@/components/PaginationBar.vue";
 import Textarea from "@/components/textarea/index.vue";
+import StandardDialog from "@/components/StandardDialog.vue";
 
 const {t, te} = useI18n();
-const {mobile} = useDisplay();
 const route = useRoute();
 const router = useRouter();
 const reminderStore = useReminderStore();
@@ -580,26 +579,18 @@ const totalPages = computed(() => {
               </v-btn>
             </v-col>
             <v-col cols="auto">
-              <v-menu
+              <div class="cursor-pointer d-flex align-center" @click="menuModel = true">
+                <v-icon :color="hasActiveFilters ? 'amber' : ''">
+                  {{ hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline' }}
+                </v-icon>
+                <v-icon>mdi-dots-vertical</v-icon>
+              </div>
+              <StandardDialog
                   v-model="menuModel"
-                  open-on-click
-                  :close-on-content-click="false">
-                <template v-slot:activator="{ props }">
-                  <div v-bind="props" class="cursor-pointer d-flex align-center">
-                    <v-icon :color="hasActiveFilters ? 'amber' : ''">
-                      {{ hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline' }}
-                    </v-icon>
-                    <v-icon>mdi-dots-vertical</v-icon>
-                  </div>
-                </template>
-
-                <v-card border class="bg-grey-darken-4 pa-2" :min-width="mobile ? '100%' : 350" :width="mobile ? '100%' : 540">
-                  <v-card-title class="py-10 border rounded-lg text-center bg-black mb-4">
-                    <v-icon size="80" :color="hasActiveFilters ? 'amber' : ''">
-                      {{ hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline' }}
-                    </v-icon>
-                  </v-card-title>
-                  <div class="pa-5">
+                  :title="t('basic.filter')"
+                  :icon="hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline'"
+                  max-width="560"
+                  scrollable>
                     <v-row>
                       <!-- 搜索关键字输入 -->
                       <v-col cols="12">
@@ -722,28 +713,21 @@ const totalPages = computed(() => {
                       </v-col>
                     </v-row>
 
-                    <!-- 底部操作按钮 -->
-                    <v-card-actions class="mx-n4 mt-4 px-4">
-                      <v-row>
-                        <v-spacer></v-spacer>
-                        <v-col cols="auto" class="text-right d-flex ga-2">
-                          <v-btn @click="menuModel = false">
-                            {{ t('basic.button.cancel') }}
-                          </v-btn>
-                          <v-btn
-                              @click="resetAllFilters"
-                              variant="outlined"
-                              color="error"
-                              :disabled="!hasActiveFilters"
-                              prepend-icon="mdi-refresh">
-                            {{ t('basic.button.reset') }}
-                          </v-btn>
-                        </v-col>
-                      </v-row>
-                    </v-card-actions>
-                  </div>
-                </v-card>
-              </v-menu>
+                <template #actions>
+                  <v-btn
+                      @click="resetAllFilters"
+                      variant="outlined"
+                      color="error"
+                      :disabled="!hasActiveFilters"
+                      prepend-icon="mdi-refresh">
+                    {{ t('basic.button.reset') }}
+                  </v-btn>
+                  <v-spacer></v-spacer>
+                  <v-btn variant="tonal" @click="menuModel = false">
+                    {{ t('common.close') }}
+                  </v-btn>
+                </template>
+              </StandardDialog>
             </v-col>
           </v-row>
         </v-container>

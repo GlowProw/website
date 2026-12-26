@@ -6,6 +6,7 @@ import {useNoticeStore} from "~/stores/noticeStore";
 import {storageIntermediateTransfer, apis} from "@/assets/sripts";
 import {StorageIntermediateTransferSaveType} from "@/assets/sripts/storage_assembly";
 import EmptyView from "@/components/EmptyView.vue";
+import StandardDialog from "@/components/StandardDialog.vue";
 
 const props = defineProps<{
   modelValue: boolean
@@ -96,77 +97,74 @@ function onClose() {
 </script>
 
 <template>
-  <v-dialog
+  <StandardDialog
       :model-value="modelValue"
       @update:model-value="onClose"
-      max-width="580">
-    <v-card border>
-      <v-card-title class="d-flex align-center pa-4">
-        {{ t('calculator.import.importBuild') }}
-        <v-spacer></v-spacer>
-        <v-btn icon="mdi-close" variant="text" @click="onClose"></v-btn>
-      </v-card-title>
-      <v-divider></v-divider>
-
-      <div class="my-3">
-        <!-- 通过 ID 导入 S -->
-        <v-list class="pa-0">
-          <v-list-item class="px-4 py-4" link>
-            <v-text-field
-                v-model="importUid"
-                :label="t('calculator.import.importByUidPlaceholder')"
-                density="comfortable"
-                variant="outlined"
+      :title="t('calculator.import.importBuild')"
+      icon="mdi-ship-wheel"
+      max-width="560"
+      scrollable>
+    <!-- 通过 ID 导入 S -->
+    <v-list class="pa-0">
+      <v-list-item class="px-4 py-4" link>
+        <v-text-field
+            v-model="importUid"
+            :label="t('calculator.import.importByUidPlaceholder')"
+            density="comfortable"
+            variant="outlined"
+            color="amber"
+            maxlength="64"
+            hide-details
+            @keyup.enter="onImportByUid">
+          <template v-slot:append-inner>
+            <v-btn
+                :loading="importLoading"
+                :disabled="!importUid"
                 color="amber"
-                maxlength="64"
-                hide-details
-                @keyup.enter="onImportByUid">
-              <template v-slot:append-inner>
-                <v-btn
-                    :loading="importLoading"
-                    :disabled="!importUid"
-                    color="amber"
-                    variant="text"
-                    @click="onImportByUid">
-                  {{ t('calculator.import.importByUid') }}
-                </v-btn>
-              </template>
-            </v-text-field>
-          </v-list-item>
-        </v-list>
-        <!-- 通过 ID 导入 E -->
+                variant="text"
+                @click="onImportByUid">
+              {{ t('calculator.import.importByUid') }}
+            </v-btn>
+          </template>
+        </v-text-field>
+      </v-list-item>
+    </v-list>
+    <!-- 通过 ID 导入 E -->
 
-        <div class="mb-2 px-4">
-          <v-divider>{{ t('calculator.or') }}</v-divider>
-        </div>
+    <div class="mb-2">
+      <v-divider>{{ t('calculator.or') }}</v-divider>
+    </div>
 
-        <!-- 通过 草稿 S -->
-        <v-list v-if="assemblyDrafts.length > 0" class="pa-0">
-          <v-list-item
-              v-for="item in assemblyDrafts"
-              :key="item.id"
-              @click="onImportAssembly(item)"
-              class="pa-4">
-            <v-list-item-title class="font-weight-bold">
-              {{ item.id === 'quickArchiving' ? t('assembly.workshop.quickArchiving') : (item.name || t('assembly.unnamed')) }}
-            </v-list-item-title>
-            <v-list-item-subtitle v-if="item.id !== 'quickArchiving'" class="mt-1 opacity-60">
-              ID: {{ item.id }}
-            </v-list-item-subtitle>
-            <template v-slot:append>
-              <v-btn variant="tonal" color="amber" size="small">
-                {{ t('calculator.import.importBuild') }}
-              </v-btn>
-            </template>
-          </v-list-item>
-        </v-list>
-        <div v-else class="pa-10 text-center">
-          <EmptyView :description="t('calculator.import.noBuildsFound')"></EmptyView>
-        </div>
-        <!-- 通过 草稿 E -->
-      </div>
-    </v-card>
-  </v-dialog>
+    <!-- 通过 草稿 S -->
+    <v-list v-if="assemblyDrafts.length > 0" class="pa-0">
+      <v-list-item
+          v-for="item in assemblyDrafts"
+          :key="item.id"
+          @click="onImportAssembly(item)"
+          class="pa-4">
+        <v-list-item-title class="font-weight-bold">
+          {{ item.id === 'quickArchiving' ? t('assembly.workshop.quickArchiving') : (item.name || t('assembly.unnamed')) }}
+        </v-list-item-title>
+        <v-list-item-subtitle v-if="item.id !== 'quickArchiving'" class="mt-1 opacity-60">
+          ID: {{ item.id }}
+        </v-list-item-subtitle>
+        <template v-slot:append>
+          <v-btn variant="tonal" color="amber" size="small">
+            {{ t('calculator.import.importBuild') }}
+          </v-btn>
+        </template>
+      </v-list-item>
+    </v-list>
+    <div v-else class="pa-10 text-center">
+      <EmptyView :description="t('calculator.import.noBuildsFound')"></EmptyView>
+    </div>
+    <!-- 通过 草稿 E -->
+
+    <template #actions>
+      <v-spacer/>
+      <v-btn variant="tonal" @click="onClose">{{ t('common.close') }}</v-btn>
+    </template>
+  </StandardDialog>
 </template>
 
 <style scoped lang="less">

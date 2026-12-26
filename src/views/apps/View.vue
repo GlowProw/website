@@ -2,17 +2,19 @@
 import {computed, onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRoute, useRouter} from "vue-router";
-import {useDisplay} from "vuetify/framework";
 import {appApps, isImeComposing} from "@/assets/sripts/index";
 
 import Silk from "@/components/Silk.vue";
 import EmptyView from "@/components/EmptyView.vue";
+import StandardDialog from "@/components/StandardDialog.vue";
 import type {SortField, SortOrder} from "@/assets/types/views";
 
 const {t} = useI18n()
 const route = useRoute()
 const router = useRouter()
-const {mobile} = useDisplay()
+
+// 筛选弹窗开关
+const filterDialogOpen = ref(false)
 
 // 筛选数据
 const filterData = ref({
@@ -205,9 +207,7 @@ defineOptions({
         <v-container>
           <v-breadcrumbs-item to="/">{{ t('portal.title') }}</v-breadcrumbs-item>
           <v-breadcrumbs-divider></v-breadcrumbs-divider>
-          <v-breadcrumbs-item to="/apps">
-            <b class="text-amber">{{ t('apps.title') }}</b>
-          </v-breadcrumbs-item>
+          <v-breadcrumbs-item to="/apps">{{ t('apps.title') }}</v-breadcrumbs-item>
         </v-container>
       </v-breadcrumbs>
       <v-divider opacity=".01"></v-divider>
@@ -255,109 +255,101 @@ defineOptions({
 
       <!-- 筛选菜单 S -->
       <v-col cols="auto">
-        <v-menu open-on-click :close-on-content-click="false">
-          <template v-slot:activator="{ props }">
-            <div v-bind="props">
-              <v-icon>{{ hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline' }}</v-icon>
-              <v-icon>mdi-dots-vertical</v-icon>
-            </div>
-          </template>
+        <div class="cursor-pointer" @click="filterDialogOpen = true">
+          <v-icon>{{ hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline' }}</v-icon>
+          <v-icon>mdi-dots-vertical</v-icon>
+        </div>
+        <StandardDialog
+            v-model="filterDialogOpen"
+            :title="t('basic.filter')"
+            :icon="hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline'"
+            max-width="560">
+          <v-row>
+            <!-- 标签筛选 -->
+            <v-col cols="12">
+              <div class="mb-2">{{ t('apps.filter.byTag') }} ({{ tagFilterAvailableOptions.length || 0 }})</div>
+              <v-select
+                  variant="filled"
+                  @update:model-value="onFilterTag"
+                  item-value="value"
+                  item-title="text"
+                  density="comfortable"
+                  v-model="filterData.tags"
+                  :disabled="tagFilterAvailableOptions.length == 0"
+                  :placeholder="t('apps.filter.byTag')"
+                  :counter="3"
+                  :items="tagFilterAvailableOptions"
+                  hide-details
+                  multiple
+                  chips
+                  clearable>
+                <template v-slot:item="{ props, item }">
+                  <v-list-item v-bind="props">
+                    <template v-slot:prepend>
+                      <v-checkbox
+                          class="pa-0 ma-0"
+                          density="compact"
+                          hide-details
+                          :model-value="filterData.tags.includes(item.value)"
+                          @click.stop>
+                      </v-checkbox>
+                    </template>
+                  </v-list-item>
+                </template>
+              </v-select>
+            </v-col>
 
-          <v-card border class="bg-grey-darken-4 pa-2" :min-width="mobile ? '100%' : 550" :width="mobile ? '100%' : 400">
-            <v-card-title class="py-10 border rounded-lg text-center bg-black mb-4">
-              <v-icon size="80">{{ hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline' }}</v-icon>
-            </v-card-title>
-
-            <v-row>
-              <!-- 标签筛选 -->
-              <v-col cols="12">
-                <div class="mb-2">{{ t('apps.filter.byTag') }} ({{ tagFilterAvailableOptions.length || 0 }})</div>
-                <v-select
-                    variant="filled"
-                    @update:model-value="onFilterTag"
-                    item-value="value"
-                    item-title="text"
-                    density="comfortable"
-                    v-model="filterData.tags"
-                    :disabled="tagFilterAvailableOptions.length == 0"
-                    :placeholder="t('apps.filter.byTag')"
-                    :counter="3"
-                    :items="tagFilterAvailableOptions"
-                    hide-details
-                    multiple
-                    chips
-                    clearable>
-                  <template v-slot:item="{ props, item }">
-                    <v-list-item v-bind="props">
-                      <template v-slot:prepend>
-                        <v-checkbox
-                            class="pa-0 ma-0"
-                            density="compact"
-                            hide-details
-                            :model-value="filterData.tags.includes(item.value)"
-                            @click.stop>
-                        </v-checkbox>
-                      </template>
-                    </v-list-item>
-                  </template>
-                </v-select>
-              </v-col>
-
-              <!-- 排序 -->
-              <v-col cols="12">
-                <div class="mb-2">{{ t('codex.filter.sortBy') }}</div>
-                <v-row>
-                  <v-col cols="6">
-                    <v-select
-                        variant="filled"
-                        @update:model-value="onSort(filterData.sortField, filterData.sortOrder)"
-                        item-value="value"
-                        item-title="text"
-                        density="comfortable"
-                        v-model="filterData.sortField"
-                        :items="[
-                          { value: 'name', text: t('apps.filter.byName') },
-                          { value: 'id', text: t('apps.filter.byId') }
-                        ]"
-                        hide-details>
-                    </v-select>
-                  </v-col>
-                  <v-col cols="6">
-                    <v-select
-                        variant="filled"
-                        @update:model-value="onSort(filterData.sortField, filterData.sortOrder)"
-                        item-value="value"
-                        item-title="text"
-                        density="comfortable"
-                        v-model="filterData.sortOrder"
-                        :items="[
-                          { value: 'asc', text: t('codex.filter.ascending') },
-                          { value: 'desc', text: t('codex.filter.descending') }
-                        ]"
-                        hide-details>
-                    </v-select>
-                  </v-col>
-                </v-row>
-              </v-col>
-            </v-row>
-
-            <v-card-actions class="mx-n4 mt-4 px-4">
+            <!-- 排序 -->
+            <v-col cols="12">
+              <div class="mb-2">{{ t('codex.filter.sortBy') }}</div>
               <v-row>
-                <v-spacer></v-spacer>
-                <v-col cols="auto" class="text-right">
-                  <v-btn
-                      @click="resetAllFilters"
-                      variant="outlined"
-                      color="error"
-                      :disabled="!hasActiveFilters"
-                      prepend-icon="mdi-refresh">
-                    {{ t('basic.button.reset') }}
-                  </v-btn>
+                <v-col cols="6">
+                  <v-select
+                      variant="filled"
+                      @update:model-value="onSort(filterData.sortField, filterData.sortOrder)"
+                      item-value="value"
+                      item-title="text"
+                      density="comfortable"
+                      v-model="filterData.sortField"
+                      :items="[
+                        { value: 'name', text: t('apps.filter.byName') },
+                        { value: 'id', text: t('apps.filter.byId') }
+                      ]"
+                      hide-details>
+                  </v-select>
+                </v-col>
+                <v-col cols="6">
+                  <v-select
+                      variant="filled"
+                      @update:model-value="onSort(filterData.sortField, filterData.sortOrder)"
+                      item-value="value"
+                      item-title="text"
+                      density="comfortable"
+                      v-model="filterData.sortOrder"
+                      :items="[
+                        { value: 'asc', text: t('codex.filter.ascending') },
+                        { value: 'desc', text: t('codex.filter.descending') }
+                      ]"
+                      hide-details>
+                  </v-select>
                 </v-col>
               </v-row>
-            </v-card-actions>
-          </v-card>
-        </v-menu>
+            </v-col>
+          </v-row>
+
+          <template #actions>
+            <v-btn
+                @click="resetAllFilters"
+                variant="outlined"
+                color="error"
+                :disabled="!hasActiveFilters"
+                prepend-icon="mdi-refresh">
+              {{ t('basic.button.reset') }}
+            </v-btn>
+            <v-spacer></v-spacer>
+            <v-btn variant="tonal" @click="filterDialogOpen = false">{{ t('common.close') }}</v-btn>
+          </template>
+        </StandardDialog>
       </v-col>
       <!-- 筛选菜单 E -->
     </v-row>

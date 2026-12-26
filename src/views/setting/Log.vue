@@ -2,10 +2,9 @@
 import {computed, onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRoute, useRouter} from "vue-router";
-import {useDisplay} from "vuetify/framework";
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
 import EmptyView from "@/components/EmptyView.vue";
-import VerticalScrollList from "@/components/VerticalScrollList.vue";
+import StandardDialog from "@/components/StandardDialog.vue";
 import {ERROR_CODES, logError, useErrorLogger} from "@/assets/sripts/error_logger";
 import {useNoticeStore} from "~/stores/noticeStore";
 import HtmlLink from "@/components/HtmlLink.vue";
@@ -14,7 +13,6 @@ import TimeView from "@/components/TimeView.vue";
 const {t} = useI18n();
 const route = useRoute();
 const router = useRouter();
-const {mobile} = useDisplay();
 const {CLIENT_ID, SESSION_ID, sessionLogs, exportLogsJSON, clearSessionLogs} = useErrorLogger();
 const noticeStore = useNoticeStore();
 
@@ -442,28 +440,21 @@ const copyClientId = () => {
           </v-col>
           <v-divider vertical inset></v-divider>
           <v-col cols="auto">
-            <v-menu v-model="filterMenuOpen"
-                    open-on-click
-                    :close-on-content-click="false">
-              <template v-slot:activator="{ props }">
-                <div v-bind="props" class="cursor-pointer d-flex align-center">
-                  <v-icon :color="hasActiveFilters ? 'amber' : undefined">
-                    {{ hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline' }}
-                  </v-icon>
-                  <v-icon>mdi-dots-vertical</v-icon>
-                </div>
-              </template>
-
-              <v-card border :min-width="mobile ? '100%' : 350" :width="mobile ? '100%' : 580" class="pa-2" rounded="lg">
-                <v-card-title class="py-8 text-center bg-black mb-4 rounded-lg">
-                  <v-icon size="64" :color="hasActiveFilters ? 'amber' : undefined">
-                    {{ hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline' }}
-                  </v-icon>
-                </v-card-title>
-
-                <v-card-text class="px-5 overflow-y-auto" style="max-height: 65vh;">
-                  <VerticalScrollList :is-indicator="false">
-                    <v-row>
+            <div class="cursor-pointer d-flex align-center" @click="filterMenuOpen = true">
+              <v-icon :color="hasActiveFilters ? 'amber' : undefined">
+                {{ hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline' }}
+              </v-icon>
+              <v-icon>mdi-dots-vertical</v-icon>
+            </div>
+            <StandardDialog
+                v-model="filterMenuOpen"
+                :title="t('basic.filter')"
+                :icon="hasActiveFilters ? 'mdi-filter' : 'mdi-filter-outline'"
+                width="580"
+                max-height="65vh"
+                content-class="px-5"
+                scrollable>
+              <v-row>
                       <v-col cols="12">
                         <v-text-field
                             v-model="searchKeyword"
@@ -571,24 +562,21 @@ const copyClientId = () => {
                             @update:model-value="syncFiltersToRoute">
                         </v-select>
                       </v-col>
-                    </v-row>
-                  </VerticalScrollList>
-                </v-card-text>
-
-                <v-card-actions class="px-5 pt-2">
-                  <v-btn
-                      variant="text"
-                      :disabled="!hasActiveFilters"
-                      @click="onResetFilters">
-                    {{ t('basic.button.reset') }}
-                  </v-btn>
-                  <v-spacer></v-spacer>
-                  <v-btn color="amber" variant="tonal" @click="filterMenuOpen = false">
-                    {{ t('basic.button.close') }}
-                  </v-btn>
-                </v-card-actions>
-              </v-card>
-            </v-menu>
+              </v-row>
+              <template #actions>
+                <v-btn
+                    variant="outlined"
+                    color="error"
+                    :disabled="!hasActiveFilters"
+                    @click="onResetFilters">
+                  {{ t('basic.button.reset') }}
+                </v-btn>
+                <v-spacer></v-spacer>
+                <v-btn variant="tonal" @click="filterMenuOpen = false">
+                  {{ t('common.close') }}
+                </v-btn>
+              </template>
+            </StandardDialog>
           </v-col>
         </v-row>
         <!-- 筛选栏 E -->

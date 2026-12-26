@@ -9,8 +9,8 @@ import ItemName from "@/components/snbWidget/itemName.vue";
 import ShipIconWidget from "@/components/snbWidget/shipIconWidget.vue";
 import ShipName from "@/components/snbWidget/shipName.vue";
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
+import StandardDialog from "@/components/StandardDialog.vue";
 import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
-import {useDisplay} from "vuetify/framework";
 import EmptyView from "@/components/EmptyView.vue";
 import MaterialIconWidget from "@/components/snbWidget/materialIconWidget.vue";
 import MaterialName from "@/components/snbWidget/materialName.vue";
@@ -19,7 +19,6 @@ import ImportAssemblyDialog from "./ImportAssemblyDialog.vue";
 
 const {t} = useI18n()
 const store = useCalculatorStore()
-const {mobile} = useDisplay()
 const i18nReadName = useI18nReadName()
 
 const items: Record<string, any> = Items
@@ -155,13 +154,11 @@ function onFileImport(e: Event) {
 <template>
   <AffixBoxHasTitleView>
     <v-card variant="text" class="target-panel">
-      <v-dialog v-model="isSearchDialogOpen" max-width="580">
-        <v-card border class="pa-5" :min-width="mobile ? '100%' : 350" :width="mobile ? '100%' : 580">
-          <v-card-title class="py-10 text-center bg-black mb-4 mx-n5 mt-n5">
-            <v-icon size="80">mdi-plus</v-icon>
-            <p>{{ t('calculator.targets.addTarget') }}</p>
-          </v-card-title>
-          <v-card-text>
+      <StandardDialog
+          v-model="isSearchDialogOpen"
+          :title="t('calculator.targets.addTarget')"
+          icon="mdi-plus"
+          max-width="560">
             <v-select
                 v-model="searchType"
                 :items="[
@@ -268,16 +265,14 @@ function onFileImport(e: Event) {
                  </v-list-item>
               </v-list>
             </div>
-          </v-card-text>
-          <v-card-actions class="px-5 pb-5">
-            <v-spacer/>
-            <v-btn variant="text" @click="isSearchDialogOpen = false">{{ t('basic.button.cancel') }}</v-btn>
-            <v-btn variant="elevated" color="amber" class="text-black" :disabled="!selectedTargetObj" @click="onConfirmAddTarget()">
-              {{ t('basic.button.submit') }}
-            </v-btn>
-          </v-card-actions>
-        </v-card>
-      </v-dialog>
+        <template #actions>
+          <v-spacer/>
+          <v-btn variant="tonal" @click="isSearchDialogOpen = false">{{ t('basic.button.cancel') }}</v-btn>
+          <v-btn variant="elevated" color="amber" class="text-black" :disabled="!selectedTargetObj" @click="onConfirmAddTarget()">
+            {{ t('basic.button.submit') }}
+          </v-btn>
+        </template>
+      </StandardDialog>
 
        <!-- 导入配装对话框 -->
        <ImportAssemblyDialog

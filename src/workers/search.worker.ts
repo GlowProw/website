@@ -1,4 +1,3 @@
-import FlexSearch from "flexsearch";
 import {
     Commodities,
     Enemies,
@@ -17,8 +16,6 @@ import NumberUtil from "@/assets/sripts/number";
 
 const numberUtil = new NumberUtil();
 
-let searchIndex: any = null;
-let fieldIndices: any = null;
 let allItems: any[] = [];
 let itemMap: Map<string, any> = new Map();
 let messages: any = {};
@@ -84,6 +81,93 @@ const asString = (keys: string[]) => {
 };
 
 /**
+ * 按点路径读取多语言原始节点（支持字符串、数组以及 {general} / 数字档位对象）
+ */
+const getTranslationNode = (key: string): any => {
+    if (!messages || !key) return null;
+    let current: any = messages;
+    for (const k of key.split(".")) {
+        if (current && typeof current === "object" && k in current) {
+            current = current[k];
+        } else {
+            return null;
+        }
+    }
+    return current;
+};
+
+/**
+ * 清洗可检索文本：去除 HTML 标签、压缩空白、剔除原始 key
+ */
+const cleanSearchText = (value: string): string => {
+    return String(value || "")
+        .replace(/<[^>]*>/g, " ")
+        .replace(/&nbsp;/gi, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+};
+
+/**
+ * 递归收集多语言节点中的所有字符串（兼容 general、数字档位对象与数组），去重后写入 out
+ */
+const collectNodeStrings = (node: any, out: Set<string>): void => {
+    if (typeof node === "string") {
+        const cleaned = cleanSearchText(node);
+        if (cleaned && !cleaned.startsWith("snb.")) out.add(cleaned);
+        return;
+    }
+    if (Array.isArray(node)) {
+        for (const item of node) collectNodeStrings(item, out);
+        return;
+    }
+    if (node && typeof node === "object") {
+        for (const v of Object.values(node)) collectNodeStrings(v, out);
+    }
+};
+
+/**
+ * 汇总一组多语言键对应的所有文本（含未列出的嵌套字段），并按首次出现顺序拼接
+ */
+const collectKeysText = (keys: string[], out: Set<string>): void => {
+    for (const key of keys) {
+        collectNodeStrings(getTranslationNode(key), out);
+    }
+};
+
+/**
+ * 构建实体可检索描述：本地化描述 + 原始字符串描述（如有）+ 词条名称与词条描述
+ * @param entity 原始数据实体
+ * @param descKeys 描述多语言键
+ */
+const buildDescriptionText = (entity: any, descKeys: string[]): string => {
+    const out = new Set<string>();
+    collectKeysText(descKeys, out);
+
+    const rawDesc = entity?.description;
+    if (typeof rawDesc === "string" && rawDesc.trim() && !rawDesc.startsWith("snb.")) {
+        out.add(cleanSearchText(rawDesc));
+    }
+
+    // 词条（perks）：同时纳入词条名称与各档位/通用描述
+    const perks = Array.isArray(entity?.perks) ? entity.perks : [];
+    for (const perkKey of perks) {
+        if (!perkKey) continue;
+        const perkId = String(perkKey);
+        const cleanedId = sanitizeString(perkId).cleaned;
+        collectKeysText([
+            `snb.perks.${perkId}.name`,
+            `snb.perks.${cleanedId}.name`,
+        ], out);
+        collectKeysText([
+            `snb.perks.${perkId}.description`,
+            `snb.perks.${cleanedId}.description`,
+        ], out);
+    }
+
+    return Array.from(out).join(" ");
+};
+
+/**
  * 复用 i18n_read_name.ts 中针对 Commodities（商品）的名称解析逻辑
  * @param id
  * @param tier
@@ -113,28 +197,6 @@ self.onmessage = async (e: MessageEvent) => {
         try {
             messages = payload.messages;
             locale = payload.locale || "zh-CN";
-
-            // 初始化 FlexSearch 搜索引擎
-            searchIndex = new FlexSearch.Index({
-                tokenize: "full",
-                charset: "latin:advanced",
-                preset: "default",
-                cache: true,
-            } as any);
-
-            fieldIndices = {
-                id: new FlexSearch.Index({ preset: "default", cache: true }),
-                name: new FlexSearch.Index({
-                    tokenize: "forward",
-                    preset: "default",
-                    cache: true,
-                }),
-                description: new FlexSearch.Index({
-                    tokenize: "forward",
-                    preset: "default",
-                    cache: true,
-                }),
-            };
 
             allItems = [];
             itemMap = new Map();
@@ -179,7 +241,7 @@ self.onmessage = async (e: MessageEvent) => {
             const reportProgress = () => {
                 processedCount++;
                 if (processedCount % 100 === 0 || processedCount === totalItems) {
-                    self.postMessage({ type: "progress", payload: processedCount / totalItems });
+                    self.postMessage({ type: "progress", payload: { value: processedCount / totalItems, initId: payload.initId } });
                 }
             };
 
@@ -192,11 +254,18 @@ self.onmessage = async (e: MessageEvent) => {
                     `snb.items.${sanitized.cleaned}.name`,
                 ]) || id;
 
+                const fullDescription = buildDescriptionText(i, [
+                    `snb.items.${i.id}.description`,
+                    `snb.items.${sanitized.cleaned}.description`,
+                    `snb.items.${i.id}.description.general`,
+                ]);
+
                 const itemData = {
                     ...i,
                     name,
+                    description: fullDescription,
                     sourceType: toCamelCase(i._typeStringName),
-                    searchableFields: { name, id, description, category, type },
+                    searchableFields: { name, id, description: fullDescription, category, type },
                 };
 
                 itemMap.set(`${itemData.sourceType}:${itemData.id}`, itemData);
@@ -214,11 +283,17 @@ self.onmessage = async (e: MessageEvent) => {
                     `snb.ships.${sanitized.cleaned}.name`,
                 ]) || id;
 
+                const fullDescription = buildDescriptionText(i, [
+                    `snb.ships.${i.id}.description`,
+                    `snb.ships.${i.id}.description.general`,
+                ]);
+
                 const itemData = {
                     ...i,
                     name,
+                    description: fullDescription,
                     sourceType: toCamelCase(i._typeStringName) || "ship",
-                    searchableFields: { name, id, description, category, type },
+                    searchableFields: { name, id, description: fullDescription, category, type },
                 };
 
                 itemMap.set(`${itemData.sourceType}:${itemData.id}`, itemData);
@@ -232,11 +307,18 @@ self.onmessage = async (e: MessageEvent) => {
                 const { id, type, description = "", category = "" } = i;
                 const name = getCommodityName(id, i.tier);
 
+                const fullDescription = buildDescriptionText(i, [
+                    `snb.commodities.${i.id}.description`,
+                    `snb.commodities.${sanitizeString(i.id).cleaned}.description`,
+                    `snb.commodities.${i.id}.description.general`,
+                ]);
+
                 const itemData = {
                     ...i,
                     name,
+                    description: fullDescription,
                     sourceType: toCamelCase(i._typeStringName) || "commoditie",
-                    searchableFields: { name, id, description, category, type },
+                    searchableFields: { name, id, description: fullDescription, category, type },
                 };
 
                 itemMap.set(`${itemData.sourceType}:${itemData.id}`, itemData);
@@ -250,11 +332,14 @@ self.onmessage = async (e: MessageEvent) => {
                 const { id, type, description = "", category = "" } = i;
                 const name = asString([`snb.materials.${i.id}.name`]) || id;
 
+                const fullDescription = buildDescriptionText(i, [`snb.materials.${i.id}.description`]);
+
                 const itemData = {
                     ...i,
                     name,
+                    description: fullDescription,
                     sourceType: toCamelCase(i._typeStringName) || "material",
-                    searchableFields: { name, id, description, category, type },
+                    searchableFields: { name, id, description: fullDescription, category, type },
                 };
 
                 itemMap.set(`${itemData.sourceType}:${itemData.id}`, itemData);
@@ -268,11 +353,17 @@ self.onmessage = async (e: MessageEvent) => {
                 const { id, type, description = "", category = "", grade = "" } = i;
                 const name = asString([`snb.modifications.${i.id}.name`]) || id;
 
+                const fullDescription = buildDescriptionText(i, [
+                    `snb.modifications.${i.id}.description`,
+                    `snb.modifications.${sanitizeString(i.id).cleaned}.description`,
+                ]);
+
                 const itemData = {
                     ...i,
                     name,
+                    description: fullDescription,
                     sourceType: toCamelCase(i._typeStringName) || "modification",
-                    searchableFields: { name, id, description, category, type, grade },
+                    searchableFields: { name, id, description: fullDescription, category, type, grade },
                 };
 
                 itemMap.set(`${itemData.sourceType}:${itemData.id}`, itemData);
@@ -286,11 +377,17 @@ self.onmessage = async (e: MessageEvent) => {
                 const { id, type, description = "", category = "" } = i;
                 const name = asString([`snb.cosmetics.${i.id}.name`]) || id;
 
+                const fullDescription = buildDescriptionText(i, [
+                    `snb.cosmetics.${i.id}.description.general`,
+                    `snb.cosmetics.${i.id}.description`,
+                ]);
+
                 const itemData = {
                     ...i,
                     name,
+                    description: fullDescription,
                     sourceType: toCamelCase(i._typeStringName) || "cosmetic",
-                    searchableFields: { name, id, description, category, type },
+                    searchableFields: { name, id, description: fullDescription, category, type },
                 };
 
                 itemMap.set(`${itemData.sourceType}:${itemData.id}`, itemData);
@@ -304,11 +401,14 @@ self.onmessage = async (e: MessageEvent) => {
                 const { id, type, description = "", category = "" } = i;
                 const name = asString([`snb.ultimates.${i.id}.name`]) || id;
 
+                const fullDescription = buildDescriptionText(i, [`snb.ultimates.${i.id}.description`]);
+
                 const itemData = {
                     ...i,
                     name,
+                    description: fullDescription,
                     sourceType: toCamelCase(i._typeStringName) || "ultimate",
-                    searchableFields: { name, id, description, category, type },
+                    searchableFields: { name, id, description: fullDescription, category, type },
                 };
 
                 itemMap.set(`${itemData.sourceType}:${itemData.id}`, itemData);
@@ -322,11 +422,14 @@ self.onmessage = async (e: MessageEvent) => {
                 const { id, type, description = "", category = "" } = i;
                 const name = asString([`snb.mapLocations.${i.id}.name`]) || id;
 
+                const fullDescription = buildDescriptionText(i, [`snb.mapLocations.${i.id}.description`]);
+
                 const itemData = {
                     ...i,
                     name,
+                    description: fullDescription,
                     sourceType: toCamelCase(i._typeStringName) || "mapLocation",
-                    searchableFields: { name, id, description, category, type },
+                    searchableFields: { name, id, description: fullDescription, category, type },
                 };
 
                 itemMap.set(`${itemData.sourceType}:${itemData.id}`, itemData);
@@ -378,11 +481,18 @@ self.onmessage = async (e: MessageEvent) => {
                     `snb.sets.${id}.description`,
                 ]) || desc;
 
+                const fullDescription = buildDescriptionText(i, [
+                    `snb.sets.${id}.description`,
+                    `snb.sets.${id}.description.general`,
+                ]);
+                const mergedDesc = Array.from(new Set([description, fullDescription].filter(Boolean))).join(" ");
+
                 const itemData = {
                     ...i,
                     name,
+                    description: mergedDesc,
                     sourceType: toCamelCase(i._typeStringName) || "set",
-                    searchableFields: { name, id, description, category, type },
+                    searchableFields: { name, id, description: mergedDesc, category, type },
                 };
 
                 itemMap.set(`${itemData.sourceType}:${itemData.id}`, itemData);
@@ -430,22 +540,24 @@ self.onmessage = async (e: MessageEvent) => {
                     `snb.masterys.${key}.description`,
                 ]);
 
-                if (!description && i.effects && Array.isArray(i.effects)) {
-                    const effDescriptions = i.effects.map((eff: any) => {
-                        let effDesc = asString([`snb.masterys.${eff.id}.description`]);
+                const masteryDescSet = new Set<string>();
+                if (description) collectNodeStrings(description, masteryDescSet);
+                if (i.effects && Array.isArray(i.effects)) {
+                    for (const eff of i.effects) {
+                        collectKeysText([`snb.masterys.${eff.id}.description`], masteryDescSet);
+                        const effDesc = asString([`snb.masterys.${eff.id}.description`]);
                         if (effDesc) {
+                            let replacedDesc = effDesc;
                             for (const [k, v] of Object.entries(eff)) {
                                 if (k !== 'id') {
-                                    effDesc = effDesc.replace(new RegExp(`\\{\\{\\s*${k}\\s*\\}\\}`, 'g'), String(v));
+                                    replacedDesc = replacedDesc.replace(new RegExp(`\\{\\{\\s*${k}\\s*\\}\\}`, 'g'), String(v));
                                 }
                             }
+                            masteryDescSet.add(cleanSearchText(replacedDesc));
                         }
-                        return effDesc;
-                    }).filter(Boolean);
-                    if (effDescriptions.length > 0) {
-                        description = effDescriptions.join(' ');
                     }
                 }
+                description = Array.from(masteryDescSet).join(' ') || description || "";
 
                 const itemData = {
                     ...i,
@@ -460,52 +572,62 @@ self.onmessage = async (e: MessageEvent) => {
                 reportProgress();
             });
 
-            self.postMessage({ type: "ready", payload: { count: allItems.length } }); // Don't send allItems back, too heavy
+            self.postMessage({ type: "ready", payload: { count: allItems.length, initId: payload.initId } });
 
         } catch (err) {
             console.error("Worker initialization error:", err);
             self.postMessage({ type: "error", payload: err });
         }
     } else if (type === "search") {
-        if (!searchIndex) return;
+        try {
+            const { query, isAdvanced, parsedQuery, limit, types } = payload;
+            let resultItems: any[] = [];
 
-        const { query, isAdvanced, parsedQuery, limit, types } = payload;
-        let resultItems: any[] = [];
+            if (isAdvanced && parsedQuery) {
+                // 高级搜索
+                resultItems = allItems.filter(item => matchesAdvancedQuery(item, parsedQuery));
+            } else {
+                // 简单关键字搜索：基于预计算小写检索文本做子串包含（多词空格分隔取交集），长描述也能毫秒级命中
+                const terms = String(query || "").toLowerCase().trim().split(/\s+/).filter(Boolean);
+                resultItems = terms.length === 0 ? [] : allItems.filter(item => {
+                    const text = item._searchText || "";
+                    return terms.every(term => text.includes(term));
+                });
+            }
 
-        if (isAdvanced && parsedQuery) {
-            // 高级搜索
-            resultItems = allItems.filter(item => matchesAdvancedQuery(item, parsedQuery));
-        } else {
-            // 简单关键字搜索
-            const resultIds = searchIndex.search(query, {
-                limit: 1000, // Increase flexsearch limit to allow filtering/proper grouping afterwards
-                suggest: true,
-            });
+            // 若指定了类型，则按请求类型过滤
+            if (types && types.length > 0) {
+                resultItems = resultItems.filter(item => {
+                    if (types.includes(item.sourceType)) return true;
+                    if (item.sourceType === 'set' && types.includes('sets')) return true;
+                    if (item.sourceType === 'mastery' && types.includes('masterys')) return true;
+                    if (item.sourceType === 'commoditie' && (types.includes('commodity') || types.includes('commodities'))) return true;
+                    return false;
+                });
+            }
 
-            // 将索引 Key 映射到具体数据项
-            resultItems = resultIds
-                .map((key: any) => itemMap.get(key) || allItems.find(item => item.id === key))
-                .filter((item: any) => item !== undefined);
+            // 按类型分组并限制每组结果数量
+            const groupedResults = groupResultsByType(resultItems, limit !== undefined ? limit : 20);
+
+            // 仅回传列表渲染与跳转所需的最小扁平字段，避免深对象与循环引用造成克隆和主线程响应式开销
+            const slimResults: Record<string, any[]> = {};
+            for (const [groupKey, items] of Object.entries(groupedResults)) {
+                slimResults[groupKey] = items.map((item: any) => ({
+                    id: item.id,
+                    name: item.name,
+                    key: item.key || item.searchableFields?.key || "",
+                    grade: item.grade ?? item.searchableFields?.grade ?? "",
+                    type: item.type || "",
+                    tier: item.tier ?? "",
+                    sourceType: item.sourceType,
+                }));
+            }
+
+            self.postMessage({ type: "results", payload: slimResults });
+        } catch (err) {
+            console.error("Worker search error:", err);
+            self.postMessage({ type: "results", payload: {} });
         }
-
-        // 若指定了类型，则按请求类型过滤
-        if (types && types.length > 0) {
-            resultItems = resultItems.filter(item => {
-                if (types.includes(item.sourceType)) return true;
-                if (item.sourceType === 'set' && types.includes('sets')) return true;
-                if (item.sourceType === 'mastery' && types.includes('masterys')) return true;
-                if (item.sourceType === 'commoditie' && (types.includes('commodity') || types.includes('commodities'))) return true;
-                return false;
-            });
-        }
-
-        // 按类型分组并限制每组结果数量
-        const groupedResults = groupResultsByType(resultItems, limit !== undefined ? limit : 20);
-
-        // 深拷贝搜索结果以移除不可序列化的属性（如类方法）
-        const serializedResults = JSON.parse(JSON.stringify(groupedResults));
-
-        self.postMessage({ type: "results", payload: serializedResults });
     }
 };
 
@@ -517,21 +639,22 @@ self.onmessage = async (e: MessageEvent) => {
 const matchesAdvancedQuery = (item: any, parsedQuery: any): boolean => {
     const { keywords, conditions } = parsedQuery;
 
-    // 检查关键词匹配（模糊包含）
+    // 检查关键词匹配（模糊包含，复用预计算小写检索文本）
     const keywordMatch = keywords.length === 0 || keywords.some((keyword: string) => {
-        const searchContent = Object.values(item.searchableFields || {})
-            .filter(value => value)
-            .join(' ')
-            .toLowerCase()
-        return searchContent.includes(keyword.toLowerCase())
+        const searchContent = item._searchText || ""
+        return searchContent.includes(String(keyword).toLowerCase())
     })
 
     // 检查条件匹配
     const conditionMatch = conditions.length === 0 || conditions.every((condition: any) => {
         const { field, operator, value, isStrict } = condition;
-        const itemValue = item.searchableFields?.[field] || item[field];
+        const fieldLower = String(field || "").toLowerCase();
+        const itemValue = item.searchableFields?.[field]
+            ?? item.searchableFields?.[fieldLower]
+            ?? item[field]
+            ?? item[fieldLower];
 
-        if (!itemValue) return false;
+        if (itemValue === undefined || itemValue === null || itemValue === "") return false;
 
         const itemValueStr = String(itemValue).toLowerCase()
         const conditionValues = Array.isArray(value) ? value.map((v: any) => String(v).toLowerCase()) : [String(value).toLowerCase()];
@@ -667,12 +790,10 @@ const groupResultsByType = (results: any[], limitPerType: number = 20) => {
 };
 
 function addToIndex(itemData: any) {
-    const { id, sourceType, searchableFields } = itemData;
-    const docKey = `${sourceType}:${id}`;
-    searchIndex.add(docKey, Object.values(searchableFields).join(" ").toLowerCase());
-    fieldIndices.id.add(docKey, searchableFields.id.toLowerCase());
-    fieldIndices.name.add(docKey, searchableFields.name.toLowerCase());
-    if (searchableFields.description) {
-        fieldIndices.description.add(docKey, searchableFields.description.toLowerCase());
-    }
+    // 预计算小写检索文本（非枚举属性，避免随结果序列化回传主线程）
+    const searchText = Object.values(itemData.searchableFields || {})
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+    Object.defineProperty(itemData, "_searchText", { value: searchText, enumerable: false });
 }

@@ -88,7 +88,12 @@ const lockBody = (lock: boolean): void => {
 };
 
 const onKeydown = (e: KeyboardEvent): void => {
-  if (e.key === 'Escape') requestClose();
+  if (e.key === 'Escape') {
+    if (e.defaultPrevented) return;
+    // 存在打开的菜单或对话框时先交给浮层处理关闭，避免直接收起抽屉
+    if (typeof document !== 'undefined' && document.querySelector('.v-overlay--active')) return;
+    requestClose();
+  }
 };
 
 watch(() => props.lockScroll, (shouldLock) => {
@@ -347,7 +352,7 @@ defineOptions({
 .sd-root {
   position: fixed;
   inset: 0;
-  z-index: var(--z-drawer, 1900);
+  z-index: var(--z-drawer, 2400);
 }
 
 .sd-overlay {
@@ -367,6 +372,7 @@ defineOptions({
   bottom: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
   background-color: hsl(from rgb(var(--v-theme-background)) h s l / .8);
   backdrop-filter: blur(20px);
   box-shadow: 0 8px 32px rgb(0 0 0 / 28%);
@@ -398,10 +404,11 @@ defineOptions({
 }
 
 .sd-content {
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .sd-edge {
