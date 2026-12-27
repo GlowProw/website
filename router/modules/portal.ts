@@ -7,6 +7,7 @@ const AccountPage = () => import('@/views/user/account/Index.vue');
 const AccountInformationPage = () => import('@/views/user/account/Information.vue');
 const AccountProfilePicturePage = () => import('@/views/user/account/ProfilePicture.vue');
 const AccountAssemblysPage = () => import('@/views/user/account/Assemblys.vue');
+const AccountDraftsPage = () => import('@/views/user/account/Drafts.vue');
 const AccountRankingsPage = () => import('@/views/user/account/Rankings.vue');
 const AccountCommentsPage = () => import('@/views/user/account/Comments.vue');
 const Teamup = () => import('@/views/user/account/Teamup.vue');
@@ -164,6 +165,12 @@ export const portalRoutes: RouteRecordRaw[] = [
                         path: 'assemblys',
                         name: 'AccountAssemblys',
                         component: AccountAssemblysPage
+                    },
+                    {
+                        path: 'drafts',
+                        name: 'AccountDrafts',
+                        component: AccountDraftsPage,
+                        meta: { title: 'account.myDraft', auth: true }
                     },
                     {
                         path: 'rankings',

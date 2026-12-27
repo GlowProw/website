@@ -46,15 +46,17 @@ export class StorageIntermediateTransfer {
     }) {
         try {
             const d = storage.local.get(`${this.NAME}${options.category}.${options.saveType}`)
+            const value = d?.data?.value && typeof d.data.value === 'object' ? d.data.value : {}
 
             return {
                 code: 0,
-                data: Object.entries(d.data.value).map(i => {
+                data: Object.entries(value).map(i => {
                     return {
                         id: i[0],
                         ...i[1] as {}
                     }
-                })
+                }),
+                time: Number(d?.data?.time) || 0
             }
         } catch (e) {
             console.error(e)

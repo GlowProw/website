@@ -53,7 +53,7 @@ defineOptions({
         </v-row>
 
         <v-divider></v-divider>
-
+        
         <v-expand-transition>
           <div v-show="!isCollapsed">
             <template v-for="(i, index) in appCodexNav.nav" :key="index">

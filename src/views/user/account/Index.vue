@@ -89,6 +89,11 @@ const dataCenterTabs = [
     icon: 'mdi-package-variant-closed'
   },
   {
+    name: 'account.myDraft',
+    value: 'AccountDrafts',
+    icon: 'mdi-file-document-edit-outline'
+  },
+  {
     name: 'account.myRankingDesigned',
     value: 'AccountRankingDesigned',
     icon: 'mdi-format-list-numbered'

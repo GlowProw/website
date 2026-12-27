@@ -44,9 +44,7 @@ defineOptions({
               <v-container>
                 <v-breadcrumbs-item to="/">{{ t('portal.title') }}</v-breadcrumbs-item>
                 <v-breadcrumbs-divider></v-breadcrumbs-divider>
-                <v-breadcrumbs-item to="/quest">
-                  <b class="text-amber">{{ t('quest.title') }}</b>
-                </v-breadcrumbs-item>
+                <v-breadcrumbs-item>{{ t('codex.title') }}</v-breadcrumbs-item>
               </v-container>
             </v-breadcrumbs>
             <v-divider opacity=".01"></v-divider>

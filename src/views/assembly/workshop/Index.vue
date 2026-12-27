@@ -4,8 +4,20 @@ import {computed, nextTick, onBeforeUnmount, onMounted, type Ref, ref, toRaw, wa
 import {useRoute, useRouter} from "vue-router";
 import {v6 as uuidv6} from "uuid";
 
-import {apis, storageIntermediateTransfer} from "@/assets/sripts";
+import {apis, confirmDialog, formatDateInUserTimezone, storageIntermediateTransfer} from "@/assets/sripts";
 import {StorageIntermediateTransferSaveType} from "@/assets/sripts/storage_assembly";
+import {
+  deleteAssemblyDraft,
+  draftMatchesContext,
+  getAssemblyDraft,
+  getQuickDraftId,
+  isDraftContentEqual,
+  listAssemblyDrafts,
+  saveAssemblyDraft,
+  unwrapDraftSection,
+  type AssemblyDraftRecord,
+  type AssemblyDraftType
+} from "@/assets/sripts/assembly_draft";
 import {useNoticeStore} from "~/stores/noticeStore";
 import {useAppStore} from "~/stores/appStore";
 
@@ -46,8 +58,10 @@ let
 
     draftModel = ref(false),
     draftNewSaveModel = ref(false),
+    draftConflictModel = ref(false),
+    pendingConflictDraft: Ref<AssemblyDraftRecord | null> = ref(null),
     newDraftName = ref(''),
-    draftList: Ref<any[]> = ref([]),
+    draftList: Ref<AssemblyDraftRecord[]> = ref([]),
     draftSaveQuickArchivingLoading = ref(false),
     draftSaveLoading = ref(false),
     shareData: Ref<any> = ref({
@@ -135,7 +149,10 @@ let
           return Boolean(route.params.uid);
       }
     }),
-    isAssemblyByUser = computed(() => isEditModel.value ? (shareData.value.isOwner !== false || Boolean(shareData.value.isCollaborator) || Boolean(shareData.value.canEdit)) : true);
+    isAssemblyByUser = computed(() => isEditModel.value ? (shareData.value.isOwner !== false || Boolean(shareData.value.isCollaborator) || Boolean(shareData.value.canEdit)) : true),
+    draftType = computed<AssemblyDraftType>(() => isEditModel.value ? 'edit' : 'create'),
+    draftTargetUuid = computed(() => isEditModel.value ? String(route.params.uid || '') : ''),
+    draftContextLabel = computed(() => draftType.value === 'edit' ? t('assembly.workshop.draftTypeEdit') : t('assembly.workshop.draftTypeCreate'));
 
 /**
  * 提取标签纯文本字符串
@@ -402,6 +419,7 @@ watch(() => shareData.value, async () => {
 onMounted(async () => {
   if (isEditModel.value) {
     await getAssemblyDetail();
+    await initPendingDraft();
   }
   nextTick(() => {
     runWorkshopVerify();
@@ -469,6 +487,7 @@ const getAssemblyDetail = async () => {
       }
 
       loadAssemblyData();
+      syncDraftBaseline();
     }
   } catch (e) {
     handleApiError(e, notice, t, {component: 'AssemblyWorkshop'});
@@ -524,10 +543,14 @@ const loadAssemblyData = () => {
 
   runWorkshopVerify();
   resetUndoHistory();
+  syncDraftBaseline();
 };
 
 const onSubjectViewReady = async () => {
   loadAssemblyData();
+  if (!isEditModel.value) {
+    void initPendingDraft();
+  }
   setTimeout(() => {
     lastAutoSavedSnapshot = JSON.stringify(getWorkshopDraftPayload());
     isInitialLoaded.value = true;
@@ -555,7 +578,7 @@ const onSubmit = async () => {
     return;
   }
   if (!isAssemblyByUser.value) {
-    noticeStore.error('无权限编辑该配装');
+    noticeStore.error(t('assembly.workshop.noPermissionEdit'));
     return;
   }
 
@@ -649,6 +672,10 @@ let lastAutoSavedTimestamp = 0;
 let lastAutoSavedSnapshot = '';
 // 自动保存延迟执行定时器
 let pendingAutoSaveTimer: any = null;
+// 正在应用草稿标识，应用期间跳过自动保存
+let isApplyingDraft = false;
+// 路由携带的草稿是否已处理
+let pendingDraftHandled = false;
 // 页面工坊初次加载完毕标识
 const isInitialLoaded = ref(false);
 
@@ -664,6 +691,10 @@ const getWorkshopDraftPayload = () => {
 
   return {
     ...shareData.value,
+    draftVersion: 2,
+    draftType: draftType.value,
+    targetUuid: draftTargetUuid.value,
+    targetName: draftType.value === 'edit' ? (publishData.value.name || shareData.value?.name || '') : '',
     name: publishData.value.name || t('assembly.workshop.quickArchiving'),
     description: publishData.value.description || '',
     tags: publishData.value.assembly?.tags || [],
@@ -678,16 +709,27 @@ const getWorkshopDraftPayload = () => {
 };
 
 /**
+ * 同步草稿自动保存基线，避免装载数据或应用草稿后被误判为内容变更
+ */
+const syncDraftBaseline = () => {
+  lastAutoSavedSnapshot = JSON.stringify(getWorkshopDraftPayload());
+  if (pendingAutoSaveTimer) {
+    clearTimeout(pendingAutoSaveTimer);
+    pendingAutoSaveTimer = null;
+  }
+};
+
+/**
  * 执行草稿写入保存
  *
  * @param snapshot 待保存的快照字符串
  * @param payload 待保存的草稿载荷对象
  */
 const executeAutoSave = (snapshot: string, payload: any) => {
-  storageIntermediateTransfer.update(payload, {
-    uid: 'quickArchiving',
-    saveType: StorageIntermediateTransferSaveType.Draft,
-    category: 'assembly'
+  saveAssemblyDraft(getQuickDraftId(draftType.value, draftTargetUuid.value), payload, {
+    draftType: draftType.value,
+    targetUuid: draftTargetUuid.value,
+    targetName: payload.targetName
   });
   lastAutoSavedTimestamp = Date.now();
   lastAutoSavedSnapshot = snapshot;
@@ -705,7 +747,7 @@ const executeAutoSave = (snapshot: string, payload: any) => {
  * 3. 20秒内变动过则跳过当前立即保存，推迟至超出时间后自动保存最新内容
  */
 const triggerAutoSave = () => {
-  if (!isInitialLoaded.value) return;
+  if (!isInitialLoaded.value || isApplyingDraft) return;
 
   const payload = getWorkshopDraftPayload();
   const snapshot = JSON.stringify(payload);
@@ -735,7 +777,7 @@ const triggerAutoSave = () => {
 };
 
 /**
- * 快速存档（将配装和发布信息一并存入草稿）
+ * 快速存档（将配装和发布信息一并存入当前上下文的快速草稿）
  */
 const onQuickArchiving = () => {
   draftSaveQuickArchivingLoading.value = true;
@@ -746,7 +788,7 @@ const onQuickArchiving = () => {
 
   setTimeout(() => {
     draftSaveQuickArchivingLoading.value = false;
-    noticeStore.success('快速保存草稿成功');
+    noticeStore.success(t('assembly.workshop.quickDraftSaved'));
   }, 400);
 };
 
@@ -759,134 +801,305 @@ const onPenDraftPanel = () => {
 };
 
 /**
- * 读取草稿数据
+ * 读取当前上下文（新建发布 / 当前配装编辑）的草稿数据
  */
 const getDraftListData = () => {
-  let d = storageIntermediateTransfer.gets({
-    saveType: StorageIntermediateTransferSaveType.Draft,
-    category: 'assembly'
-  });
+  draftList.value = listAssemblyDrafts().filter(item =>
+      draftMatchesContext(item, {draftType: draftType.value, targetUuid: draftTargetUuid.value})
+  );
+};
 
-  if (d.code == 0)
-    draftList.value = d.data;
+/**
+ * 获取草稿在面板中的展示标题
+ *
+ * @param item 草稿记录
+ */
+const getDraftPanelTitle = (item: AssemblyDraftRecord) => {
+  if (item.isQuick) return t('assembly.workshop.quickArchiving');
+  const publishName = item.publishData?.name?.trim?.();
+  if (publishName) return publishName;
+  if (item.name?.trim?.()) return item.name.trim();
+  return t('assembly.workshop.untitledDraft');
+};
+
+/**
+ * 格式化草稿时间戳
+ *
+ * @param time 毫秒时间戳
+ */
+const formatDraftTime = (time?: number) => {
+  if (!time) return '—';
+  return formatDateInUserTimezone(time) || '—';
 };
 
 /**
  * 保存新命名草稿（将配装和发布信息一并存入草稿）
  */
 const onSaveDraft = () => {
-  if (!newDraftName.value.trim()) {
+  const draftName = newDraftName.value.trim();
+  if (!draftName) {
     noticeStore.warning(t('assembly.workshop.inputDraftName'));
     return;
   }
 
-  let uid: string = uuidv6();
   draftSaveLoading.value = true;
+  try {
+    const uid: string = uuidv6();
+    const draftPayload = getWorkshopDraftPayload();
+    draftPayload.name = draftName;
+    if (draftPayload.publishData) {
+      draftPayload.publishData.name = draftName;
+    }
 
-  const refs = getSubjectRefs();
-  const currentAssembly = refs?.assembly?.onExport?.() || shareData.value?.assembly?.data || shareData.value?.assembly;
-  const currentWheel = refs?.wheel?.onExport?.() || shareData.value?.wheel?.data || shareData.value?.wheel;
-  const currentWarehouse = refs?.warehouse?.onExport?.() || shareData.value?.warehouse?.data || shareData.value?.warehouse;
-  const currentMastery = refs?.mastery?.onExport?.() || shareData.value?.mastery?.data || shareData.value?.mastery;
+    saveAssemblyDraft(uid, draftPayload, {
+      draftType: draftType.value,
+      targetUuid: draftTargetUuid.value,
+      targetName: draftType.value === 'edit' ? (publishData.value.name || shareData.value?.name || '') : ''
+    });
 
-  const draftPayload = {
-    ...shareData.value,
-    name: newDraftName.value,
-    description: publishData.value.description || '',
-    tags: publishData.value.assembly?.tags || [],
-    visibility: publishData.value.assembly?.visibility || 'publicly',
-    attr: publishData.value.assembly?.attr || {},
-    publishData: {
-      ...JSON.parse(JSON.stringify(publishData.value)),
-      name: newDraftName.value
-    },
-    assembly: currentAssembly,
-    wheel: currentWheel,
-    warehouse: currentWarehouse,
-    mastery: currentMastery
-  };
+    draftNewSaveModel.value = false;
+    newDraftName.value = '';
+    noticeStore.success(t('assembly.workshop.draftSaved'));
+  } finally {
+    draftSaveLoading.value = false;
+  }
+};
 
-  storageIntermediateTransfer.update(draftPayload, {
-    uid,
-    saveType: StorageIntermediateTransferSaveType.Draft,
-    category: 'assembly'
-  });
+/**
+ * 将草稿内容应用到工坊（恢复发布信息与各子视图数据）
+ *
+ * @param item 草稿记录
+ */
+const applyDraftToWorkshop = (item: any): boolean => {
+  const assemblyData = unwrapDraftSection(item?.assembly);
+  if (!assemblyData || (typeof assemblyData === 'object' && Object.keys(assemblyData).length === 0)) {
+    noticeStore.error(t('assembly.workshop.draftEmpty'));
+    return false;
+  }
 
-  draftSaveLoading.value = false;
-  draftNewSaveModel.value = false;
-  newDraftName.value = '';
+  isApplyingDraft = true;
+  try {
+    const snapshotPublish = item.publishData && typeof item.publishData === 'object' ? item.publishData : null;
+    const basePublish = JSON.parse(JSON.stringify(publishData.value));
+    const mergedPublish: any = {
+      ...basePublish,
+      ...(snapshotPublish || {}),
+      name: snapshotPublish ? (snapshotPublish.name ?? '') : (item.name || ''),
+      description: snapshotPublish?.description ?? item.description ?? '',
+      assembly: {
+        ...basePublish.assembly,
+        ...(snapshotPublish?.assembly || {}),
+        tags: snapshotPublish?.assembly?.tags ?? item.tags ?? [],
+        visibility: snapshotPublish?.assembly?.visibility ?? item.visibility ?? basePublish.assembly?.visibility ?? 'publicly',
+        attr: {
+          ...basePublish.assembly?.attr,
+          ...(snapshotPublish?.assembly?.attr || item.attr || {})
+        }
+      },
+      wheel: {
+        ...basePublish.wheel,
+        ...(snapshotPublish?.wheel || {}),
+        attr: {
+          ...basePublish.wheel?.attr,
+          ...(snapshotPublish?.wheel?.attr || {})
+        }
+      },
+      warehouse: {
+        ...basePublish.warehouse,
+        ...(snapshotPublish?.warehouse || {}),
+        attr: {
+          ...basePublish.warehouse?.attr,
+          ...(snapshotPublish?.warehouse?.attr || {})
+        }
+      },
+      mastery: {
+        ...basePublish.mastery,
+        ...(snapshotPublish?.mastery || {}),
+        attr: {
+          ...basePublish.mastery?.attr,
+          ...(snapshotPublish?.mastery?.attr || {})
+        }
+      }
+    };
 
-  noticeStore.success('保存草稿成功');
+    if (isEditModel.value) {
+      mergedPublish.uuid = String(route.params.uid || '') || mergedPublish.uuid || '';
+    } else {
+      mergedPublish.uuid = snapshotPublish?.uuid || '';
+    }
+
+    publishData.value = mergedPublish;
+
+    const refs = getSubjectRefs();
+    if (refs?.assembly) {
+      refs.assembly
+          .setSetting({
+            assemblyUseVersion: mergedPublish.assembly.attr?.assemblyUseVersion || AssemblyDataProcessing.nowVersion,
+            isShowItemName: mergedPublish.assembly.attr?.isShowItemName ?? true,
+            isFullName: mergedPublish.assembly.attr?.isFullName,
+            isShowWeaponIconArray: mergedPublish.assembly.attr?.isShowWeaponIconArray ?? false
+          })
+          .onLoad(toRaw(assemblyData));
+    }
+
+    const wheelData = unwrapDraftSection(item.wheel);
+    if (refs?.wheel && wheelData && Object.keys(wheelData).length > 0) {
+      refs.wheel.onLoad(toRaw(wheelData));
+    }
+    const warehouseData = unwrapDraftSection(item.warehouse);
+    if (refs?.warehouse && warehouseData && Object.keys(warehouseData).length > 0) {
+      refs.warehouse.onLoad(toRaw(warehouseData));
+    }
+    const masteryData = unwrapDraftSection(item.mastery);
+    if (refs?.mastery && masteryData && Object.keys(masteryData).length > 0) {
+      refs.mastery?.onLoad?.(toRaw(masteryData));
+    }
+
+    nextTick(() => {
+      isApplyingDraft = false;
+      syncDraftBaseline();
+    });
+  } catch (e) {
+    isApplyingDraft = false;
+    throw e;
+  }
+
+  runWorkshopVerify();
+  resetUndoHistory();
+  return true;
 };
 
 /**
  * 使用草稿（恢复配装与发布信息）
  */
-const onUseDraft = (item: any) => {
-  const assemblyData = item.assembly?.data || item.assembly;
-  if (!assemblyData || Object.keys(assemblyData).length == 0) {
-    return noticeStore.error('草稿数据为空');
-  }
-
-  // 恢复发布信息
-  if (item.name && item.id !== 'quickArchiving') {
-    publishData.value.name = item.name;
-  } else if (item.publishData?.name) {
-    publishData.value.name = item.publishData.name;
-  }
-  if (item.description !== undefined) {
-    publishData.value.description = item.description;
-  } else if (item.publishData?.description !== undefined) {
-    publishData.value.description = item.publishData.description;
-  }
-  if (item.tags || item.publishData?.assembly?.tags) {
-    publishData.value.assembly.tags = item.tags || item.publishData?.assembly?.tags || [];
-  }
-  if (item.visibility || item.publishData?.assembly?.visibility) {
-    publishData.value.assembly.visibility = item.visibility || item.publishData?.assembly?.visibility || 'publicly';
-  }
-  if (item.attr || item.publishData?.assembly?.attr) {
-    publishData.value.assembly.attr = {
-      ...publishData.value.assembly.attr,
-      ...(item.attr || item.publishData?.assembly?.attr)
-    };
-  }
-
-  // 恢复子视图数据
-  const refs = getSubjectRefs();
-  if (refs?.assembly) {
-    refs.assembly
-        .setSetting({
-          assemblyUseVersion: publishData.value.assembly.attr?.assemblyUseVersion || AssemblyDataProcessing.nowVersion,
-          isShowItemName: publishData.value.assembly.attr?.isShowItemName ?? true,
-        })
-        .onLoad(toRaw(assemblyData));
-  }
-  if (refs?.wheel && (item.wheel || item.wheel?.data)) {
-    refs.wheel.onLoad(toRaw(item.wheel?.data || item.wheel));
-  }
-  if (refs?.warehouse && (item.warehouse || item.warehouse?.data)) {
-    refs.warehouse.onLoad(toRaw(item.warehouse?.data || item.warehouse));
-  }
-  if (refs?.mastery && (item.mastery || item.mastery?.data)) {
-    refs.mastery?.onLoad?.(toRaw(item.mastery?.data || item.mastery));
-  }
-
+const onUseDraft = (item: AssemblyDraftRecord) => {
+  if (!applyDraftToWorkshop(item)) return;
   draftModel.value = false;
-  runWorkshopVerify();
-  resetUndoHistory();
-  noticeStore.success('草稿加载成功');
+  noticeStore.success(t('assembly.workshop.draftLoadSuccess'));
 };
 
 /**
  * 删除草稿
  */
-const onDeleteDraft = (id: string) => {
-  storageIntermediateTransfer.delete(id, {
-    saveType: StorageIntermediateTransferSaveType.Draft,
-    category: 'assembly'
+const onDeleteDraft = async (id: string) => {
+  const target = draftList.value.find(item => item.id === id);
+  const draftName = target ? getDraftPanelTitle(target) : t('assembly.workshop.untitledDraft');
+  const confirmed = await confirmDialog({
+    title: t('account.drafts.deleteConfirmTitle'),
+    message: t('account.drafts.deleteConfirm', {name: draftName}),
+    confirmText: t('basic.button.delete'),
+    cancelText: t('basic.button.cancel'),
+    destructive: true,
   });
+  if (!confirmed) return;
+
+  deleteAssemblyDraft(id);
   getDraftListData();
+  noticeStore.success(t('account.drafts.deleteSuccess'));
+};
+
+/**
+ * 读取路由中携带的待加载草稿标识
+ */
+const getPendingDraftId = (): string => {
+  const raw = route.query.draft;
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  return typeof value === 'string' ? value.trim() : '';
+};
+
+/**
+ * 清理路由上的草稿查询参数，避免刷新后重复触发加载流程
+ */
+const clearDraftQuery = () => {
+  if (!route.query.draft) return;
+  const query = {...route.query};
+  delete query.draft;
+  router.replace({
+    name: route.name as string,
+    params: route.params,
+    query
+  }).catch(() => {
+  });
+};
+
+/**
+ * 处理进入工坊时携带的草稿：新建草稿直接应用，编辑草稿需先与线上数据比对
+ */
+const initPendingDraft = async () => {
+  if (pendingDraftHandled) return;
+  const draftId = getPendingDraftId();
+  if (!draftId) return;
+  pendingDraftHandled = true;
+
+  const record = getAssemblyDraft(draftId);
+  if (!record) {
+    noticeStore.error(t('assembly.workshop.draftNotFound'));
+    clearDraftQuery();
+    return;
+  }
+
+  if (draftType.value === 'edit') {
+    if (record.draftType !== 'edit' || record.targetUuid !== draftTargetUuid.value) {
+      noticeStore.warning(t('assembly.workshop.draftMismatch'));
+      clearDraftQuery();
+      return;
+    }
+
+    const liveSnapshot = getWorkshopDraftPayload();
+    if (isDraftContentEqual(record, liveSnapshot)) {
+      clearDraftQuery();
+      return;
+    }
+
+    pendingConflictDraft.value = record;
+    draftConflictModel.value = true;
+    return;
+  }
+
+  if (record.draftType !== 'create') {
+    noticeStore.warning(t('assembly.workshop.draftMismatch'));
+    clearDraftQuery();
+    return;
+  }
+
+  if (applyDraftToWorkshop(record)) {
+    noticeStore.success(t('assembly.workshop.draftLoadSuccess'));
+  }
+  clearDraftQuery();
+};
+
+/**
+ * 冲突弹窗关闭处理：未明确选择直接关闭时视为保留线上数据
+ */
+const onConflictDialogToggle = (val: boolean) => {
+  draftConflictModel.value = val;
+  if (!val && pendingConflictDraft.value) {
+    pendingConflictDraft.value = null;
+    clearDraftQuery();
+  }
+};
+
+/**
+ * 使用本地草稿覆盖当前编辑内容
+ */
+const onConflictUseLocal = () => {
+  const record = pendingConflictDraft.value;
+  pendingConflictDraft.value = null;
+  draftConflictModel.value = false;
+  if (record && applyDraftToWorkshop(record)) {
+    noticeStore.success(t('assembly.workshop.draftCompareApplied'));
+  }
+  clearDraftQuery();
+};
+
+/**
+ * 保留线上数据，不应用本地草稿
+ */
+const onConflictUseOnline = () => {
+  pendingConflictDraft.value = null;
+  draftConflictModel.value = false;
+  clearDraftQuery();
+  noticeStore.info(t('assembly.workshop.draftCompareKeptOnline'));
 };
 
 /**
@@ -1113,14 +1326,14 @@ usePageHotkeys({
           <v-col cols="auto">
             <div class="d-flex align-start ga-2">
               <v-btn-group class="mr-2">
-                <v-btn @click="onQuickArchiving" :loading="draftSaveQuickArchivingLoading" v-if="!isEditModel" size="large">
+                <v-btn @click="onQuickArchiving" :loading="draftSaveQuickArchivingLoading" size="large">
                   <BtnWidget class="pl-2" :size="25" hotkey-action="quickArchive" keyboard-shortcut="s" @action-complete="onQuickArchiving">
                     {{ t('assembly.workshop.quickSaveDraft') }}
                   </BtnWidget>
                 </v-btn>
                 <v-menu location="bottom right">
                   <template v-slot:activator="{ props }">
-                    <v-btn v-bind="props" v-if="!isEditModel">
+                    <v-btn v-bind="props">
                       <v-icon icon="mdi-dots-vertical"/>
                     </v-btn>
                   </template>
@@ -1296,70 +1509,154 @@ usePageHotkeys({
   <!-- 配装发布与设置 E -->
 
   <v-container class="pa-0">
-    <v-dialog
-        v-model="draftNewSaveModel">
-      <v-card>
-        <v-card-title>
-          <v-row align="center" class="pa-2">
-            {{ t('assembly.workshop.draft') }}
-            <v-spacer></v-spacer>
-            <v-btn @click="draftNewSaveModel = false" :elevation="0" icon="mdi-close"></v-btn>
-          </v-row>
+    <!-- 另存为草稿弹窗 S -->
+    <v-dialog v-model="draftNewSaveModel" max-width="520">
+      <v-card border class="bg-grey-darken-4 pa-2">
+        <v-card-title class="py-8 border rounded-lg text-center bg-black mb-4">
+          <v-icon size="64" class="mb-2 text-amber">mdi-content-save-plus-outline</v-icon>
+          <p class="text-h6 font-weight-bold">{{ t('assembly.workshop.saveAsDraft') }}</p>
         </v-card-title>
-        <v-card-item>
-          <v-text-field :label="t('assembly.workshop.inputDraftName')"
-                        v-model="newDraftName"
-                        maxlength="140"></v-text-field>
-        </v-card-item>
-        <v-card-actions>
-          <v-btn :loading="draftSaveLoading" @click="onSaveDraft">
+        <v-card-text>
+          <div class="d-flex align-center justify-center flex-wrap ga-2 mb-4">
+            <v-chip
+                size="small"
+                variant="tonal"
+                :color="isEditModel ? 'info' : 'amber'"
+                :prepend-icon="isEditModel ? 'mdi-pencil-box-outline' : 'mdi-package-variant-closed'">
+              {{ draftContextLabel }}
+            </v-chip>
+            <span v-if="isEditModel" class="text-caption opacity-60 text-truncate">
+              {{ publishData.name || assemblyDetailData.name || t('assembly.unnamed') }}
+            </span>
+          </div>
+          <v-text-field
+              v-model="newDraftName"
+              :label="t('assembly.workshop.inputDraftName')"
+              variant="outlined"
+              density="comfortable"
+              maxlength="140"
+              autofocus
+              hide-details="auto"
+              @keyup.enter="onSaveDraft"></v-text-field>
+        </v-card-text>
+        <v-card-actions class="px-4 pb-4">
+          <v-spacer></v-spacer>
+          <v-btn variant="tonal" @click="draftNewSaveModel = false">
+            {{ t('basic.button.cancel') }}
+          </v-btn>
+          <v-btn
+              color="amber"
+              variant="flat"
+              class="text-black font-weight-bold px-6"
+              :loading="draftSaveLoading"
+              @click="onSaveDraft">
             {{ t('basic.button.submit') }}
           </v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
+    <!-- 另存为草稿弹窗 E -->
 
-    <v-dialog v-model="draftModel">
-      <v-card>
-        <v-card-title>
-          <v-row align="center" class="pa-2">
-            {{ t('assembly.workshop.draft') }}
-            <v-spacer></v-spacer>
-            <v-btn @click="draftModel = false" :elevation="0" icon="mdi-close"></v-btn>
-          </v-row>
+    <!-- 草稿箱列表弹窗 S -->
+    <v-dialog v-model="draftModel" max-width="640">
+      <v-card border class="bg-grey-darken-4 pa-2">
+        <v-card-title class="py-8 border rounded-lg text-center bg-black mb-4">
+          <v-icon size="64" class="mb-2 text-amber">mdi-folder-open-outline</v-icon>
+          <p class="text-h6 font-weight-bold">{{ t('assembly.workshop.draft') }}</p>
+          <p class="text-caption opacity-60 mt-1">
+            {{ isEditModel ? t('assembly.workshop.draftPanelEditHint') : t('assembly.workshop.draftPanelCreateHint') }}
+          </p>
         </v-card-title>
-        <v-card-item>
-          <v-list density="compact" v-if="draftList.length > 0">
-            <v-list-item slim density="compact" v-for="(i, index) in draftList" :key="index">
-              <v-list-item-title>
-                <v-row no-gutters>
-                  <v-col>
-                    <template v-if="i.id == 'quickArchiving'">
-                      {{ t('assembly.workshop.quickArchiving') }}
-                    </template>
-                    <template v-else>
-                      {{ i.name || 'none' }}
-                    </template>
-                  </v-col>
-                  <v-col cols="auto">
-                    <v-btn @click="onUseDraft(i)" variant="tonal" class="mr-2">
-                      {{ t('basic.button.use') }}
-                    </v-btn>
-                    <v-btn icon density="compact" @click="onDeleteDraft(i.id)">
-                      <v-icon icon="mdi-delete"></v-icon>
-                    </v-btn>
-                  </v-col>
-                </v-row>
+        <v-card-text>
+          <v-list v-if="draftList.length > 0" bg-color="transparent" class="px-0">
+            <v-list-item
+                v-for="item in draftList"
+                :key="item.id"
+                border
+                rounded="lg"
+                class="mb-2 px-3 py-2 bg-grey-darken-4">
+              <template v-slot:prepend>
+                <v-avatar color="amber" variant="tonal" size="36" rounded="lg">
+                  <v-icon :icon="item.isQuick ? 'mdi-clock-fast' : 'mdi-file-document-outline'" size="18"></v-icon>
+                </v-avatar>
+              </template>
+              <v-list-item-title class="font-weight-bold">
+                {{ getDraftPanelTitle(item) }}
               </v-list-item-title>
-              <v-list-item-subtitle>
-                <p class="opacity-40" v-if="i.id != 'quickArchiving'">{{ i.id }}</p>
+              <v-list-item-subtitle class="opacity-60 text-caption mt-1">
+                <span>{{ t('account.drafts.updatedAt') }}: {{ formatDraftTime(item.updatedAt) }}</span>
+                <span class="mx-1">·</span>
+                <span>{{ item.draftType === 'edit' ? t('assembly.workshop.draftTypeEdit') : t('assembly.workshop.draftTypeCreate') }}</span>
               </v-list-item-subtitle>
+              <template v-slot:append>
+                <div class="d-flex ga-2">
+                  <v-btn
+                      variant="flat"
+                      color="amber"
+                      size="small"
+                      class="text-black font-weight-bold"
+                      @click="onUseDraft(item)">
+                    {{ t('basic.button.use') }}
+                  </v-btn>
+                  <v-btn
+                      variant="tonal"
+                      color="error"
+                      size="small"
+                      icon="mdi-delete"
+                      @click="onDeleteDraft(item.id)"></v-btn>
+                </div>
+              </template>
             </v-list-item>
           </v-list>
           <EmptyView v-else></EmptyView>
-        </v-card-item>
+        </v-card-text>
+        <v-card-actions class="px-4 pb-4">
+          <v-spacer></v-spacer>
+          <v-btn variant="tonal" color="amber" @click="draftModel = false">
+            {{ t('basic.button.close') }}
+          </v-btn>
+        </v-card-actions>
       </v-card>
     </v-dialog>
+    <!-- 草稿箱列表弹窗 E -->
+
+    <!-- 草稿与线上数据不一致弹窗 S -->
+    <v-dialog
+        :model-value="draftConflictModel"
+        max-width="560"
+        @update:model-value="onConflictDialogToggle">
+      <v-card border class="bg-grey-darken-4 pa-2">
+        <v-card-title class="py-8 border rounded-lg text-center bg-black mb-4">
+          <v-icon size="64" class="mb-2 text-amber">mdi-compare</v-icon>
+          <p class="text-h6 font-weight-bold">{{ t('assembly.workshop.draftCompareTitle') }}</p>
+        </v-card-title>
+        <v-card-text class="text-center">
+          <p class="text-body-2 mb-3">{{ t('assembly.workshop.draftCompareDesc') }}</p>
+          <div v-if="pendingConflictDraft" class="d-flex align-center justify-center flex-wrap ga-2 text-caption opacity-70">
+            <v-chip size="small" variant="tonal" color="info">{{ t('assembly.workshop.draftTypeEdit') }}</v-chip>
+            <span class="text-truncate" style="max-width: 280px;">
+              {{ pendingConflictDraft.targetName || pendingConflictDraft.targetUuid }}
+            </span>
+            <span>·</span>
+            <span>{{ t('account.drafts.updatedAt') }}: {{ formatDraftTime(pendingConflictDraft.updatedAt) }}</span>
+          </div>
+        </v-card-text>
+        <v-card-actions class="px-4 pb-4 flex-wrap ga-2">
+          <v-spacer></v-spacer>
+          <v-btn variant="tonal" @click="onConflictUseOnline">
+            {{ t('assembly.workshop.draftCompareUseOnline') }}
+          </v-btn>
+          <v-btn
+              variant="flat"
+              color="amber"
+              class="text-black font-weight-bold px-6"
+              @click="onConflictUseLocal">
+            {{ t('assembly.workshop.draftCompareUseLocal') }}
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+    <!-- 草稿与线上数据不一致弹窗 E -->
   </v-container>
 </template>
 

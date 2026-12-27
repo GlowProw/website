@@ -54,9 +54,7 @@ let isDetailPage = computed(() => [
               <v-container>
                 <v-breadcrumbs-item to="/">{{ t('portal.title') }}</v-breadcrumbs-item>
                 <v-breadcrumbs-divider></v-breadcrumbs-divider>
-                <v-breadcrumbs-item to="/codex">
-                  <b class="text-amber">{{ t('codex.title') }}</b>
-                </v-breadcrumbs-item>
+                <v-breadcrumbs-item>{{ t('codex.title') }}</v-breadcrumbs-item>
               </v-container>
             </v-breadcrumbs>
             <v-divider opacity=".01"></v-divider>

@@ -2421,6 +2421,18 @@
         "appid": "AppID"
       },
       "subscribeNow": "前往訂閱"
+    },
+    "myDraft": "草稿管理",
+    "drafts": {
+      "total": "共 {count} 個草稿",
+      "createdAt": "建立時間",
+      "updatedAt": "編輯時間",
+      "target": "關聯配裝",
+      "quickDraft": "快速草稿",
+      "continueEdit": "繼續編輯",
+      "deleteConfirmTitle": "刪除草稿",
+      "deleteConfirm": "確定要刪除草稿「{name}」嗎？此操作無法復原。",
+      "deleteSuccess": "草稿已刪除"
     }
   },
   "activate": {
@@ -4467,7 +4479,24 @@
       "quickConfirm": "快速確認",
       "untitledDraft": "未命名草稿",
       "useDraft": "使用",
-      "previousFrigateUpgrades": "繼承升級部件"
+      "previousFrigateUpgrades": "繼承升級部件",
+      "draftSaved": "草稿儲存成功",
+      "quickDraftSaved": "快速儲存草稿成功",
+      "draftLoadSuccess": "草稿載入成功",
+      "draftEmpty": "草稿資料為空",
+      "draftNotFound": "草稿不存在或已被刪除",
+      "draftMismatch": "該草稿與目前配裝不相符",
+      "draftTypeCreate": "新建發布",
+      "draftTypeEdit": "編輯配裝",
+      "draftPanelCreateHint": "僅顯示新建發布類型的草稿",
+      "draftPanelEditHint": "僅顯示目前配裝的編輯草稿",
+      "draftCompareTitle": "本地草稿與線上資料不一致",
+      "draftCompareDesc": "偵測到該配裝的本地草稿與線上內容不一致，是否使用本地草稿覆蓋目前編輯內容？",
+      "draftCompareUseLocal": "使用本地草稿覆蓋",
+      "draftCompareUseOnline": "保留線上資料",
+      "draftCompareApplied": "已使用本地草稿覆蓋",
+      "draftCompareKeptOnline": "已保留線上資料",
+      "noPermissionEdit": "無權限編輯該配裝"
     },
     "calc": {
       "overall": "總體屬性",

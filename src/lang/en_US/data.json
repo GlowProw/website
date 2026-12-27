@@ -2445,6 +2445,18 @@
         "appid": "AppID"
       },
       "subscribeNow": "Subscribe"
+    },
+    "myDraft": "Draft Management",
+    "drafts": {
+      "total": "{count} drafts",
+      "createdAt": "Created",
+      "updatedAt": "Edited",
+      "target": "Related Build",
+      "quickDraft": "Quick Draft",
+      "continueEdit": "Continue Editing",
+      "deleteConfirmTitle": "Delete Draft",
+      "deleteConfirm": "Are you sure you want to delete the draft \"{name}\"? This action cannot be undone.",
+      "deleteSuccess": "Draft deleted"
     }
   },
   "activate": {
@@ -4410,7 +4422,24 @@
       "quickArchive": "Quick Save Draft",
       "quickConfirm": "Quick Confirm",
       "untitledDraft": "Untitled draft",
-      "useDraft": "Use"
+      "useDraft": "Use",
+      "draftSaved": "Draft saved successfully",
+      "quickDraftSaved": "Draft quick-saved successfully",
+      "draftLoadSuccess": "Draft loaded successfully",
+      "draftEmpty": "Draft data is empty",
+      "draftNotFound": "The draft does not exist or has been deleted",
+      "draftMismatch": "This draft does not match the current build",
+      "draftTypeCreate": "New Build",
+      "draftTypeEdit": "Edit Build",
+      "draftPanelCreateHint": "Showing drafts for new builds only",
+      "draftPanelEditHint": "Showing edit drafts for this build only",
+      "draftCompareTitle": "Local draft differs from online data",
+      "draftCompareDesc": "The local draft for this build differs from the online version. Do you want to overwrite the current editor content with the local draft?",
+      "draftCompareUseLocal": "Overwrite with local draft",
+      "draftCompareUseOnline": "Keep online data",
+      "draftCompareApplied": "Local draft applied",
+      "draftCompareKeptOnline": "Online data kept",
+      "noPermissionEdit": "You do not have permission to edit this build"
     },
     "calc": {
       "overall": "Overall",
