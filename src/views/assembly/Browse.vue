@@ -3,25 +3,20 @@ import {computed, nextTick, onMounted, Ref, ref, watch} from "vue";
 import {apis, isImeComposing} from "@/assets/sripts";
 import {useI18n} from "vue-i18n";
 import {AssemblyListResult, ResultData} from "@/assets/types";
-import {useRoute, useRouter, type LocationQueryRaw} from "vue-router";
+import {type LocationQueryRaw, useRoute, useRouter} from "vue-router";
 import {ApiError} from "@/assets/types/Api";
 import {useNoticeStore} from "~/stores/noticeStore";
 import {Seasons} from "glow-prow-data";
 import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 import {ASSEMBLY_TAG_GROUPS} from "@/components/AssemblyTagsWidget.vue";
-
-import AssemblyWidget from "@/components/AssemblyWidget.vue";
-import AssemblyTouring from "@/components/AssemblyTouring.vue";
 import AssemblyTempCard from "@/components/AssemblyTempCard.vue";
 import EmptyView from "@/components/EmptyView.vue";
 import TimeFrame from "@/components/TimeFrame.vue";
 import Loading from "@/components/Loading.vue";
 import Silk from "@/components/Silk.vue";
-import UserAvatar from "@/components/UserAvatar.vue";
 
 import AdsWidget from "@/components/ads/google/index.vue";
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
-import AccountCardWidget from "@/components/AccountCardWidget.vue";
 import PaginationBar from "@/components/PaginationBar.vue";
 import AffixContainerView from "@/components/AffixContainerView.vue";
 
@@ -273,7 +268,7 @@ const groupedTagSelectItems = computed<TagSelectRow[]>(() => {
   const rows: TagSelectRow[] = [];
   ASSEMBLY_TAG_GROUPS.forEach((group, groupIdx) => {
     if (groupIdx > 0) {
-      rows.push({ kind: 'divider', value: `__divider_${group.key}`, disabled: true });
+      rows.push({kind: 'divider', value: `__divider_${group.key}`, disabled: true});
     }
     const childValues = group.tags.map((item) => item.value);
     rows.push({
@@ -579,7 +574,7 @@ const getBrowseList = async () => {
                             item-title="label"
                             item-value="value">
                           <template v-slot:item="{ item }">
-                            <v-divider v-if="unwrapTagSelectItem(item).kind === 'divider'" class="my-1" />
+                            <v-divider v-if="unwrapTagSelectItem(item).kind === 'divider'" class="my-1"/>
                             <v-list-item
                                 v-else-if="unwrapTagSelectItem(item).kind === 'group'"
                                 density="compact"
@@ -590,7 +585,7 @@ const getBrowseList = async () => {
                                     :model-value="isTagGroupAllSelected(unwrapTagSelectItem(item).childValues)"
                                     :indeterminate="isTagGroupIndeterminate(unwrapTagSelectItem(item).childValues)"
                                     color="amber"
-                                    @click.stop="toggleTagGroup(unwrapTagSelectItem(item).childValues)" />
+                                    @click.stop="toggleTagGroup(unwrapTagSelectItem(item).childValues)"/>
                               </template>
                               <v-list-item-title class="font-weight-bold text-amber">
                                 {{ unwrapTagSelectItem(item).label }}
@@ -605,7 +600,7 @@ const getBrowseList = async () => {
                                 <v-checkbox-btn
                                     :model-value="browseFilter.data.tags.includes(unwrapTagSelectItem(item).value)"
                                     color="amber"
-                                    @click.stop="toggleSingleTag(unwrapTagSelectItem(item).value)" />
+                                    @click.stop="toggleSingleTag(unwrapTagSelectItem(item).value)"/>
                               </template>
                               <v-list-item-title>
                                 {{ unwrapTagSelectItem(item).label }}
@@ -649,7 +644,7 @@ const getBrowseList = async () => {
               <v-btn
                   variant="tonal"
                   min-width="36"
-                  width="36"
+                  width="60"
                   class="px-0"
                   :color="activeMoreFiltersCount > 0 ? 'amber' : undefined"
                   @click="isShowMoreFilters = !isShowMoreFilters">
@@ -657,6 +652,7 @@ const getBrowseList = async () => {
                     v-if="activeMoreFiltersCount > 0"
                     :content="activeMoreFiltersCount"
                     color="amber"
+                    inline
                     floating>
                   <v-icon :icon="isShowMoreFilters ? 'mdi-chevron-up' : 'mdi-chevron-down'"></v-icon>
                 </v-badge>
@@ -680,7 +676,7 @@ const getBrowseList = async () => {
         <v-row v-if="browseData.data && browseData.data.length > 0">
           <v-col cols="12" md="6" lg="6" v-for="(i, index) in browseData.data"
                  :key="i.uuid || index">
-            <AssemblyTempCard :item="i" />
+            <AssemblyTempCard :item="i"/>
           </v-col>
         </v-row>
 
@@ -702,7 +698,7 @@ const getBrowseList = async () => {
                        v-model:page="browsePagination.page"
                        :pagination="browseData.pagination"
                        class="mt-8"
-                       @change="onPageChange" />
+                       @change="onPageChange"/>
         <!-- 分页 E -->
 
         <AdsWidget id="assembly-browse-down"></AdsWidget>

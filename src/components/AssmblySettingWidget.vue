@@ -15,6 +15,7 @@ import UserAvatar from "@/components/UserAvatar.vue";
 import languagesConfig from "@/config/languages";
 import VerticalScrollList from "./VerticalScrollList.vue";
 import {useAuthStore} from "~/stores/userAccountStore";
+import type {SimpleUserItem} from "@/assets/types/Assembly";
 
 const {t, messages} = useI18n(),
     route = useRoute(),
@@ -28,12 +29,6 @@ const {t, messages} = useI18n(),
 const MAX_COLLABORATORS = 25;
 const isOwnerUser = computed(() => props.modelValue?.isOwner !== false);
 const currentAssemblyUuid = computed(() => String(props.modelValue?.uuid || route.params?.uuid || route.params?.uid || ''));
-
-interface SimpleUserItem {
-  uuid: string;
-  username: string;
-  userAvatar?: string | null;
-}
 
 // 合作创作者相关状态
 const collaboratorSearch = ref('');
@@ -80,10 +75,20 @@ watch(() => props.modelValue?.collaboratorsDetail, (list) => {
   collaboratorProfiles.value = next;
 }, { immediate: true, deep: true });
 
+/**
+ * 兼容自动补全列表项与原始用户对象两种数据形态
+ * @param item 列表项或原始用户
+ */
 const unwrapUserItem = (item: any): SimpleUserItem => {
   return (item?.raw ?? item ?? {}) as SimpleUserItem;
 };
 
+/**
+ * 按关键词检索用户并写入指定结果容器，过滤掉当前登录用户
+ * @param keyword 搜索关键词
+ * @param loadingRef 加载状态引用
+ * @param resultsRef 结果容器引用
+ */
 const runUserSearch = async (
   keyword: string,
   loadingRef: typeof collaboratorSearchLoading,
@@ -109,6 +114,10 @@ const runUserSearch = async (
   }
 };
 
+/**
+ * 记录搜索关键词并做防抖后的用户检索
+ * @param val 输入框中的关键词
+ */
 const onCollaboratorSearchChange = (val: string) => {
   collaboratorSearch.value = val;
   clearTimeout(collaboratorSearchTimer);
@@ -117,28 +126,26 @@ const onCollaboratorSearchChange = (val: string) => {
   }, 300);
 };
 
-const addCollaborator = (user: SimpleUserItem | null) => {
-  if (!user?.uuid || !isOwnerUser.value) return;
-  const uid = String(user.uuid);
-  if (collaboratorIds.value.includes(uid)) {
-    notice.warning(t('assembly.setting.collaboratorExists'));
-    return;
-  }
-  if (collaboratorIds.value.length >= MAX_COLLABORATORS) {
+/**
+ * 同步选中的合作创作者，缓存资料用于输入框内展示，并限制最多可选人数
+ * @param val 当前选中的用户标识列表
+ */
+const onCollaboratorsChange = (val: string[] | null) => {
+  let list = Array.isArray(val) ? val.map((uid) => String(uid)) : [];
+  if (list.length > MAX_COLLABORATORS) {
     notice.warning(t('assembly.setting.collaboratorLimitReached', { max: MAX_COLLABORATORS }));
-    return;
+    list = list.slice(0, MAX_COLLABORATORS);
   }
-  collaboratorProfiles.value = {
-    ...collaboratorProfiles.value,
-    [uid]: user,
-  };
-  collaboratorIds.value = [...collaboratorIds.value, uid];
-  collaboratorSearch.value = '';
-};
 
-const removeCollaborator = (uid: string) => {
-  if (!isOwnerUser.value) return;
-  collaboratorIds.value = collaboratorIds.value.filter((id) => id !== uid);
+  const next = { ...collaboratorProfiles.value };
+  for (const uid of list) {
+    if (next[uid]) continue;
+    const found = collaboratorSearchResults.value.find((item) => String(item.uuid) === uid);
+    if (found) next[uid] = found;
+  }
+
+  collaboratorProfiles.value = next;
+  collaboratorIds.value = list;
 };
 
 const openTransferDialog = () => {
@@ -191,7 +198,7 @@ let emit = defineEmits(['update:modelValue']),
     }),
     delAssemblyLoading = ref(false),
     deleteDialog = ref(false),
-    tabValue = ref('assembly')
+    tabValue = ref('common')
 
 let languages = computed(() => {
       return languagesConfig.child.map(item => ({
@@ -394,12 +401,13 @@ defineOptions({
         <VerticalScrollList :is-mask="true">
           <v-tabs-window v-model="tabValue">
             <v-tabs-window-item value="common">
-              <v-row>
-                <v-col>
+              <v-row align="center">
+                <v-col cols="auto">
                   <b>{{ t('assembly.setting.usePassword') }}</b>
                   <p class="text-caption">{{ t('assembly.setting.passwordDescription') }}</p>
                 </v-col>
-                <v-col class="d-flex align-center flex-wrap ga-2">
+                <v-col></v-col>
+                <v-col cols="auto" class="d-flex align-center flex-wrap ga-2">
                   <template v-if="isDebug">
                     {{ modelValue.assembly.attr.password }}
                   </template>
@@ -430,75 +438,85 @@ defineOptions({
                 </v-col>
               </v-row>
 
-              <v-row>
-                <v-col>
+              <v-row align="center">
+                <v-col cols="auto">
                   <b>{{ t('assembly.setting.anonymous') }}</b>
                   <p class="text-caption">{{ t('assembly.setting.anonymousDescription') }}</p>
                 </v-col>
-                <v-col>
+                <v-col></v-col>
+                <v-col cols="auto" class="d-flex align-center flex-wrap ga-2">
                   <v-checkbox
                       v-model="modelValue.assembly.attr.isAnonymous"
                       density="compact"
+                      class="my-0"
                       hide-details
                       :label="t('assembly.setting.enable')"
                   ></v-checkbox>
                 </v-col>
               </v-row>
 
-              <v-row>
-                <v-col>
+              <v-row align="center">
+                <v-col cols="auto">
                   <b>{{ t('assembly.setting.comments') }}</b>
                   <p class="text-caption">{{ t('assembly.setting.commentsDescription') }}</p>
                 </v-col>
-                <v-col>
+                <v-col></v-col>
+                <v-col cols="auto" class="d-flex align-center flex-wrap ga-2">
                   <v-checkbox
                       v-model="modelValue.assembly.attr.isComment"
                       density="compact"
+                      class="my-0"
                       hide-details
                       :label="t('assembly.setting.enable')"
                   ></v-checkbox>
                 </v-col>
               </v-row>
 
-              <v-row>
-                <v-col>
+              <v-row align="center">
+                <v-col cols="auto">
                   <b>{{ t('assembly.setting.likes') }}</b>
                   <p class="text-caption">{{ t('assembly.setting.likesDescription') }}</p>
                 </v-col>
-                <v-col>
+                <v-col></v-col>
+                <v-col cols="auto" class="d-flex align-center flex-wrap ga-2">
                   <v-checkbox
                       v-model="modelValue.assembly.attr.isLike"
                       density="compact"
+                      class="my-0"
                       hide-details
                       :label="t('assembly.setting.enable')"
                   ></v-checkbox>
                 </v-col>
               </v-row>
 
-              <v-row>
-                <v-col>
+              <v-row align="center">
+                <v-col cols="auto">
                   <b>{{ t('assembly.setting.allowClone') }}</b>
                   <p class="text-caption">{{ t('assembly.setting.allowCloneDescription') }}</p>
                 </v-col>
-                <v-col>
+                <v-col></v-col>
+                <v-col cols="auto" class="d-flex align-center flex-wrap ga-2">
                   <v-checkbox
                       v-model="modelValue.assembly.attr.isAllowClone"
                       density="compact"
+                      class="my-0"
                       hide-details
                       :label="t('assembly.setting.enable')"
                   ></v-checkbox>
                 </v-col>
               </v-row>
 
-              <v-row>
-                <v-col>
+              <v-row align="center">
+                <v-col cols="auto">
                   <b>{{ t('assembly.setting.allowSearch') }}</b>
                   <p class="text-caption">{{ t('assembly.setting.allowSearchDescription') }}</p>
                 </v-col>
-                <v-col>
+                <v-col></v-col>
+                <v-col cols="auto" class="d-flex align-center flex-wrap ga-2">
                   <v-checkbox
                       v-model="modelValue.assembly.attr.isAllowSearch"
                       density="compact"
+                      class="my-0"
                       hide-details
                       :label="t('assembly.setting.enable')"
                   ></v-checkbox>
@@ -508,8 +526,8 @@ defineOptions({
               <v-divider class="my-6"></v-divider>
 
               <!-- 合作创作 -->
-              <v-row>
-                <v-col cols="12" md="5">
+              <v-row align="center">
+                <v-col cols="12" lg="6">
                   <div class="d-flex align-center ga-2">
                     <b>{{ t('assembly.setting.collaborators') }}</b>
                     <v-chip size="x-small" color="amber" variant="tonal">
@@ -518,64 +536,56 @@ defineOptions({
                   </div>
                   <p class="text-caption">{{ t('assembly.setting.collaboratorsDescription', { max: MAX_COLLABORATORS }) }}</p>
                 </v-col>
-                <v-col cols="12" md="7">
+                <v-col></v-col>
+                <v-col cols="12" lg="auto" class="d-flex align-center flex-wrap ga-2" style="min-width: 300px">
                   <v-autocomplete
-                      v-if="isOwnerUser"
-                      :model-value="null"
+                      :model-value="collaboratorIds"
                       :search="collaboratorSearch"
                       :items="collaboratorSearchResults"
                       :loading="collaboratorSearchLoading"
-                      :disabled="collaboratorIds.length >= MAX_COLLABORATORS"
+                      :readonly="!isOwnerUser"
                       item-title="username"
                       item-value="uuid"
-                      return-object
-                      clearable
+                      multiple
+                      chips
+                      closable-chips
+                      hide-selected
                       no-filter
                       density="compact"
                       variant="outlined"
                       hide-details
-                      :placeholder="t('assembly.setting.collaboratorsSearchPlaceholder')"
+                      :placeholder="isOwnerUser ? t('assembly.setting.collaboratorsSearchPlaceholder') : t('assembly.setting.collaboratorsEmpty')"
                       @update:search="onCollaboratorSearchChange"
-                      @update:model-value="addCollaborator">
+                      @update:model-value="onCollaboratorsChange">
+                    <template v-slot:chip="{ props: chipProps, internalItem }">
+                      <v-chip v-bind="chipProps" size="small">
+                        <template v-slot:prepend>
+                          <UserAvatar :src="collaboratorProfiles[String(internalItem.value)]?.userAvatar" :size="18" class="mr-1"></UserAvatar>
+                        </template>
+                        {{ collaboratorProfiles[String(internalItem.value)]?.username || internalItem.value }}
+                      </v-chip>
+                    </template>
                     <template v-slot:item="{ props: itemProps, item }">
                       <v-list-item v-bind="itemProps" :title="unwrapUserItem(item).username" :subtitle="unwrapUserItem(item).uuid">
                         <template v-slot:prepend>
-                          <UserAvatar :src="unwrapUserItem(item).userAvatar" :size="24" class="mr-2" />
+                          <UserAvatar :src="unwrapUserItem(item).userAvatar" :size="24" class="mr-2"></UserAvatar>
                         </template>
                       </v-list-item>
                     </template>
                   </v-autocomplete>
-
-                  <div class="d-flex flex-wrap ga-2 mt-3" v-if="collaboratorIds.length > 0">
-                    <v-chip
-                        v-for="uid in collaboratorIds"
-                        :key="uid"
-                        size="small"
-                        variant="tonal"
-                        :closable="isOwnerUser"
-                        @click:close="removeCollaborator(uid)">
-                      <template v-slot:prepend>
-                        <UserAvatar :src="collaboratorProfiles[uid]?.userAvatar" :size="18" class="mr-1" />
-                      </template>
-                      {{ collaboratorProfiles[uid]?.username || uid }}
-                    </v-chip>
-                  </div>
-                  <div v-else class="text-caption text-medium-emphasis mt-2">
-                    {{ t('assembly.setting.collaboratorsEmpty') }}
-                  </div>
                 </v-col>
               </v-row>
 
               <!-- 转移配装所有权（仅当前所有者在编辑已有配装时可见） -->
-              <v-row v-if="isOwnerUser && currentAssemblyUuid" class="mt-4">
-                <v-col cols="12" md="5">
-                  <b class="text-warning">{{ t('assembly.setting.transferOwnership') }}</b>
+              <v-row align="center" v-if="isOwnerUser && currentAssemblyUuid" class="mt-4">
+                <v-col cols="12" lg="6">
+                  <b class="text-error">{{ t('assembly.setting.transferOwnership') }}</b>
                   <p class="text-caption">{{ t('assembly.setting.transferOwnershipDescription') }}</p>
                 </v-col>
-                <v-col cols="12" md="7" class="d-flex align-center">
+                <v-col></v-col>
+                <v-col cols="12" lg="auto" class="d-flex align-center flex-wrap ga-2">
                   <v-btn
-                      color="warning"
-                      variant="tonal"
+                      class="bg-red"
                       prepend-icon="mdi-account-switch-outline"
                       @click="openTransferDialog">
                     {{ t('assembly.setting.transferOwnershipBtn') }}
@@ -584,12 +594,13 @@ defineOptions({
               </v-row>
 
               <!-- 删除配装（仅当前所有者可见） -->
-              <v-row v-if="isShowDelete && isOwnerUser" class="mt-4">
-                <v-col cols="12" md="5">
+              <v-row align="center" v-if="isShowDelete && isOwnerUser" class="mt-4">
+                <v-col cols="auto">
                   <b class="text-error">{{ t('basic.button.delete') }}</b>
                   <p class="text-caption">{{ t('assembly.setting.deleteDescription') }}</p>
                 </v-col>
-                <v-col cols="12" md="7" class="d-flex align-center">
+                <v-col></v-col>
+                <v-col cols="auto" class="d-flex align-center flex-wrap ga-2">
                   <v-btn
                       class="bg-red"
                       @click="deleteDialog = true"
@@ -601,12 +612,13 @@ defineOptions({
             </v-tabs-window-item>
 
             <v-tabs-window-item value="assembly">
-              <v-row>
-                <v-col>
+              <v-row align="center">
+                <v-col cols="auto">
                   <b>{{ t('assembly.setting.visibility') }}</b>
                   <p class="text-caption">{{ t('assembly.setting.visibilityDescription') }}</p>
                 </v-col>
-                <v-col>
+                <v-col></v-col>
+                <v-col cols="auto" class="d-flex align-center flex-wrap ga-2" style="min-width: 200px">
                   <v-select
                       item-title="label"
                       v-model="modelValue.assembly.visibility"
@@ -616,12 +628,13 @@ defineOptions({
                 </v-col>
               </v-row>
 
-              <v-row>
-                <v-col>
+              <v-row align="center">
+                <v-col cols="auto">
                   <b>{{ t('assembly.setting.language') }}</b>
                   <p class="text-caption">{{ t('assembly.setting.languageDescription') }}</p>
                 </v-col>
-                <v-col>
+                <v-col></v-col>
+                <v-col cols="auto" class="d-flex align-center flex-wrap ga-2" style="min-width: 200px">
                   <v-select
                       item-title="label"
                       item-value="value"
@@ -638,13 +651,14 @@ defineOptions({
                 </v-col>
               </v-row>
 
-              <v-row>
-                <v-col>
+              <v-row align="start">
+                <v-col cols="auto">
                   <b>{{ t('assembly.setting.backgroundImage') }}</b>
                   <p class="text-caption">{{ t('assembly.setting.backgroundImageDescription') }}</p>
                 </v-col>
-                <v-col>
-                  <v-card border class="pa-2">
+                <v-col></v-col>
+                <v-col cols="auto" class="d-flex align-center flex-wrap ga-2" style="min-width: 240px">
+                  <v-card border class="pa-2 w-100" min-width="280px">
                     <div class="background-preview mb-2">
                       <v-img
                           v-if="modelValue.assembly.attr.backgroundPresentation"
@@ -666,45 +680,51 @@ defineOptions({
                 </v-col>
               </v-row>
 
-              <v-row>
-                <v-col>
+              <v-row align="center">
+                <v-col cols="auto">
                   <b>{{ t('assembly.setting.showItemName') }}</b>
                   <p class="text-caption">{{ t('assembly.setting.showItemNameDescription') }}</p>
                 </v-col>
-                <v-col>
+                <v-col></v-col>
+                <v-col cols="auto" class="d-flex align-center flex-wrap ga-2">
                   <v-checkbox
                       v-model="modelValue.assembly.attr.isShowItemName"
                       density="compact"
+                      class="my-0"
                       hide-details
                       :label="t('assembly.setting.enable')"
                   ></v-checkbox>
                 </v-col>
               </v-row>
 
-              <v-row v-show="modelValue.assembly.attr.isShowItemName">
-                <v-col>
+              <v-row align="center" v-show="modelValue.assembly.attr.isShowItemName">
+                <v-col cols="auto">
                   <b>{{ t('assembly.setting.showFullName') }}</b>
                   <p class="text-caption">{{ t('assembly.setting.showFullNameDescription') }}</p>
                 </v-col>
-                <v-col>
+                <v-col></v-col>
+                <v-col cols="auto" class="d-flex align-center flex-wrap ga-2">
                   <v-checkbox
                       v-model="modelValue.assembly.attr.isFullName"
                       density="compact"
+                      class="my-0"
                       hide-details
                       :label="t('assembly.setting.enable')"
                   ></v-checkbox>
                 </v-col>
               </v-row>
 
-              <v-row>
-                <v-col>
+              <v-row align="center">
+                <v-col cols="auto">
                   <b>{{ t('assembly.setting.showWeaponIconArray') }}</b>
                   <p class="text-caption">{{ t('assembly.setting.showWeaponIconArrayDescription') }}</p>
                 </v-col>
-                <v-col>
+                <v-col></v-col>
+                <v-col cols="auto" class="d-flex align-center flex-wrap ga-2">
                   <v-checkbox
                       v-model="modelValue.assembly.attr.isShowWeaponIconArray"
                       density="compact"
+                      class="my-0"
                       hide-details
                       :label="t('assembly.setting.enable')"
                   ></v-checkbox>
@@ -713,12 +733,13 @@ defineOptions({
 
               <v-divider class="mt-10 mb-10">{{ t('assembly.setting.other') }}</v-divider>
 
-              <v-row>
-                <v-col>
+              <v-row align="center">
+                <v-col cols="auto">
                   <b>{{ t('assembly.setting.rendererVersion') }}</b>
                   <p class="text-caption">{{ t('assembly.setting.rendererVersionDescription') }}</p>
                 </v-col>
-                <v-col>
+                <v-col></v-col>
+                <v-col cols="auto" class="d-flex align-center flex-wrap ga-2" style="min-width: 200px">
                   <v-select
                       :placeholder="t('assembly.setting.selectVersion')"
                       :items="AssemblyDataProcessing.versions"
@@ -730,12 +751,13 @@ defineOptions({
             </v-tabs-window-item>
 
             <v-tabs-window-item value="wheel">
-              <v-row v-if="modelValue.wheel">
-                <v-col>
+              <v-row align="center" v-if="modelValue.wheel">
+                <v-col cols="auto">
                   <b>{{ t('assembly.setting.visibility') }}</b>
                   <p class="text-caption">{{ t('assembly.setting.visibilityDescription') }}</p>
                 </v-col>
-                <v-col>
+                <v-col></v-col>
+                <v-col cols="auto" class="d-flex align-center flex-wrap ga-2" style="min-width: 200px">
                   <v-select
                       item-title="label"
                       v-model="modelValue.wheel.visibility"
@@ -744,26 +766,29 @@ defineOptions({
                 </v-col>
               </v-row>
 
-              <v-row v-if="modelValue.wheel?.attr">
-                <v-col>
+              <v-row align="center" v-if="modelValue.wheel?.attr">
+                <v-col cols="auto">
                   <b>{{ t('assembly.setting.tabVisibility') }}</b>
                   <p class="text-caption">{{ t('assembly.setting.tabVisibilityDescription') }}</p>
                 </v-col>
-                <v-col>
+                <v-col></v-col>
+                <v-col cols="auto" class="d-flex align-center flex-wrap ga-2">
                   <v-checkbox
                       v-model="modelValue.wheel.attr.isShowTab"
                       density="compact"
+                      class="my-0"
                       hide-details
                       :label="t('assembly.setting.enable')"></v-checkbox>
                 </v-col>
               </v-row>
 
-              <v-row v-if="modelValue.wheel?.attr">
-                <v-col>
+              <v-row align="center" v-if="modelValue.wheel?.attr">
+                <v-col cols="auto">
                   <b>{{ t('assembly.setting.wheelRendererVersion') }}</b>
                   <p class="text-caption">{{ t('assembly.setting.wheelRendererVersionDescription') }}</p>
                 </v-col>
-                <v-col>
+                <v-col></v-col>
+                <v-col cols="auto" class="d-flex align-center flex-wrap ga-2" style="min-width: 200px">
                   <v-select
                       :placeholder="t('assembly.setting.selectVersion')"
                       :items="WheelDataProcessing.versions"
@@ -774,12 +799,13 @@ defineOptions({
             </v-tabs-window-item>
 
             <v-tabs-window-item value="warehouse">
-              <v-row v-if="modelValue.warehouse">
-                <v-col>
+              <v-row align="center" v-if="modelValue.warehouse">
+                <v-col cols="auto">
                   <b>{{ t('assembly.setting.visibility') }}</b>
                   <p class="text-caption">{{ t('assembly.setting.visibilityDescription') }}</p>
                 </v-col>
-                <v-col>
+                <v-col></v-col>
+                <v-col cols="auto" class="d-flex align-center flex-wrap ga-2" style="min-width: 200px">
                   <v-select
                       item-title="label"
                       v-model="modelValue.warehouse.visibility"
@@ -788,26 +814,29 @@ defineOptions({
                 </v-col>
               </v-row>
 
-              <v-row v-if="modelValue.warehouse?.attr">
-                <v-col>
+              <v-row align="center" v-if="modelValue.warehouse?.attr">
+                <v-col cols="auto">
                   <b>{{ t('assembly.setting.tabVisibility') }}</b>
                   <p class="text-caption">{{ t('assembly.setting.tabVisibilityDescription') }}</p>
                 </v-col>
-                <v-col>
+                <v-col></v-col>
+                <v-col cols="auto" class="d-flex align-center flex-wrap ga-2">
                   <v-checkbox
                       v-model="modelValue.warehouse.attr.isShowTab"
                       density="compact"
+                      class="my-0"
                       hide-details
                       :label="t('assembly.setting.enable')"></v-checkbox>
                 </v-col>
               </v-row>
 
-              <v-row v-if="modelValue.warehouse?.attr">
-                <v-col>
+              <v-row align="center" v-if="modelValue.warehouse?.attr">
+                <v-col cols="auto">
                   <b>{{ t('assembly.setting.warehouseRendererVersion') }}</b>
                   <p class="text-caption">{{ t('assembly.setting.warehouseRendererVersionDescription') }}</p>
                 </v-col>
-                <v-col>
+                <v-col></v-col>
+                <v-col cols="auto" class="d-flex align-center flex-wrap ga-2" style="min-width: 200px">
                   <v-select
                       :placeholder="t('assembly.setting.selectVersion')"
                       :items="WarehouseDataProcessing.versions"
@@ -818,12 +847,13 @@ defineOptions({
             </v-tabs-window-item>
 
             <v-tabs-window-item value="mastery">
-              <v-row v-if="modelValue.mastery">
-                <v-col>
+              <v-row align="center" v-if="modelValue.mastery">
+                <v-col cols="auto">
                   <b>{{ t('assembly.setting.visibility') }}</b>
                   <p class="text-caption">{{ t('assembly.setting.visibilityDescription') }}</p>
                 </v-col>
-                <v-col>
+                <v-col></v-col>
+                <v-col cols="auto" class="d-flex align-center flex-wrap ga-2" style="min-width: 200px">
                   <v-select
                       item-title="label"
                       v-model="modelValue.mastery.visibility"
@@ -832,26 +862,29 @@ defineOptions({
                 </v-col>
               </v-row>
 
-              <v-row v-if="modelValue.mastery?.attr">
-                <v-col>
+              <v-row align="center" v-if="modelValue.mastery?.attr">
+                <v-col cols="auto">
                   <b>{{ t('assembly.setting.tabVisibility') }}</b>
                   <p class="text-caption">{{ t('assembly.setting.tabVisibilityDescription') }}</p>
                 </v-col>
-                <v-col>
+                <v-col></v-col>
+                <v-col cols="auto" class="d-flex align-center flex-wrap ga-2">
                   <v-checkbox
                       v-model="modelValue.mastery.attr.isShowTab"
                       density="compact"
+                      class="my-0"
                       hide-details
                       :label="t('assembly.setting.enable')"></v-checkbox>
                 </v-col>
               </v-row>
 
-              <v-row v-if="modelValue.mastery?.attr">
-                <v-col>
+              <v-row align="center" v-if="modelValue.mastery?.attr">
+                <v-col cols="auto">
                   <b>{{ t('assembly.setting.masteryRendererVersion') }}</b>
                   <p class="text-caption">{{ t('assembly.setting.masteryRendererVersionDescription') }}</p>
                 </v-col>
-                <v-col>
+                <v-col></v-col>
+                <v-col cols="auto" class="d-flex align-center flex-wrap ga-2" style="min-width: 200px">
                   <v-select
                       :placeholder="t('assembly.setting.selectVersion')"
                       :items="MasteryDataProcessing.versions"

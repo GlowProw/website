@@ -6,7 +6,6 @@ import {ResultData} from "@/assets/types/Result";
 import {Ship} from "glow-prow-data/src/entity/Ships";
 import {Item} from "glow-prow-data/src/entity/Items";
 import {Cosmetic, Material, Modification, Ultimate} from "glow-prow-data";
-import ol from "ol/dist/ol";
 
 /**
  * 配装id
@@ -284,3 +283,21 @@ export interface ValidationRule {
 export type AssemblyDataProcessingMap<T = any> = {
     [version: string]: VersionedDataProcessing<T>;
 };
+
+/**
+ * 用户搜索与展示所需的精简用户信息
+ */
+export interface SimpleUserItem {
+    /**
+     * 用户唯一标识
+     */
+    uuid: string
+    /**
+     * 用户昵称
+     */
+    username: string
+    /**
+     * 用户头像地址
+     */
+    userAvatar?: string | null
+}

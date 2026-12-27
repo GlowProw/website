@@ -142,7 +142,7 @@
               <v-btn
                   variant="tonal"
                   min-width="36"
-                  width="36"
+                  width="60"
                   class="px-0"
                   :color="activeMoreFiltersCount > 0 ? 'amber' : undefined"
                   @click="isShowMoreFilters = !isShowMoreFilters">
@@ -150,6 +150,7 @@
                     v-if="activeMoreFiltersCount > 0"
                     :content="activeMoreFiltersCount"
                     color="amber"
+                    inline
                     floating>
                   <v-icon :icon="isShowMoreFilters ? 'mdi-chevron-up' : 'mdi-chevron-down'"></v-icon>
                 </v-badge>

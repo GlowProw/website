@@ -34,7 +34,6 @@ const {t} = useI18n()
       <v-chip
           v-for="(historyItem, index) in history"
           :key="index"
-          variant="flat"
           size="small"
           @click="emit('apply', historyItem)"
           class="ma-1">
