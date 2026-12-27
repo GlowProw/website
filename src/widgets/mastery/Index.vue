@@ -4,6 +4,7 @@ import {useRoute} from "vue-router";
 import {useI18n} from "vue-i18n";
 import {apis, getAppHost} from "@/assets/sripts/index";
 import {notifyWidgetReady} from "@/widgets/widgetNotifier";
+import {createMasteryPosterDefaults, normalizePosterQueryConfig} from "@/assets/sripts/poster_config";
 import MasteryPoster from "@/components/mastery/MasteryPoster.vue";
 import {useMasteryController} from "@/assets/sripts/use_mastery_controller";
 import MasteryDataProcessing from "@/assets/sripts/mastery_data_processing";
@@ -37,21 +38,7 @@ const assemblyDetailData = ref<any>({});
 const hasMastery = ref(false);
 const masteryLoading = ref(true);
 
-const generateImageValue = ref({
-  isShowHeader: false,
-  isShowTitle: true,
-  isShowTree: true,
-  isShowSeasonal: true,
-  isShowEffects: true,
-  isShowQrCode: true,
-  filename: '',
-  width: 1200,
-  format: 'jpg',
-  quality: 1,
-  background: '#0a0d12',
-  language: locale.value,
-  viewMode: 'full'
-});
+const generateImageValue = ref(createMasteryPosterDefaults(locale.value));
 
 const captureRef = ref<any>(null);
 const path = ref("");
@@ -64,25 +51,7 @@ const masterySeasonTitle = computed(() => {
 });
 
 onMounted(async () => {
-  if (route.query) {
-    const query = {...route.query} as any;
-    const booleanKeys = ['isShowHeader', 'isShowTitle', 'isShowTree', 'isShowSeasonal', 'isShowEffects', 'isShowQrCode'];
-    const numberKeys = ['width', 'quality'];
-
-    booleanKeys.forEach(key => {
-      if (query[key] !== undefined) {
-        query[key] = query[key] === 'true';
-      }
-    });
-
-    numberKeys.forEach(key => {
-      if (query[key] !== undefined) {
-        query[key] = Number(query[key]);
-      }
-    });
-
-    generateImageValue.value = Object.assign(generateImageValue.value, query);
-  }
+  generateImageValue.value = normalizePosterQueryConfig(route.query as Record<string, any>, generateImageValue.value);
 
   const {uid} = route.params;
   if (uid && uid !== 'standalone' && uid !== 'empty') {

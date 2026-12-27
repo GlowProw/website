@@ -17,6 +17,9 @@ import RhombusWidget from "@/components/snbWidget/rhombusWidget.vue";
 import DamageIconWidget from "@/components/snbWidget/damageIconWidget.vue";
 import type {ModRarity} from "@/assets/types/Codex";
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
+import {useNoticeStore} from "~/stores/noticeStore";
+import {copyTextToClipboard} from "@/assets/sripts";
+import {formatWishlistRuleLine} from "@/assets/sripts/wishlist_data_processing";
 
 // 模组品质图标统一走 CDN，本地不再打包这些图片
 const MOD_TYPE_ICON_CATEGORY = 'modifications/slotTypeIcons'
@@ -33,8 +36,9 @@ const props = withDefaults(defineProps<{ id: string, type: string | null, data?:
     }),
     appStore = useAppStore(),
     route = useRoute(),
-    {mobile} = useDisplay(),
+    {mobile, lgAndUp} = useDisplay(),
     {t, locale} = useI18n(),
+    noticeStore = useNoticeStore(),
     modSlotBackgroundColor = {'basic': '#101e06', 'advanced': 'rgb(7 27 53)', 'special': '#231536', 'mythic': 'rgb(68 44 13)'},
     modIndex = {'basic': 1, 'advanced': 2, 'special': 3, 'mythic': 4}
 
@@ -49,6 +53,8 @@ let modData = ref<Record<string, any[]>>({}),
     filterGrades = ref<string[]>([]),
     // 筛选伤害类型
     filterDamageType = ref<string>(''),
+    // 已装配模组，键为卡槽序号
+    installedMods = ref<Record<number, any>>({}),
     // 目标物品引用
     itemTarget = computed(() => {
       return props.data || (props.id ? (Items as any)[props.id] : null) || {
@@ -146,6 +152,24 @@ let modData = ref<Record<string, any[]>>({}),
     // 是否有筛选条件
     hasActiveFilters = computed(() => {
       return !!searchKeyword.value || filterGrades.value.length > 0 || !!filterDamageType.value;
+    }),
+    // 当前选择对应的愿望清单规则行
+    wishlistLine = computed(() => {
+      const itemId = props.id || itemTarget.value?.id || '';
+      if (!itemId) return '';
+      const mods = weaponSlots.value
+          .map(slot => {
+            const installedMod = installedMods.value[slot.index];
+            return installedMod ? `${slot.grade}.${installedMod.id}` : '';
+          })
+          .filter(Boolean);
+      return formatWishlistRuleLine({id: itemId, mods});
+    }),
+    // 愿望清单教程链接，按当前语言切换
+    wishlistTutorialUrl = computed(() => {
+      return locale.value.startsWith('en')
+          ? 'https://blog.glow-prow.top/en/docs/fun/wishlist'
+          : 'https://blog.glow-prow.top/docs/fun/wishlist';
     })
 
 watch(() => locale.value, () => {
@@ -154,6 +178,7 @@ watch(() => locale.value, () => {
 })
 
 watch(() => [props.id, props.type, props.data], () => {
+  installedMods.value = {}
   modData.value = onCategorizeByGrade(Modifications)
   onReady()
 }, {deep: true})
@@ -253,6 +278,75 @@ const resetFilters = () => {
   filterDamageType.value = '';
 };
 
+/**
+ * 判断模组是否已装配到任意卡槽
+ *
+ * @param mod 模组数据
+ * @returns 是否已装配
+ */
+const isModInstalled = (mod: any): boolean => {
+  return Object.values(installedMods.value).some(item => item?.id === mod.id);
+};
+
+/**
+ * 移除指定卡槽中已装配的模组
+ *
+ * @param slotIndex 卡槽序号
+ */
+const onRemoveSlotMod = (slotIndex: number) => {
+  if (!installedMods.value[slotIndex]) return;
+  const nextInstalled = {...installedMods.value};
+  delete nextInstalled[slotIndex];
+  installedMods.value = nextInstalled;
+};
+
+/**
+ * 点击模组时装配到对应等级的空闲卡槽
+ * 同品质存在多个卡槽时允许重复装配同一模组，卡槽全满后再次点击已装配模组则移除
+ *
+ * @param mod 模组数据
+ */
+const onModItemClick = (mod: any) => {
+  const gradeSlots = weaponSlots.value.filter(slot => slot.grade === mod.grade);
+  if (gradeSlots.length === 0) return;
+
+  const emptySlot = gradeSlots.find(slot => !installedMods.value[slot.index]);
+  if (emptySlot) {
+    installedMods.value = {...installedMods.value, [emptySlot.index]: mod};
+    return;
+  }
+
+  const installedSlot = gradeSlots.find(slot => installedMods.value[slot.index]?.id === mod.id);
+  if (installedSlot) {
+    onRemoveSlotMod(installedSlot.index);
+    return;
+  }
+
+  installedMods.value = {...installedMods.value, [gradeSlots[0].index]: mod};
+};
+
+/**
+ * 复制当前选择对应的愿望清单规则行
+ */
+const onCopyWishlistLine = async () => {
+  const ok = await copyTextToClipboard(wishlistLine.value);
+  if (ok) {
+    noticeStore.success(t('codex.item.wishlistLine.copySuccess'));
+  } else {
+    noticeStore.error(t('codex.item.wishlistLine.copyFailed'));
+  }
+};
+
+/**
+ * 聚焦愿望清单文本框时全选内容，便于手动复制
+ *
+ * @param event 聚焦事件
+ */
+const onWishlistLineFocus = (event: FocusEvent) => {
+  const target = event.target as HTMLInputElement | null;
+  target?.select();
+};
+
 defineOptions({
   name: 'itemModificationWidget',
 })
@@ -318,13 +412,27 @@ defineOptions({
                       <RhombusWidget
                           :size="26"
                           :border="true"
-                          :border-activate="filterGrades.includes(slot.grade)"
+                          :border-activate="filterGrades.includes(slot.grade) || !!installedMods[slot.index]"
                           :slot="true"
-                          :slot-activate="filterGrades.includes(slot.grade)"
-                          :glow="filterGrades.includes(slot.grade)"
-                          :type="filterGrades.includes(slot.grade) ? 'normal' : 'none'"></RhombusWidget>
+                          :slot-activate="filterGrades.includes(slot.grade) || !!installedMods[slot.index]"
+                          :glow="filterGrades.includes(slot.grade) || !!installedMods[slot.index]"
+                          :type="filterGrades.includes(slot.grade) || installedMods[slot.index] ? 'normal' : 'none'"></RhombusWidget>
                       <div class="d-flex flex-column">
                         <span class="text-body-2 font-weight-bold">{{ slot.name }}</span>
+                        <div v-if="installedMods[slot.index]" class="d-flex align-center ga-1 itemModificationWidget-installedMod">
+                          <ModName
+                              :id="installedMods[slot.index].id"
+                              :grade="installedMods[slot.index].grade"
+                              :is-show-tooltip="false"
+                              class="text-caption text-truncate"></ModName>
+                          <v-icon
+                              icon="mdi-close-circle"
+                              size="14"
+                              class="cursor-pointer"
+                              :aria-label="t('codex.item.modInstall.remove')"
+                              v-tooltip="t('codex.item.modInstall.remove')"
+                              @click.stop="onRemoveSlotMod(slot.index)"></v-icon>
+                        </div>
                       </div>
                     </v-col>
 
@@ -424,10 +532,10 @@ defineOptions({
         </AffixContainerView>
       </v-col>
       <v-col cols="12" lg>
-        <v-row class="mod justify-sm-end justify-center mt-n10">
+        <v-row class="mod justify-sm-end justify-center mt-lg-n10">
           <template v-if="Object.keys(filteredModData).length > 0">
             <template v-for="(mods, grade) in filteredModData" :key="grade">
-              <v-col cols="auto" class="pl-5 border-l">
+              <v-col cols="auto" :class="lgAndUp ? 'pl-5 border-l' : 'px-1'">
                 <AffixContainerView class="py-4 title-long-flavor" align="center">
                   <template #default="{isAffix}">
                     <v-card :variant="isAffix ? 'flat' : 'plain'" class="py-1">
@@ -439,13 +547,19 @@ defineOptions({
                 <div class="mod-list d-flex flex-column align-center ga-2 mt-2 pb-5">
                   <div
                       v-for="(mod, modIdx) in mods"
-                      class="mod-item d-flex justify-center align-center"
-                      :class="`grade-${getModGrade(mod)}`"
-                      :key="modIdx">
+                      class="mod-item itemModificationWidget-modItem d-flex justify-center align-center"
+                      :class="[`grade-${getModGrade(mod)}`, {'itemModificationWidget-modItem--selected': isModInstalled(mod)}]"
+                      :key="modIdx"
+                      role="button"
+                      tabindex="0"
+                      :title="isModInstalled(mod) ? t('codex.item.modInstall.removeTip') : t('codex.item.modInstall.installTip')"
+                      @click="onModItemClick(mod)"
+                      @keydown.enter.prevent="onModItemClick(mod)"
+                      @keydown.space.prevent="onModItemClick(mod)">
                     <template v-if="appStore.isDebug">{{ mod }}</template>
                     <template v-else-if="displayMode == 0">
                       <ItemSlotBase size="60px">
-                        <ModIconWidget :id="getModId(mod)" :padding="0" :margin="0"></ModIconWidget>
+                        <ModIconWidget :id="getModId(mod)" :padding="0" :margin="0" :is-open-detail="false" :is-show-open-detail="false"></ModIconWidget>
                       </ItemSlotBase>
                     </template>
                   </div>
@@ -477,6 +591,42 @@ defineOptions({
         </v-row>
       </v-col>
     </v-row>
+
+    <!-- 愿望清单规则 S -->
+    <div class="d-flex align-center ga-2 mt-4">
+      <v-text-field
+          :model-value="wishlistLine"
+          :label="t('codex.item.wishlistLine.label')"
+          density="compact"
+          variant="outlined"
+          readonly
+          hide-details
+          spellcheck="false"
+          class="flex-grow-1"
+          @focus="onWishlistLineFocus">
+        <template v-slot:append-inner>
+          <v-btn
+              icon="mdi-content-copy"
+              size="small"
+              variant="text"
+              density="compact"
+              :aria-label="t('basic.button.copy')"
+              v-tooltip="t('basic.button.copy')"
+              @click.stop="onCopyWishlistLine"></v-btn>
+        </template>
+      </v-text-field>
+      <v-btn
+          icon="mdi-help-circle-outline"
+          size="small"
+          variant="text"
+          color="amber"
+          :href="wishlistTutorialUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          :aria-label="t('codex.item.wishlistLine.helpLabel')"
+          v-tooltip="{text: t('codex.item.wishlistLine.help'), maxWidth: 360}"></v-btn>
+    </div>
+    <!-- 愿望清单规则 E -->
   </template>
 </template>
 
@@ -505,6 +655,26 @@ defineOptions({
 
   &.grade-border-mythic:hover {
     border-color: rgba(255, 183, 77, 0.4) !important;
+  }
+}
+
+.itemModificationWidget {
+  &-slot--filled {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--main-color) 45%, transparent);
+  }
+
+  &-installedMod {
+    max-width: 150px;
+  }
+
+  &-modItem {
+    cursor: pointer;
+
+    &--selected {
+      :deep(.v-card) {
+        box-shadow: 0 0 0 2px var(--main-color);
+      }
+    }
   }
 }
 

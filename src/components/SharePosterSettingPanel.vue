@@ -1,12 +1,17 @@
 <script setup lang="ts">
-import {computed, ref} from "vue";
+import {computed} from "vue";
 import {useI18n} from "vue-i18n";
-import {useDisplay} from "vuetify/framework";
 import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import languagesConfig from "@/config/languages";
+import {
+  getSharePosterPanelTabs,
+  type SharePosterPanelTab,
+  type SharePosterPanelType
+} from "@/assets/sripts/share_poster_tabs";
 
 const props = withDefaults(defineProps<{
-  type?: 'assembly' | 'mastery' | 'both' | 'ranking';
+  type?: SharePosterPanelType;
+  activeTab?: SharePosterPanelTab;
   hasMastery?: boolean;
   hasWheel?: boolean;
   hasWarehouse?: boolean;
@@ -17,6 +22,7 @@ const props = withDefaults(defineProps<{
   generateImageConfig?: any;
 }>(), {
   type: 'assembly',
+  activeTab: 'common',
   hasMastery: false,
   hasWheel: true,
   hasWarehouse: true,
@@ -40,11 +46,6 @@ const emit = defineEmits<{
 }>();
 
 const {t} = useI18n();
-const {mobile} = useDisplay();
-
-type PanelTab = 'common' | 'assembly' | 'mastery' | 'wheel' | 'warehouse' | 'info';
-
-const activeTab = ref<PanelTab>('common');
 
 const showRankingOnly = computed(() => props.type === 'ranking');
 const showAssembly = computed(() => props.type === 'assembly' || props.type === 'both');
@@ -65,37 +66,14 @@ const commonModel = computed(() => {
 /**
  * 页签列表（排行海报无页签）
  */
-const tabs = computed<Array<{ value: PanelTab; label: string }>>(() => {
-  if (showRankingOnly.value) return [];
-
-  const list: Array<{ value: PanelTab; label: string }> = [
-    { value: 'common', label: t('assembly.share.commonSettings') }
-  ];
-
-  if (showAssembly.value) {
-    list.push({ value: 'assembly', label: t('assembly.share.assemblySettings') });
-  }
-  if (showMastery.value) {
-    list.push({ value: 'mastery', label: t('assembly.share.masterySettings') });
-  }
-  if (showWheel.value) {
-    list.push({ value: 'wheel', label: t('assembly.share.wheelSettings') });
-  }
-  if (showWarehouse.value) {
-    list.push({ value: 'warehouse', label: t('assembly.share.warehouseSettings') });
-  }
-  if (showInfo.value) {
-    list.push({ value: 'info', label: t('assembly.share.infoSettings') });
-  }
-  return list;
-});
+const tabs = computed(() => getSharePosterPanelTabs(props.type, props.hasMastery, t as (key: string) => string));
 
 /**
  * 当前实际展示的窗口（页签被隐藏时自动回退到通用）
  */
-const activeWindow = computed<PanelTab | 'ranking'>(() => {
+const activeWindow = computed<SharePosterPanelTab | 'ranking'>(() => {
   if (showRankingOnly.value) return 'ranking';
-  if (tabs.value.some(tab => tab.value === activeTab.value)) return activeTab.value;
+  if (tabs.value.some(tab => tab.value === props.activeTab)) return props.activeTab;
   return tabs.value[0]?.value || 'common';
 });
 
@@ -112,31 +90,7 @@ const getLanguageLabel = (val: any) => {
 </script>
 
 <template>
-  <v-card border class="py-5" style="max-height: 85vh; overflow-y: auto;"
-           :min-width="mobile ? '100%' : 350" :width="mobile ? '100%' : 580">
-    <v-card-title class="py-8 px-5 text-center bg-black mx-n5 mt-n5 position-relative">
-      <v-icon size="60">mdi-cog</v-icon>
-      <div class="text-subtitle-1 font-weight-bold mt-2">
-        {{ t('assembly.share.configHint') }}
-      </div>
-    </v-card-title>
-
-    <!-- 标签切换 S -->
-    <v-tabs
-        v-if="tabs.length > 0"
-        v-model="activeTab"
-        color="amber"
-        density="compact"
-        show-arrows
-        grow>
-      <v-tab v-for="tab in tabs" :key="tab.value" :value="tab.value" class="text-caption">
-        {{ tab.label }}
-      </v-tab>
-    </v-tabs>
-    <!-- 标签切换 E -->
-    <v-divider v-if="tabs.length > 0"
-        class="mb-4"></v-divider>
-
+  <div class="sharePosterSettingPanel-root">
     <v-window class="mt-2 px-5" :model-value="activeWindow">
       <!-- 排行海报设置页 S -->
       <v-window-item value="ranking" v-if="showRankingOnly">
@@ -638,5 +592,5 @@ const getLanguageLabel = (val: any) => {
       </v-window-item>
       <!-- 信息海报设置页 E -->
     </v-window>
-  </v-card>
+  </div>
 </template>

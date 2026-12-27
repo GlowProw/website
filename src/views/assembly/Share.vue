@@ -18,11 +18,15 @@ import {
 } from "@/assets/sripts/assembly_poster_modules";
 import {ApiError} from "@/assets/types/Api";
 import {handleApiError} from "@/assets/sripts/error_handler";
+import {createAssemblyPosterDefaults, normalizePosterQueryConfig} from "@/assets/sripts/poster_config";
 import AdsWidget from "@/components/ads/google/index.vue";
 import languagesConfig from "@/config/languages";
 import Loading from "@/components/Loading.vue";
 import HorizontalScrollList from "@/components/HorizontalScrollList.vue";
 import SharePosterSettingPanel from "@/components/SharePosterSettingPanel.vue";
+import SharePosterSettingTabs from "@/components/SharePosterSettingTabs.vue";
+import type {SharePosterPanelTab} from "@/assets/sripts/share_poster_tabs";
+import StandardDialog from "@/components/StandardDialog.vue";
 import {useMasteryController} from "@/assets/sripts/use_mastery_controller";
 import MasteryDataProcessing from "@/assets/sripts/mastery_data_processing";
 import AffixContainerView from "@/components/AffixContainerView.vue";
@@ -41,14 +45,8 @@ let assemblyDetailData: Ref<any> = ref({});
 
 // 配装海报生成配置（含通用配置与配装海报配置）
 let generateImageValue: Ref<any> = ref({
-  isShowEmptySlot: true,
-  isShowItemName: true,
-  isFullName: false,
-  isShowWeaponIconArray: false,
+  ...createAssemblyPosterDefaults(),
   isShowHeader: true,
-  isShowTitle: true,
-  isShowTabs: true,
-  isShowDescription: true,
   isShowWheel: true,
   isShowWarehouse: true,
   isShowInfo: false,
@@ -59,11 +57,6 @@ let generateImageValue: Ref<any> = ref({
   infoShowHeader: true,
   infoShowTitle: true,
   isMergePoster: false,
-  filename: '',
-  width: 1400,
-  format: 'jpg',
-  quality: 1,
-  background: '#000',
   language: locale.value,
 });
 
@@ -94,6 +87,10 @@ const infoCaptureRef = ref<any>(null);
 const assemblyLoading = ref(false);
 const generatedLoading = ref(false);
 const generatingStepText = ref('');
+// 海报设置弹窗开关
+const settingsDialogOpen = ref(false);
+// 海报设置面板当前页签
+const settingsTab = ref<SharePosterPanelTab>('common');
 const posterSwitch = ref(true);
 const path = ref("");
 const webPath = computed(() => getAppHost());
@@ -109,6 +106,58 @@ const posterCaptureRefs: Record<string, Ref<any>> = {
 
 // 海报缩略图（key 对应海报页 key）
 const posterThumbs = reactive<Record<string, { url?: string; loading?: boolean }>>({});
+// 配装数据是否已完整装载（接口数据与海报组件渲染数据）
+const assemblyDataReady = ref(false);
+// 精通星图数据是否已装载完成
+const masteryDataReady = ref(false);
+// 缩略图捕获请求序号（用于丢弃过期的异步截图结果）
+const thumbCaptureTokens: Record<string, number> = {};
+// 缩略图刷新防抖定时器
+let thumbRefreshTimer: ReturnType<typeof setTimeout> | null = null;
+
+/**
+ * 等待条件成立，超时返回 false
+ * @param check 条件检测函数
+ * @param timeout 最大等待时长（毫秒）
+ * @param interval 轮询间隔（毫秒）
+ */
+const waitForCondition = async (check: () => boolean, timeout = 15000, interval = 100): Promise<boolean> => {
+  const start = Date.now();
+  while (!check()) {
+    if (Date.now() - start >= timeout) return false;
+    await new Promise(resolve => setTimeout(resolve, interval));
+  }
+  return true;
+};
+
+/**
+ * 判断指定海报页数据是否已装载完成
+ * @param key 海报页 key（assembly / mastery / wheel / warehouse / info）
+ */
+const isPosterDataReady = (key: string): boolean => {
+  if (assemblyLoading.value || !assemblyDataReady.value) return false;
+  if (key === 'mastery') return hasMastery.value && masteryDataReady.value;
+  if (key === 'wheel') return isWheelPosterVisible.value;
+  if (key === 'warehouse') return isWarehousePosterVisible.value;
+  if (key === 'info') return isInfoPosterVisible.value;
+  return true;
+};
+
+/**
+ * 重置全部缩略图，使所有海报页回到加载图标状态
+ */
+const resetPosterThumbnails = () => {
+  Object.keys(posterThumbs).forEach(key => {
+    const url = posterThumbs[key]?.url;
+    if (url && url.startsWith('blob:')) {
+      URL.revokeObjectURL(url);
+    }
+    delete posterThumbs[key];
+  });
+  Object.keys(thumbCaptureTokens).forEach(key => {
+    thumbCaptureTokens[key] = (thumbCaptureTokens[key] || 0) + 1;
+  });
+};
 
 /**
  * 极速捕获海报最低质量缩略图
@@ -137,28 +186,55 @@ const captureThumbnail = async (node: HTMLElement): Promise<string> => {
 };
 
 /**
- * 更新指定海报页缩略图
+ * 更新指定海报页缩略图（等待数据与图片资源就绪后再截图）
  * @param key 海报页 key（assembly / mastery / wheel / warehouse / info）
  */
 const updatePosterThumbnail = async (key: string) => {
+  const token = (thumbCaptureTokens[key] || 0) + 1;
+  thumbCaptureTokens[key] = token;
   const previousUrl = posterThumbs[key]?.url;
+  posterThumbs[key] = {...posterThumbs[key], loading: true};
   try {
-    posterThumbs[key] = {...posterThumbs[key], loading: true};
+    // 等待数据装载完成，未就绪时保持加载图标，避免提前截到加载态画面
+    const dataReady = await waitForCondition(() => isPosterDataReady(key), 20000);
+    if (!dataReady || thumbCaptureTokens[key] !== token) return;
+
     await nextTick();
-    await new Promise(r => setTimeout(r, 400));
-    const node = posterCaptureRefs[key]?.value?.posterEl;
-    if (!node) {
-      posterThumbs[key] = {...posterThumbs[key], loading: false};
+
+    let node: HTMLElement | undefined;
+    const nodeReady = await waitForCondition(() => {
+      node = posterCaptureRefs[key]?.value?.posterEl;
+      return !!node;
+    }, 5000);
+    if (!nodeReady || !node || thumbCaptureTokens[key] !== token) return;
+
+    await ensureImagesLoaded(node);
+
+    // 等待二维码画布绘制完成
+    await waitForCondition(() => {
+      const canvas = node!.querySelector('canvas.posterLayout-qrCanvas') as HTMLCanvasElement | null;
+      return !canvas || canvas.width > 0;
+    }, 3000, 50);
+
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    await new Promise(resolve => setTimeout(resolve, 120));
+
+    if (thumbCaptureTokens[key] !== token) return;
+
+    const url = await captureThumbnail(node);
+    if (thumbCaptureTokens[key] !== token) {
+      URL.revokeObjectURL(url);
       return;
     }
-    const url = await captureThumbnail(node);
     if (previousUrl && previousUrl.startsWith('blob:')) {
       URL.revokeObjectURL(previousUrl);
     }
     posterThumbs[key] = {url, loading: false};
   } catch (err) {
     console.error(`Failed to capture ${key} poster thumbnail:`, err);
-    posterThumbs[key] = {...posterThumbs[key], loading: false};
+    if (thumbCaptureTokens[key] === token) {
+      posterThumbs[key] = {...posterThumbs[key], loading: false};
+    }
   }
 };
 
@@ -167,6 +243,19 @@ const updatePosterThumbnail = async (key: string) => {
  */
 const updateAllPosterThumbnails = () => {
   posterPages.value.forEach(page => updatePosterThumbnail(page.key));
+};
+
+/**
+ * 防抖刷新全部海报页缩略图（数据未就绪时不触发截图）
+ * @param delay 防抖延迟（毫秒）
+ */
+const scheduleAllPosterThumbnails = (delay = 200) => {
+  if (thumbRefreshTimer) clearTimeout(thumbRefreshTimer);
+  thumbRefreshTimer = setTimeout(() => {
+    thumbRefreshTimer = null;
+    if (assemblyLoading.value || !assemblyDataReady.value) return;
+    updateAllPosterThumbnails();
+  }, delay);
 };
 
 // 精通控制器及数据
@@ -334,7 +423,7 @@ watch(() => route, () => {
 watch(
     () => [masteryGenerateImageValue.value, generateImageValue.value],
     () => {
-      updateAllPosterThumbnails()
+      scheduleAllPosterThumbnails(250)
     },
     {deep: true}
 )
@@ -357,25 +446,7 @@ onMounted(() => {
     }
   }
 
-  if (route.query) {
-    const query = {...route.query} as any;
-    const booleanKeys = ['isShowEmptySlot', 'isShowItemName', 'isFullName', 'isShowWeaponIconArray', 'isShowHeader', 'isShowTitle', 'isShowTabs', 'isShowDescription', 'isShowWheel', 'isShowWarehouse', 'isShowInfo', 'wheelShowHeader', 'wheelShowTitle', 'warehouseShowHeader', 'warehouseShowTitle', 'infoShowHeader', 'infoShowTitle', 'isMergePoster'];
-    const numberKeys = ['width', 'quality'];
-
-    booleanKeys.forEach(key => {
-      if (query[key] !== undefined) {
-        query[key] = query[key] === 'true';
-      }
-    });
-
-    numberKeys.forEach(key => {
-      if (query[key] !== undefined) {
-        query[key] = Number(query[key]);
-      }
-    });
-
-    generateImageValue.value = Object.assign(generateImageValue.value, query);
-  }
+  generateImageValue.value = normalizePosterQueryConfig(route.query as Record<string, any>, generateImageValue.value);
 
   getAssemblyDetail();
 
@@ -387,6 +458,11 @@ onMounted(() => {
  **/
 onUnmounted(() => {
   window.removeEventListener('scroll', onScroll);
+
+  if (thumbRefreshTimer) {
+    clearTimeout(thumbRefreshTimer);
+    thumbRefreshTimer = null;
+  }
 
   Object.values(posterThumbs).forEach(thumb => {
     if (thumb?.url && thumb.url.startsWith('blob:')) {
@@ -435,6 +511,10 @@ const getAssemblyDetail = async () => {
     const {password} = route.query;
 
     assemblyLoading.value = true;
+    assemblyDataReady.value = false;
+    masteryDataReady.value = false;
+    // 数据重新装载期间重置缩略图，保持加载图标
+    resetPosterThumbnails();
 
     const result = await apis.assemblyApi().getAssemblyItem(<string>uuid, {password: <string>password}),
         d = result.data;
@@ -447,6 +527,10 @@ const getAssemblyDetail = async () => {
     handleApiError(e, notice, t, { component: 'AssemblyShare' });
   } finally {
     assemblyLoading.value = false;
+    await nextTick();
+    if (assemblyDataReady.value) {
+      scheduleAllPosterThumbnails(0);
+    }
   }
 };
 
@@ -454,12 +538,21 @@ const getAssemblyDetail = async () => {
  * 装载配装与精通数据
  */
 const loadAssemblyData = async () => {
-  await nextTick(() => {
-    if (captureRef.value) {
-      // @ts-ignore
-      captureRef.value.loadAssemblyData();
-    }
-  });
+  masteryDataReady.value = false;
+
+  await nextTick();
+  if (captureRef.value) {
+    // @ts-ignore
+    await captureRef.value.loadAssemblyData();
+  }
+
+  // 装载轮盘、船仓、信息模块海报数据
+  await nextTick();
+  await Promise.all([
+    wheelCaptureRef.value?.loadModuleData?.(),
+    warehouseCaptureRef.value?.loadModuleData?.(),
+    infoCaptureRef.value?.loadModuleData?.(),
+  ]);
 
   // 检查是否包含精通方案数据
   const rawMastery = assemblyDetailData.value.mastery?.data;
@@ -487,6 +580,7 @@ const loadAssemblyData = async () => {
       if (masteryCaptureRef.value?.loadMasteryData) {
         await masteryCaptureRef.value.loadMasteryData();
       }
+      masteryDataReady.value = true;
     } catch (e) {
       console.warn('Failed to parse mastery data:', e);
     }
@@ -494,10 +588,10 @@ const loadAssemblyData = async () => {
     hasMastery.value = false;
   }
 
-  // 装载数据完成后，极速捕获左侧缩略图
-  setTimeout(() => {
-    updateAllPosterThumbnails();
-  }, 500);
+  // 数据装载完成后刷新左侧缩略图
+  assemblyDataReady.value = true;
+  await nextTick();
+  scheduleAllPosterThumbnails(150);
 };
 
 /**
@@ -512,15 +606,46 @@ const ensureImagesLoaded = async (element: HTMLElement) => {
 
   const loadImg = async (src: string) => {
     if (!src) return;
-    return new Promise((resolve) => {
+    return new Promise<void>((resolve) => {
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        resolve();
+      };
+      const timer = setTimeout(finish, 5000);
       const img = new Image();
-      img.onload = () => img.decode().then(resolve).catch(resolve);
-      img.onerror = resolve;
+      img.onload = () => {
+        clearTimeout(timer);
+        img.decode().then(finish).catch(finish);
+      };
+      img.onerror = () => {
+        clearTimeout(timer);
+        finish();
+      };
       img.src = src;
     });
   };
 
+  // 等待 DOM 中图片元素自身加载完成
+  const domImgTasks = imgs.map(img => new Promise<void>(resolve => {
+    if (img.complete) {
+      resolve();
+      return;
+    }
+    let settled = false;
+    const done = () => {
+      if (settled) return;
+      settled = true;
+      resolve();
+    };
+    img.addEventListener('load', done, {once: true});
+    img.addEventListener('error', done, {once: true});
+    setTimeout(done, 5000);
+  }));
+
   const tasks = [
+    ...domImgTasks,
     ...imgs.map(img => loadImg(img.src)),
     ...backgrounds.map(el => {
       const bg = window.getComputedStyle(el).backgroundImage;
@@ -530,6 +655,7 @@ const ensureImagesLoaded = async (element: HTMLElement) => {
   ];
 
   await Promise.all(tasks);
+  await document.fonts.ready;
 };
 
 /**
@@ -851,7 +977,7 @@ const onBackDetail = () => {
       <!-- 左侧栏 -->
       <v-col cols="2" v-if="!mobile">
         <AffixContainerView>
-          <VerticalScrollList :is-indicator="false">
+          <VerticalScrollList :is-indicator="false" :btn-size="30">
             <div
                 v-for="(page, index) in posterPages"
                 :key="page.key"
@@ -994,9 +1120,7 @@ const onBackDetail = () => {
   </v-overlay>
 
   <!-- 底部操作固定栏 -->
-  <div class="position-fixed bottom-0 w-100 bg-black" style="z-index: 120">
-    <v-divider thickness="2" opacity=".3"></v-divider>
-
+  <div class="position-fixed bottom-0 w-100 bg-black border-t" style="z-index: 120">
     <v-container>
       <v-alert v-if="mobile" type="error" variant="tonal" density="compact" class="mb-3">
         {{ t('assembly.share.notMobile') }}
@@ -1017,33 +1141,45 @@ const onBackDetail = () => {
               {{ totalPosterPages > 1 ? t('assembly.share.createPosterMultiple', { total: totalPosterPages }) : t('assembly.share.createPoster') }}
             </v-btn>
             <v-divider vertical></v-divider>
-            <v-menu open-on-click :close-on-content-click="false">
-              <template v-slot:activator="{ props }">
-                <v-btn height="50" class="bg-amber text-black" icon :disabled="mobile" v-bind="props">
-                  <v-icon>mdi-cog</v-icon>
-                </v-btn>
-              </template>
-
-              <!-- 设置面板 S -->
-              <SharePosterSettingPanel
-                  type="both"
-                  :has-mastery="hasMastery"
-                  :has-wheel="hasWheelPoster"
-                  :has-warehouse="hasWarehousePoster"
-                  :has-info="hasInfoPoster"
-                  :assembly-model-value="generateImageValue"
-                  :mastery-model-value="masteryGenerateImageValue"
-                  :generate-image-config="generateImageConfig"
-                  @update:assembly-model-value="generateImageValue = $event"
-                  @update:mastery-model-value="masteryGenerateImageValue = $event"
-              />
-              <!-- 设置面板 E -->
-            </v-menu>
+            <v-btn height="50" class="bg-amber text-black" icon :disabled="mobile" @click="settingsDialogOpen = true">
+              <v-icon>mdi-cog</v-icon>
+            </v-btn>
           </v-btn-group>
         </v-col>
       </v-row>
     </v-container>
   </div>
+
+  <!-- 设置面板 S -->
+  <StandardDialog
+      v-model="settingsDialogOpen"
+      :title="t('assembly.share.configHint')"
+      icon="mdi-cog"
+      width="580"
+      max-height="75vh"
+      scrollable
+      content-class="pa-0">
+    <template #item>
+      <SharePosterSettingTabs
+          v-model="settingsTab"
+          type="both"
+          :has-mastery="hasMastery"/>
+    </template>
+    <SharePosterSettingPanel
+        type="both"
+        :active-tab="settingsTab"
+        :has-mastery="hasMastery"
+        :has-wheel="hasWheelPoster"
+        :has-warehouse="hasWarehousePoster"
+        :has-info="hasInfoPoster"
+        :assembly-model-value="generateImageValue"
+        :mastery-model-value="masteryGenerateImageValue"
+        :generate-image-config="generateImageConfig"
+        @update:assembly-model-value="generateImageValue = $event"
+        @update:mastery-model-value="masteryGenerateImageValue = $event"
+    />
+  </StandardDialog>
+  <!-- 设置面板 E -->
 
   <div id="share-footer"></div>
 </template>

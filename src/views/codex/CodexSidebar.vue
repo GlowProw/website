@@ -54,23 +54,25 @@ defineOptions({
 
         <v-divider></v-divider>
 
-        <template v-if="!isCollapsed">
-          <template v-for="(i, index) in appCodexNav.nav" :key="index">
-            <v-divider v-if="i.type === 'divider'" :class="i.class || 'my-2'"></v-divider>
-            <v-list-item v-else
-                         :to="i.to"
-                         :prepend-icon="i.prependIcon"
-                         :append-icon="i.appendIcon"
-                         :variant="i.variant"
-                         :slim="i.slim"
-                         :class="i.class">
-              {{ i.title ? t(i.title) : '' }}
-              <template v-slot:append v-if="i.badge">
-                <v-btn size="x-small" variant="tonal">{{ i.badge }}</v-btn>
-              </template>
-            </v-list-item>
-          </template>
-        </template>
+        <v-expand-transition>
+          <div v-show="!isCollapsed">
+            <template v-for="(i, index) in appCodexNav.nav" :key="index">
+              <v-divider v-if="i.type === 'divider'" :class="i.class || 'my-2'"></v-divider>
+              <v-list-item v-else
+                           :to="i.to"
+                           :prepend-icon="i.prependIcon"
+                           :append-icon="i.appendIcon"
+                           :variant="i.variant"
+                           :slim="i.slim"
+                           :class="i.class">
+                {{ i.title ? t(i.title) : '' }}
+                <template v-slot:append v-if="i.badge">
+                  <v-btn size="x-small" variant="tonal">{{ i.badge }}</v-btn>
+                </template>
+              </v-list-item>
+            </template>
+          </div>
+        </v-expand-transition>
       </v-list>
     </div>
   </VerticalScrollList>

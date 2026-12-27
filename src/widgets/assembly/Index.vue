@@ -1,29 +1,21 @@
 <script setup lang="ts">
 import {ref, onMounted, nextTick} from "vue";
 import {useRoute} from "vue-router";
+import {useI18n} from "vue-i18n";
 import {apis, getAppHost} from "@/assets/sripts/index";
+import {createAssemblyPosterDefaults, normalizePosterQueryConfig} from "@/assets/sripts/poster_config";
 import AssemblyPoster from "@/components/AssemblyPoster.vue";
 
 const route = useRoute();
+const {locale} = useI18n();
 
 const assemblyDetailData = ref<any>({});
 const assemblyLoading = ref(true);
 const assemblyLoadedOk = ref(false);
 
 const generateImageValue = ref({
-  isShowEmptySlot: true,
-  isShowItemName: true,
-  isFullName: false,
-  isShowWeaponIconArray: false,
-  isShowHeader: false,
-  isShowTitle: true,
-  isShowTabs: true,
-  isShowDescription: true,
-  filename: '',
-  width: 1200,
-  format: 'jpg',
-  quality: 1,
-  background: '#000',
+  ...createAssemblyPosterDefaults(),
+  language: locale.value,
 });
 
 const captureRef = ref(null);
@@ -32,25 +24,7 @@ const path = ref("");
 const webPath = ref(getAppHost());
 
 onMounted(() => {
-  if (route.query) {
-    const query = {...route.query} as any;
-    const booleanKeys = ['isShowEmptySlot', 'isShowItemName', 'isFullName', 'isShowWeaponIconArray', 'isShowHeader', 'isShowTitle', 'isShowTabs', 'isShowDescription'];
-    const numberKeys = ['width', 'quality'];
-
-    booleanKeys.forEach(key => {
-      if (query[key] !== undefined) {
-        query[key] = query[key] === 'true';
-      }
-    });
-
-    numberKeys.forEach(key => {
-      if (query[key] !== undefined) {
-        query[key] = Number(query[key]);
-      }
-    });
-
-    generateImageValue.value = Object.assign(generateImageValue.value, query);
-  }
+  generateImageValue.value = normalizePosterQueryConfig(route.query as Record<string, any>, generateImageValue.value);
 
   const detailPath = `/assembly/browse/${route.params.uid}/detail`;
   path.value = webPath.value + detailPath;

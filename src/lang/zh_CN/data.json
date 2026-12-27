@@ -2837,6 +2837,18 @@
       "required": "物品建造所需物品",
       "rawMaterials": "所需物品原材料",
       "modifications": "可安装模组",
+      "modInstall": {
+        "installTip": "点击装配到对应卡槽",
+        "removeTip": "点击移除已装配的模组",
+        "remove": "移除模组"
+      },
+      "wishlistLine": {
+        "label": "愿望清单规则",
+        "helpLabel": "查看愿望清单教程",
+        "help": "复制这行愿望清单规则，粘贴到愿望清单文件或设置中的愿望清单导入框，即可将当前物品与已选模组组合标记为推荐配装。点击查看许愿清单教程。",
+        "copySuccess": "愿望清单规则已复制到剪贴板",
+        "copyFailed": "复制愿望清单规则失败"
+      },
       "bySeason": {
         "prepend": "出自",
         "append": "赛季"

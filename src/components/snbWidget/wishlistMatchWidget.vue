@@ -45,7 +45,6 @@ defineOptions({
 
 <template>
   <v-row>
-
   <v-col cols="12" lg="12" class="d-flex mt-2" v-if="wishlistMatch"
           v-for="(rule, index) in wishlistMatch.rules" :key="index">
     <div class="">

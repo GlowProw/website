@@ -100,7 +100,7 @@ const
     router = useRouter(),
     slots = useSlots(),
     {t, te} = useI18n(),
-    {mobile, sm, md, lg} = useDisplay(),
+    {mobile, sm, md, lg, width} = useDisplay(),
     {asString, sanitizeString} = useI18nUtils(),
     {useIconAdaptiveSize} = useIconGlobalStyle()
 
@@ -318,6 +318,9 @@ let data: any = ref([]),
       if (mobile.value) {
         s = 99
       }
+      if (width.value <= 390) {
+        s = 80
+      }
       return s;
     }),
     sizeRef = useIconAdaptiveSize(baseSize, 120),
@@ -338,6 +341,16 @@ let data: any = ref([]),
       // 为确保不溢出或被截断，根据包裹层内部带有内边距和外边距的 flex 元素影响，
       // 聚合计算所需的物理空间宽度需求。
       return coreSize + outerPad + outerMar + innerPad + innerMar;
+    }),
+    // 网格最小列宽，窄屏下缩小以充分利用横向空间
+    gridMinWidth = computed(() => {
+      if (width.value <= 390) {
+        return 80
+      }
+      if (width.value <= 480) {
+        return 99
+      }
+      return size.value
     })
 
 /**
@@ -1850,7 +1863,7 @@ defineOptions({
 
   <v-infinite-scroll class="mt-3" @load="onLoad">
     <template v-if="isShouldShowInfiniteScroll">
-      <v-row class="list" no-gutters :style="`--grid-min-width: ${size}px`">
+      <v-row class="list" no-gutters :style="`--grid-min-width: ${gridMinWidth}px`">
         <v-card v-for="i in data" :key="i._mapKey || i._skillKey || i.id" :width="size" variant="text">
           <div class="position-relative d-flex justify-center">
             <ItemSlotBase
@@ -1910,7 +1923,7 @@ defineOptions({
     </template>
     <template v-else>
       <!-- 搜索或筛选时的显示 S -->
-      <v-row class="list" no-gutters :style="`--grid-min-width: ${size}px`">
+      <v-row class="list" no-gutters :style="`--grid-min-width: ${gridMinWidth}px`">
         <v-card v-for="i in onProcessedData" :key="i._mapKey || i._skillKey || i.id" :width="size" variant="text">
           <div class="position-relative d-flex justify-center">
             <ItemSlotBase class="position-relative"
@@ -2011,15 +2024,19 @@ defineOptions({
 @media (max-width: 480px) {
   .list {
     grid-template-columns: repeat(auto-fill, minmax(var(--grid-min-width, 99px), 1fr));
-    gap: 10px;
+    gap: 1px;
     justify-items: center;
+
+    :deep(.v-card) {
+      width: 100% !important;
+    }
   }
 }
 
 @media (max-width: 390px) {
   .list {
     grid-template-columns: repeat(auto-fill, minmax(var(--grid-min-width, 80px), 1fr));
-    gap: 8px;
+    gap: 1px;
     justify-items: center;
   }
 }

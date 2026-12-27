@@ -316,6 +316,19 @@ export function checkModInWishlist(
 }
 
 /**
+ * 生成单条愿望清单规则文本
+ * 参数顺序固定为 item -> perks -> mods，多个值以逗号分隔，模组使用 <等级>.<模组ID> 形式
+ *
+ * @param rule 规则数据
+ * @returns 单行愿望清单规则
+ */
+export function formatWishlistRuleLine(rule: { id: string; perks?: string[]; mods?: string[] }): string {
+    const perksStr = rule.perks && rule.perks.length > 0 ? `&perks=${rule.perks.join(',')}` : '';
+    const modsStr = rule.mods && rule.mods.length > 0 ? `&mods=${rule.mods.join(',')}` : '';
+    return `wishlist:item=${rule.id}${perksStr}${modsStr}`;
+}
+
+/**
  * 将愿望清单导出为格式文本
  */
 export function exportWishlistToText(wishlist: WishlistFile): string {
@@ -355,9 +368,11 @@ export function exportWishlistToText(wishlist: WishlistFile): string {
             lastNoteKey = noteKey;
         }
 
-        const perksStr = rule.perks.length > 0 ? `&perks=${rule.perks.join(',')}` : '';
-        const modsStr = rule.mods && rule.mods.length > 0 ? `&mods=${rule.mods.join(',')}` : '';
-        lines.push(`wishlist:item=${rule.id}${perksStr}${modsStr}`);
+        lines.push(formatWishlistRuleLine({
+            id: rule.id,
+            perks: rule.perks,
+            mods: rule.mods,
+        }));
     }
 
     return lines.join('\r\n');

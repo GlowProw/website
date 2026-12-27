@@ -2831,6 +2831,18 @@
       "required": "Items Required for Crafting",
       "rawMaterials": "Raw Materials Required",
       "modifications": "Modifications Installable",
+      "modInstall": {
+        "installTip": "Click to install into the matching slot",
+        "removeTip": "Click to remove the installed mod",
+        "remove": "Remove mod"
+      },
+      "wishlistLine": {
+        "label": "Wishlist rule",
+        "helpLabel": "View wishlist guide",
+        "help": "Copy this wishlist rule line and paste it into a wishlist file or the wishlist import field in Settings to mark this item with the selected mod combination as a recommended loadout. Click to view the wishlist guide.",
+        "copySuccess": "Wishlist rule copied to clipboard",
+        "copyFailed": "Failed to copy wishlist rule"
+      },
       "bySeason": {
         "prepend": "From",
         "append": "Season"

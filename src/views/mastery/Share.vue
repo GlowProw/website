@@ -12,10 +12,14 @@ import MasteryPoster from "@/components/mastery/MasteryPoster.vue";
 import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import Silk from "@/components/Silk.vue";
 import {handleApiError} from "@/assets/sripts/error_handler";
+import {createMasteryPosterDefaults, normalizePosterQueryConfig} from "@/assets/sripts/poster_config";
 import languagesConfig from "@/config/languages";
 import Loading from "@/components/Loading.vue";
 import HorizontalScrollList from "@/components/HorizontalScrollList.vue";
 import SharePosterSettingPanel from "@/components/SharePosterSettingPanel.vue";
+import SharePosterSettingTabs from "@/components/SharePosterSettingTabs.vue";
+import type {SharePosterPanelTab} from "@/assets/sripts/share_poster_tabs";
+import StandardDialog from "@/components/StandardDialog.vue";
 
 const route = useRoute(),
     router = useRouter(),
@@ -46,19 +50,8 @@ const {
 } = useMasteryController({});
 
 let generateImageValue: Ref<any> = ref({
-  isShowHeader: true,
-  isShowTitle: true,
-  isShowTree: true,
-  isShowSeasonal: true,
-  isShowEffects: true,
-  isShowQrCode: true,
-  filename: '',
-  width: 1200,
-  format: 'jpg',
-  quality: 1,
-  background: '#0a0d12',
-  language: locale.value,
-  viewMode: 'full'
+  ...createMasteryPosterDefaults(locale.value),
+  isShowHeader: true
 });
 
 const generateImageConfig = ref({
@@ -72,6 +65,10 @@ const generateImageConfig = ref({
 const captureRef = ref<any>(null);
 const masteryLoading = ref(false);
 const generatedLoading = ref(false);
+// 海报设置弹窗开关
+const settingsDialogOpen = ref(false);
+// 海报设置面板当前页签
+const settingsTab = ref<SharePosterPanelTab>('common');
 const posterSwitch = ref(true);
 const path = ref("");
 const webPath = computed(() => getAppHost());
@@ -156,25 +153,7 @@ onMounted(() => {
     });
   }
 
-  if (route.query) {
-    const query = {...route.query} as any;
-    const booleanKeys = ['isShowHeader', 'isShowTitle', 'isShowTree', 'isShowSeasonal', 'isShowEffects', 'isShowQrCode'];
-    const numberKeys = ['width', 'quality'];
-
-    booleanKeys.forEach(key => {
-      if (query[key] !== undefined) {
-        query[key] = query[key] === 'true';
-      }
-    });
-
-    numberKeys.forEach(key => {
-      if (query[key] !== undefined) {
-        query[key] = Number(query[key]);
-      }
-    });
-
-    generateImageValue.value = Object.assign(generateImageValue.value, query);
-  }
+  generateImageValue.value = normalizePosterQueryConfig(route.query as Record<string, any>, generateImageValue.value);
 
   initMasteryData();
 });
@@ -454,25 +433,38 @@ const onBackDetail = () => {
               {{ t('mastery.share.createPoster') }}
             </v-btn>
             <v-divider vertical></v-divider>
-            <v-menu open-on-click :close-on-content-click="false">
-              <template v-slot:activator="{ props }">
-                <v-btn height="50" class="bg-amber text-black" icon :disabled="mobile" v-bind="props">
-                  <v-icon>mdi-cog</v-icon>
-                </v-btn>
-              </template>
-
-              <SharePosterSettingPanel
-                  type="mastery"
-                  :mastery-model-value="generateImageValue"
-                  :generate-image-config="generateImageConfig"
-                  @update:mastery-model-value="generateImageValue = $event"
-              />
-            </v-menu>
+            <v-btn height="50" class="bg-amber text-black" icon :disabled="mobile" @click="settingsDialogOpen = true">
+              <v-icon>mdi-cog</v-icon>
+            </v-btn>
           </v-btn-group>
         </v-col>
       </v-row>
     </v-container>
   </div>
+
+  <!-- 设置面板 S -->
+  <StandardDialog
+      v-model="settingsDialogOpen"
+      :title="t('assembly.share.configHint')"
+      icon="mdi-cog"
+      width="580"
+      max-height="75vh"
+      scrollable
+      content-class="pa-2">
+    <template #item>
+      <SharePosterSettingTabs
+          v-model="settingsTab"
+          type="mastery"/>
+    </template>
+    <SharePosterSettingPanel
+        type="mastery"
+        :active-tab="settingsTab"
+        :mastery-model-value="generateImageValue"
+        :generate-image-config="generateImageConfig"
+        @update:mastery-model-value="generateImageValue = $event"
+    />
+  </StandardDialog>
+  <!-- 设置面板 E -->
 
   <div id="share-footer"></div>
 </template>

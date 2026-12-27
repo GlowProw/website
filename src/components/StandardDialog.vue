@@ -312,6 +312,12 @@ defineOptions({
         </slot>
       </v-card-title>
 
+      <!-- 顶部卡槽 S -->
+      <v-card-item v-if="$slots.item" class="standardDialog-item">
+        <slot name="item"></slot>
+      </v-card-item>
+      <!-- 顶部卡槽 E -->
+
       <v-card-text
           class="standardDialog-content"
           :class="contentClass"
@@ -319,6 +325,9 @@ defineOptions({
         <VerticalScrollList
             v-if="scrollable"
             :is-indicator="false"
+            :is-mask="true"
+            :show-controls="true"
+            :btnSize="30"
             class="standardDialog-scroll">
           <slot></slot>
         </VerticalScrollList>
@@ -364,6 +373,12 @@ defineOptions({
 
 .standardDialog-title {
   color: inherit;
+}
+
+.standardDialog-item {
+  flex: 0 0 auto;
+  margin-inline: -8px;
+  padding: 0;
 }
 
 .standardDialog-scroll {

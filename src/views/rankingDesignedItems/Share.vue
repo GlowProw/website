@@ -15,6 +15,7 @@ import languagesConfig from "@/config/languages";
 import Loading from "@/components/Loading.vue";
 import HorizontalScrollList from "@/components/HorizontalScrollList.vue";
 import SharePosterSettingPanel from "@/components/SharePosterSettingPanel.vue";
+import StandardDialog from "@/components/StandardDialog.vue";
 import AffixContainerView from "@/components/AffixContainerView.vue";
 import VerticalScrollList from "@/components/VerticalScrollList.vue";
 import Silk from "@/components/Silk.vue";
@@ -62,6 +63,8 @@ const rankingLoading = ref(false);
 const generatedLoading = ref(false);
 // 生成海报阶段提示文本
 const generatingStepText = ref('');
+// 海报设置弹窗开关
+const settingsDialogOpen = ref(false);
 // 海报持久化配置开关
 const posterSwitch = ref(true);
 // 当前天梯详情绝对访问路径
@@ -615,27 +618,32 @@ const onBackDetail = () => {
               {{ t('rankingDesignedItems.share.createPoster') }}
             </v-btn>
             <v-divider vertical></v-divider>
-            <v-menu open-on-click :close-on-content-click="false">
-              <template v-slot:activator="{ props }">
-                <v-btn height="50" class="bg-amber text-black" icon :disabled="mobile" v-bind="props">
-                  <v-icon>mdi-cog</v-icon>
-                </v-btn>
-              </template>
-
-              <!-- 设置面板 S -->
-              <SharePosterSettingPanel
-                  type="ranking"
-                  :ranking-model-value="generateImageValue"
-                  :generate-image-config="generateImageConfig"
-                  @update:ranking-model-value="generateImageValue = $event" />
-              <!-- 设置面板 E -->
-            </v-menu>
+            <v-btn height="50" class="bg-amber text-black" icon :disabled="mobile" @click="settingsDialogOpen = true">
+              <v-icon>mdi-cog</v-icon>
+            </v-btn>
           </v-btn-group>
         </v-col>
       </v-row>
     </v-container>
   </div>
   <!-- 底部操作固定栏 E -->
+
+  <!-- 设置面板 S -->
+  <StandardDialog
+      v-model="settingsDialogOpen"
+      :title="t('assembly.share.configHint')"
+      icon="mdi-cog"
+      width="580"
+      max-height="75vh"
+      scrollable
+      content-class="pa-2">
+    <SharePosterSettingPanel
+        type="ranking"
+        :ranking-model-value="generateImageValue"
+        :generate-image-config="generateImageConfig"
+        @update:ranking-model-value="generateImageValue = $event" />
+  </StandardDialog>
+  <!-- 设置面板 E -->
 
   <div id="share-footer"></div>
 </template>
