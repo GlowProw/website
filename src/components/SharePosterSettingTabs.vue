@@ -38,7 +38,7 @@ const tabs = computed(() => getSharePosterPanelTabs(props.type, props.hasMastery
       v-if="tabs.length > 0"
       v-model="activeTab"
       color="amber"
-      class="sharePosterSettingTabs-tabs border-b"
+      class="sharePosterSettingTabs-tabs border-b px-2"
       show-arrows
       grow>
     <v-tab v-for="tab in tabs" :key="tab.value" :value="tab.value" class="text-caption">

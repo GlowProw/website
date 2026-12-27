@@ -297,7 +297,8 @@ defineOptions({
           'standardDialog-card--scrollable': scrollable,
         }"
         :style="menuCardStyle">
-      <v-card-title class="standardDialog-title py-10 border rounded-lg text-center bg-black mb-4 position-relative">
+      <v-card-title class="standardDialog-title py-10 border rounded-lg text-center bg-black position-relative"
+      :class="{'mb-4': !$slots.item}">
         <v-btn
             v-if="showClose"
             icon="mdi-close"
@@ -313,7 +314,7 @@ defineOptions({
       </v-card-title>
 
       <!-- 顶部卡槽 S -->
-      <v-card-item v-if="$slots.item" class="standardDialog-item">
+      <v-card-item v-if="$slots.item" class="standardDialog-item pa-0 mx-n2">
         <slot name="item"></slot>
       </v-card-item>
       <!-- 顶部卡槽 E -->
@@ -377,7 +378,6 @@ defineOptions({
 
 .standardDialog-item {
   flex: 0 0 auto;
-  margin-inline: -8px;
   padding: 0;
 }
 

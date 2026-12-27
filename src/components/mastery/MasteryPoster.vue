@@ -218,7 +218,7 @@ defineExpose({
   <PosterLayout
       ref="captureRef"
       :config="generateImageValue"
-      :title="posterTitle"
+      :title="seasonTitle"
       :path="path"
       :web-path="webPath"
       :language="generateImageValue.language"
@@ -276,10 +276,6 @@ defineExpose({
 
     <!-- 赛季标识与数据看板 S -->
     <div class="px-6 d-flex align-center flex-wrap ga-4 mt-2 mb-2" v-if="generateImageValue.isShowTitle">
-      <v-chip size="small" color="amber" variant="flat" class="font-weight-bold">
-        {{ seasonTitle }}
-      </v-chip>
-
       <div v-if="!generateImageValue.isShowHeader" class="d-flex align-center ga-4 text-body-2 opacity-80">
         <span>
           <span class="text-amber font-weight-bold">{{ regularPointsSpent || 0 }}</span>
