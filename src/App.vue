@@ -134,8 +134,11 @@ watch(
 );
 
 /**
- * 等待站点资源加载完成
- * 依次等待页面 load、字体就绪与首屏图片加载，每段都带超时兜底，避免异常网络下遮罩一直不消失
+ * 等待站点基础资源就绪
+ *
+ * 仅等待字体与当前已渲染的图片，且都使用短超时兜底；
+ * 不再等待 window 的 load 事件：index.html 中的第三方异步脚本（统计、广告等）在弱网或受限网络下
+ * 会长时间挂起，进而推迟 load 事件，导致全局加载遮罩迟迟不消失、阻塞进入目标页面
  */
 const waitForSiteAssets = async () => {
   if (typeof window === 'undefined') return;
@@ -146,14 +149,8 @@ const waitForSiteAssets = async () => {
   const withTimeout = (task: Promise<unknown>, timeout: number) =>
       Promise.race([task, new Promise<void>(resolve => window.setTimeout(resolve, timeout))]);
 
-  if (document.readyState !== 'complete') {
-    await withTimeout(new Promise<void>(resolve => {
-      window.addEventListener('load', () => resolve(), {once: true});
-    }), 8000);
-  }
-
   if (document.fonts?.ready) {
-    await withTimeout(document.fonts.ready, 8000);
+    await withTimeout(document.fonts.ready, 800);
   }
 
   const pendingImages = Array.from(document.images).filter(img => !img.complete);
@@ -161,7 +158,7 @@ const waitForSiteAssets = async () => {
     await withTimeout(Promise.all(pendingImages.map(img => new Promise<void>(resolve => {
       img.addEventListener('load', () => resolve(), {once: true});
       img.addEventListener('error', () => resolve(), {once: true});
-    }))), 8000);
+    }))), 800);
   }
 };
 
@@ -195,21 +192,19 @@ onMounted(async () => {
       await loadRemoteLangMessages(appStore.cdnLangSource, locale.value);
     }
   });
-  // 若本地已有未过期的同步缓存则跳过该预加载阶段；过期或首次进入才检查同步（8 秒超时自动跳过）
-  if (typeof window !== 'undefined' && wishlistStore.shouldSyncPresetWishlists(locale.value)) {
-    preloadStore.registerTask({
-      id: 'remote-wishlist',
-      phase: t('basic.preload.remoteWishlist'),
-      run: async () => {
-        await wishlistStore.syncPresetWishlists(locale.value, {timeoutMs: 8000});
-      }
-    });
-  }
+  // 预设愿望清单同步不属于首屏必需资源，放到预加载遮罩关闭后再后台执行，避免阻塞页面进入
+  const shouldSyncWishlist = typeof window !== 'undefined' && wishlistStore.shouldSyncPresetWishlists(locale.value);
 
   try {
     await preloadStore.runAll();
   } catch (err) {
     console.warn('[Preload] runAll 异常（不阻塞应用）:', err);
+  }
+
+  if (shouldSyncWishlist) {
+    wishlistStore.syncPresetWishlists(locale.value, {timeoutMs: 8000}).catch((err) => {
+      console.warn('[Preload] 预设愿望清单后台同步失败:', err);
+    });
   }
 
   watch(
