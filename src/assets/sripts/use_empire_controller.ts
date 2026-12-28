@@ -15,7 +15,7 @@ export function useEmpireController(props: { skills?: Record<string, any> }) {
 
   const isDebug = computed(() => appStore.isDebug);
   const skillsData: any = props.skills || EmpireSkills;
-  const svgScaleExtent: [number, number] = [0.4, 4];
+  const svgScaleExtent: [number, number] = [0.15, 4];
 
   const scaleExtent = computed(() => [
     svgScaleExtent[0],
@@ -25,7 +25,7 @@ export function useEmpireController(props: { skills?: Record<string, any> }) {
 
   const svgTransform = ref({k: 1, x: 0, y: 0});
   const model = ref(false);
-  const selectShowKey = ref<string | null>('manufactoryExpansion-compagnieRoyale-2');
+  const selectShowKey = ref<string | null>(null);
 
   const searchQuery = ref('');
   const searchItems = ref<SearchItem[]>([]);

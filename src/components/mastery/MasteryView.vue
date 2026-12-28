@@ -5,6 +5,8 @@ import {useRouter} from 'vue-router';
 import * as d3 from 'd3';
 import {type Mastery, type SeasonMasteryTree, type MasteryEdge, Masterys} from 'glow-prow-data';
 import type {DebugContextMenu} from '@/assets/types/Mastery';
+import type {NodeGridSnapResult} from '@/assets/types/CanvasGrid';
+import {useNodeGrid} from '@/assets/sripts/use_node_grid';
 import {useCDNAssetsServiceStore} from '~/stores/cdnAssetsStore';
 import {useI18nReadName} from '@/assets/sripts/i18n_read_name';
 
@@ -12,6 +14,7 @@ const {t} = useI18n();
 const router = useRouter();
 const cdnStore = useCDNAssetsServiceStore();
 const i18nReadName = useI18nReadName();
+const nodeGrid = useNodeGrid();
 
 const props = withDefaults(defineProps<{
   nodes?: Record<string, Mastery>;
@@ -195,6 +198,8 @@ let zoomBehavior: d3.ZoomBehavior<HTMLCanvasElement, unknown> | null = null;
 const hoveredNode = ref<Mastery | null>(null);
 const isDraggingNode = ref(false);
 let draggedNode: Mastery | null = null;
+// 拖拽中命中的对齐参考线，松手即清空
+let draggedGuides: NodeGridSnapResult | null = null;
 let mouseDownPos = { x: 0, y: 0 };
 let hasMovedSignificantly = false;
 
@@ -285,6 +290,11 @@ function render() {
   ctx.scale(dpr, dpr);
   ctx.translate(t.x, t.y);
   ctx.scale(t.k, t.k);
+
+  // 调试编辑模式铺一层网格，拖拽节点时按网格与其它节点对齐
+  if (props.isDebug) {
+    nodeGrid.drawGrid(ctx, {width, height, scale: t.k, offsetX: t.x, offsetY: t.y});
+  }
 
   const activeIds = props.selectedNodeIds;
   const nodeMap = effectiveNodes.value;
@@ -670,6 +680,11 @@ function render() {
     ctx.restore();
   }
 
+  // 对齐参考线画在节点之上，松手后自然消失
+  if (props.isDebug && draggedGuides) {
+    nodeGrid.drawGuides(ctx, {width, height, scale: t.k, offsetX: t.x, offsetY: t.y}, draggedGuides);
+  }
+
   ctx.restore();
 }
 
@@ -768,8 +783,13 @@ function onMouseMove(event: MouseEvent) {
   const { wx, wy } = screenToWorld(event.clientX, event.clientY);
 
   if (isDraggingNode.value && draggedNode) {
-    draggedNode.position.x = Math.round(wx);
-    draggedNode.position.y = Math.round(wy);
+    const snapTargets = Object.values(effectiveNodes.value)
+        .filter(node => node !== draggedNode)
+        .map(node => ({x: node.position.x, y: node.position.y}));
+    const snapped = nodeGrid.resolveSnap({x: wx, y: wy}, snapTargets, currentTransform.value.k);
+    draggedNode.position.x = snapped.x;
+    draggedNode.position.y = snapped.y;
+    draggedGuides = snapped;
     requestRender();
     return;
   }
@@ -788,6 +808,7 @@ function onMouseUp(event: MouseEvent) {
   if (isDraggingNode.value) {
     isDraggingNode.value = false;
     draggedNode = null;
+    draggedGuides = null;
     requestRender();
   }
 }

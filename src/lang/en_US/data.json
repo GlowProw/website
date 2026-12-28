@@ -2456,7 +2456,8 @@
       "continueEdit": "Continue Editing",
       "deleteConfirmTitle": "Delete Draft",
       "deleteConfirm": "Are you sure you want to delete the draft \"{name}\"? This action cannot be undone.",
-      "deleteSuccess": "Draft deleted"
+      "deleteSuccess": "Draft deleted",
+      "deleteBatchConfirm": "Are you sure you want to delete the {count} selected drafts? This action cannot be undone."
     }
   },
   "activate": {
@@ -4439,7 +4440,8 @@
       "draftCompareUseOnline": "Keep online data",
       "draftCompareApplied": "Local draft applied",
       "draftCompareKeptOnline": "Online data kept",
-      "noPermissionEdit": "You do not have permission to edit this build"
+      "noPermissionEdit": "You do not have permission to edit this build",
+      "draftLoadFailed": "Failed to load the draft. Please try again later"
     },
     "calc": {
       "overall": "Overall",
@@ -4883,6 +4885,28 @@
     "debugEdit": "DEBUG Edit",
     "exportAllNodes": "Export All Nodes",
     "nodePosition": "Node Position (X, Y):",
+    "dragHint": "Drag nodes to reposition, then copy the exported node data back into the data file",
+    "editNode": "Edit Node",
+    "setAsParent": "Set \"{name}\" as Requisite",
+    "removeParentLink": "Remove Requisite Link of \"{name}\"",
+    "requisiteCycle": "Cannot set \"{name}\" as requisite: it would create a circular dependency",
+    "debugCard": {
+      "sectionBasic": "Basic Info",
+      "sectionPosition": "Position",
+      "sectionRequisites": "Requisites (Links)",
+      "sectionAttr": "Extra Attributes (JSON)",
+      "sectionCost": "Upgrade Cost (JSON)",
+      "fieldId": "Skill ID",
+      "fieldType": "Category type",
+      "fieldFaction": "Faction faction",
+      "fieldStage": "Stage Count stage",
+      "fieldSeason": "Season season",
+      "coordX": "X Coordinate",
+      "coordY": "Y Coordinate",
+      "apply": "Apply",
+      "jsonInvalid": "Invalid JSON",
+      "positionHint": "You can also drag the node on the canvas to adjust its position"
+    },
     "requisiteList": "Requisites List:",
     "addRequisiteKey": "Add requisite node KEY",
     "mustHaveUpgrades": "Requires all of the following upgrades",
@@ -5764,7 +5788,7 @@
         "description": "Flaunt commanding captain regalia and swashbuckling swagger to turn heads in every tavern"
       },
       "empire-skill-simulation": {
-        "title": "Empire Skill Simulation (BETA 1)",
+        "title": "Empire Skill Simulation ",
         "description": "Plot The Helm's upgrade course and master the empire's underground smuggling dominion",
         "keywords": "empire skill simulation"
       },

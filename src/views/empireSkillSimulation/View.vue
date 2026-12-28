@@ -8,7 +8,10 @@
         :skill-points-input="skillPointsInput"
         :scale-extent="[svgScaleExtent[0], svgScaleExtent[1]]"
         :is-debug="isDebug"
+        :get-is-skill-point-possible="getIsSkillPointPossible"
         @select-node="onCanvasSelectNode"
+        @update:node-position="onNodePositionChanged"
+        @debug-notice="onDebugNotice"
         @update:transform="svgTransform = $event">
     </EmpireCanvas>
     <!-- 画布 E -->
@@ -24,20 +27,35 @@
     <!-- 顶部搜索栏组件 E -->
 
     <!-- 卡片 S -->
+    <EmpireDebugNodeCard
+        v-if="isDebug"
+        :selected-key="selectShowKey"
+        :skills="skills"
+        :mobile="mobile"
+        :position="debugNodePosition"
+        @close="onCloseDebugNodeCard"
+        @changed="canvasCompRef?.drawTree()"
+        @set-position="onSetPosition"/>
     <EmpireNodeCard
+        v-else
         v-model="model"
         :selected-key="selectShowKey"
         :skills="skills"
         :skill-points-input="skillPointsInput"
         :mobile="mobile"
-        :is-debug="isDebug"
         :get-is-skill-point-possible="getIsSkillPointPossible"
-        :get-node-coords="canvasCompRef?.getNodeCoords"
         @move-node="onMoveNode"
-        @set-skill-point="onSetSkillPoint"
-        @debug-requisite-changed="canvasCompRef?.drawTree()"
-        @export-debug-config="onExportDebugConfig"/>
+        @set-skill-point="onSetSkillPoint"/>
     <!-- 卡片 E -->
+
+    <!-- Debug 面板 S -->
+    <EmpireDebugPanel
+        :is-debug="isDebug"
+        :selected-key="selectShowKey"
+        :skills="skills"
+        :position="debugNodePosition"
+        @export-json="onExportDebugConfig"/>
+    <!-- Debug 面板 E -->
 
     <!-- 底部状态工具栏组件 S -->
     <EmpireFooter
@@ -52,7 +70,7 @@
 </template>
 
 <script setup lang="ts">
-import {onMounted, ref} from 'vue';
+import {computed, onMounted, ref, watch} from 'vue';
 import {copyTextToClipboard} from '@/assets/sripts';
 import {useNoticeStore} from '~/stores/noticeStore';
 import {useEmpireController} from '@/assets/sripts/use_empire_controller';
@@ -60,7 +78,9 @@ import {useEmpireController} from '@/assets/sripts/use_empire_controller';
 import EmpireCanvas from '@/components/empireSkillSimulation/EmpireCanvas.vue';
 import EmpireSearchBar from '@/components/empireSkillSimulation/EmpireSearchBar.vue';
 import EmpireNodeCard from '@/components/empireSkillSimulation/EmpireNodeCard.vue';
+import EmpireDebugNodeCard from '@/components/empireSkillSimulation/EmpireDebugNodeCard.vue';
 import EmpireFooter from '@/components/empireSkillSimulation/EmpireFooter.vue';
+import EmpireDebugPanel from '@/components/empireSkillSimulation/EmpireDebugPanel.vue';
 
 const props = defineProps<{
   skills: Record<string, any>;
@@ -87,6 +107,66 @@ const {
   getIsSkillPointPossible,
   onSetSkillPoint,
 } = useEmpireController({skills: props.skills});
+
+// 拖拽过程中节点的实时坐标，供调试面板展示
+const draggedNodePosition = ref<{ key: string; x: number; y: number } | null>(null);
+
+// 调试面板展示的坐标：拖拽时取实时值，否则回读画布上的节点坐标
+const debugNodePosition = computed<{ x: number; y: number } | null>(() => {
+  const selected = selectShowKey.value;
+  if (!selected) return null;
+  const dragged = draggedNodePosition.value;
+  if (dragged && dragged.key === selected) return {x: dragged.x, y: dragged.y};
+  const node = canvasCompRef.value?.getNodeCoords(selected);
+  return node ? {x: node.y, y: node.x} : null;
+});
+
+watch(selectShowKey, () => {
+  draggedNodePosition.value = null;
+});
+
+/**
+ * 记录画布拖拽中的节点坐标
+ *
+ * @param payload 节点 key 与拖拽后的世界坐标
+ */
+function onNodePositionChanged(payload: { key: string; x: number; y: number }) {
+  draggedNodePosition.value = payload;
+}
+
+/**
+ * 把调试卡片里输入的坐标写回画布节点
+ *
+ * @param payload 节点 key 与目标坐标
+ */
+function onSetPosition(payload: { key: string; x: number; y: number }) {
+  canvasCompRef.value?.setNodePosition(payload.key, payload.x, payload.y);
+  draggedNodePosition.value = payload;
+}
+
+/**
+ * 展示画布抛出的调试提示
+ *
+ * @param payload 提示级别与文案
+ */
+function onDebugNotice(payload: { type: 'warning'; message: string }) {
+  notice.warning(payload.message, {mode: 'minimal'});
+}
+
+/**
+ * 关闭调试编辑卡片并清空当前选中节点
+ */
+function onCloseDebugNodeCard() {
+  model.value = false;
+  selectShowKey.value = null;
+  draggedNodePosition.value = null;
+
+  if (route.query.key) {
+    const query = {...route.query};
+    delete query.key;
+    router.replace({name: route.name as string, query});
+  }
+}
 
 function onCanvasSelectNode(key: string | null) {
   selectShowKey.value = key;
@@ -165,9 +245,10 @@ async function onExportDebugConfig() {
   if (!exported) return;
   const ok = await copyTextToClipboard(JSON.stringify(exported, null, 2));
   if (ok) {
-    notice.success('已将所有帝国技能节点坐标与前置关系复制到剪贴板！', {mode: 'minimal'});
+    notice.success(t('basic.tips.copySuccess'), {mode: 'minimal'});
   } else {
-    notice.warning('复制失败，已输出至 Console 控制台。', {mode: 'minimal'});
+    console.warn('exportDebugConfig', exported);
+    notice.warning(t('basic.tips.copyFailed'), {mode: 'minimal'});
   }
 }
 

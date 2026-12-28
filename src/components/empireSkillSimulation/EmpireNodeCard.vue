@@ -16,17 +16,13 @@ const props = defineProps<{
   skills: Record<string, any>;
   skillPointsInput: Record<string, number>;
   mobile: boolean;
-  isDebug?: boolean;
   getIsSkillPointPossible: (key: string) => boolean;
-  getNodeCoords?: (key: string) => any;
 }>();
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: boolean): void;
   (e: 'move-node', key: string): void;
   (e: 'set-skill-point', key: string, type: 'add' | 'rem'): void;
-  (e: 'debug-requisite-changed'): void;
-  (e: 'export-debug-config'): void;
 }>();
 
 const {t} = useI18n();
@@ -226,36 +222,6 @@ const {t} = useI18n();
         </v-col>
       </v-row>
     </div>
-
-    <!-- Debug 模式额外控制 -->
-    <template v-if="isDebug && selectedKey">
-      <v-divider></v-divider>
-      <div class="skill-tree-title px-10 mx-n6 py-2 text-error d-flex align-center justify-space-between">
-        <span>{{ t('empireSkillSimulation.debugEdit') }}</span>
-        <v-btn size="x-small" variant="tonal" color="error" @click="emit('export-debug-config')">{{ t('empireSkillSimulation.exportAllNodes') }}</v-btn>
-      </div>
-      <div class="py-2 px-5 text-caption">
-        <div class="mb-2">
-          <strong>{{ t('empireSkillSimulation.nodePosition') }}:</strong>
-          <span class="font-monospace ml-2">
-            {{ Math.round(getNodeCoords?.(selectedKey)?.y || 0) }}, {{ Math.round(getNodeCoords?.(selectedKey)?.x || 0) }}
-          </span>
-        </div>
-        <div class="mb-1"><strong>{{ t('empireSkillSimulation.requisiteList') }}:</strong></div>
-        <v-combobox
-            v-if="skills[selectedKey]"
-            v-model="skills[selectedKey].requisite"
-            multiple
-            chips
-            closable-chips
-            density="compact"
-            variant="outlined"
-            hide-details
-            :placeholder="t('empireSkillSimulation.addRequisiteKey')"
-            @update:modelValue="emit('debug-requisite-changed')"
-        ></v-combobox>
-      </div>
-    </template>
   </v-card>
 </template>
 

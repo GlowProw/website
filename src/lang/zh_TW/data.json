@@ -2432,7 +2432,8 @@
       "continueEdit": "繼續編輯",
       "deleteConfirmTitle": "刪除草稿",
       "deleteConfirm": "確定要刪除草稿「{name}」嗎？此操作無法復原。",
-      "deleteSuccess": "草稿已刪除"
+      "deleteSuccess": "草稿已刪除",
+      "deleteBatchConfirm": "確定要刪除選取的 {count} 個草稿嗎？此操作無法復原。"
     }
   },
   "activate": {
@@ -4496,7 +4497,8 @@
       "draftCompareUseOnline": "保留線上資料",
       "draftCompareApplied": "已使用本地草稿覆蓋",
       "draftCompareKeptOnline": "已保留線上資料",
-      "noPermissionEdit": "無權限編輯該配裝"
+      "noPermissionEdit": "無權限編輯該配裝",
+      "draftLoadFailed": "草稿載入失敗，請稍後重試"
     },
     "calc": {
       "overall": "總體屬性",
@@ -4935,6 +4937,28 @@
     "debugEdit": "DEBUG 調試編輯",
     "exportAllNodes": "導出所有節點",
     "nodePosition": "節點位置 (X, Y):",
+    "dragHint": "拖拽節點調整位置，複製導出的節點數據即可覆蓋回數據文件",
+    "editNode": "編輯節點",
+    "setAsParent": "將「{name}」設為前置",
+    "removeParentLink": "取消「{name}」的前置連線",
+    "requisiteCycle": "無法將「{name}」設為前置：會形成循環依賴",
+    "debugCard": {
+      "sectionBasic": "基礎信息",
+      "sectionPosition": "坐標",
+      "sectionRequisites": "前置關係（連線）",
+      "sectionAttr": "額外屬性 (JSON)",
+      "sectionCost": "升級消耗 (JSON)",
+      "fieldId": "技能 ID",
+      "fieldType": "分類 type",
+      "fieldFaction": "陣營 faction",
+      "fieldStage": "階段數 stage",
+      "fieldSeason": "賽季 season",
+      "coordX": "X 坐標",
+      "coordY": "Y 坐標",
+      "apply": "應用",
+      "jsonInvalid": "JSON 格式錯誤",
+      "positionHint": "也可以直接在畫布上拖動節點調整坐標"
+    },
     "requisiteList": "前置條件列表 (Requisite):",
     "addRequisiteKey": "添加前置節點KEY",
     "mustHaveUpgrades": "需擁有以下所有升級",
@@ -5811,7 +5835,7 @@
         "description": "展示彰顯領袖威儀的船長盛裝與豪放行頭，成為港口酒館中最奪目的海上霸主"
       },
       "empire-skill-simulation": {
-        "title": "帝國升級模擬 (BETA 1)",
+        "title": "帝國升級模擬 ",
         "description": "推演海陀社走私帝國的晉階路線，精打細算掌控地下貿易與走私網絡的命脈",
         "keywords": "empire skill simulation"
       },

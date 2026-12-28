@@ -37,6 +37,7 @@ import AssemblyTagChip from "@/components/AssemblyTagChip.vue";
 import {handleApiError} from "@/assets/sripts/error_handler";
 import {usePageHotkeys} from "@/assets/sripts/page_hotkeys";
 import AffixContainerView from "@/components/AffixContainerView.vue";
+import StandardDialog from "@/components/StandardDialog.vue";
 import {cancelAndBack} from "@/assets/sripts/navigation";
 import {useI18nUtils} from "@/assets/sripts/i18n_util";
 import VerticalScrollList from "@/components/VerticalScrollList.vue";
@@ -419,7 +420,8 @@ watch(() => shareData.value, async () => {
 onMounted(async () => {
   if (isEditModel.value) {
     await getAssemblyDetail();
-    await initPendingDraft();
+    isDetailLoaded = true;
+    tryInitPendingDraft();
   }
   nextTick(() => {
     runWorkshopVerify();
@@ -548,9 +550,8 @@ const loadAssemblyData = () => {
 
 const onSubjectViewReady = async () => {
   loadAssemblyData();
-  if (!isEditModel.value) {
-    void initPendingDraft();
-  }
+  isSubjectViewReady = true;
+  tryInitPendingDraft();
   setTimeout(() => {
     lastAutoSavedSnapshot = JSON.stringify(getWorkshopDraftPayload());
     isInitialLoaded.value = true;
@@ -676,6 +677,10 @@ let pendingAutoSaveTimer: any = null;
 let isApplyingDraft = false;
 // 路由携带的草稿是否已处理
 let pendingDraftHandled = false;
+// 工坊子视图是否已就绪
+let isSubjectViewReady = false;
+// 编辑模式下线上配装详情是否已装载
+let isDetailLoaded = false;
 // 页面工坊初次加载完毕标识
 const isInitialLoaded = ref(false);
 
@@ -961,7 +966,8 @@ const applyDraftToWorkshop = (item: any): boolean => {
     });
   } catch (e) {
     isApplyingDraft = false;
-    throw e;
+    noticeStore.error(t('assembly.workshop.draftLoadFailed'));
+    return false;
   }
 
   runWorkshopVerify();
@@ -1023,6 +1029,15 @@ const clearDraftQuery = () => {
 };
 
 /**
+ * 在工坊子视图与线上配装数据均就绪后，处理路由携带的草稿
+ */
+const tryInitPendingDraft = () => {
+  if (!isSubjectViewReady) return;
+  if (isEditModel.value && !isDetailLoaded) return;
+  void initPendingDraft();
+};
+
+/**
  * 处理进入工坊时携带的草稿：新建草稿直接应用，编辑草稿需先与线上数据比对
  */
 const initPendingDraft = async () => {
@@ -1067,6 +1082,15 @@ const initPendingDraft = async () => {
   }
   clearDraftQuery();
 };
+
+/**
+ * 监听路由草稿参数变化，支持在工坊内切换到另一份草稿
+ */
+watch(() => route.query.draft, (value) => {
+  if (!value || !isInitialLoaded.value) return;
+  pendingDraftHandled = false;
+  tryInitPendingDraft();
+});
 
 /**
  * 冲突弹窗关闭处理：未明确选择直接关闭时视为保留线上数据
@@ -1510,152 +1534,142 @@ usePageHotkeys({
 
   <v-container class="pa-0">
     <!-- 另存为草稿弹窗 S -->
-    <v-dialog v-model="draftNewSaveModel" max-width="520">
-      <v-card border class="bg-grey-darken-4 pa-2">
-        <v-card-title class="py-8 border rounded-lg text-center bg-black mb-4">
-          <v-icon size="64" class="mb-2 text-amber">mdi-content-save-plus-outline</v-icon>
-          <p class="text-h6 font-weight-bold">{{ t('assembly.workshop.saveAsDraft') }}</p>
-        </v-card-title>
-        <v-card-text>
-          <div class="d-flex align-center justify-center flex-wrap ga-2 mb-4">
-            <v-chip
-                size="small"
-                variant="tonal"
-                :color="isEditModel ? 'info' : 'amber'"
-                :prepend-icon="isEditModel ? 'mdi-pencil-box-outline' : 'mdi-package-variant-closed'">
-              {{ draftContextLabel }}
-            </v-chip>
-            <span v-if="isEditModel" class="text-caption opacity-60 text-truncate">
-              {{ publishData.name || assemblyDetailData.name || t('assembly.unnamed') }}
-            </span>
-          </div>
-          <v-text-field
-              v-model="newDraftName"
-              :label="t('assembly.workshop.inputDraftName')"
-              variant="outlined"
-              density="comfortable"
-              maxlength="140"
-              autofocus
-              hide-details="auto"
-              @keyup.enter="onSaveDraft"></v-text-field>
-        </v-card-text>
-        <v-card-actions class="px-4 pb-4">
-          <v-spacer></v-spacer>
-          <v-btn variant="tonal" @click="draftNewSaveModel = false">
-            {{ t('basic.button.cancel') }}
-          </v-btn>
-          <v-btn
-              color="amber"
-              variant="flat"
-              class="text-black font-weight-bold px-6"
-              :loading="draftSaveLoading"
-              @click="onSaveDraft">
-            {{ t('basic.button.submit') }}
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
+    <StandardDialog
+        v-model="draftNewSaveModel"
+        :title="t('assembly.workshop.saveAsDraft')"
+        icon="mdi-content-save-plus-outline"
+        max-width="520">
+      <div class="d-flex align-center justify-center flex-wrap ga-2 mb-4">
+        <v-chip
+            size="small"
+            variant="tonal"
+            :color="isEditModel ? 'info' : 'amber'"
+            :prepend-icon="isEditModel ? 'mdi-pencil-box-outline' : 'mdi-package-variant-closed'">
+          {{ draftContextLabel }}
+        </v-chip>
+        <span v-if="isEditModel" class="text-caption opacity-60 text-truncate">
+          {{ publishData.name || assemblyDetailData.name || t('assembly.unnamed') }}
+        </span>
+      </div>
+      <v-text-field
+          v-model="newDraftName"
+          :label="t('assembly.workshop.inputDraftName')"
+          variant="outlined"
+          density="comfortable"
+          maxlength="140"
+          autofocus
+          hide-details="auto"
+          @keyup.enter="onSaveDraft"></v-text-field>
+      <template v-slot:actions>
+        <v-spacer></v-spacer>
+        <v-btn variant="tonal" @click="draftNewSaveModel = false">
+          {{ t('basic.button.cancel') }}
+        </v-btn>
+        <v-btn
+            color="amber"
+            variant="flat"
+            class="text-black font-weight-bold px-6"
+            :loading="draftSaveLoading"
+            @click="onSaveDraft">
+          {{ t('basic.button.submit') }}
+        </v-btn>
+      </template>
+    </StandardDialog>
     <!-- 另存为草稿弹窗 E -->
 
     <!-- 草稿箱列表弹窗 S -->
-    <v-dialog v-model="draftModel" max-width="640">
-      <v-card border class="bg-grey-darken-4 pa-2">
-        <v-card-title class="py-8 border rounded-lg text-center bg-black mb-4">
-          <v-icon size="64" class="mb-2 text-amber">mdi-folder-open-outline</v-icon>
-          <p class="text-h6 font-weight-bold">{{ t('assembly.workshop.draft') }}</p>
-          <p class="text-caption opacity-60 mt-1">
-            {{ isEditModel ? t('assembly.workshop.draftPanelEditHint') : t('assembly.workshop.draftPanelCreateHint') }}
-          </p>
-        </v-card-title>
-        <v-card-text>
-          <v-list v-if="draftList.length > 0" bg-color="transparent" class="px-0">
-            <v-list-item
-                v-for="item in draftList"
-                :key="item.id"
-                border
-                rounded="lg"
-                class="mb-2 px-3 py-2 bg-grey-darken-4">
-              <template v-slot:prepend>
-                <v-avatar color="amber" variant="tonal" size="36" rounded="lg">
-                  <v-icon :icon="item.isQuick ? 'mdi-clock-fast' : 'mdi-file-document-outline'" size="18"></v-icon>
-                </v-avatar>
-              </template>
-              <v-list-item-title class="font-weight-bold">
-                {{ getDraftPanelTitle(item) }}
-              </v-list-item-title>
-              <v-list-item-subtitle class="opacity-60 text-caption mt-1">
-                <span>{{ t('account.drafts.updatedAt') }}: {{ formatDraftTime(item.updatedAt) }}</span>
-                <span class="mx-1">·</span>
-                <span>{{ item.draftType === 'edit' ? t('assembly.workshop.draftTypeEdit') : t('assembly.workshop.draftTypeCreate') }}</span>
-              </v-list-item-subtitle>
-              <template v-slot:append>
-                <div class="d-flex ga-2">
-                  <v-btn
-                      variant="flat"
-                      color="amber"
-                      size="small"
-                      class="text-black font-weight-bold"
-                      @click="onUseDraft(item)">
-                    {{ t('basic.button.use') }}
-                  </v-btn>
-                  <v-btn
-                      variant="tonal"
-                      color="error"
-                      size="small"
-                      icon="mdi-delete"
-                      @click="onDeleteDraft(item.id)"></v-btn>
-                </div>
-              </template>
-            </v-list-item>
-          </v-list>
-          <EmptyView v-else></EmptyView>
-        </v-card-text>
-        <v-card-actions class="px-4 pb-4">
-          <v-spacer></v-spacer>
-          <v-btn variant="tonal" color="amber" @click="draftModel = false">
-            {{ t('basic.button.close') }}
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
+    <StandardDialog
+        v-model="draftModel"
+        :title="t('assembly.workshop.draft')"
+        icon="mdi-folder-open-outline"
+        max-width="640"
+        scrollable>
+      <p class="text-caption opacity-60 text-center mb-3">
+        {{ isEditModel ? t('assembly.workshop.draftPanelEditHint') : t('assembly.workshop.draftPanelCreateHint') }}
+      </p>
+      <v-list v-if="draftList.length > 0" bg-color="transparent" class="px-0">
+        <v-list-item
+            v-for="item in draftList"
+            :key="item.id"
+            border
+            rounded="lg"
+            class="mb-2 px-3 py-2 bg-grey-darken-4">
+          <template v-slot:prepend>
+            <v-avatar color="amber" variant="tonal" size="36" rounded="lg">
+              <v-icon :icon="item.isQuick ? 'mdi-clock-fast' : 'mdi-file-document-outline'" size="18"></v-icon>
+            </v-avatar>
+          </template>
+          <v-list-item-title class="font-weight-bold">
+            {{ getDraftPanelTitle(item) }}
+          </v-list-item-title>
+          <v-list-item-subtitle class="opacity-60 text-caption mt-1">
+            <span>{{ t('account.drafts.updatedAt') }}: {{ formatDraftTime(item.updatedAt) }}</span>
+            <span class="mx-1">·</span>
+            <span>{{ item.draftType === 'edit' ? t('assembly.workshop.draftTypeEdit') : t('assembly.workshop.draftTypeCreate') }}</span>
+          </v-list-item-subtitle>
+          <template v-slot:append>
+            <div class="d-flex ga-2">
+              <v-btn
+                  variant="flat"
+                  color="amber"
+                  size="small"
+                  class="text-black font-weight-bold"
+                  @click="onUseDraft(item)">
+                {{ t('basic.button.use') }}
+              </v-btn>
+              <v-btn
+                  variant="tonal"
+                  color="error"
+                  size="small"
+                  icon="mdi-delete"
+                  @click="onDeleteDraft(item.id)"></v-btn>
+            </div>
+          </template>
+        </v-list-item>
+      </v-list>
+      <EmptyView v-else></EmptyView>
+      <template v-slot:actions>
+        <v-spacer></v-spacer>
+        <v-btn variant="tonal" color="amber" @click="draftModel = false">
+          {{ t('basic.button.close') }}
+        </v-btn>
+      </template>
+    </StandardDialog>
     <!-- 草稿箱列表弹窗 E -->
 
     <!-- 草稿与线上数据不一致弹窗 S -->
-    <v-dialog
+    <StandardDialog
         :model-value="draftConflictModel"
+        :title="t('assembly.workshop.draftCompareTitle')"
+        icon="mdi-compare"
         max-width="560"
+        persistent
         @update:model-value="onConflictDialogToggle">
-      <v-card border class="bg-grey-darken-4 pa-2">
-        <v-card-title class="py-8 border rounded-lg text-center bg-black mb-4">
-          <v-icon size="64" class="mb-2 text-amber">mdi-compare</v-icon>
-          <p class="text-h6 font-weight-bold">{{ t('assembly.workshop.draftCompareTitle') }}</p>
-        </v-card-title>
-        <v-card-text class="text-center">
-          <p class="text-body-2 mb-3">{{ t('assembly.workshop.draftCompareDesc') }}</p>
-          <div v-if="pendingConflictDraft" class="d-flex align-center justify-center flex-wrap ga-2 text-caption opacity-70">
-            <v-chip size="small" variant="tonal" color="info">{{ t('assembly.workshop.draftTypeEdit') }}</v-chip>
-            <span class="text-truncate" style="max-width: 280px;">
-              {{ pendingConflictDraft.targetName || pendingConflictDraft.targetUuid }}
-            </span>
-            <span>·</span>
-            <span>{{ t('account.drafts.updatedAt') }}: {{ formatDraftTime(pendingConflictDraft.updatedAt) }}</span>
-          </div>
-        </v-card-text>
-        <v-card-actions class="px-4 pb-4 flex-wrap ga-2">
-          <v-spacer></v-spacer>
-          <v-btn variant="tonal" @click="onConflictUseOnline">
-            {{ t('assembly.workshop.draftCompareUseOnline') }}
-          </v-btn>
-          <v-btn
-              variant="flat"
-              color="amber"
-              class="text-black font-weight-bold px-6"
-              @click="onConflictUseLocal">
-            {{ t('assembly.workshop.draftCompareUseLocal') }}
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
+      <div class="text-center">
+        <p class="text-body-2 mb-3">{{ t('assembly.workshop.draftCompareDesc') }}</p>
+        <div v-if="pendingConflictDraft" class="d-flex align-center justify-center flex-wrap ga-2 text-caption opacity-70">
+          <v-chip size="small" variant="tonal" color="info">{{ t('assembly.workshop.draftTypeEdit') }}</v-chip>
+          <span class="text-truncate" style="max-width: 280px;">
+            {{ pendingConflictDraft.targetName || pendingConflictDraft.targetUuid }}
+          </span>
+          <span>·</span>
+          <span>{{ t('account.drafts.updatedAt') }}: {{ formatDraftTime(pendingConflictDraft.updatedAt) }}</span>
+        </div>
+      </div>
+      <template v-slot:actions>
+        <v-spacer></v-spacer>
+        <v-btn variant="tonal" @click="onConflictUseOnline">
+          {{ t('assembly.workshop.draftCompareUseOnline') }}
+        </v-btn>
+        <v-btn
+            variant="flat"
+            color="amber"
+            class="text-black font-weight-bold px-6"
+            @click="onConflictUseLocal">
+          {{ t('assembly.workshop.draftCompareUseLocal') }}
+        </v-btn>
+      </template>
+    </StandardDialog>
     <!-- 草稿与线上数据不一致弹窗 E -->
   </v-container>
 </template>

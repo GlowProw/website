@@ -2459,7 +2459,8 @@
       "continueEdit": "继续编辑",
       "deleteConfirmTitle": "删除草稿",
       "deleteConfirm": "确定要删除草稿“{name}”吗？此操作无法撤销。",
-      "deleteSuccess": "草稿已删除"
+      "deleteSuccess": "草稿已删除",
+      "deleteBatchConfirm": "确定要删除选中的 {count} 个草稿吗？此操作无法撤销。"
     }
   },
   "activate": {
@@ -4435,7 +4436,8 @@
       "draftCompareUseOnline": "保留线上数据",
       "draftCompareApplied": "已使用本地草稿覆盖",
       "draftCompareKeptOnline": "已保留线上数据",
-      "noPermissionEdit": "无权限编辑该配装"
+      "noPermissionEdit": "无权限编辑该配装",
+      "draftLoadFailed": "草稿加载失败，请稍后重试"
     },
     "calc": {
       "overall": "总体属性",
@@ -4880,6 +4882,28 @@
     "debugEdit": "DEBUG 调试编辑",
     "exportAllNodes": "导出所有节点",
     "nodePosition": "节点位置 (X, Y):",
+    "dragHint": "拖拽节点调整位置，复制导出的节点数据即可覆盖回数据文件",
+    "editNode": "编辑节点",
+    "setAsParent": "将「{name}」设为前置",
+    "removeParentLink": "取消「{name}」的前置连线",
+    "requisiteCycle": "无法将「{name}」设为前置：会形成循环依赖",
+    "debugCard": {
+      "sectionBasic": "基础信息",
+      "sectionPosition": "坐标",
+      "sectionRequisites": "前置关系（连线）",
+      "sectionAttr": "额外属性 (JSON)",
+      "sectionCost": "升级消耗 (JSON)",
+      "fieldId": "技能 ID",
+      "fieldType": "分类 type",
+      "fieldFaction": "阵营 faction",
+      "fieldStage": "阶段数 stage",
+      "fieldSeason": "赛季 season",
+      "coordX": "X 坐标",
+      "coordY": "Y 坐标",
+      "apply": "应用",
+      "jsonInvalid": "JSON 格式错误",
+      "positionHint": "也可以直接在画布上拖动节点调整坐标"
+    },
     "requisiteList": "前置条件列表 (Requisite):",
     "addRequisiteKey": "添加前置节点KEY",
     "mustHaveUpgrades": "需拥有以下所有升级",
@@ -5762,7 +5786,7 @@
         "description": "展示彰显领袖威仪的船长盛装与豪放行头，成为港口酒馆中最夺目的海上霸主"
       },
       "empire-skill-simulation": {
-        "title": "帝国升级模拟 (BETA 1)",
+        "title": "帝国升级模拟 ",
         "description": "推演海陀社走私帝国的晋阶路线，精打细算掌控地下贸易与走私网络的命脉",
         "keywords": "empire skill simulation"
       },
