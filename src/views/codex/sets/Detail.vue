@@ -28,6 +28,7 @@ import {Sets} from "glow-prow-data";
 import CommoditieName from "@/components/snbWidget/commoditieName.vue";
 import SetIconWidget from "@/components/snbWidget/setIconWidget.vue";
 import SetAvailableWidget from "@/components/snbWidget/setAvailableWidget.vue";
+import LinkedEntitiesWidget from "@/components/snbWidget/LinkedEntitiesWidget.vue";
 
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
 import {useWishlistStore} from "~/stores/wishlistStore";
@@ -222,6 +223,13 @@ const onCodexHistory = () => {
                   <v-divider>{{ t('codex.set.setAvailableTitle') }}</v-divider>
                 </SetAvailableWidget>
               </v-col>
+              <!-- 关联装饰与套装 S -->
+              <v-col cols="12" v-if="setDetailData.linked && setDetailData.linked.length > 0" class="mt-4">
+                <LinkedEntitiesWidget :linked="setDetailData.linked" :size="50">
+                  <v-divider>{{ t('codex.linked.title') }}</v-divider>
+                </LinkedEntitiesWidget>
+              </v-col>
+              <!-- 关联装饰与套装 E -->
             </v-row>
             <v-divider class="mt-10 mb-6"></v-divider>
 

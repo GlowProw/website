@@ -148,7 +148,7 @@ defineOptions({
 </script>
 
 <template>
-  <v-card class="demo-reel bg-black" flat :border="!isWidget" v-if="i && i.id">
+  <v-card class="demo-reel bg-black" :class="{'demo-reel--widget': isWidget}" flat :border="!isWidget" v-if="i && i.id">
     <Banner class="demo-reel-header pa-10"
          :style="`background-color: color-mix(in srgb, hsl(from ${rarityColorConfig[ items[i.id]?.rarity || '' ]} h s l) 10%, #000)`">
       <div class="v-skeleton-loader__bone v-skeleton-loader__image opacity-30 position-absolute left-0 top-0 w-100 h-100"></div>
@@ -178,11 +178,13 @@ defineOptions({
         </v-chip>
         <WeaponModificationWidget
             v-if="isItemSupportsModification(i)"
-            btn-class="px-2 bg-transparent"
+            btn-class="px-3"
             :is-chip="true"
             :is-click-open="true"
             :data="i"
             :size="16"
+            :border-width="8"
+            :is-opaque-border="true"
             :readonly="true"
             :block="false"
             :model-value="props.modifications"></WeaponModificationWidget>

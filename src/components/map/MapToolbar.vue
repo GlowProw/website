@@ -1,7 +1,6 @@
 <template>
   <v-card border class="d-flex map-search-bar"
-          :width="mobile ? 'calc(100% - 60px)' : 550"
-          :style="{'top': mobile ? '80px' : '80px'}">
+          :class="{'map-search-bar--mobile': mobile}">
     <!-- 建议列表已由地图控制器按名称/分类/分组过滤，no-filter 关闭组件内部二次过滤 -->
     <v-combobox
         v-model="model"
@@ -82,13 +81,18 @@ defineOptions({
 });
 </script>
 
-<style scoped>
+<style scoped lang="less">
+@import "@/assets/styles/page-layout";
+
 .map-search-bar {
+  .page-layout-toolbar();
   background-color: hsl(from rgb(var(--v-theme-background)) h s l / .8);
-  position: absolute;
-  top: 30px;
-  left: 30px;
-  z-index: 40;
+  width: 550px;
   min-width: 300px;
+
+  &--mobile {
+    .page-layout-toolbar-mobile();
+    min-width: 0;
+  }
 }
 </style>

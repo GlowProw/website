@@ -135,7 +135,8 @@ let data: any = ref([]),
       limit: 50,
       sortField: 'dateAdded' as SortField,
       sortOrder: 'desc' as SortOrder,
-      showUnobtainable: 'no' as 'no' | 'yes'
+      showUnobtainable: 'no' as 'no' | 'yes',
+      hasLinked: 'all' as 'all' | 'yes' | 'no'
     }),
     // 类型 筛选器可选选项（原始扁平叶节点，保持快捷键与数量统计准确）
     typeFilterAvailableOptions = computed(() => [
@@ -308,6 +309,7 @@ let data: any = ref([]),
           filterData.value.sortField !== 'dateAdded' ||
           filterData.value.sortOrder !== 'desc' ||
           filterData.value.showUnobtainable !== 'no' ||
+          filterData.value.hasLinked !== 'all' ||
           filterData.value.keyValue !== '' ||
           filterData.value.inputWidgetKeyValue !== '' ||
           filterData.value.excludeKeywords.length > 0 ||
@@ -595,9 +597,18 @@ const onProcessedData = computed(() => {
             (i.tier && filterTiers.includes(i.tier.toString())) ||
             (!i.tier && filterTiers.includes('none'))
 
-        // 检查Set匹配
+        // 检查Set匹配（含所属集合与关联集合）
         const setMatch = filterSets.length === 0 ||
-            (i.set && i.set.id && filterSets.includes(i.set.id))
+            (i.set && i.set.id && filterSets.includes(i.set.id)) ||
+            (Array.isArray(i.linked) && i.linked.some((linkedItem: any) =>
+                linkedItem && linkedItem._typeStringName === 'Set' && filterSets.includes(linkedItem.id)
+            ))
+
+        // 检查关联关系匹配
+        const hasLinkedItems = Array.isArray(i.linked) && i.linked.length > 0;
+        const linkedMatch = filterData.value.hasLinked === 'all' ||
+            (filterData.value.hasLinked === 'yes' && hasLinkedItems) ||
+            (filterData.value.hasLinked === 'no' && !hasLinkedItems);
 
         // 检查地点匹配
         const locationMatch = filterLocations.length === 0 ||
@@ -621,15 +632,15 @@ const onProcessedData = computed(() => {
         if (filterWorldEvents.length > 0) {
           worldEventMatch = false;
 
-          // 处理 worldEvent 可能是 string 或 string[] 的情况
           if (i.worldEvent) {
             if (Array.isArray(i.worldEvent)) {
-              // 如果是数组，检查是否有任何匹配
-              worldEventMatch = i.worldEvent.some((event: any) =>
-                  filterWorldEvents.includes(event.id)
-              );
+              worldEventMatch = i.worldEvent.some((event: any) => {
+                const eventId = typeof event === 'string' ? event : event?.id;
+                return Boolean(eventId && filterWorldEvents.includes(eventId));
+              });
             } else if (typeof i.worldEvent === 'string') {
-              // 如果是字符串，直接检查
+              worldEventMatch = filterWorldEvents.includes(i.worldEvent);
+            } else if (typeof i.worldEvent === 'object' && i.worldEvent.id) {
               worldEventMatch = filterWorldEvents.includes(i.worldEvent.id);
             }
           }
@@ -645,7 +656,7 @@ const onProcessedData = computed(() => {
 
         // 返回匹配结果
         return keywordMatch && !excludeMatch && advancedMatch && typeMatch && categoryMatch && rarityMatch &&
-            tierMatch && seasonMatch && worldEventMatch && setMatch && locationMatch; // 添加 worldEventMatch
+            tierMatch && seasonMatch && worldEventMatch && setMatch && linkedMatch && locationMatch;
       })
 
       // 排序
@@ -811,10 +822,12 @@ const onProcessedData = computed(() => {
     isSeason = computed(() => filterData.value.seasons.length > 0),
     isWorldEvent = computed(() => filterData.value.worldEvents.length > 0),
     isSet = computed(() => filterData.value.sets.length > 0),
+    isLinked = computed(() => filterData.value.hasLinked !== 'all'),
     isLocation = computed(() => filterData.value.locations.length > 0),
 
     isFilterLocation = computed(() => props.loadDataType.includes('treasureMap')),
     isFilterSet = computed(() => props.loadDataType.includes('cosmetic')),
+    isFilterLinked = computed(() => props.loadDataType.includes('cosmetic') || props.loadDataType.includes('set')),
 
     // 是否应该显示无限滚动
     isShouldShowInfiniteScroll = computed(() =>
@@ -826,6 +839,7 @@ const onProcessedData = computed(() => {
         !isSeason.value &&
         !isWorldEvent.value &&
         !isSet.value &&
+        !isLinked.value &&
         !isLocation.value)
 
 const refreshInfiniteData = () => {
@@ -887,6 +901,9 @@ watch(() => route.query, (newQuery) => {
   }
   if (newQuery.showUnobtainable === 'yes' || newQuery.showUnobtainable === 'no') {
     filterData.value.showUnobtainable = newQuery.showUnobtainable;
+  }
+  if (newQuery.linked === 'yes' || newQuery.linked === 'no' || newQuery.linked === 'all') {
+    filterData.value.hasLinked = newQuery.linked;
   }
 }, {immediate: true})
 
@@ -978,11 +995,13 @@ const onInitWorldEventLoad = () => {
   d.forEach(i => {
     if (i.worldEvent) {
       if (Array.isArray(i.worldEvent)) {
-        i.worldEvent.forEach(event => {
-          allWorldEvents.add(event.id)
+        i.worldEvent.forEach((event: any) => {
+          const eventId = typeof event === 'string' ? event : event?.id;
+          if (eventId) allWorldEvents.add(eventId);
         })
       } else {
-        allWorldEvents.add(i.worldEvent.id)
+        const eventId = typeof i.worldEvent === 'string' ? i.worldEvent : i.worldEvent?.id;
+        if (eventId) allWorldEvents.add(eventId);
       }
     }
   })
@@ -1068,6 +1087,9 @@ const updateQueryParams = () => {
   if (filterData.value.showUnobtainable !== 'no') {
     query.showUnobtainable = filterData.value.showUnobtainable;
   }
+  if (filterData.value.hasLinked !== 'all') {
+    query.linked = filterData.value.hasLinked;
+  }
 
   router.replace({
     query: Object.keys(query).length > 0 ? query : undefined
@@ -1089,6 +1111,7 @@ const resetAllFilters = () => {
   filterData.value.sortField = 'dateAdded';
   filterData.value.sortOrder = 'desc';
   filterData.value.showUnobtainable = 'no';
+  filterData.value.hasLinked = 'all';
   filterData.value.keyValue = '';
   filterData.value.inputWidgetKeyValue = '';
   filterData.value.excludeKeywords = [];
@@ -1296,6 +1319,18 @@ const onFilterSet = (value) => {
     data.value = []
   }
 }
+
+/**
+ * 过滤关联装饰/套装
+ * @param value 关联筛选状态
+ */
+const onFilterLinked = (value: 'all' | 'yes' | 'no') => {
+  filterData.value.hasLinked = value || 'all';
+  updateQueryParams();
+  if (filterData.value.hasLinked !== 'all') {
+    data.value = [];
+  }
+};
 
 /**
  * 过滤地点
@@ -1759,6 +1794,23 @@ defineOptions({
                     </v-list-item>
                   </template>
                 </v-select>
+              </v-col>
+
+              <v-col cols="6" v-if="isFilterLinked">
+                <div class="mb-2">{{ t('codex.filter.byLinked.label') }}</div>
+                <v-select
+                    variant="filled"
+                    @update:model-value="onFilterLinked"
+                    item-value="value"
+                    item-title="text"
+                    density="comfortable"
+                    v-model="filterData.hasLinked"
+                    :items="[
+                      { value: 'all', text: t('codex.filter.byLinked.all') },
+                      { value: 'yes', text: t('codex.filter.byLinked.yes') },
+                      { value: 'no', text: t('codex.filter.byLinked.no') }
+                    ]"
+                    hide-details></v-select>
               </v-col>
 
               <v-col cols="6" v-if="isFilterLocation">

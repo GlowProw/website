@@ -7,6 +7,14 @@ import {useAppStore} from '~/stores/appStore';
 import {useNoticeStore} from '~/stores/noticeStore';
 import {useCDNAssetsServiceStore} from '~/stores/cdnAssetsStore';
 import {getAppOrigin, getCurrentSeasonId, storage} from '@/assets/sripts/index';
+import {
+    clearSkillTreeMemory,
+    getSkillTreeMemoryConfig,
+    readSkillTreeMemory,
+    writeSkillTreeMemory,
+    type SkillTreeSelectedNodeMemory,
+    type SkillTreeViewTransformMemory
+} from '@/assets/sripts/skill_tree_memory';
 import type {AggregatedEffect, EffectContributor, NodeRequirementItem} from '@/assets/types/Mastery';
 import {Mastery, type MasteryCategory, type MasteryRole, Masterys, type SeasonMasteryTree} from 'glow-prow-data';
 
@@ -114,12 +122,12 @@ export function useMasteryController(props: { masterys?: Record<string, SeasonMa
     // 当前选中供详情展示的节点
     const selectedNode = ref<Mastery | null>(null);
 
-    // 界面状态 (使用 session 存储抽屉展开状态)
-    const SESSION_OPEN_MODEL_KEY = 'mastery.openModel';
-    const savedOpenModel = storage.session.get(SESSION_OPEN_MODEL_KEY)?.data?.value;
-    const isLeftPanelOpen = ref(typeof savedOpenModel === 'boolean' ? savedOpenModel : !mobile.value);
+    // 界面状态：左侧信息面板默认收起，展开/收起状态通过 storage.ts 持久化到本地存储
+    const OPEN_MODEL_STORAGE_KEY = 'mastery.openModel';
+    const savedOpenModel = storage.local.get(OPEN_MODEL_STORAGE_KEY)?.data?.value;
+    const isLeftPanelOpen = ref(typeof savedOpenModel === 'boolean' ? savedOpenModel : false);
     watch(isLeftPanelOpen, (val) => {
-        storage.session.set(SESSION_OPEN_MODEL_KEY, val);
+        storage.local.set(OPEN_MODEL_STORAGE_KEY, val);
     });
     const panelExpanded = ref<string[]>(['points', 'seasonal', 'aggregated']);
     const showShareDialog = ref(false);
@@ -151,11 +159,67 @@ export function useMasteryController(props: { masterys?: Record<string, SeasonMa
         localNodes.value = map;
     }, {immediate: true});
 
+    // 节点记忆：进入页面时恢复上次选中的节点（URL 显式 locate 时以 URL 为准）
+    const savedLocate = route.query.locate as string;
+    const hasExplicitLocate = Boolean(savedLocate && savedLocate !== 'undefined');
+    if (!hasExplicitLocate && getSkillTreeMemoryConfig('mastery').rememberSelectedNode) {
+        const savedSelected = readSkillTreeMemory<SkillTreeSelectedNodeMemory>('mastery', 'selectedNode');
+        if (savedSelected?.key && (!savedSelected.season || savedSelected.season === selectedSeasonId.value)) {
+            const restoredNode = findNode(savedSelected.key);
+            if (restoredNode) {
+                selectedNode.value = restoredNode;
+            }
+        }
+    }
+
+    // 游览记忆：进入页面时恢复上次记录的画布平移与缩放（URL 显式 locate 时以定位目标为准）
+    const initialTransform = ref<SkillTreeViewTransformMemory | null>(null);
+    if (!hasExplicitLocate && getSkillTreeMemoryConfig('mastery').rememberViewTransform) {
+        const savedTransform = readSkillTreeMemory<SkillTreeViewTransformMemory>('mastery', 'viewTransform');
+        if (savedTransform && [savedTransform.k, savedTransform.x, savedTransform.y].every(v => Number.isFinite(v))) {
+            initialTransform.value = {
+                k: savedTransform.k,
+                x: savedTransform.x,
+                y: savedTransform.y
+            };
+        }
+    }
+
+    /**
+     * 记录选中的节点到本地存储（节点记忆关闭时清除记录）
+     */
+    function rememberSelectedNode(node: Mastery | null) {
+        if (!getSkillTreeMemoryConfig('mastery').rememberSelectedNode) return;
+        if (node?.key) {
+            writeSkillTreeMemory('mastery', 'selectedNode', {
+                season: selectedSeasonId.value,
+                key: node.key
+            });
+        } else {
+            clearSkillTreeMemory('mastery', 'selectedNode');
+        }
+    }
+
+    // 游览记忆：画布平移/缩放变化后写入本地存储
+    let transformMemoryTimer: ReturnType<typeof setTimeout> | null = null;
+    watch(transform, (val) => {
+        if (!val || !Number.isFinite(val.k) || !getSkillTreeMemoryConfig('mastery').rememberViewTransform) return;
+        if (transformMemoryTimer) clearTimeout(transformMemoryTimer);
+        transformMemoryTimer = setTimeout(() => {
+            writeSkillTreeMemory('mastery', 'viewTransform', {
+                k: Number(val.k.toFixed(4)),
+                x: Math.round(val.x),
+                y: Math.round(val.y)
+            });
+        }, 200);
+    }, {deep: true});
+
     // 切换赛季时重置已选节点及特长
     watch(selectedSeasonId, () => {
         selectedNodeIds.value = new Set();
         selectedSeasonalPerks.value = {};
         selectedNode.value = null;
+        rememberSelectedNode(null);
     });
 
     // 根据 key 或 id 查找节点
@@ -870,6 +934,7 @@ export function useMasteryController(props: { masterys?: Record<string, SeasonMa
     // 选中节点
     function selectNode(node: Mastery | null) {
         selectedNode.value = node;
+        rememberSelectedNode(node);
     }
 
     // 搜索与定位回调 (由 Canvas 组件监听并执行平滑平移)
@@ -879,6 +944,7 @@ export function useMasteryController(props: { masterys?: Record<string, SeasonMa
         const node = findNode(nodeId);
         if (!node) return;
         selectedNode.value = node;
+        rememberSelectedNode(node);
         locateTargetNode.value = node;
     }
 
@@ -1119,6 +1185,7 @@ export function useMasteryController(props: { masterys?: Record<string, SeasonMa
 
         localNodes.value[key] = node;
         selectedNode.value = node;
+        rememberSelectedNode(node);
         if (!silent) notify(t('mastery.debugCard.nodeAdded', {key}), 'success');
         return node;
     }
@@ -1209,7 +1276,10 @@ export function useMasteryController(props: { masterys?: Record<string, SeasonMa
             if (k === key || k === node.id) delete selectedSeasonalPerks.value[tier];
         }
 
-        if (selectedNode.value?.key === key) selectedNode.value = null;
+        if (selectedNode.value?.key === key) {
+            selectedNode.value = null;
+            rememberSelectedNode(null);
+        }
         notify(t('mastery.debugCard.nodeDeleted', {key}), 'success');
         return true;
     }
@@ -1267,6 +1337,7 @@ export function useMasteryController(props: { masterys?: Record<string, SeasonMa
             if (k === oldKey) selectedSeasonalPerks.value[tier] = newKey;
         }
         selectedNode.value = updated as Mastery;
+        rememberSelectedNode(updated as Mastery);
         notify(t('mastery.debugCard.keyRenamed', {from: oldKey, to: newKey}), 'success');
         return true;
     }
@@ -1370,6 +1441,7 @@ export function useMasteryController(props: { masterys?: Record<string, SeasonMa
         svgScaleExtent,
         scaleExtent,
         transform,
+        initialTransform,
 
         // 赛季
         selectedSeasonId,

@@ -2537,6 +2537,12 @@
       "bySeason": "赛季筛选",
       "byWorldEvent": "世界事件筛选",
       "bySet": "集合筛选",
+      "byLinked": {
+        "label": "关联内容筛选",
+        "all": "全部",
+        "yes": "仅看有关联",
+        "no": "仅看无关联"
+      },
       "byLocation": "地点筛选",
       "sortBy": "排序",
       "dateAdded": "添加时间",
@@ -2548,6 +2554,9 @@
         "no": "否",
         "yes": "是"
       }
+    },
+    "linked": {
+      "title": "关联外观与套装"
     },
     "size": {
       "extraSmall": "超小型",
@@ -4531,6 +4540,7 @@
       "commonSettings": "通用设置",
       "assemblySettings": "配装设置",
       "masterySettings": "精通设置",
+      "empireSettings": "帝国技能海报设置",
       "wheelSettings": "轮盘设置",
       "warehouseSettings": "船仓设置",
       "infoSettings": "信息设置",
@@ -4908,7 +4918,60 @@
     "addRequisiteKey": "添加前置节点KEY",
     "mustHaveUpgrades": "需拥有以下所有升级",
     "noRequisites": "无前置升级需求（起始节点）",
-    "stageTitle": "技能阶段"
+    "stageTitle": "技能阶段",
+    "shareDialog": {
+      "title": "帝国技能加点分享与导入",
+      "createPoster": "生成分享海报",
+      "buttonTitle": "分享加点",
+      "pointsSpent": "已投入技能点",
+      "activatedNodes": "已激活节点数",
+      "shareLinkTitle": "专属分享链接",
+      "shareLinkDesc": "复制后可直接发送给队友查看。",
+      "copyLink": "复制分享链接",
+      "copySuccess": "分享链接已复制到剪贴板",
+      "copyFailed": "复制失败，请手动复制",
+      "importTitle": "导入加点方案",
+      "importDesc": "在此粘贴链接或分享代码，快速恢复帝国技能加点",
+      "importPlaceholder": "粘贴链接或压缩代码",
+      "importAction": "解析并更新",
+      "importSuccess": "加点方案导入成功",
+      "importFailed": "加点方案解析失败，请检查分享代码"
+    },
+    "share": {
+      "title": "海报分享",
+      "notMobile": "由于本地客户端的显示限制，小屏设备暂不支持海报生成功能。建议您切换到电脑或平板等宽屏设备上使用，以获得完整体验。",
+      "createPoster": "生成帝国技能海报",
+      "configHint": "配置生成海报属性，决定海报样式以及格式等",
+      "defaultTitle": "帝国技能加点方案",
+      "pointsSpent": "投入点数",
+      "activatedNodes": "已激活节点",
+      "skillsTitle": "已激活技能",
+      "treeTitle": "帝国技能树",
+      "viewFullTree": "全图展示",
+      "viewActivePath": "聚焦已选",
+      "showTree": "显示帝国技能树",
+      "showSkills": "显示已激活技能",
+      "showQrCode": "显示专属二维码",
+      "generating": "正在生成帝国技能海报",
+      "generatingHint": "正在导出高分辨率图像，请稍候",
+      "scanToView": "扫码查看方案"
+    },
+    "saveDialog": {
+      "title": "保存帝国技能加点",
+      "saveCurrentTitle": "保存当前加点方案",
+      "namePlaceholder": "输入方案名称",
+      "saveBtn": "保存",
+      "savedTitle": "已保存的方案",
+      "empty": "暂无已保存的方案",
+      "loadBtn": "加载方案",
+      "deleteBtn": "删除",
+      "confirmDelete": "再次点击确认删除",
+      "saveSuccess": "方案「{name}」保存成功",
+      "createdAt": "创建于",
+      "updatedAt": "更新于",
+      "pointsSpent": "已投入 {pts} 点",
+      "activatedNodes": "已激活 {count} 个节点"
+    }
   },
   "mastery": {
     "title": "专精技能模拟",
@@ -5214,6 +5277,15 @@
       "tapOperator": "轻触选择符号（默认 :）"
     },
     "menuNoMatch": "没有匹配的字段"
+  },
+  "skillTreeSetting": {
+    "title": "页面设置",
+    "generalSettings": "常规设置",
+    "rememberSelectedNode": "节点记忆",
+    "rememberSelectedNodeDesc": "关闭或刷新网页后，保留当前选中的技能节点，再次进入时自动打开该节点详情",
+    "rememberViewTransform": "游览记忆",
+    "rememberViewTransformDesc": "再次进入时恢复上次画布的平移位置与缩放级别",
+    "settingsSaved": "设置已保存"
   },
   "setting": {
     "title": "设置",
@@ -5829,6 +5901,12 @@
       "github": "项目开源地址",
       "privacy": "隐私条款",
       "terms": "服务协议"
+    },
+    "col4": {
+      "title": "支持",
+      "subscription": "订阅",
+      "patreon": "Patreon",
+      "afdian": "爱发电"
     },
     "serviceProvider": {
       "openSource": "开源支持",

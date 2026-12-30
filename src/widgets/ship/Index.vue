@@ -20,10 +20,11 @@ const id = (route.params.id as string) || 'dhow';
 <style scoped>
 .ship-widget {
   background-color: transparent;
+  width: 100%;
 }
 .ship-widget > :first-child {
   min-width: 600px;
-  max-width: 800px;
+  max-width: none;
   width: 100%;
 }
 </style>

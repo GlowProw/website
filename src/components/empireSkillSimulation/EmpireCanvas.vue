@@ -16,9 +16,19 @@ const props = withDefaults(defineProps<{
   scaleExtent: [number, number];
   isDebug?: boolean;
   getIsSkillPointPossible?: (key: string) => boolean;
+  readonly?: boolean;
+  initialTransform?: { k: number; x: number; y: number } | null;
+  dpr?: number;
+  translator?: ((key: string, params?: any) => string) | null;
+  exists?: ((key: string) => boolean) | null;
 }>(), {
   selectedKey: null,
   isDebug: false,
+  readonly: false,
+  initialTransform: null,
+  dpr: 0,
+  translator: null,
+  exists: null,
 });
 
 const emit = defineEmits<{
@@ -29,6 +39,8 @@ const emit = defineEmits<{
 }>();
 
 const {t, te, locale} = useI18n();
+const translate = (key: string, params?: any) => (props.translator ? props.translator(key, params) : t(key, params));
+const hasKey = (key: string) => (props.exists ? props.exists(key) : te(key));
 const {currentService: currentImageService} = useCDNAssetsServiceStore();
 const {serializationMap} = useAssetsStore();
 const nodeGrid = useNodeGrid();
@@ -148,6 +160,151 @@ function drawRootNode(ctx: CanvasRenderingContext2D) {
   ctx.restore();
 }
 
+// 节点下方文字最大宽度，允许超出节点直径 30%
+const labelMaxWidth = nodeRadius * 2 * 1.3;
+// 技能名与进度文字的行高
+const labelLineHeight = 14;
+
+/**
+ * 将技能名按最大宽度拆成多行
+ * 英文按空格断词、中文按字断行，单个词超宽时独占一行不硬拆
+ *
+ * @param ctx 画布上下文（需已设置字体）
+ * @param text 待拆分的技能名
+ * @param maxWidth 单行允许的最大宽度
+ */
+function wrapLabelText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
+  const lines: string[] = [];
+  const tokens = text.match(/[\u2e80-\u9fff\uf900-\ufaff]|[^\s\u2e80-\u9fff\uf900-\ufaff]+|\s+/g) || [text];
+  let current = '';
+
+  for (const token of tokens) {
+    if (/^\s+$/.test(token)) {
+      // 空格只跟在已有内容之后，换行后不带到行首
+      if (current) current += token;
+      continue;
+    }
+    const candidate = current + token;
+    if (current && ctx.measureText(candidate).width > maxWidth) {
+      // 收尾标点不单独落到下一行开头
+      if (/^[）)】」』、，。.,!?！？：:；;》>]$/.test(token)) {
+        lines.push(candidate.trimEnd());
+        current = '';
+      } else {
+        lines.push(current.trimEnd());
+        current = token;
+      }
+    } else {
+      current = candidate;
+    }
+  }
+  if (current.trim()) lines.push(current.trimEnd());
+  return lines.length > 0 ? lines : [''];
+}
+
+/**
+ * 绘制单个技能节点、阵营徽记与名称进度文字
+ *
+ * @param ctx 画布上下文
+ * @param d 待绘制的技能节点
+ */
+function drawSkillNode(ctx: CanvasRenderingContext2D, d: d3.HierarchyPointNode<HierarchyNodeData>) {
+  const skillKey = d.data.data.key;
+  const currentPoints = props.skillPointsInput[d.id] || 0;
+  const maxStage = d.data.data.stage || 1;
+  const isActive = currentPoints > 0;
+  const isAvailable = props.getIsSkillPointPossible?.(skillKey) ?? false;
+  const isHighlighted = props.selectedKey === skillKey;
+  const isHovered = hoveredNode.value?.id === d.id;
+  // 只有可选与已激活的节点在悬停时高亮，避免锁定节点看起来可用
+  const isHoverActive = isHovered && (isActive || isAvailable);
+
+  ctx.save();
+  ctx.translate(d.y, d.x);
+
+  ctx.beginPath();
+  ctx.arc(0, 0, nodeRadius, 0, Math.PI * 2);
+  ctx.fillStyle = getFactionGradient(ctx, d.data.data.type);
+  ctx.fill();
+
+  if (isActive) {
+    ctx.strokeStyle = isHighlighted ? '#ffe57f' : '#ffd700';
+    ctx.lineWidth = isHighlighted ? 3.2 : 2.6;
+    ctx.shadowColor = 'rgba(255, 215, 0, 0.8)';
+    ctx.shadowBlur = isHighlighted ? 14 : 9;
+  } else if (isAvailable) {
+    ctx.strokeStyle = isHighlighted ? '#ffffff' : (isHoverActive ? '#fff275' : '#ffffff');
+    ctx.lineWidth = isHighlighted ? 2.6 : (isHoverActive ? 2.8 : 1.8);
+    ctx.shadowColor = isHighlighted ? 'rgba(255, 255, 255, 0.6)' : (isHoverActive ? '#ffd700' : 'transparent');
+    ctx.shadowBlur = isHighlighted ? 8 : (isHoverActive ? 10 : 0);
+  } else {
+    ctx.strokeStyle = isHighlighted ? '#888888' : '#555555';
+    ctx.lineWidth = isHighlighted ? 1.8 : 1.2;
+    ctx.shadowColor = 'transparent';
+    ctx.shadowBlur = 0;
+  }
+  ctx.stroke();
+
+  // 选中外层细焦点环，和激活状态的金边区分开
+  if (isHighlighted) {
+    ctx.beginPath();
+    ctx.arc(0, 0, nodeRadius + 4, 0, Math.PI * 2);
+    ctx.strokeStyle = isActive ? 'rgba(255, 215, 0, 0.65)' : (isAvailable ? 'rgba(255, 255, 255, 0.65)' : 'rgba(180, 180, 180, 0.5)');
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  ctx.shadowColor = 'transparent';
+  ctx.shadowBlur = 0;
+
+  // 阵营徽记裁进圆形，铺满节点内部
+  const innerR = nodeRadius - 4;
+  const fImg = getFactionImage(d.data.data.type);
+  if (fImg) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(0, 0, innerR, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(fImg, -innerR, -innerR, innerR * 2, innerR * 2);
+    ctx.restore();
+  }
+
+  // 节点文字说明
+  ctx.font = 'bold 12px system-ui, -apple-system, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+
+  const skillTitle = translate(`snb.empireSkills.${d.data.data.id}.name`);
+  const progressText = `(${currentPoints}/${maxStage})`;
+  const labelY = nodeRadius + 10;
+
+  if (isActive) {
+    ctx.fillStyle = isHighlighted ? '#ffe57f' : '#ffd700';
+  } else if (isAvailable) {
+    ctx.fillStyle = isHighlighted ? '#ffffff' : (isHoverActive ? '#fff275' : '#ffecb3');
+  } else {
+    ctx.fillStyle = isHighlighted ? '#cccccc' : '#abb2bf';
+  }
+
+  // 深色描边保证文字压在网格与连线上依然清晰
+  ctx.strokeStyle = 'rgba(15, 15, 15, 0.85)';
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round';
+  // 技能名超出节点宽度 30% 时折行，进度文字始终保持单行
+  const labelLines = wrapLabelText(ctx, skillTitle, labelMaxWidth);
+  labelLines.forEach((line, index) => {
+    const lineY = labelY + index * labelLineHeight;
+    ctx.strokeText(line, 0, lineY);
+    ctx.fillText(line, 0, lineY);
+  });
+
+  // 进度显示在技能名最后一行下方，不参与折行
+  const progressY = labelY + labelLines.length * labelLineHeight;
+  ctx.strokeText(progressText, 0, progressY);
+  ctx.fillText(progressText, 0, progressY);
+  ctx.restore();
+}
+
 /**
  * 把日期值格式化成数据文件使用的 YYYY-MM-DD
  *
@@ -199,6 +356,7 @@ function findNodeAtWorld(wx: number, wy: number): d3.HierarchyPointNode<Hierarch
 }
 
 function onMouseDown(event: MouseEvent) {
+  if (props.readonly) return;
   mouseDownPos = {x: event.clientX, y: event.clientY};
   hasMovedSignificantly = false;
 
@@ -212,6 +370,7 @@ function onMouseDown(event: MouseEvent) {
 }
 
 function onMouseMove(event: MouseEvent) {
+  if (props.readonly) return;
   if (Math.hypot(event.clientX - mouseDownPos.x, event.clientY - mouseDownPos.y) > 4) {
     hasMovedSignificantly = true;
   }
@@ -252,7 +411,7 @@ function onMouseUp() {
 }
 
 function onClick(event: MouseEvent) {
-  if (hasMovedSignificantly) return;
+  if (props.readonly || hasMovedSignificantly) return;
 
   const {wx, wy} = screenToWorld(event.clientX, event.clientY);
   const hit = findNodeAtWorld(wx, wy);
@@ -301,7 +460,7 @@ const menuParentLinked = computed<boolean>(() => {
 const menuParentLabel = computed(() => {
   const parentKey = menuParentKey.value;
   if (!parentKey) return '';
-  const name = t(`snb.empireSkills.${props.skills[parentKey]?.id || parentKey}.name`);
+  const name = translate(`snb.empireSkills.${props.skills[parentKey]?.id || parentKey}.name`);
   return menuParentLinked.value
       ? t('empireSkillSimulation.removeParentLink', {name})
       : t('empireSkillSimulation.setAsParent', {name});
@@ -311,7 +470,7 @@ const menuParentLabel = computed(() => {
  * 打开节点右键菜单
  */
 function onContextMenu(event: MouseEvent) {
-  if (!props.isDebug) return;
+  if (props.readonly || !props.isDebug) return;
   event.preventDefault();
 
   const {wx, wy} = screenToWorld(event.clientX, event.clientY);
@@ -385,7 +544,7 @@ function onMenuToggleRequisite() {
     requisite.splice(index, 1);
   } else {
     if (isRequisiteDependent(parentKey, m.node.id)) {
-      const name = t(`snb.empireSkills.${props.skills[parentKey]?.id || parentKey}.name`);
+      const name = translate(`snb.empireSkills.${props.skills[parentKey]?.id || parentKey}.name`);
       emit('debug-notice', {type: 'warning', message: t('empireSkillSimulation.requisiteCycle', {name})});
       closeContextMenu();
       return;
@@ -418,7 +577,7 @@ function renderCanvas() {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  const dpr = window.devicePixelRatio || 1;
+  const dpr = props.dpr || window.devicePixelRatio || 1;
   const width = canvas.width / dpr;
   const height = canvas.height / dpr;
   ctx.save();
@@ -443,169 +602,114 @@ function renderCanvas() {
   ctx.save();
   ctx.font = 'bold 96px sans-serif';
   ctx.fillStyle = 'rgba(171, 178, 191, 0.12)';
-  ctx.textAlign = 'left';
+  ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
   for (const [factionKey, nodes] of categoryGroupsData) {
     if (factionKey === 'root' || nodes.length === 0) continue;
     let minX = Infinity;
+    let maxX = -Infinity;
     let minY = Infinity;
+    let maxY = -Infinity;
     for (const n of nodes) {
       if (n.y < minX) minX = n.y;
+      if (n.y > maxX) maxX = n.y;
       if (n.x < minY) minY = n.x;
+      if (n.x > maxY) maxY = n.x;
     }
-    const factionTitle = te(`codex.types.${factionKey}`) ? t(`codex.types.${factionKey}`) : factionKey;
-    ctx.fillText(factionTitle, minX - 40, minY + 30);
+    const factionTitle = hasKey(`codex.types.${factionKey}`) ? translate(`codex.types.${factionKey}`) : factionKey;
+    // 阵营名称居中到整个分类的包围盒中心
+    ctx.fillText(factionTitle, (minX + maxX) / 2, (minY + maxY) / 2);
   }
   ctx.restore();
 
-  // 绘制树连线，统一走直线且不描箭头
-  const links = root.links();
+  // 绘制树连线与额外连线，样式与 MasteryView 保持一致
+  type CanvasEdge = {
+    source: d3.HierarchyPointNode<HierarchyNodeData>;
+    target: d3.HierarchyPointNode<HierarchyNodeData>;
+  };
+  const activeEdges: CanvasEdge[] = [];
+  const availableEdges: CanvasEdge[] = [];
+  const lockedEdges: CanvasEdge[] = [];
 
-  for (const l of links) {
-    const s = l.source as d3.HierarchyPointNode<HierarchyNodeData>;
-    const tNode = l.target as d3.HierarchyPointNode<HierarchyNodeData>;
+  const classifyEdge = (s: d3.HierarchyPointNode<HierarchyNodeData>, tNode: d3.HierarchyPointNode<HierarchyNodeData>) => {
+    // 中心枢纽视为常亮节点，使 root 到已激活节点的连线呈点亮状态
+    const sourceActive = s.id === 'root' || (props.skillPointsInput[s.id] || 0) > 0;
+    const targetActive = tNode.id === 'root' || (props.skillPointsInput[tNode.id] || 0) > 0;
 
-    const isCompleted = (props.skillPointsInput[s.id] || 0) > 0;
-
-    ctx.save();
-    ctx.beginPath();
-    if (s.id === 'root') {
-      // 连到 root 的线停在圆环边缘，不穿入透明中心
-      const dx = tNode.y - s.y;
-      const dy = tNode.x - s.x;
-      const len = Math.hypot(dx, dy) || 1;
-      ctx.moveTo(s.y + (dx / len) * rootNodeRadius, s.x + (dy / len) * rootNodeRadius);
+    if (sourceActive && targetActive) {
+      activeEdges.push({source: s, target: tNode});
+    } else if (sourceActive || targetActive) {
+      // 仅当未激活一侧节点可用时连线才显示为可用亮线，否则作为锁定暗线
+      const inactiveNode = sourceActive ? tNode : s;
+      if (props.getIsSkillPointPossible?.(inactiveNode.data.data.key)) {
+        availableEdges.push({source: s, target: tNode});
+      } else {
+        lockedEdges.push({source: s, target: tNode});
+      }
     } else {
-      ctx.moveTo(s.y, s.x);
+      lockedEdges.push({source: s, target: tNode});
     }
-    ctx.lineTo(tNode.y, tNode.x);
-    ctx.strokeStyle = isCompleted ? '#d9ae57' : '#565b60';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.restore();
+  };
+
+  for (const l of root.links()) {
+    classifyEdge(
+      l.source as d3.HierarchyPointNode<HierarchyNodeData>,
+      l.target as d3.HierarchyPointNode<HierarchyNodeData>,
+    );
   }
 
-  // 绘制额外连线 (extraLinks)
   for (const el of extraLinksData) {
     const s = nodesById.get(el.source);
     const tNode = nodesById.get(el.target);
     if (!s || !tNode) continue;
+    classifyEdge(s, tNode);
+  }
 
-    const isCompleted = (props.skillPointsInput[s.id] || 0) > 0;
-
+  // 同状态连线合并成一条路径批量描边，减少状态切换
+  const drawEdgeGroup = (edges: CanvasEdge[], strokeStyle: string, lineWidth: number, glow = false) => {
+    if (edges.length === 0) return;
     ctx.save();
     ctx.beginPath();
-    if (s.id === 'root') {
-      const dx = tNode.y - s.y;
-      const dy = tNode.x - s.x;
-      const len = Math.hypot(dx, dy) || 1;
-      ctx.moveTo(s.y + (dx / len) * rootNodeRadius, s.x + (dy / len) * rootNodeRadius);
-    } else {
-      ctx.moveTo(s.y, s.x);
+    for (const {source: s, target: tNode} of edges) {
+      if (s.id === 'root') {
+        // 连到 root 的线停在圆环边缘，不穿入透明中心
+        const dx = tNode.y - s.y;
+        const dy = tNode.x - s.x;
+        const len = Math.hypot(dx, dy) || 1;
+        ctx.moveTo(s.y + (dx / len) * rootNodeRadius, s.x + (dy / len) * rootNodeRadius);
+      } else {
+        ctx.moveTo(s.y, s.x);
+      }
+      ctx.lineTo(tNode.y, tNode.x);
     }
-    ctx.lineTo(tNode.y, tNode.x);
-    ctx.strokeStyle = isCompleted ? '#d9ae57' : '#565b60';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = strokeStyle;
+    ctx.lineWidth = lineWidth;
+    if (glow) {
+      ctx.shadowColor = 'rgba(255, 215, 0, 0.6)';
+      ctx.shadowBlur = 8;
+    }
     ctx.stroke();
     ctx.restore();
-  }
+  };
+
+  drawEdgeGroup(lockedEdges, 'rgba(70, 70, 70, 0.45)', 1.5);
+  drawEdgeGroup(availableEdges, '#999999', 2.0);
+  drawEdgeGroup(activeEdges, '#ffd700', 2.6, true);
 
   // 绘制中心枢纽节点，所有分支连线汇聚于此
   drawRootNode(ctx);
 
-  // 绘制技能节点
+  // 绘制技能节点，选中的节点留到最后绘制，避免文字被其它节点盖住
   const descendants = root.descendants().filter(d => d.id !== 'root') as d3.HierarchyPointNode<HierarchyNodeData>[];
+  const selectedNode = descendants.find(d => d.data.data.key === props.selectedKey);
 
   for (const d of descendants) {
-    const skillKey = d.data.data.key;
-    const currentPoints = props.skillPointsInput[d.id] || 0;
-    const maxStage = d.data.data.stage || 1;
-    const isActive = currentPoints > 0;
-    const isAvailable = props.getIsSkillPointPossible?.(skillKey) ?? false;
-    const isHighlighted = props.selectedKey === skillKey;
-    const isHovered = hoveredNode.value?.id === d.id;
-    // 只有可选与已激活的节点在悬停时高亮，避免锁定节点看起来可用
-    const isHoverActive = isHovered && (isActive || isAvailable);
-
-    ctx.save();
-    ctx.translate(d.y, d.x);
-
-    ctx.beginPath();
-    ctx.arc(0, 0, nodeRadius, 0, Math.PI * 2);
-    ctx.fillStyle = getFactionGradient(ctx, d.data.data.type);
-    ctx.fill();
-
-    if (isActive) {
-      ctx.strokeStyle = isHighlighted ? '#ffe57f' : '#ffd700';
-      ctx.lineWidth = isHighlighted ? 3.2 : 2.6;
-      ctx.shadowColor = 'rgba(255, 215, 0, 0.8)';
-      ctx.shadowBlur = isHighlighted ? 14 : 9;
-    } else if (isAvailable) {
-      ctx.strokeStyle = isHighlighted ? '#ffffff' : (isHoverActive ? '#fff275' : '#ffffff');
-      ctx.lineWidth = isHighlighted ? 2.6 : (isHoverActive ? 2.8 : 1.8);
-      ctx.shadowColor = isHighlighted ? 'rgba(255, 255, 255, 0.6)' : (isHoverActive ? '#ffd700' : 'transparent');
-      ctx.shadowBlur = isHighlighted ? 8 : (isHoverActive ? 10 : 0);
-    } else {
-      ctx.strokeStyle = isHighlighted ? '#888888' : '#555555';
-      ctx.lineWidth = isHighlighted ? 1.8 : 1.2;
-      ctx.shadowColor = 'transparent';
-      ctx.shadowBlur = 0;
-    }
-    ctx.stroke();
-
-    // 选中外层细焦点环，和激活状态的金边区分开
-    if (isHighlighted) {
-      ctx.beginPath();
-      ctx.arc(0, 0, nodeRadius + 4, 0, Math.PI * 2);
-      ctx.strokeStyle = isActive ? 'rgba(255, 215, 0, 0.65)' : (isAvailable ? 'rgba(255, 255, 255, 0.65)' : 'rgba(180, 180, 180, 0.5)');
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-    }
-
-    ctx.shadowColor = 'transparent';
-    ctx.shadowBlur = 0;
-
-    // 阵营徽记裁进圆形，铺满节点内部
-    const innerR = nodeRadius - 4;
-    const fImg = getFactionImage(d.data.data.type);
-    if (fImg) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(0, 0, innerR, 0, Math.PI * 2);
-      ctx.clip();
-      ctx.drawImage(fImg, -innerR, -innerR, innerR * 2, innerR * 2);
-      ctx.restore();
-    }
-
-    // 节点文字说明
-    ctx.font = 'bold 12px system-ui, -apple-system, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
-
-    const skillTitle = t(`snb.empireSkills.${d.data.data.id}.name`);
-    const progressText = `(${currentPoints}/${maxStage})`;
-    const labelY = nodeRadius + 10;
-
-    if (isActive) {
-      ctx.fillStyle = isHighlighted ? '#ffe57f' : '#ffd700';
-    } else if (isAvailable) {
-      ctx.fillStyle = isHighlighted ? '#ffffff' : (isHoverActive ? '#fff275' : '#ffecb3');
-    } else {
-      ctx.fillStyle = isHighlighted ? '#cccccc' : '#abb2bf';
-    }
-
-    // 深色描边保证文字压在网格与连线上依然清晰
-    ctx.strokeStyle = 'rgba(15, 15, 15, 0.85)';
-    ctx.lineWidth = 2.5;
-    ctx.lineJoin = 'round';
-    ctx.strokeText(skillTitle, 0, labelY);
-    ctx.fillText(skillTitle, 0, labelY);
-
-    // 进度单独换行显示在技能名下方
-    ctx.strokeText(progressText, 0, labelY + 14);
-    ctx.fillText(progressText, 0, labelY + 14);
-    ctx.restore();
+    if (d === selectedNode) continue;
+    drawSkillNode(ctx, d);
+  }
+  if (selectedNode) {
+    drawSkillNode(ctx, selectedNode);
   }
 
   // 对齐参考线画在节点之上，松手后自然消失
@@ -666,7 +770,7 @@ function resizeCanvas() {
   if (!container || !canvas) return;
 
   const rect = container.getBoundingClientRect();
-  const dpr = window.devicePixelRatio || 1;
+  const dpr = props.dpr || window.devicePixelRatio || 1;
 
   canvas.width = rect.width * dpr;
   canvas.height = rect.height * dpr;
@@ -751,37 +855,44 @@ function drawTree() {
       d => d.data.data.type
   );
 
-  // 首次拿到画布尺寸后，按整棵树的范围把视野缩放到能完整看到
+  // 首次拿到画布尺寸后，优先使用外部指定的初始视野，否则按整棵树的范围缩放到能完整看到
   const canvas = canvasRef.value;
   if (!hasInitializedView && canvas) {
-    const dpr = window.devicePixelRatio || 1;
-    const viewW = canvas.width / dpr;
-    const viewH = canvas.height / dpr;
-    const points = root.descendants() as d3.HierarchyPointNode<HierarchyNodeData>[];
-    if (viewW > 0 && viewH > 0 && points.length) {
+    if (props.initialTransform) {
       hasInitializedView = true;
-      const minX = Math.min(...points.map(p => p.y));
-      const maxX = Math.max(...points.map(p => p.y));
-      const minY = Math.min(...points.map(p => p.x));
-      const maxY = Math.max(...points.map(p => p.x));
-      const pad = 140;
-      // 顶部搜索栏与底部工具栏会盖住画布，留出安全边距避免节点被遮住
-      const padTop = 130;
-      const padBottom = 70;
-      const usableH = Math.max(viewH - padTop - padBottom, 200);
-      const scale = Math.min(viewW / (maxX - minX + pad * 2), usableH / (maxY - minY + pad * 2));
-      const centerX = (minX + maxX) / 2;
-      const centerY = (minY + maxY) / 2;
-      svgTransform.value = {
-        k: scale,
-        x: viewW / 2 - centerX * scale,
-        y: padTop + usableH / 2 - centerY * scale
-      };
+      svgTransform.value = {...props.initialTransform};
       emit('update:transform', svgTransform.value);
+    } else {
+      const dpr = props.dpr || window.devicePixelRatio || 1;
+      const viewW = canvas.width / dpr;
+      const viewH = canvas.height / dpr;
+      const points = root.descendants() as d3.HierarchyPointNode<HierarchyNodeData>[];
+      if (viewW > 0 && viewH > 0 && points.length) {
+        hasInitializedView = true;
+        const minX = Math.min(...points.map(p => p.y));
+        const maxX = Math.max(...points.map(p => p.y));
+        const minY = Math.min(...points.map(p => p.x));
+        const maxY = Math.max(...points.map(p => p.x));
+        const pad = 140;
+        // 顶部搜索栏与底部工具栏会盖住画布，留出安全边距避免节点被遮住
+        const padTop = 130;
+        const padBottom = 70;
+        const usableH = Math.max(viewH - padTop - padBottom, 200);
+        const scale = Math.min(viewW / (maxX - minX + pad * 2), usableH / (maxY - minY + pad * 2));
+        const centerX = (minX + maxX) / 2;
+        const centerY = (minY + maxY) / 2;
+        svgTransform.value = {
+          k: scale,
+          x: viewW / 2 - centerX * scale,
+          y: padTop + usableH / 2 - centerY * scale
+        };
+        emit('update:transform', svgTransform.value);
+      }
     }
   }
 
-  if (canvas) {
+  // 只读画布（海报预览）不绑定缩放交互
+  if (canvas && !props.readonly) {
     zoom = d3.zoom<HTMLCanvasElement, unknown>()
         .scaleExtent(props.scaleExtent)
         .filter((event: MouseEvent) => {
@@ -866,6 +977,13 @@ watch(locale, () => {
   drawTree();
 });
 
+/**
+ * 远程语言包注入后重绘画布，让节点名称刷新成当前语言
+ */
+function onI18nUpdated() {
+  requestRender();
+}
+
 watch(() => props.skillPointsInput, () => {
   requestRender();
 }, {deep: true});
@@ -874,9 +992,18 @@ watch(() => props.selectedKey, () => {
   requestRender();
 });
 
+watch(() => props.initialTransform, (val) => {
+  if (!val) return;
+  hasInitializedView = true;
+  svgTransform.value = {...val};
+  requestRender();
+}, {deep: true});
+
 watch(() => props.skills, () => {
   drawTree();
 }, {deep: true});
+
+let resizeObserver: ResizeObserver | null = null;
 
 onMounted(() => {
   resizeCanvas();
@@ -886,16 +1013,29 @@ onMounted(() => {
     resizeCanvas();
     drawTree();
   });
+  window.addEventListener('glow-prow:i18n-updated', onI18nUpdated);
+
+  // 容器尺寸变化（如海报宽度调整）时同步画布分辨率
+  if (typeof ResizeObserver !== 'undefined' && canvasContainerRef.value) {
+    resizeObserver = new ResizeObserver(() => {
+      resizeCanvas();
+    });
+    resizeObserver.observe(canvasContainerRef.value);
+  }
 });
 
 onUnmounted(() => {
+  resizeObserver?.disconnect();
+  resizeObserver = null;
   window.removeEventListener('resize', resizeCanvas);
+  window.removeEventListener('glow-prow:i18n-updated', onI18nUpdated);
   document.removeEventListener('click', onDocumentClickForMenu);
   document.removeEventListener('keydown', onDocumentKeydown);
   if (animFrameId) cancelAnimationFrame(animFrameId);
 });
 
 defineExpose({
+  resizeCanvas,
   locateNodeByKey,
   setSvgScale,
   zoomStep,

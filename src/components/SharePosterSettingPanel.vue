@@ -18,6 +18,7 @@ const props = withDefaults(defineProps<{
   hasInfo?: boolean;
   assemblyModelValue?: any;
   masteryModelValue?: any;
+  empireModelValue?: any;
   rankingModelValue?: any;
   generateImageConfig?: any;
 }>(), {
@@ -29,6 +30,7 @@ const props = withDefaults(defineProps<{
   hasInfo: true,
   assemblyModelValue: () => ({}),
   masteryModelValue: () => ({}),
+  empireModelValue: () => ({}),
   rankingModelValue: () => ({}),
   generateImageConfig: () => ({
     widths: [1050, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 2048],
@@ -42,6 +44,7 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{
   'update:assemblyModelValue': [val: any];
   'update:masteryModelValue': [val: any];
+  'update:empireModelValue': [val: any];
   'update:rankingModelValue': [val: any];
 }>();
 
@@ -50,6 +53,7 @@ const {t} = useI18n();
 const showRankingOnly = computed(() => props.type === 'ranking');
 const showAssembly = computed(() => props.type === 'assembly' || props.type === 'both');
 const showMastery = computed(() => props.type === 'mastery' || (props.type === 'both' && props.hasMastery));
+const showEmpire = computed(() => props.type === 'empire');
 const showWheel = computed(() => props.type === 'both');
 const showWarehouse = computed(() => props.type === 'both');
 const showInfo = computed(() => props.type === 'both');
@@ -59,6 +63,7 @@ const showInfo = computed(() => props.type === 'both');
  */
 const commonModel = computed(() => {
   if (props.type === 'mastery') return props.masteryModelValue;
+  if (props.type === 'empire') return props.empireModelValue;
   if (props.type === 'ranking') return props.rankingModelValue;
   return props.assemblyModelValue;
 });
@@ -471,6 +476,73 @@ const getLanguageLabel = (val: any) => {
         </v-row>
       </v-window-item>
       <!-- 精通海报设置页 E -->
+
+      <!-- 帝国技能海报设置页 S -->
+      <v-window-item value="empire" v-if="showEmpire">
+        <v-row>
+          <v-col cols="12">
+            <div class="mb-2 text-caption opacity-80">{{ t('empireSkillSimulation.share.treeTitle') }} ({{ t('assembly.share.imageStyleTitle') }})</div>
+            <v-btn-toggle
+                v-model="empireModelValue.viewMode"
+                mandatory
+                density="compact"
+                color="amber"
+                class="w-100">
+              <v-btn value="full" class="flex-grow-1">
+                {{ t('empireSkillSimulation.share.viewFullTree') }}
+              </v-btn>
+              <v-btn value="active" class="flex-grow-1">
+                {{ t('empireSkillSimulation.share.viewActivePath') }}
+              </v-btn>
+            </v-btn-toggle>
+          </v-col>
+
+          <v-col cols="12">
+            <v-divider>{{ t('assembly.share.imageStyleTitle') }}</v-divider>
+          </v-col>
+
+          <v-col cols="12">
+            <v-row>
+              <v-col cols="6">
+                <v-switch v-model="empireModelValue.isShowHeader" inset hide-details density="compact">
+                  <template v-slot:append>
+                    <span class="text-caption">{{ t('assembly.share.showHeader') }}</span>
+                  </template>
+                </v-switch>
+              </v-col>
+              <v-col cols="6">
+                <v-switch v-model="empireModelValue.isShowTitle" inset hide-details density="compact">
+                  <template v-slot:append>
+                    <span class="text-caption">{{ t('assembly.share.showTitle') }}</span>
+                  </template>
+                </v-switch>
+              </v-col>
+              <v-col cols="6">
+                <v-switch v-model="empireModelValue.isShowTree" inset hide-details density="compact">
+                  <template v-slot:append>
+                    <span class="text-caption">{{ t('empireSkillSimulation.share.showTree') }}</span>
+                  </template>
+                </v-switch>
+              </v-col>
+              <v-col cols="6">
+                <v-switch v-model="empireModelValue.isShowSkills" inset hide-details density="compact">
+                  <template v-slot:append>
+                    <span class="text-caption">{{ t('empireSkillSimulation.share.showSkills') }}</span>
+                  </template>
+                </v-switch>
+              </v-col>
+              <v-col cols="6">
+                <v-switch v-model="empireModelValue.isShowQrCode" inset hide-details density="compact">
+                  <template v-slot:append>
+                    <span class="text-caption">{{ t('empireSkillSimulation.share.showQrCode') }}</span>
+                  </template>
+                </v-switch>
+              </v-col>
+            </v-row>
+          </v-col>
+        </v-row>
+      </v-window-item>
+      <!-- 帝国技能海报设置页 E -->
 
       <!-- 轮盘海报设置页 S -->
       <v-window-item value="wheel" v-if="showWheel">

@@ -18,6 +18,7 @@ import ByObtainableWidget from "@/components/ByObtainableWidget.vue";
 import AffixContainerView from "@/components/AffixContainerView.vue";
 import {storage, getAppUrl} from "@/assets/sripts/index";
 import SetIconWidget from "@/components/snbWidget/setIconWidget.vue";
+import LinkedEntitiesWidget from "@/components/snbWidget/LinkedEntitiesWidget.vue";
 import CosmeticPiecesTagWidget from "@/components/snbWidget/cosmeticPiecesTagWidget.vue";
 import CosmeticEffectTagWidget from "@/components/snbWidget/cosmeticEffectTagWidget.vue";
 import ByWorldEventWidget from "@/components/ByWorldEventWidget.vue";
@@ -210,6 +211,13 @@ const onCodexHistory = () => {
                 <CosmeticDescription :id="cosmeticDetailData.id"></CosmeticDescription>
               </v-col>
             </v-row>
+            <!-- 关联装饰与套装 S -->
+            <div v-if="cosmeticDetailData.linked && cosmeticDetailData.linked.length > 0" class="mt-8">
+              <LinkedEntitiesWidget :linked="cosmeticDetailData.linked" :size="50">
+                <v-divider>{{ t('codex.linked.title') }}</v-divider>
+              </LinkedEntitiesWidget>
+            </div>
+            <!-- 关联装饰与套装 E -->
             <v-divider class="mt-10 mb-6"></v-divider>
 
             <v-row class="mb-5">

@@ -33,6 +33,7 @@ const props = withDefaults(defineProps<{
   initialScale?: number;
   initialTx?: number;
   initialTy?: number;
+  initialTransform?: { k: number; x: number; y: number } | null;
   dpr?: number;
   readonly?: boolean;
   draggable?: boolean;
@@ -51,6 +52,7 @@ const props = withDefaults(defineProps<{
   centerOnNodeClick: false,
   dimInactive: false,
   isolateTarget: false,
+  initialTransform: null,
   edges: () => [],
   scaleExtent: () => [0.3, 3.0] as [number, number],
   selectedNode: null,
@@ -1053,10 +1055,12 @@ function resizeCanvas() {
   canvas.style.width = `${width}px`;
   canvas.style.height = `${height}px`;
 
-  // 首次获得有效尺寸时重置视图居中
+  // 首次获得有效尺寸时应用初始视野（记忆视野优先，其次定位目标节点或重置居中）
   if (!hasInitiallySized) {
     hasInitiallySized = true;
-    if (autoCenterNode.value) {
+    if (props.initialTransform) {
+      setTransform(props.initialTransform.k, props.initialTransform.x, props.initialTransform.y, 0);
+    } else if (autoCenterNode.value) {
       locateNode(autoCenterNode.value, 0);
     } else {
       resetView(0);
@@ -1206,8 +1210,10 @@ onMounted(() => {
     currentTransform.value = d3.zoomIdentity.translate(targetX, targetY).scale(targetK);
   }
 
-  // 初始居中定位：优先定位目标节点
-  if (autoCenterNode.value) {
+  // 初始视野：优先应用记忆视野，其次定位目标节点或重置居中
+  if (props.initialTransform) {
+    setTransform(props.initialTransform.k, props.initialTransform.x, props.initialTransform.y, 0);
+  } else if (autoCenterNode.value) {
     locateNode(autoCenterNode.value, 0);
   } else {
     resetView(0);
@@ -1219,7 +1225,7 @@ onMounted(() => {
   if (typeof ResizeObserver !== 'undefined' && containerRef.value) {
     resizeObserver = new ResizeObserver(() => {
       resizeCanvas();
-      if (autoCenterNode.value) {
+      if (!props.initialTransform && autoCenterNode.value) {
         locateNode(autoCenterNode.value, 0);
       }
     });

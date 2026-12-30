@@ -50,17 +50,17 @@ const emit = defineEmits<{
   (e: 'toggle-all-effects-expand'): void;
 }>();
 
-const SESSION_OPEN_MODEL_KEY = 'mastery.openModel';
+const OPEN_MODEL_STORAGE_KEY = 'mastery.openModel';
 
 const openModel = computed({
   get: () => {
     if (props.modelValue !== undefined) return props.modelValue;
     if (props.isOpen !== undefined) return props.isOpen;
-    const saved = storage.session.get(SESSION_OPEN_MODEL_KEY)?.data?.value;
+    const saved = storage.local.get(OPEN_MODEL_STORAGE_KEY)?.data?.value;
     return typeof saved === 'boolean' ? saved : false;
   },
   set: (val: boolean) => {
-    storage.session.set(SESSION_OPEN_MODEL_KEY, val);
+    storage.local.set(OPEN_MODEL_STORAGE_KEY, val);
     emit('update:modelValue', val);
     emit('update:isOpen', val);
   }
@@ -69,7 +69,7 @@ const openModel = computed({
 function onSeasonChange(newSeason: string) {
   if (!newSeason) return;
   emit('update:selectedSeasonId', newSeason);
-  storage.session.set(SESSION_OPEN_MODEL_KEY, true);
+  storage.local.set(OPEN_MODEL_STORAGE_KEY, true);
   nextTick(() => {
     emit('update:modelValue', true);
     emit('update:isOpen', true);
@@ -344,10 +344,15 @@ defineOptions({name: 'MasteryInfoPanel'});
   backdrop-filter: blur(70px);
   top: 0 !important;
   left: 0;
-  padding-top: 136px;
-  height: 100vh !important;
+  padding-top: calc(var(--page-top) + var(--page-search-height) + 12px);
+  padding-bottom: var(--page-footer-clear);
+  height: 100% !important;
   overflow-y: auto;
   z-index: 30 !important;
+
+  @media (max-width: 1279.98px) {
+    z-index: 75 !important;
+  }
 
   .bg-surface-blur {
     background-color: rgba(26, 34, 44, 0.75) !important;

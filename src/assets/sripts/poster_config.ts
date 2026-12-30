@@ -37,6 +37,7 @@ export const POSTER_BOOLEAN_QUERY_KEYS = [
   'isShowTree',
   'isShowSeasonal',
   'isShowEffects',
+  'isShowSkills',
   'isShowQrCode',
 ] as const;
 
@@ -67,6 +68,19 @@ export const createMasteryPosterDefaults = (language: string = 'zh_CN') => ({
   isShowTree: true,
   isShowSeasonal: true,
   isShowEffects: true,
+  isShowQrCode: true,
+  language,
+  viewMode: 'full',
+});
+
+/**
+ * 创建帝国技能海报的默认配置
+ * @param language 默认语言
+ */
+export const createEmpirePosterDefaults = (language: string = 'zh_CN') => ({
+  ...POSTER_BASE_DEFAULTS,
+  isShowTree: true,
+  isShowSkills: true,
   isShowQrCode: true,
   language,
   viewMode: 'full',

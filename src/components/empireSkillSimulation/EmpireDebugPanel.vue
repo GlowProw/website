@@ -45,11 +45,13 @@ const emit = defineEmits<{
 </template>
 
 <style scoped lang="less">
+@import "@/assets/styles/page-layout";
+
 .empireDebugPanel {
   position: absolute;
-  left: 16px;
-  bottom: 64px;
-  z-index: 90;
+  left: var(--page-inset);
+  .page-layout-above-footer();
+  z-index: 85;
   border-radius: 8px;
   pointer-events: auto;
 }

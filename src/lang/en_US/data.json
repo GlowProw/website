@@ -2534,6 +2534,12 @@
       "bySeason": "Filter by Season",
       "byWorldEvent": "Filter by World Event",
       "bySet": "Filter by Set",
+      "byLinked": {
+        "label": "Filter by Links",
+        "all": "All",
+        "yes": "Has Linked",
+        "no": "No Linked"
+      },
       "byLocation": "Filter by Location",
       "sortBy": "Sort by",
       "dateAdded": "Date Added",
@@ -2545,6 +2551,9 @@
         "no": "No",
         "yes": "Yes"
       }
+    },
+    "linked": {
+      "title": "Linked Cosmetics & Sets"
     },
     "size": {
       "extraSmall": "Extra Small",
@@ -4535,6 +4544,7 @@
       "commonSettings": "General Settings",
       "assemblySettings": "Loadout Settings",
       "masterySettings": "Mastery Settings",
+      "empireSettings": "Empire Skill Settings",
       "wheelSettings": "Wheel Settings",
       "warehouseSettings": "Warehouse Settings",
       "infoSettings": "Info Settings",
@@ -4911,7 +4921,60 @@
     "addRequisiteKey": "Add requisite node KEY",
     "mustHaveUpgrades": "Requires all of the following upgrades",
     "noRequisites": "No prerequisite upgrades required (Root Node)",
-    "stageTitle": "Skill Stage"
+    "stageTitle": "Skill Stage",
+    "shareDialog": {
+      "title": "Share & Import Empire Skill Build",
+      "createPoster": "Generate Poster",
+      "buttonTitle": "Share Build",
+      "pointsSpent": "Skill Points Spent",
+      "activatedNodes": "Active Nodes",
+      "shareLinkTitle": "Exclusive Share Link",
+      "shareLinkDesc": "Copy and send directly to teammates.",
+      "copyLink": "Copy Share Link",
+      "copySuccess": "Share link copied to clipboard",
+      "copyFailed": "Copy failed, please copy manually",
+      "importTitle": "Import Build",
+      "importDesc": "Paste a share link or code here to restore your empire skill build",
+      "importPlaceholder": "Paste link or compressed code",
+      "importAction": "Decode & Apply",
+      "importSuccess": "Build imported successfully",
+      "importFailed": "Failed to parse build code, please check the string"
+    },
+    "share": {
+      "title": "Share Poster",
+      "notMobile": "Due to display limitations, poster generation is not supported on small screens. Please switch to a desktop or tablet for the full experience.",
+      "createPoster": "Generate Empire Skill Poster",
+      "configHint": "Configure poster generation properties such as layout, size, and format",
+      "defaultTitle": "Empire Skill Build",
+      "pointsSpent": "Points Spent",
+      "activatedNodes": "Active Nodes",
+      "skillsTitle": "Active Skills",
+      "treeTitle": "Empire Skill Tree",
+      "viewFullTree": "Full Tree",
+      "viewActivePath": "Focus Active",
+      "showTree": "Show Empire Skill Tree",
+      "showSkills": "Show Active Skills",
+      "showQrCode": "Show QR Code",
+      "generating": "Generating Empire Skill Poster",
+      "generatingHint": "Exporting high-resolution image, please wait",
+      "scanToView": "Scan to view build"
+    },
+    "saveDialog": {
+      "title": "Save Empire Skill Build",
+      "saveCurrentTitle": "Save Current Build",
+      "namePlaceholder": "Enter build name",
+      "saveBtn": "Save",
+      "savedTitle": "Saved Builds",
+      "empty": "No saved builds yet",
+      "loadBtn": "Load Build",
+      "deleteBtn": "Delete",
+      "confirmDelete": "Click again to confirm delete",
+      "saveSuccess": "Build “{name}” saved successfully",
+      "createdAt": "Created",
+      "updatedAt": "Updated",
+      "pointsSpent": "{pts} pts invested",
+      "activatedNodes": "{count} nodes active"
+    }
   },
   "mastery": {
     "title": "Mastery Skill Simulation",
@@ -5217,6 +5280,15 @@
       "tapOperator": "Tap to select an operator (default :)"
     },
     "menuNoMatch": "No matching fields"
+  },
+  "skillTreeSetting": {
+    "title": "Page Settings",
+    "generalSettings": "General",
+    "rememberSelectedNode": "Node Memory",
+    "rememberSelectedNodeDesc": "Keep the currently selected skill node after closing or refreshing the page and reopen its details when you return",
+    "rememberViewTransform": "View Memory",
+    "rememberViewTransformDesc": "Restore the last canvas pan position and zoom level when you return",
+    "settingsSaved": "Settings saved"
   },
   "setting": {
     "title": "Setting",
@@ -5832,6 +5904,12 @@
       "github": "Project Open Source Address",
       "privacy": "Privacy Policy",
       "terms": "Terms of Service"
+    },
+    "col4": {
+      "title": "Support",
+      "subscription": "Subscription",
+      "patreon": "Patreon",
+      "afdian": "Afdian"
     },
     "serviceProvider": {
       "openSource": "Open Source Support",

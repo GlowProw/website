@@ -3,6 +3,13 @@
   border-radius: 8px;
   overflow: hidden;
 
+  // 挂件模式下去掉边框、圆角与阴影，让内容铺满截图区域
+  &--widget {
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
   .card-id,
   .card-chip,
   .card-name {

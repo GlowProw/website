@@ -29,10 +29,11 @@ onMounted(() => {
 <style scoped>
 .ultimate-widget {
   background-color: transparent;
+  width: 100%;
 }
 .ultimate-widget > :first-child {
   min-width: 600px;
-  max-width: 800px;
+  max-width: none;
   width: 100%;
 }
 </style>

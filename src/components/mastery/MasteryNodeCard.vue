@@ -52,11 +52,8 @@ const requirementItems = computed<NodeRequirementItem[]>(() => {
       v-if="node"
       border
       elevation="12"
-      :width="mobile ? 'calc(100% - 60px)' : 450"
-      :style="{
-        'top': mobile ? '140px' : '70px'
-      }"
-      class="skill-tree-container-cardInfo overflow-y-auto">
+      class="skill-tree-container-cardInfo"
+      :class="{'skill-tree-container-cardInfo--mobile': mobile}">
     <template v-slot:title>
       <span class="text-amber text-h5">{{ getSkillName(node.id, node.key) }}</span>
       <div
@@ -78,96 +75,100 @@ const requirementItems = computed<NodeRequirementItem[]>(() => {
       </v-btn>
     </template>
 
-    <!-- 效果说明 -->
-    <div class="skill-tree-title px-10 mx-n6 py-2 text-amber-lighten-4">{{ t('mastery.card.effects') }}</div>
-    <div class="py-2 px-5 mb-5 text-pre-line text-body-2">
-      <MasteryDescription :id="node.id"></MasteryDescription>
-    </div>
+    <!-- 卡片内容 S -->
+    <div class="skill-tree-container-cardBody">
+      <!-- 效果说明 -->
+      <div class="skill-tree-title px-10 mx-n6 py-2 text-amber-lighten-4">{{ t('mastery.card.effects') }}</div>
+      <div class="py-2 px-5 mb-5 text-pre-line text-body-2">
+        <MasteryDescription :id="node.id"></MasteryDescription>
+      </div>
 
-    <!-- 前置依赖需求 -->
-    <div class="skill-tree-title px-10 mx-n6 py-2 text-amber-lighten-4">{{ t('mastery.card.requirements') }}</div>
-    <div class="py-2 px-5 mb-5">
-      <template v-if="requirementItems.length > 0">
-        <p class="mb-2 text-caption opacity-70">
-          {{ t('mastery.card.reqConnected') }}
-        </p>
-        <div>
-          <v-row
-              no-gutters
-              v-for="item in requirementItems"
-              :key="item.key"
-              align="center"
-              class="my-2">
-            <v-col cols="auto" class="d-flex justify-center align-center mr-2">
-              <RhombusWidget
-                  :size="6"
-                  :slot="item.isActive"
-                  :slot-activate="item.isActive"
-                  :border-activate="item.isActive"
-              ></RhombusWidget>
-            </v-col>
-            <v-col @click="emit('locate-node', item.key)" class="cursor-pointer d-flex align-center flex-wrap ga-1">
-              <span
-                  class="text-caption u"
-                  :class="{'text-success': item.isActive, 'opacity-70': !item.isActive}">
-                {{ item.name }}
-              </span>
-              <v-chip
-                  v-if="item.isConnectedActive"
-                  size="x-small"
-                  color="success"
-                  variant="tonal"
-                  class="ml-1"
-                  density="compact">
-                {{ t('mastery.card.connectedActive') }}
-              </v-chip>
-            </v-col>
-          </v-row>
+      <!-- 前置依赖需求 -->
+      <div class="skill-tree-title px-10 mx-n6 py-2 text-amber-lighten-4">{{ t('mastery.card.requirements') }}</div>
+      <div class="py-2 px-5 mb-5">
+        <template v-if="requirementItems.length > 0">
+          <p class="mb-2 text-caption opacity-70">
+            {{ t('mastery.card.reqConnected') }}
+          </p>
+          <div>
+            <v-row
+                no-gutters
+                v-for="item in requirementItems"
+                :key="item.key"
+                align="center"
+                class="my-2">
+              <v-col cols="auto" class="d-flex justify-center align-center mr-2">
+                <RhombusWidget
+                    :size="6"
+                    :slot="item.isActive"
+                    :slot-activate="item.isActive"
+                    :border-activate="item.isActive"
+                ></RhombusWidget>
+              </v-col>
+              <v-col @click="emit('locate-node', item.key)" class="cursor-pointer d-flex align-center flex-wrap ga-1">
+                <span
+                    class="text-caption u"
+                    :class="{'text-success': item.isActive, 'opacity-70': !item.isActive}">
+                  {{ item.name }}
+                </span>
+                <v-chip
+                    v-if="item.isConnectedActive"
+                    size="x-small"
+                    color="success"
+                    variant="tonal"
+                    class="ml-1"
+                    density="compact">
+                  {{ t('mastery.card.connectedActive') }}
+                </v-chip>
+              </v-col>
+            </v-row>
+          </div>
+        </template>
+        <div v-else class="text-caption opacity-60">
+          {{ t('mastery.card.noRequisites') }}
         </div>
-      </template>
-      <div v-else class="text-caption opacity-60">
-        {{ t('mastery.card.noRequisites') }}
+      </div>
+
+      <!-- 节点其他信息 -->
+      <div class="skill-tree-title px-10 mx-n6 py-2 text-amber-lighten-4">{{ t('mastery.card.other') }}</div>
+      <div class="py-2 mx-5 mb-4">
+        <v-text-field
+            :value="node.skill || node.id"
+            hide-details
+            readonly
+            variant="underlined"
+            density="compact">
+          <template v-slot:append-inner>
+            <v-icon size="18">mdi-identifier</v-icon>
+          </template>
+        </v-text-field>
+
+        <v-text-field
+            :value="node.key"
+            hide-details
+            readonly
+            variant="underlined"
+            density="compact">
+          <template v-slot:append-inner>
+            <v-icon size="18">mdi-key</v-icon>
+          </template>
+        </v-text-field>
+
+        <v-text-field
+            v-if="node.cost !== undefined"
+            :value="node.cost"
+            hide-details
+            readonly
+            variant="underlined"
+            density="compact">
+          <template v-slot:append-inner>
+            <span class="singe-line mr-1">{{ t('mastery.card.cost') }}</span>
+            <v-icon size="18">mdi-counter</v-icon>
+          </template>
+        </v-text-field>
       </div>
     </div>
-
-    <!-- 节点其他信息 -->
-    <div class="skill-tree-title px-10 mx-n6 py-2 text-amber-lighten-4">{{ t('mastery.card.other') }}</div>
-    <div class="py-2 mx-5 mb-4">
-      <v-text-field
-          :value="node.skill || node.id"
-          hide-details
-          readonly
-          variant="underlined"
-          density="compact">
-        <template v-slot:append-inner>
-          <v-icon size="18">mdi-identifier</v-icon>
-        </template>
-      </v-text-field>
-
-      <v-text-field
-          :value="node.key"
-          hide-details
-          readonly
-          variant="underlined"
-          density="compact">
-        <template v-slot:append-inner>
-          <v-icon size="18">mdi-key</v-icon>
-        </template>
-      </v-text-field>
-
-      <v-text-field
-          v-if="node.cost !== undefined"
-          :value="node.cost"
-          hide-details
-          readonly
-          variant="underlined"
-          density="compact">
-        <template v-slot:append-inner>
-          <span class="singe-line mr-1">{{ t('mastery.card.cost') }}</span>
-          <v-icon size="18">mdi-counter</v-icon>
-        </template>
-      </v-text-field>
-    </div>
+    <!-- 卡片内容 E -->
 
     <!-- 底部操作按钮栏 -->
     <v-divider></v-divider>
@@ -264,14 +265,19 @@ const requirementItems = computed<NodeRequirementItem[]>(() => {
 </template>
 
 <style scoped lang="less">
+@import "@/assets/styles/page-layout";
+
 .skill-tree-container-cardInfo {
+  .page-layout-card();
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background-color: hsl(from rgb(var(--v-theme-background)) h s l / .8);
   backdrop-filter: blur(20px);
-  position: absolute;
-  z-index: 100;
-  right: 30px;
-  top: 70px;
-  max-height: calc(100vh - 120px);
+
+  &--mobile {
+    .page-layout-card-mobile();
+  }
 
   .skill-tree-title {
     marker: none;
@@ -279,7 +285,15 @@ const requirementItems = computed<NodeRequirementItem[]>(() => {
   }
 }
 
+.skill-tree-container-cardBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
 .node-card-actions {
+  flex: 0 0 auto;
   background-color: hsl(from #000 h s l / .2);
 }
 </style>

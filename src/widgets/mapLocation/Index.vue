@@ -29,10 +29,11 @@ onMounted(() => {
 <style scoped>
 .mapLocation-widget {
   background-color: transparent;
+  width: 100%;
 }
 .mapLocation-widget > :first-child {
   min-width: 600px;
-  max-width: 800px;
+  max-width: none;
   width: 100%;
 }
 </style>

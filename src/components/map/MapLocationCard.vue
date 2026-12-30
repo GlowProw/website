@@ -3,10 +3,7 @@
       v-show="modelValue"
       border
       elevation="12"
-      :width="mobile ? 'calc(100% - 60px)' : 450"
-      :style="{
-        'top': mobile ? '140px' : '80px'
-      }"
+      :class="{'map-card-info--mobile': mobile}"
       class="map-card-info overflow-y-auto">
     <template v-slot:title>
       <div class="my-2 mr-2">
@@ -440,13 +437,17 @@ defineOptions({ name: 'LocationCard' });
 </script>
 
 <style scoped lang="less">
+@import "@/assets/styles/page-layout";
+
 .map-card-info {
+  .page-layout-card();
+  z-index: 25;
   background-color: hsl(from rgb(var(--v-theme-background)) h s l / .8);
   backdrop-filter: blur(20px);
-  position: absolute;
-  z-index: 10;
-  right: 30px;
-  max-height: 80vh;
+
+  &--mobile {
+    .page-layout-card-mobile();
+  }
 
   .map-title {
     marker: none;

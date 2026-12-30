@@ -9,6 +9,7 @@
         :scale-extent="[svgScaleExtent[0], svgScaleExtent[1]]"
         :is-debug="isDebug"
         :get-is-skill-point-possible="getIsSkillPointPossible"
+        :initial-transform="initialTransform"
         @select-node="onCanvasSelectNode"
         @update:node-position="onNodePositionChanged"
         @debug-notice="onDebugNotice"
@@ -23,8 +24,15 @@
         :mobile="mobile"
         :view-ref="empireSkillSimulationViewRef"
         @search-input="handleSearchInput"
-        @search-enter="searchAndLocate"/>
+        @search-enter="searchAndLocate"
+        @open-share="showShareDialog = true"
+        @open-save="showSaveDialog = true"
+        @open-settings="showSettingDialog = true"/>
     <!-- 顶部搜索栏组件 E -->
+
+    <!-- 页面设置弹窗 S -->
+    <SkillTreeSetting v-model="showSettingDialog" type="empire" />
+    <!-- 页面设置弹窗 E -->
 
     <!-- 卡片 S -->
     <EmpireDebugNodeCard
@@ -33,17 +41,18 @@
         :skills="skills"
         :mobile="mobile"
         :position="debugNodePosition"
-        @close="onCloseDebugNodeCard"
+        @close="clearSelectedNode"
         @changed="canvasCompRef?.drawTree()"
         @set-position="onSetPosition"/>
     <EmpireNodeCard
         v-else
-        v-model="model"
+        :model-value="model"
         :selected-key="selectShowKey"
         :skills="skills"
         :skill-points-input="skillPointsInput"
         :mobile="mobile"
         :get-is-skill-point-possible="getIsSkillPointPossible"
+        @update:model-value="onNodeCardVisibleChange"
         @move-node="onMoveNode"
         @set-skill-point="onSetSkillPoint"/>
     <!-- 卡片 E -->
@@ -66,6 +75,28 @@
         :is-debug="isDebug"
         @set-scale="canvasCompRef?.setSvgScale($event)"/>
     <!-- 底部状态工具栏组件 E -->
+
+    <!-- 分享对话框 S -->
+    <EmpireShareDialog
+        v-model="showShareDialog"
+        :share-url="shareUrl"
+        :share-code="shareCode"
+        :points-spent="totalPoints"
+        :activated-nodes-count="activatedNodesCount"
+        @copy="copyShareUrl"
+        @import-code="loadFromShareCode"/>
+    <!-- 分享对话框 E -->
+
+    <!-- 保存方案对话框 S -->
+    <EmpireSaveDialog
+        v-model="showSaveDialog"
+        :saved-builds="savedBuilds"
+        :points-spent="totalPoints"
+        :activated-nodes-count="activatedNodesCount"
+        @save="saveBuild"
+        @load="loadBuild"
+        @delete="deleteBuild"/>
+    <!-- 保存方案对话框 E -->
   </div>
 </template>
 
@@ -81,6 +112,9 @@ import EmpireNodeCard from '@/components/empireSkillSimulation/EmpireNodeCard.vu
 import EmpireDebugNodeCard from '@/components/empireSkillSimulation/EmpireDebugNodeCard.vue';
 import EmpireFooter from '@/components/empireSkillSimulation/EmpireFooter.vue';
 import EmpireDebugPanel from '@/components/empireSkillSimulation/EmpireDebugPanel.vue';
+import EmpireShareDialog from '@/components/empireSkillSimulation/EmpireShareDialog.vue';
+import EmpireSaveDialog from '@/components/empireSkillSimulation/EmpireSaveDialog.vue';
+import SkillTreeSetting from '@/components/setting/SkillTreeSetting.vue';
 
 const props = defineProps<{
   skills: Record<string, any>;
@@ -98,15 +132,36 @@ const {
   svgScaleExtent,
   scaleExtent,
   svgTransform,
+  initialTransform,
+  restoreRememberedState,
   model,
   selectShowKey,
   searchQuery,
   searchItems,
   foundNodes,
   skillPointsInput,
+  totalPoints,
+  activatedNodesCount,
+  showShareDialog,
+  showSaveDialog,
+  savedBuilds,
   getIsSkillPointPossible,
   onSetSkillPoint,
+  generateShareCode,
+  getShareUrl,
+  copyShareUrl,
+  loadFromShareCode,
+  initFromUrlParams,
+  saveBuild,
+  deleteBuild,
+  loadBuild,
 } = useEmpireController({skills: props.skills});
+
+const shareUrl = computed(() => getShareUrl());
+const shareCode = computed(() => generateShareCode());
+
+// 页面设置弹窗开关
+const showSettingDialog = ref(false);
 
 // 拖拽过程中节点的实时坐标，供调试面板展示
 const draggedNodePosition = ref<{ key: string; x: number; y: number } | null>(null);
@@ -154,9 +209,9 @@ function onDebugNotice(payload: { type: 'warning'; message: string }) {
 }
 
 /**
- * 关闭调试编辑卡片并清空当前选中节点
+ * 取消选中节点，关闭卡片并清理地址栏里的节点参数
  */
-function onCloseDebugNodeCard() {
+function clearSelectedNode() {
   model.value = false;
   selectShowKey.value = null;
   draggedNodePosition.value = null;
@@ -168,15 +223,29 @@ function onCloseDebugNodeCard() {
   }
 }
 
-function onCanvasSelectNode(key: string | null) {
-  selectShowKey.value = key;
-  model.value = !!key;
-  if (key) {
-    router.push({
-      name: route.name as string,
-      query: {...route.query, key}
-    });
+/**
+ * 关闭卡片或点击空白处取消选中时，把节点高亮与地址栏参数一起还原
+ *
+ * @param visible 卡片是否保持打开
+ */
+function onNodeCardVisibleChange(visible: boolean) {
+  model.value = visible;
+  if (!visible) {
+    clearSelectedNode();
   }
+}
+
+function onCanvasSelectNode(key: string | null) {
+  if (!key) {
+    clearSelectedNode();
+    return;
+  }
+  selectShowKey.value = key;
+  model.value = true;
+  router.push({
+    name: route.name as string,
+    query: {...route.query, key}
+  });
 }
 
 function onMoveNode(key: string) {
@@ -253,6 +322,9 @@ async function onExportDebugConfig() {
 }
 
 onMounted(() => {
+  initFromUrlParams();
+  restoreRememberedState();
+
   const {key} = route.query;
   if (key && typeof key === 'string' && props.skills[key]) {
     setTimeout(() => {
@@ -263,12 +335,10 @@ onMounted(() => {
 </script>
 
 <style scoped lang="less">
+@import "@/assets/styles/page-layout";
+
 .skill-tree-container {
-  width: 100%;
-  height: calc(80vh + 128px);
-  overflow: hidden;
-  position: relative;
+  .page-layout-root();
   background-color: transparent;
-  user-select: none;
 }
 </style>

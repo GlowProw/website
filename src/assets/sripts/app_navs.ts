@@ -24,6 +24,21 @@ export default class AppNavs {
         }
     ]
 
+    public support = [
+        {
+            title: 'footer.col4.subscription',
+            href: '/setting/subscriptions',
+        },
+        {
+            title: 'footer.col4.patreon',
+            href: 'https://www.patreon.com/c/glowprow',
+        },
+        {
+            title: 'footer.col4.afdian',
+            href: 'https://afdian.com/u/cb481ee6ad4111f1b1175254001e7c00',
+        },
+    ]
+
     public services = [
         {
             title: 'about.title',

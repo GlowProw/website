@@ -12,6 +12,7 @@ import MasteryFooter from '@/components/mastery/MasteryFooter.vue';
 import MasteryDebugPanel from '@/components/mastery/MasteryDebugPanel.vue';
 import MasteryShareDialog from '@/components/mastery/MasteryShareDialog.vue';
 import MasterySaveDialog from '@/components/mastery/MasterySaveDialog.vue';
+import SkillTreeSetting from '@/components/setting/SkillTreeSetting.vue';
 import StylizedLineBackground from '@/components/StylizedLineBackground.vue';
 
 const {t} = useI18n();
@@ -27,6 +28,7 @@ const {
   svgScaleExtent,
   scaleExtent,
   transform,
+  initialTransform,
   selectedSeasonId,
   seasonOptions,
   activeTree,
@@ -81,6 +83,9 @@ const {
   debugToggleRequisite,
   exportRawSeasonTree,
 } = useMasteryController({});
+
+// 页面设置弹窗开关
+const showSettingDialog = ref(false);
 
 const shareUrl = computed(() => {
   if (selectedNodeIds.value) {
@@ -230,6 +235,7 @@ onMounted(() => {
           :regular-points-spent="regularPointsSpent"
           :scale-extent="[svgScaleExtent[0], svgScaleExtent[1]]"
           :is-debug="isDebug"
+          :initial-transform="initialTransform"
           :get-node-icon-url="getNodeIconUrl"
           :get-skill-name="getSkillName"
           :is-node-active="isNodeActive"
@@ -256,7 +262,12 @@ onMounted(() => {
         @toggle-panel="isLeftPanelOpen = !isLeftPanelOpen"
         @open-share="showShareDialog = true"
         @open-save="showSaveDialog = true"
+        @open-settings="showSettingDialog = true"
     />
+
+    <!-- 页面设置弹窗 S -->
+    <SkillTreeSetting v-model="showSettingDialog" type="mastery" />
+    <!-- 页面设置弹窗 E -->
 
     <!-- 左侧信息面板 -->
     <MasteryInfoPanel
@@ -374,12 +385,10 @@ onMounted(() => {
 </template>
 
 <style scoped lang="less">
+@import "@/assets/styles/page-layout";
+
 .mastery-container {
-  position: relative;
-  width: 100%;
-  height: 100vh;
-  overflow: hidden;
-  user-select: none;
+  .page-layout-root();
   background-color: transparent;
 }
 

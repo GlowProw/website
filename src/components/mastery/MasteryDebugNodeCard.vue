@@ -151,9 +151,8 @@ function onRoleUpdate(value: any) {
       v-if="node"
       border
       elevation="12"
-      :width="mobile ? 'calc(100% - 60px)' : 450"
-      :style="{ 'top': mobile ? '140px' : '70px' }"
-      class="mastery-debug-node-card skill-tree-container-cardInfo overflow-y-auto">
+      class="mastery-debug-node-card skill-tree-container-cardInfo"
+      :class="{'skill-tree-container-cardInfo--mobile': mobile}">
     <template v-slot:title>
       <div class="d-flex align-center ga-2">
         <v-icon color="error" size="20">mdi-bug-check-outline</v-icon>
@@ -167,6 +166,8 @@ function onRoleUpdate(value: any) {
       </v-btn>
     </template>
 
+    <!-- 卡片内容 S -->
+    <div class="skill-tree-container-cardBody">
     <!-- 基础信息 -->
     <div class="skill-tree-title px-10 mx-n6 py-2 text-amber-lighten-4">{{ t('mastery.debugCard.sectionBasic') }}</div>
     <div class="py-3 px-5 mb-3">
@@ -372,6 +373,9 @@ function onRoleUpdate(value: any) {
       </div>
     </div>
 
+    </div>
+    <!-- 卡片内容 E -->
+
     <!-- 底部操作栏 -->
     <v-divider></v-divider>
     <div class="node-card-actions">
@@ -398,14 +402,19 @@ function onRoleUpdate(value: any) {
 </template>
 
 <style scoped lang="less">
+@import "@/assets/styles/page-layout";
+
 .mastery-debug-node-card.skill-tree-container-cardInfo {
+  .page-layout-card();
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background-color: hsl(from rgb(var(--v-theme-background)) h s l / .8);
   backdrop-filter: blur(20px);
-  position: absolute;
-  z-index: 120;
-  right: 30px;
-  top: 70px;
-  max-height: calc(100vh - 120px);
+
+  &.skill-tree-container-cardInfo--mobile {
+    .page-layout-card-mobile();
+  }
 
   .skill-tree-title {
     marker: none;
@@ -413,7 +422,15 @@ function onRoleUpdate(value: any) {
   }
 }
 
+.skill-tree-container-cardBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
 .node-card-actions {
+  flex: 0 0 auto;
   background-color: hsl(from #000 h s l / .2);
 }
 

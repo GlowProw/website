@@ -1,0 +1,459 @@
+<script setup lang="ts">
+import {computed, nextTick, onMounted, Ref, ref, watch} from "vue";
+import {storage_account, getAppHost, getAppOrigin} from "@/assets/sripts/index";
+import {snapdom} from '@zumer/snapdom';
+import {useRoute, useRouter} from "vue-router";
+import {useI18n} from "vue-i18n";
+import {useDisplay} from "vuetify/framework";
+import {useNoticeStore} from "~/stores/noticeStore";
+import {useGoTo} from "vuetify";
+import {useEmpireController} from "@/assets/sripts/use_empire_controller";
+import EmpirePoster from "@/components/empireSkillSimulation/EmpirePoster.vue";
+import Silk from "@/components/Silk.vue";
+import {handleApiError} from "@/assets/sripts/error_handler";
+import {createEmpirePosterDefaults, normalizePosterQueryConfig} from "@/assets/sripts/poster_config";
+import languagesConfig from "@/config/languages";
+import Loading from "@/components/Loading.vue";
+import HorizontalScrollList from "@/components/HorizontalScrollList.vue";
+import SharePosterSettingPanel from "@/components/SharePosterSettingPanel.vue";
+import SharePosterSettingTabs from "@/components/SharePosterSettingTabs.vue";
+import type {SharePosterPanelTab} from "@/assets/sripts/share_poster_tabs";
+import StandardDialog from "@/components/StandardDialog.vue";
+
+const route = useRoute(),
+    router = useRouter(),
+    goto = useGoTo(),
+    notice = useNoticeStore(),
+    {t, locale} = useI18n(),
+    {mobile} = useDisplay();
+
+const {
+  skillsData,
+  skillPointsInput,
+  getIsSkillPointPossible,
+  generateShareCode,
+  loadFromShareCode,
+  initFromUrlParams,
+} = useEmpireController({});
+
+let generateImageValue: Ref<any> = ref({
+  ...createEmpirePosterDefaults(locale.value),
+  isShowHeader: true
+});
+
+const generateImageConfig = ref({
+  widths: [1600, 1700, 1800, 2048],
+  formats: ['png', 'jpg', 'webp'],
+  qualitys: [.6, .8, .9, 1],
+  backgrounds: ['#0a0d12', '#000000', '#121924', '#1f1510', 'rgb(35,26,0)'],
+  languages: languagesConfig.child
+});
+
+const captureRef = ref<any>(null);
+const empireLoading = ref(false);
+const generatedLoading = ref(false);
+// 海报设置弹窗开关
+const settingsDialogOpen = ref(false);
+// 海报设置面板当前页签
+const settingsTab = ref<SharePosterPanelTab>('common');
+const posterSwitch = ref(true);
+const path = ref("");
+const webPath = computed(() => getAppHost());
+
+/**
+ * 监听帝国技能海报配置变化，同步写入 URL 和本地存储
+ */
+watch(() => generateImageValue.value, (value) => {
+  router.push({
+    name: route.name as any,
+    query: {...route.query, ...generateImageValue.value} as any,
+  });
+
+  // 保存海报配置
+  if (value && posterSwitch.value) {
+    storage_account.updateConfiguration('poster', 'empire.poster.config', value);
+  }
+}, {deep: true});
+
+/**
+ * 监听分享链接参数，载入对应帝国技能加点方案
+ */
+watch(() => route.query.share, (newShare) => {
+  if (newShare && typeof newShare === 'string') {
+    loadFromShareCode(newShare);
+  }
+});
+
+/**
+ * 监听加点变化，刷新分享路径
+ */
+watch(() => skillPointsInput.value, () => {
+  updateSharePath();
+}, {deep: true});
+
+/**
+ * 根据当前帝国技能加点状态生成分享 URL
+ */
+function updateSharePath() {
+  const code = generateShareCode();
+  const origin = getAppOrigin();
+  path.value = `${origin}/empire-skill-simulation?share=${code}`;
+}
+
+/**
+ * 装载帝国技能加点方案数据
+ */
+const initEmpireData = async () => {
+  try {
+    empireLoading.value = true;
+    initFromUrlParams();
+    updateSharePath();
+
+    if (!generateImageValue.value.filename) {
+      generateImageValue.value.filename = `${t('empireSkillSimulation.share.defaultTitle')}`;
+    }
+
+    await nextTick();
+    if (captureRef.value?.loadEmpireData) {
+      await captureRef.value.loadEmpireData();
+    }
+  } catch (e) {
+    handleApiError(e, notice, t, {component: 'EmpireSkillShare'});
+  } finally {
+    empireLoading.value = false;
+  }
+};
+
+/**
+ * 页面挂载：读取海报配置、合并 URL 参数、装载帝国技能数据
+ */
+onMounted(() => {
+  posterSwitch.value = storage_account.getConfigurationItem('poster', 'poster.switch');
+
+  if (posterSwitch.value) {
+    generateImageValue.value = storage_account.getConfigurationItem('poster', 'empire.poster.config', {
+      defaultValue: generateImageValue.value
+    });
+  }
+
+  generateImageValue.value = normalizePosterQueryConfig(route.query as Record<string, any>, generateImageValue.value);
+
+  initEmpireData();
+});
+
+/**
+ * 确保所有图片已加载
+ */
+const ensureImagesLoaded = async (element: HTMLElement) => {
+  const imgs = Array.from(element.querySelectorAll('img'));
+  const backgrounds = Array.from(element.querySelectorAll('*')).filter(el => {
+    const bg = window.getComputedStyle(el).backgroundImage;
+    return bg && bg !== 'none' && bg.startsWith('url');
+  });
+
+  const loadImg = async (src: string) => {
+    if (!src) return;
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => img.decode().then(resolve).catch(resolve);
+      img.onerror = resolve;
+      img.src = src;
+    });
+  };
+
+  const tasks = [
+    ...imgs.map(img => loadImg(img.src)),
+    ...backgrounds.map(el => {
+      const bg = window.getComputedStyle(el).backgroundImage;
+      const url = bg.match(/url\(["']?([^"']+)["']?\)/)?.[1];
+      return url ? loadImg(url) : Promise.resolve();
+    })
+  ];
+
+  await Promise.all(tasks);
+};
+
+/**
+ * 生成分享图片
+ */
+const onGeneratedShare = async () => {
+  try {
+    generatedLoading.value = true;
+    await nextTick();
+
+    await goto('#share-footer');
+
+    let node = captureRef.value?.posterEl;
+    if (!node) return;
+
+    await goto(0, {duration: 2000});
+
+    // 构造渲染沙盒：强制所有父级容器可见，防止裁剪导致的图片不加载
+    const sandboxElements: { el: HTMLElement, style: string }[] = [];
+    let current: HTMLElement | null = node.parentElement;
+    while (current) {
+      sandboxElements.push({el: current, style: current.style.cssText});
+      current.style.setProperty('overflow', 'visible', 'important');
+      current.style.setProperty('clip-path', 'none', 'important');
+      current = current.parentElement;
+    }
+
+    // 临时设置样式以确保截图完整性
+    const originalStyles = node.style.cssText;
+    const width = generateImageValue.value.width;
+    node.style.cssText += `; position: fixed !important; left: -${width * 3}px !important; top: 0 !important; z-index: 99999 !important; width: ${width}px !important; min-width: ${width}px !important; opacity: 1 !important; visibility: visible !important; display: block !important; height: auto !important; max-height: none !important;`;
+
+    // 增加渲染缓冲
+    await new Promise(r => setTimeout(r, 500));
+
+    // 确保所有图片已加载并解码
+    await ensureImagesLoaded(node);
+
+    // 确保字体已加载
+    await document.fonts.ready;
+
+    // 注入 MDI 样式
+    const mdiStyle = document.createElement('style');
+    mdiStyle.id = 'mdi-style-inject';
+    let mdiCss = '';
+    try {
+      for (const sheet of Array.from(document.styleSheets)) {
+        try {
+          const isMdi = sheet.href?.includes('materialdesignicons') ||
+              Array.from(sheet.cssRules).some(r => r.cssText.includes('Material Design Icons'));
+          if (isMdi) {
+            for (const rule of Array.from(sheet.cssRules)) {
+              mdiCss += rule.cssText;
+            }
+          }
+        } catch (e) {
+          // 跨域样式表忽略
+        }
+      }
+    } catch (e) {
+      console.warn('MDI Style injection failed:', e);
+    }
+    mdiStyle.innerHTML = mdiCss;
+    node.appendChild(mdiStyle);
+
+    // 修复 snapdom 截图中 v-card--variant-tonal / v-chip--variant-tonal 背景变白问题
+    const tonalFixStyle = document.createElement('style');
+    tonalFixStyle.id = 'tonal-fix-inject';
+    tonalFixStyle.innerHTML = `
+      .v-card--variant-tonal > .v-card__underlay,
+      .v-chip--variant-tonal > .v-chip__underlay,
+      .v-chip > .v-chip__underlay,
+      .v-card--variant-tonal .v-card__underlay {
+        background: currentColor !important;
+        opacity: 0.08 !important;
+      }
+      .v-card--variant-elevated > .v-card__underlay,
+      .v-card--variant-outlined > .v-card__underlay {
+        opacity: 0 !important;
+      }
+    `;
+    node.appendChild(tonalFixStyle);
+
+    // 添加捕获中标记
+    node.classList.add('is-capturing');
+
+    // 等待确保图标渲染
+    await new Promise(r => setTimeout(r, 350));
+
+    // 等待两帧确保渲染管线同步
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+    const d = await snapdom(node, {
+      width: generateImageValue.value.width,
+      scale: mobile ? window.devicePixelRatio * 2 : window.devicePixelRatio,
+      embedFonts: true,
+      iconFonts: ['Material Design Icons', 'MaterialDesignIcons', 'materialdesignicons', 'Material Icons'],
+      quality: generateImageValue.value.quality,
+      filter: (n: any) => {
+        if (n instanceof HTMLElement) {
+          return !(n.tagName === 'IMG' && n.classList.contains('ProseMirror-separator'));
+        }
+        return true;
+      },
+      cacheBust: false
+    } as any);
+
+    const filename = generateImageValue.value.filename || 'empire-skill-build';
+    await d.download({
+      quality: generateImageValue.value.quality,
+      format: generateImageValue.value.format,
+      filename: `${filename}.${generateImageValue.value.format}`
+    } as any);
+
+    // 移除标记并恢复原始样式
+    node.classList.remove('is-capturing');
+    tonalFixStyle.remove();
+    mdiStyle.remove();
+    node.style.cssText = originalStyles;
+    sandboxElements.forEach(({el, style}) => el.style.cssText = style);
+  } catch (e) {
+    handleApiError(e, notice, t, {component: 'EmpireSkillSharePoster'});
+    if (captureRef.value?.posterEl) {
+      captureRef.value.posterEl.classList.remove('is-capturing');
+    }
+  } finally {
+    setTimeout(() => {
+      generatedLoading.value = false;
+    }, 500);
+  }
+};
+
+/**
+ * 返回帝国技能模拟器
+ */
+const onBackDetail = () => {
+  router.push({
+    name: 'EmpireSkillSimulation',
+    query: {
+      share: generateShareCode()
+    }
+  });
+};
+</script>
+
+<template>
+  <v-card height="200px">
+    <template v-slot:image>
+      <Silk
+          :speed="3"
+          :scale=".7"
+          :color="'#1c1c1c'"
+          :noise-intensity="0.1"
+          :rotation="-.6"
+          class="bg-black">
+      </Silk>
+    </template>
+    <template v-slot:default>
+      <v-breadcrumbs density="compact" class="ma-0 pa-0">
+        <v-container>
+          <v-breadcrumbs-item to="/">{{ t('portal.title') }}</v-breadcrumbs-item>
+          <v-breadcrumbs-divider></v-breadcrumbs-divider>
+          <v-breadcrumbs-item :to="{name:'EmpireSkillSimulation'}">{{ t('header.functions.empire-skill-simulation.title') }}</v-breadcrumbs-item>
+          <v-breadcrumbs-divider></v-breadcrumbs-divider>
+          <v-breadcrumbs-item>{{ t('empireSkillSimulation.share.title') }}</v-breadcrumbs-item>
+        </v-container>
+      </v-breadcrumbs>
+      <v-divider opacity=".01"></v-divider>
+
+      <v-container class="position-relative">
+        <div class="position-absolute top-0 right-0 opacity-10 d-flex ga-2">
+          <v-icon icon="mdi-share-variant-outline" size="120"></v-icon>
+        </div>
+      </v-container>
+    </template>
+  </v-card>
+  <v-divider opacity=".06"></v-divider>
+
+  <v-container class="my-5 position-relative overflow-auto">
+    <div class="position-relative" :class="{'opacity-20': mobile}">
+      <HorizontalScrollList :is-indicator="false" :is-follow-screen-center="true" :follow-screen-safe-distance="300">
+        <EmpirePoster
+            ref="captureRef"
+            :skills="skillsData"
+            :skill-points-input="skillPointsInput"
+            :generate-image-value="generateImageValue"
+            :path="path"
+            :web-path="webPath"
+            :loading="empireLoading"
+            :get-is-skill-point-possible="getIsSkillPointPossible"
+        />
+      </HorizontalScrollList>
+    </div>
+  </v-container>
+
+  <v-overlay :model-value="generatedLoading" persistent
+             :z-index="2000"
+             class="blur-load d-flex align-center justify-center" opacity=".92">
+    <v-card variant="text" class="text-center">
+      <Loading size="120" class="mb-5"></Loading>
+      <div class="text-h5 text-amber font-weight-bold" style="text-shadow: 0 2px 10px rgba(0,0,0,0.5)">
+        {{ t('empireSkillSimulation.share.generating') }}
+      </div>
+      <div class="text-caption text-grey-lighten-1 mt-2">
+        {{ t('empireSkillSimulation.share.generatingHint') }}
+      </div>
+    </v-card>
+  </v-overlay>
+
+  <div class="position-fixed bottom-0 w-100 bg-black" style="z-index: 120">
+    <v-divider thickness="2" opacity=".3"></v-divider>
+
+    <v-container>
+      <v-alert v-if="mobile" type="error" variant="tonal" density="compact" class="mb-3">
+        {{ t('empireSkillSimulation.share.notMobile') }}
+      </v-alert>
+
+      <v-row>
+        <v-col>
+          <v-btn height="50" @click="initEmpireData" class="mr-3" :loading="empireLoading">
+            <v-icon icon="mdi-refresh" size="20" :class="[empireLoading ? 'spin-icon-load' : '']"/>
+          </v-btn>
+        </v-col>
+        <v-spacer></v-spacer>
+        <v-col cols="auto">
+          <v-btn height="50" @click="onBackDetail" class="mr-3">{{ t('basic.button.cancel') }}</v-btn>
+
+          <v-btn-group>
+            <v-btn height="50" class="bg-amber text-black" :loading="generatedLoading" :disabled="mobile || generatedLoading" @click="onGeneratedShare">
+              {{ t('empireSkillSimulation.share.createPoster') }}
+            </v-btn>
+            <v-divider vertical></v-divider>
+            <v-btn height="50" class="bg-amber text-black" icon :disabled="mobile" @click="settingsDialogOpen = true">
+              <v-icon>mdi-cog</v-icon>
+            </v-btn>
+          </v-btn-group>
+        </v-col>
+      </v-row>
+    </v-container>
+  </div>
+
+  <!-- 设置面板 S -->
+  <StandardDialog
+      v-model="settingsDialogOpen"
+      :title="t('assembly.share.configHint')"
+      icon="mdi-cog"
+      width="580"
+      max-height="75vh"
+      scrollable
+      content-class="pa-2">
+    <template #item>
+      <SharePosterSettingTabs
+          v-model="settingsTab"
+          type="empire"/>
+    </template>
+    <SharePosterSettingPanel
+        type="empire"
+        :active-tab="settingsTab"
+        :empire-model-value="generateImageValue"
+        :generate-image-config="generateImageConfig"
+        @update:empire-model-value="generateImageValue = $event"
+    />
+  </StandardDialog>
+  <!-- 设置面板 E -->
+
+  <div id="share-footer"></div>
+</template>
+
+<style scoped lang="less">
+@import "@/assets/styles/icon";
+
+.share {
+  pointer-events: none;
+  user-select: none;
+
+  &:after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+}
+</style>

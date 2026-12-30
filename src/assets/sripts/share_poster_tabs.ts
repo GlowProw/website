@@ -1,12 +1,12 @@
 /**
  * 海报设置面板类型
  */
-export type SharePosterPanelType = 'assembly' | 'mastery' | 'both' | 'ranking';
+export type SharePosterPanelType = 'assembly' | 'mastery' | 'empire' | 'both' | 'ranking';
 
 /**
  * 海报设置面板页签
  */
-export type SharePosterPanelTab = 'common' | 'assembly' | 'mastery' | 'wheel' | 'warehouse' | 'info';
+export type SharePosterPanelTab = 'common' | 'assembly' | 'mastery' | 'empire' | 'wheel' | 'warehouse' | 'info';
 
 /**
  * 生成海报设置面板页签列表
@@ -30,6 +30,9 @@ export function getSharePosterPanelTabs(
   }
   if (type === 'mastery' || (type === 'both' && hasMastery)) {
     list.push({value: 'mastery', label: t('assembly.share.masterySettings')});
+  }
+  if (type === 'empire') {
+    list.push({value: 'empire', label: t('assembly.share.empireSettings')});
   }
   if (type === 'both') {
     list.push({value: 'wheel', label: t('assembly.share.wheelSettings')});

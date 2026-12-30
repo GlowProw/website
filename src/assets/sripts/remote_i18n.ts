@@ -31,7 +31,7 @@ export function getCDNSource(key?: string | null): CDNLangSource {
 /**
  * 会话缓存版本号：分类列表有增减时递增，避免旧会话缓存挡住新分类的翻译
  */
-const LANG_CACHE_VERSION = 2;
+const LANG_CACHE_VERSION = 3;
 
 const CATEGORIES: CategoryFetch[] = [
     { file: 'ships', bundleKey: 'ships' },
@@ -119,13 +119,14 @@ async function fetchCategory(url: string, timeoutMs: number): Promise<Record<str
 const DEV_LANG_FALLBACK_BASE = import.meta.env.DEV ? '/snb-lang-data' : '';
 
 /**
- * 优先取 CDN，开发环境在文件未发布时回退到本地语言包
+ * 开发环境优先读取本地语言包，未命中时再回退到远程 CDN
  */
 async function fetchCategoryWithDevFallback(url: string, devUrl: string, timeoutMs: number) {
-    const remote = await fetchCategory(url, timeoutMs);
-    if (remote) return remote;
-    if (!DEV_LANG_FALLBACK_BASE) return null;
-    return fetchCategory(devUrl, timeoutMs);
+    if (DEV_LANG_FALLBACK_BASE) {
+        const local = await fetchCategory(devUrl, timeoutMs);
+        if (local) return local;
+    }
+    return fetchCategory(url, timeoutMs);
 }
 
 export async function loadRemoteLangMessages(
@@ -146,8 +147,8 @@ export async function loadRemoteLangMessages(
     }
 
     // 会话缓存优先：同一标签页会话内刷新页面直接复用上次下载内容，不再重复请求
-    // forceRefresh（如手动切换 CDN 源后强制刷新）或本地测试源（isDev）时跳过缓存走网络
-    if (!opts.forceRefresh && !source.isDev) {
+    // forceRefresh（如手动切换 CDN 源后强制刷新）、本地测试源（isDev）或开发环境不读缓存，保证本地语言包改完刷新即生效
+    if (!opts.forceRefresh && !source.isDev && !import.meta.env.DEV) {
         const cachedBundle = readSessionCache(source.key, lang);
         if (cachedBundle) {
             mergeIntoI18n(i18n.global, lang, cachedBundle);
@@ -183,7 +184,7 @@ export async function loadRemoteLangMessages(
 
     if (fetchedCount > 0) {
         const wrapped = { snb: bundle };
-        if (!source.isDev) {
+        if (!source.isDev && !import.meta.env.DEV) {
             writeSessionCache(source.key, lang, wrapped);
         }
         mergeIntoI18n(i18n.global, lang, wrapped);
@@ -254,6 +255,10 @@ function mergeIntoI18n(i18nGlobal: any, locale: string, remoteMessages: Record<s
         i18nGlobal.setLocaleMessage(locale, merged);
         // 远程翻译数据注入后，清理名称缓存以强制更新为最新翻译
         clearI18nNameCache();
+        // 画布等非响应式渲染方依靠该事件重绘，否则会停留在 key 文本
+        if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('glow-prow:i18n-updated', {detail: {locale}}));
+        }
     } catch (err) {
         console.warn('[remote_i18n] merge 失败:', err);
     }

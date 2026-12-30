@@ -14,6 +14,7 @@ import BtnWidget from "@/components/snbWidget/btnWidget.vue";
 import FactionIconWidget from "@/components/snbWidget/factionIconWidget.vue";
 import SetName from "@/components/snbWidget/setName.vue";
 import SetAvailableWidget from "@/components/snbWidget/setAvailableWidget.vue";
+import LinkedEntitiesWidget from "@/components/snbWidget/LinkedEntitiesWidget.vue";
 import WishlistMatchWidget from "@/components/snbWidget/wishlistMatchWidget.vue";
 import ByObtainableWidget from "@/components/ByObtainableWidget.vue";
 
@@ -44,7 +45,7 @@ const setsValue = Sets
 
 let setCardData = ref<any>({
   icon: '',
-  panel: props.isWidget ? ['pieces', 'wishlist', 'obtainable'] : 'pieces',
+  panel: props.isWidget ? ['pieces', 'linked', 'wishlist', 'obtainable'] : 'pieces',
 })
 const i: Ref<any> = ref(Set)
 
@@ -72,7 +73,7 @@ const onReady = async () => {
   });
 
   if (props.isWidget) {
-    setCardData.value.panel = ['pieces', 'wishlist', 'obtainable'];
+    setCardData.value.panel = ['pieces', 'linked', 'wishlist', 'obtainable'];
     setTimeout(() => {
       notifyWidgetReady({ category: 'set', id: props.id });
     }, 200);
@@ -95,7 +96,7 @@ defineOptions({
 </script>
 
 <template>
-  <v-card class="demo-reel bg-black" flat :border="!isWidget" v-if="i && i?.id">
+  <v-card class="demo-reel bg-black" :class="{'demo-reel--widget': isWidget}" flat :border="!isWidget" v-if="i && i?.id">
     <Banner class="demo-reel-header pa-10" :class="[`set-card-header-rarity-${i?.rarity}`]">
       <div class="v-skeleton-loader__bone v-skeleton-loader__image opacity-30 position-absolute left-0 top-0 w-100 h-100"></div>
 
@@ -140,6 +141,22 @@ defineOptions({
           </template>
           <template v-slot:text>
             <SetAvailableWidget :id="i.id"></SetAvailableWidget>
+          </template>
+        </v-expansion-panel>
+        <v-expansion-panel
+            class="bg-transparent"
+            color="transparent"
+            tile
+            static
+            value="linked"
+            v-if="i.linked && i.linked.length > 0">
+          <template v-slot:title>
+            <div class="title-long-flavor bg-black">
+              {{ t('codex.linked.title') }}
+            </div>
+          </template>
+          <template v-slot:text>
+            <LinkedEntitiesWidget :linked="i.linked"></LinkedEntitiesWidget>
           </template>
         </v-expansion-panel>
         <v-expansion-panel

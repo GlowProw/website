@@ -3,10 +3,7 @@
       v-if="shape"
       border
       elevation="12"
-      :width="mobile ? 'calc(100% - 60px)' : 450"
-      :style="{
-        'top': mobile ? '140px' : '80px'
-      }"
+      :class="{'shape-info-card--mobile': mobile}"
       class="shape-info-card overflow-y-auto">
     <template v-slot:title>
       <div class="my-2 mr-2">
@@ -183,14 +180,18 @@ const onConfirmDelete = () => {
 defineOptions({ name: 'MapShapeInfoCard' });
 </script>
 
-<style scoped>
+<style scoped lang="less">
+@import "@/assets/styles/page-layout";
+
 .shape-info-card {
+  .page-layout-card();
+  z-index: 25;
   background-color: hsl(from rgb(var(--v-theme-background)) h s l / .8);
   backdrop-filter: blur(20px);
-  position: absolute;
-  z-index: 10;
-  right: 30px;
-  max-height: 80vh;
+
+  &--mobile {
+    .page-layout-card-mobile();
+  }
 
   .shape-title {
     marker: none;
@@ -202,14 +203,5 @@ defineOptions({ name: 'MapShapeInfoCard' });
   max-height: 220px;
   overflow-y: auto;
   opacity: 0.85;
-}
-
-@media (max-width: 960px) {
-  .shape-info-card {
-    right: 15px;
-    left: 15px;
-    width: auto !important;
-    top: 140px;
-  }
 }
 </style>

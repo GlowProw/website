@@ -2,6 +2,7 @@ import type { RouteRecordRaw } from 'vue-router';
 import { initItemAssets } from '../guards';
 
 const EmpireSkillSimulationPage = () => import('@/views/empireSkillSimulation/Index.vue');
+const EmpireSkillSimulationSharePage = () => import('@/views/empireSkillSimulation/Share.vue');
 const MasteryPage = () => import('@/views/mastery/Index.vue');
 const MasteryViewPage = () => import('@/views/mastery/View.vue');
 const MasterySharePage = () => import('@/views/mastery/Share.vue');
@@ -17,6 +18,17 @@ export const masteryRoutes: RouteRecordRaw[] = [
             keywords: 'header.functions.empire-skill-simulation.keywords'
         },
         beforeEnter: initItemAssets,
+        children: [
+            {
+                path: 'share',
+                name: 'EmpireSkillSimulationShare',
+                component: EmpireSkillSimulationSharePage,
+                meta: {
+                    title: 'empireSkillSimulation.share.title',
+                    keywords: 'header.functions.empire-skill-simulation.keywords'
+                },
+            },
+        ]
     },
     {
         path: '/mastery',

@@ -174,9 +174,8 @@ function onSeasonUpdate(seasonKey: string) {
       v-if="node"
       border
       elevation="12"
-      :width="mobile ? 'calc(100% - 60px)' : 450"
-      :style="{'top': mobile ? '140px' : '70px'}"
-      class="empireDebugNodeCard overflow-y-auto">
+      class="empireDebugNodeCard"
+      :class="{'empireDebugNodeCard--mobile': mobile}">
     <template v-slot:title>
       <div class="d-flex align-center ga-2">
         <v-icon color="error" size="20">mdi-bug-check-outline</v-icon>
@@ -190,6 +189,8 @@ function onSeasonUpdate(seasonKey: string) {
       </v-btn>
     </template>
 
+    <!-- 卡片内容 S -->
+    <div class="empireDebugNodeCard-body">
     <!-- 基础信息 S -->
     <div class="empireDebugNodeCard-title px-10 mx-n6 py-2 text-amber-lighten-4">{{ t('empireSkillSimulation.debugCard.sectionBasic') }}</div>
     <div class="py-3 px-5 mb-3">
@@ -371,17 +372,32 @@ function onSeasonUpdate(seasonKey: string) {
       </div>
     </div>
     <!-- 升级消耗 E -->
+    </div>
+    <!-- 卡片内容 E -->
   </v-card>
 </template>
 
 <style scoped lang="less">
+@import "@/assets/styles/page-layout";
+
 .empireDebugNodeCard {
+  .page-layout-card();
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background-color: hsl(from rgb(var(--v-theme-background)) h s l / .8);
   backdrop-filter: blur(20px);
-  position: absolute;
-  z-index: 120;
-  right: 30px;
-  max-height: calc(100vh - 120px);
+
+  &--mobile {
+    .page-layout-card-mobile();
+  }
+
+  &-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
 
   &-title {
     background-color: hsl(from #000 h s l / .3);

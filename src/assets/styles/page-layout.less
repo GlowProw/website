@@ -1,0 +1,88 @@
+/**
+ * 全屏工具页通用布局（专精 / 帝国技能 / 地图）
+ *
+ * 仅提供 mixin，不直接输出样式；各页面与组件按需 @import 使用：
+ * 组件自身的特例（宽度、背景、层级等）仍写在各自组件中。
+ */
+
+// 页面根容器：统一布局变量 + 全屏占位
+.page-layout-root() {
+  --page-inset: 32px;
+  --page-top: 70px;
+  --page-search-height: 50px;
+  --page-footer-height: 52px;
+  --page-footer-gap: 16px;
+  --page-footer-clear: calc(var(--page-footer-height) + var(--page-footer-gap) + 16px);
+  --page-mobile-card-top: calc(var(--page-top) + var(--page-search-height) + 10px);
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  user-select: none;
+
+  @media (max-width: 599.98px) {
+    --page-inset: 16px;
+  }
+}
+
+// 顶部工具栏：贴左上角，具体宽度与背景由组件自行定义
+.page-layout-toolbar() {
+  position: absolute;
+  top: var(--page-top);
+  left: var(--page-inset);
+  max-width: calc(100% - var(--page-inset) * 2);
+  z-index: 90;
+}
+
+// 移动端工具栏：左右贴边并自适应宽度
+.page-layout-toolbar-mobile() {
+  left: var(--page-inset);
+  right: var(--page-inset);
+  width: auto;
+  max-width: none;
+}
+
+// 底部浮起工具栏：透明无边框，左右与底部留出统一间距
+.page-layout-footer() {
+  position: absolute;
+  z-index: 80;
+  left: var(--page-inset);
+  right: var(--page-inset);
+  bottom: var(--page-footer-gap);
+  height: var(--page-footer-height);
+  padding: 0 8px;
+  background-color: transparent;
+  box-shadow: none;
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+}
+
+// 底部浮起工具栏上方的悬浮元素（缩放控件 / 调试面板等）
+.page-layout-above-footer() {
+  bottom: calc(var(--page-footer-height) + var(--page-footer-gap) + 12px);
+}
+
+// 右侧详情卡片：贴右上角，最大高度止于底部工具栏上方
+.page-layout-card() {
+  position: absolute;
+  z-index: 70;
+  top: var(--page-top);
+  right: var(--page-inset);
+  width: 450px;
+  max-width: calc(100% - var(--page-inset) * 2);
+  max-height: calc(100% - var(--page-top) - var(--page-footer-clear));
+}
+
+// 移动端详情卡片：位于搜索栏下方，左右贴边并自适应宽度
+.page-layout-card-mobile() {
+  top: var(--page-mobile-card-top);
+  left: var(--page-inset);
+  right: var(--page-inset);
+  width: auto;
+  max-width: none;
+  max-height: calc(100% - var(--page-mobile-card-top) - var(--page-footer-clear));
+}

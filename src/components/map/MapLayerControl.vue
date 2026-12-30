@@ -356,8 +356,10 @@ defineOptions({name: 'LayerControl'});
   backdrop-filter: blur(70px);
   top: 0 !important;
   left: 0;
-  padding-top: 136px;
-  height: 100dvh !important;
+  bottom: 0;
+  padding-top: calc(var(--page-top) + var(--page-search-height) + 16px);
+  padding-bottom: var(--page-footer-clear);
+  height: 100% !important;
   overflow-y: auto;
   z-index: 30 !important;
 }

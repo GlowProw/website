@@ -48,11 +48,13 @@ const emit = defineEmits<{
 </template>
 
 <style scoped lang="less">
+@import "@/assets/styles/page-layout";
+
 .mastery-debug-panel {
   position: absolute;
-  right: 16px;
-  bottom: 64px;
-  z-index: 90;
+  left: var(--page-inset);
+  .page-layout-above-footer();
+  z-index: 85;
   border-radius: 8px;
   pointer-events: auto;
 }

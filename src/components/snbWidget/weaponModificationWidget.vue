@@ -58,6 +58,14 @@ const props = withDefaults(defineProps<{
   isChip?: boolean,
   chipSize?: string | number,
   chipVariant?: any,
+  /**
+   * 棱形插槽空心边框粗细，透传给 RhombusWidget
+   */
+  borderWidth?: number | string,
+  /**
+   * 是否让插槽边框颜色保持完全不透明
+   */
+  isOpaqueBorder?: boolean,
 }>(), {
   readonly: false,
   size: 14,
@@ -70,6 +78,8 @@ const props = withDefaults(defineProps<{
   isChip: false,
   chipSize: 'default',
   chipVariant: 'tonal',
+  borderWidth: undefined,
+  isOpaqueBorder: false,
 })
 
 const emit = defineEmits<{
@@ -186,6 +196,12 @@ onMounted(() => {
 const getModSlotColor = (slot: any, inactive = false) => {
   const style = MOD_STYLE_CONFIG[slot?.type as ModRarity];
   if (!style) return undefined;
+  if (props.isOpaqueBorder) {
+    if (/^#[0-9a-fA-F]{8}$/.test(style)) {
+      return style.slice(0, 7);
+    }
+    return style.replace(/[\d.]+\)$/, '1)');
+  }
   return style.replace(/[\d.]+\)$/, `${inactive ? 0.45 : 1})`);
 };
 
@@ -593,6 +609,7 @@ defineOptions({
           class="d-inline-flex align-center">
         <RhombusWidget
             :size="size"
+            :border-width="borderWidth"
             :type="i?.rarity || (i?.value ? 'normal' : 'none')"
             :activate-color="getModSlotColor(i)"
             :inactive-color="getModSlotColor(i, true)"></RhombusWidget>
@@ -616,6 +633,7 @@ defineOptions({
         class="d-inline-flex align-center">
       <RhombusWidget
           :size="size"
+          :border-width="borderWidth"
           :type="i?.rarity || (i?.value ? 'normal' : 'none')"></RhombusWidget>
     </div>
   </v-btn>

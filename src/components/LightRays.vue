@@ -70,7 +70,12 @@ const devicePixelRatio = computed<number>(() => {
   }
 });
 
-const canvasSize = computed(() => {
+const resizeObserverRef = ref<ResizeObserver | null>(null);
+
+/**
+ * 读取容器当前尺寸，容器尺寸变化时需重新测量
+ */
+const measureCanvasSize = () => {
   if (props.fixedSize) {
     return {
       width: props.fixedSize.width,
@@ -81,7 +86,7 @@ const canvasSize = computed(() => {
     width: containerRef.value?.clientWidth || 0,
     height: containerRef.value?.clientHeight || 0
   };
-});
+};
 
 const hexToRgb = (hex: string): [number, number, number] => {
   const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
@@ -288,7 +293,7 @@ const initializeWebGL = async (): Promise<void> => {
 
       renderer.dpr = devicePixelRatio.value;
 
-      const { width, height } = canvasSize.value;
+      const { width, height } = measureCanvasSize();
       renderer.setSize(width, height);
 
       const dpr = renderer.dpr;
@@ -339,6 +344,11 @@ const initializeWebGL = async (): Promise<void> => {
     };
 
     window.addEventListener('resize', handleResize, {passive: true});
+    // 监听容器自身尺寸变化，卡片/挂件宽度变化时让画布始终铺满 100%
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserverRef.value = new ResizeObserver(handleResize);
+      resizeObserverRef.value.observe(containerRef.value);
+    }
     updatePlacement();
     animationIdRef.value = requestAnimationFrame(loop);
 
@@ -349,6 +359,11 @@ const initializeWebGL = async (): Promise<void> => {
       }
 
       window.removeEventListener('resize', handleResize);
+
+      if (resizeObserverRef.value) {
+        resizeObserverRef.value.disconnect();
+        resizeObserverRef.value = null;
+      }
 
       if (resizeTimeoutRef.value) {
         clearTimeout(resizeTimeoutRef.value);
@@ -466,7 +481,7 @@ watch(
       // 根据画质更新渲染器设置
       renderer.dpr = devicePixelRatio.value;
 
-      const { width, height } = canvasSize.value;
+      const { width, height } = measureCanvasSize();
       const dpr = renderer.dpr;
       const {anchor, dir} = getAnchorAndDir(props.raysOrigin, width * dpr, height * dpr);
       u.rayPos.value = anchor;
@@ -503,6 +518,11 @@ onUnmounted((): void => {
   if (observerRef.value) {
     observerRef.value.disconnect();
     observerRef.value = null;
+  }
+
+  if (resizeObserverRef.value) {
+    resizeObserverRef.value.disconnect();
+    resizeObserverRef.value = null;
   }
 
   if (cleanupFunctionRef.value) {

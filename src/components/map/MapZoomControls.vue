@@ -20,11 +20,13 @@ defineOptions({
 });
 </script>
 
-<style scoped>
+<style scoped lang="less">
+@import "@/assets/styles/page-layout";
+
 .map-controls {
   position: absolute;
-  bottom: 45px;
-  left: 30px;
+  left: var(--page-inset);
+  .page-layout-above-footer();
   z-index: 20;
   display: flex;
   flex-direction: column;

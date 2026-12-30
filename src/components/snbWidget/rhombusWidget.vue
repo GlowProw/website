@@ -27,6 +27,10 @@ const props = withDefaults(defineProps<{
   flameOpacity?: number | string;
   flameBlur?: number | string;
   size?: string | number;
+  /**
+   * 空心棱形外框描边粗细（基于 48x48 viewBox 坐标系）
+   */
+  borderWidth?: number | string;
 }>(), {
   type: undefined,
   border: undefined,
@@ -47,6 +51,7 @@ const props = withDefaults(defineProps<{
   flameOpacity: undefined,
   flameBlur: undefined,
   size: 25,
+  borderWidth: 2.6,
 });
 
 if (import.meta.env?.DEV) {
@@ -67,6 +72,12 @@ if (import.meta.env?.DEV) {
 }
 
 const hasType = computed(() => props.type !== undefined && props.type !== null && props.type !== '');
+
+// 空心棱形外框描边宽度
+const borderStrokeWidth = computed(() => {
+  const val = Number(props.borderWidth);
+  return Number.isFinite(val) && val > 0 ? val : 2.6;
+});
 
 // 是否展示外层边框
 const hasBorder = computed(() => {
@@ -346,9 +357,8 @@ defineOptions({
           points="24,6 42,24 24,42 6,24"
           fill="none"
           :stroke="borderStrokeColor"
-          stroke-width="2.6"
-          stroke-linejoin="miter"
-        />
+          :stroke-width="borderStrokeWidth"
+          stroke-linejoin="miter" />
         <!-- 实心普通棱形 (外边框 + 深色凹槽分隔线 + 实心同色内芯) -->
         <g v-else-if="hasSlot">
           <polygon v-if="hasBorder" points="24,5 43,24 24,43 5,24" :fill="borderStrokeColor" />
@@ -365,9 +375,8 @@ defineOptions({
           d="M 24,4 L 29,12 L 39.5,8.5 L 36,19 L 44,24 L 36,29 L 39.5,39.5 L 29,36 L 24,44 L 19,36 L 8.5,39.5 L 12,29 L 4,24 L 12,19 L 8.5,8.5 L 19,12 Z"
           fill="none"
           :stroke="adeptStrokeColor"
-          stroke-width="2.6"
-          stroke-linejoin="miter"
-        />
+          :stroke-width="borderStrokeWidth"
+          stroke-linejoin="miter" />
         <!-- 实心带角棱形 (带角外轮廓 + 深色凹槽分隔线 + 实心同色内芯) -->
         <g v-else-if="hasSlot">
           <path

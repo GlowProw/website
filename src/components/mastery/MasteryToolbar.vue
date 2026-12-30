@@ -22,6 +22,7 @@ const emit = defineEmits<{
   (e: 'toggle-panel'): void;
   (e: 'open-share'): void;
   (e: 'open-save'): void;
+  (e: 'open-settings'): void;
   (e: 'update:fullscreen', val: boolean): void;
   (e: 'update:selectedSeasonId', val: string): void;
 }>();
@@ -56,8 +57,7 @@ function filterSearchItem(value: any, queryText: string, item: any): boolean {
   <v-card
       border
       class="d-flex mastery-search-bar"
-      :width="mobile ? 'calc(100% - 60px)' : 550"
-      :style="{'top': mobile ? '80px' : '80px'}">
+      :class="{'mastery-search-bar--mobile': mobile}">
     <!-- 搜索定位框 -->
     <v-autocomplete
         :model-value="searchSelected"
@@ -92,6 +92,16 @@ function filterSearchItem(value: any, queryText: string, item: any): boolean {
         </v-list-item>
       </template>
     </v-autocomplete>
+
+    <!-- 页面设置按钮 -->
+    <v-btn
+        tile
+        stacked
+        density="compact"
+        :title="t('skillTreeSetting.title')"
+        @click="emit('open-settings')">
+      <v-icon icon="mdi-cog-outline"></v-icon>
+    </v-btn>
 
     <!-- 分享方案按钮 -->
     <v-btn
@@ -131,13 +141,34 @@ function filterSearchItem(value: any, queryText: string, item: any): boolean {
 </template>
 
 <style scoped lang="less">
+@import "@/assets/styles/page-layout";
+
 .mastery-search-bar {
+  .page-layout-toolbar();
   background-color: hsl(from rgb(var(--v-theme-background)) h s l / .6);
   backdrop-filter: blur(20px);
-  position: absolute;
-  top: 30px;
-  left: 30px;
-  z-index: 40;
-  min-width: 300px;
+  width: 550px;
+
+  &--mobile {
+    .page-layout-toolbar-mobile();
+  }
+
+  :deep(.v-btn) {
+    min-width: 48px;
+  }
+
+  @media (max-width: 599.98px) {
+    :deep(.v-btn) {
+      min-width: 40px;
+      width: 40px;
+    }
+  }
+
+  @media (max-width: 359.98px) {
+    :deep(.v-btn) {
+      min-width: 36px;
+      width: 36px;
+    }
+  }
 }
 </style>

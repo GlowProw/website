@@ -2510,6 +2510,12 @@
       "bySeason": "赛季筛选",
       "byWorldEvent": "世界事件篩選",
       "bySet": "集合筛选",
+      "byLinked": {
+        "label": "關聯內容篩選",
+        "all": "全部",
+        "yes": "僅看有關聯",
+        "no": "僅看無關聯"
+      },
       "byLocation": "地点筛选",
       "sortBy": "排序",
       "dateAdded": "添加时间",
@@ -2521,6 +2527,9 @@
         "no": "否",
         "yes": "是"
       }
+    },
+    "linked": {
+      "title": "關聯外觀與套裝"
     },
     "size": {
       "extraSmall": "超小型",
@@ -4592,6 +4601,7 @@
       "commonSettings": "通用設定",
       "assemblySettings": "配裝設定",
       "masterySettings": "精通設定",
+      "empireSettings": "帝國技能海報設定",
       "wheelSettings": "輪盤設定",
       "warehouseSettings": "船倉設定",
       "infoSettings": "資訊設定",
@@ -4963,7 +4973,60 @@
     "addRequisiteKey": "添加前置節點KEY",
     "mustHaveUpgrades": "需擁有以下所有升級",
     "noRequisites": "無前置升級需求（起始節點）",
-    "stageTitle": "技能階段"
+    "stageTitle": "技能階段",
+    "shareDialog": {
+      "title": "帝國技能加點分享與匯入",
+      "createPoster": "生成分享海報",
+      "buttonTitle": "分享加點",
+      "pointsSpent": "已投入技能點",
+      "activatedNodes": "已啟動節點數",
+      "shareLinkTitle": "專屬分享連結",
+      "shareLinkDesc": "複製後可直接發送給隊友查看。",
+      "copyLink": "複製分享連結",
+      "copySuccess": "分享連結已複製到剪貼簿",
+      "copyFailed": "複製失敗，請手動複製",
+      "importTitle": "匯入加點方案",
+      "importDesc": "在此貼上連結或分享代碼，快速恢復帝國技能加點",
+      "importPlaceholder": "貼上連結或壓縮代碼",
+      "importAction": "解析並更新",
+      "importSuccess": "加點方案匯入成功",
+      "importFailed": "加點方案解析失敗，請檢查分享代碼"
+    },
+    "share": {
+      "title": "海報分享",
+      "notMobile": "由於本地客戶端的顯示限制，小屏設備暫不支持海報生成功能。建議您切換到電腦或平板等寬屏設備上使用，以獲得完整體驗。",
+      "createPoster": "生成帝國技能海報",
+      "configHint": "配置生成海報屬性，決定海報樣式以及格式等",
+      "defaultTitle": "帝國技能加點方案",
+      "pointsSpent": "投入點數",
+      "activatedNodes": "已啟動節點",
+      "skillsTitle": "已啟動技能",
+      "treeTitle": "帝國技能樹",
+      "viewFullTree": "全圖展示",
+      "viewActivePath": "聚焦已選",
+      "showTree": "顯示帝國技能樹",
+      "showSkills": "顯示已啟動技能",
+      "showQrCode": "顯示專屬二維碼",
+      "generating": "正在生成帝國技能海報",
+      "generatingHint": "正在匯出高解析度圖像，請稍候",
+      "scanToView": "掃碼查看方案"
+    },
+    "saveDialog": {
+      "title": "儲存帝國技能加點",
+      "saveCurrentTitle": "儲存當前加點方案",
+      "namePlaceholder": "輸入方案名稱",
+      "saveBtn": "儲存",
+      "savedTitle": "已儲存的方案",
+      "empty": "暫無已儲存的方案",
+      "loadBtn": "載入方案",
+      "deleteBtn": "刪除",
+      "confirmDelete": "再次點擊確認刪除",
+      "saveSuccess": "方案「{name}」儲存成功",
+      "createdAt": "建立於",
+      "updatedAt": "更新於",
+      "pointsSpent": "已投入 {pts} 點",
+      "activatedNodes": "已啟動 {count} 個節點"
+    }
   },
   "mastery": {
     "title": "專精技能模擬",
@@ -5269,6 +5332,15 @@
       "tapOperator": "輕觸選擇符號（預設 :）"
     },
     "menuNoMatch": "沒有匹配的欄位"
+  },
+  "skillTreeSetting": {
+    "title": "頁面設定",
+    "generalSettings": "一般設定",
+    "rememberSelectedNode": "節點記憶",
+    "rememberSelectedNodeDesc": "關閉或重新整理網頁後，保留目前選取的技能節點，再次進入時自動開啟該節點詳情",
+    "rememberViewTransform": "遊覽記憶",
+    "rememberViewTransformDesc": "再次進入時恢復上次畫布的平移位置與縮放級別",
+    "settingsSaved": "設定已儲存"
   },
   "setting": {
     "title": "設置",
@@ -5879,6 +5951,12 @@
       "github": "項目開源地址",
       "privacy": "隱私條款",
       "terms": "服務協議"
+    },
+    "col4": {
+      "title": "支持",
+      "subscription": "訂閱",
+      "patreon": "Patreon",
+      "afdian": "愛發電"
     },
     "serviceProvider": {
       "openSource": "開源支援",
