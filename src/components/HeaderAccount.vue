@@ -11,6 +11,7 @@ import {useMessagesUnreadStore} from "~/stores/messagesUnreadStore";
 import {useAuthStore} from "~/stores/userAccountStore";
 
 import {apis, storage} from "@/assets/sripts";
+import {accountMenuGroups} from "@/assets/sripts/nav_menu";
 import type {HeaderAccountType} from "@/assets/types/User";
 
 import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
@@ -76,12 +77,6 @@ const onLogout = async (): Promise<void> => {
   router.push('/').catch(() => {
   });
 };
-
-// 当前登录用户的专属个人空间地址
-const userSpaceRoute = computed(() => {
-  const uid = authStore.user?.userId;
-  return uid ? `/space/${uid}` : '/space';
-});
 </script>
 
 <template>
@@ -107,20 +102,34 @@ const userSpaceRoute = computed(() => {
           </template>
 
           <v-list min-width="260" class="pa-1" border rounded="lg">
-            <v-list-item :to="{ name: 'AccountInformation' }"
-                         prepend-icon="mdi-account-circle-outline" rounded="lg">
-              <v-list-item-title>{{ t('header.accountMenu.personalCenter') }}</v-list-item-title>
-            </v-list-item>
+            <v-menu v-for="group in accountMenuGroups"
+                    :key="group.value"
+                    open-on-hover
+                    :open-on-click="false"
+                    location="left top">
+              <template v-slot:activator="{ props: groupProps }">
+                <v-list-item v-bind="groupProps"
+                             :to="{ name: group.route }"
+                             :prepend-icon="group.icon"
+                             rounded="lg">
+                  <v-list-item-title>{{ t(group.name) }}</v-list-item-title>
+                  <template v-slot:append>
+                    <v-icon icon="mdi-chevron-right" size="small" class="opacity-60"></v-icon>
+                  </template>
+                </v-list-item>
+              </template>
+              <v-list min-width="230" class="header-account-submenu pa-1" border rounded="lg">
+                <v-list-item v-for="child in group.children"
+                             :key="child.value"
+                             :to="{ name: child.value }"
+                             :prepend-icon="child.icon"
+                             rounded="lg">
+                  <v-list-item-title>{{ t(child.name) }}</v-list-item-title>
+                </v-list-item>
+              </v-list>
+            </v-menu>
 
-            <v-list-item :to="userSpaceRoute"
-                         prepend-icon="mdi-dock-window" rounded="lg">
-              <v-list-item-title>{{ t('header.accountMenu.userSpace') }}</v-list-item-title>
-            </v-list-item>
-
-            <v-list-item :to="{ name: 'AccountDataCenter' }"
-                         prepend-icon="mdi-creation" rounded="lg">
-              <v-list-item-title>{{ t('header.accountMenu.creatorCenter') }}</v-list-item-title>
-            </v-list-item>
+            <v-divider class="my-1"></v-divider>
 
             <v-list-item :to="{ name: 'AccountMessages' }"
                          prepend-icon="mdi-message-text-outline" rounded="lg">
@@ -128,21 +137,6 @@ const userSpaceRoute = computed(() => {
               <template v-slot:append v-if="unreadCount > 0">
                 <span class="unread-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
               </template>
-            </v-list-item>
-
-            <v-list-item :to="{ name: 'AccountCheckin' }"
-                         prepend-icon="mdi-calendar-check-outline" rounded="lg">
-              <v-list-item-title>{{ t('header.accountMenu.signin') }}</v-list-item-title>
-            </v-list-item>
-
-            <v-list-item :to="{ path: '/account/orders' }"
-                         prepend-icon="mdi-receipt-text-outline" rounded="lg">
-              <v-list-item-title>{{ t('header.accountMenu.orders') }}</v-list-item-title>
-            </v-list-item>
-
-            <v-list-item :to="{ path: '/account/security' }"
-                         prepend-icon="mdi-shield-lock-outline" rounded="lg">
-              <v-list-item-title>{{ t('header.accountMenu.security') }}</v-list-item-title>
             </v-list-item>
 
             <v-list-item :to="{ path: '/setting/subscriptions' }"
@@ -162,7 +156,7 @@ const userSpaceRoute = computed(() => {
                   </template>
                 </v-list-item>
               </template>
-              <v-list density="compact" min-width="170" class="pa-1" border rounded="lg">
+              <v-list min-width="200" class="header-account-submenu pa-1" border rounded="lg">
                 <v-list-item v-for="langItem in languages"
                              :key="langItem.value"
                              rounded="lg"
@@ -205,17 +199,44 @@ const userSpaceRoute = computed(() => {
 
     <template v-if="type == 'header-drawer'">
       <template v-if="authStore.isLogin">
-        <router-link to="/account/information">
-          <v-list-item link href="/account">
-            <span class="u font-weight-bold">{{ authStore.currentUser.toUpperCase() }}</span>
+        <v-list-item link rounded="lg"
+                     :to="{ name: 'AccountInformation' }"
+                     @click="appStore.headerDrawer = false">
+          <span class="u font-weight-bold">{{ authStore.currentUser.toUpperCase() }}</span>
+          <template v-slot:prepend>
+            <ItemSlotBase size="40px" class="mr-2 ga-3 d-flex align-center justify-center">
+              <UserAvatar :src="authStore.user.userAvatar" v-if="authStore.user.userAvatar" :size="40"></UserAvatar>
+              <span v-else>{{ authStore.currentUser[0].toUpperCase() || 'U' }}</span>
+            </ItemSlotBase>
+          </template>
+        </v-list-item>
+
+        <v-list-group v-for="group in accountMenuGroups"
+                      :key="group.value"
+                      :value="group.value">
+          <template v-slot:activator="{ props: groupProps }">
+            <v-list-item v-bind="groupProps" rounded="lg">
+              <template v-slot:prepend>
+                <ItemSlotBase size="40px" class="mr-2 d-flex align-center justify-center">
+                  <v-icon :icon="group.icon"></v-icon>
+                </ItemSlotBase>
+              </template>
+              <v-list-item-title>{{ t(group.name) }}</v-list-item-title>
+            </v-list-item>
+          </template>
+          <v-list-item v-for="child in group.children"
+                       :key="child.value"
+                       :to="{ name: child.value }"
+                       rounded="lg"
+                       @click="appStore.headerDrawer = false">
             <template v-slot:prepend>
-              <ItemSlotBase size="40px" class="mr-2 ga-3 d-flex align-center justify-center">
-                <UserAvatar :src="authStore.user.userAvatar" v-if="authStore.user.userAvatar" :size="40"></UserAvatar>
-                <span v-else>{{ authStore.currentUser[0].toUpperCase() || 'U' }}</span>
+              <ItemSlotBase size="40px" class="mr-2 d-flex align-center justify-center">
+                <v-icon :icon="child.icon" size="20"></v-icon>
               </ItemSlotBase>
             </template>
+            <v-list-item-title>{{ t(child.name) }}</v-list-item-title>
           </v-list-item>
-        </router-link>
+        </v-list-group>
       </template>
 
       <template v-else>
@@ -243,5 +264,16 @@ const userSpaceRoute = computed(() => {
   font-size: 11px;
   line-height: 18px;
   text-align: center;
+}
+
+.header-account-submenu {
+  :deep(.v-list-item) {
+    min-height: 40px;
+    padding: 6px 12px;
+  }
+
+  :deep(.v-list-item + .v-list-item) {
+    margin-top: 2px;
+  }
 }
 </style>

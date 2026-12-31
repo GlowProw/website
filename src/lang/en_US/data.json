@@ -1141,7 +1141,36 @@
     "sortLatest": "Latest",
     "sortHot": "Hot",
     "like": "Like",
-    "liked": "Liked"
+    "liked": "Liked",
+    "placeholderFallbackName": "it",
+    "placeholders": {
+      "default": [
+        "What do you think of {name}?",
+        "Any tips or experience with {name} to share?",
+        "How does {name} perform for you? Let's talk",
+        "Which build suits {name} best?",
+        "Share your experience using {name}",
+        "Anyone tried {name}? Tell us how it feels",
+        "Any questions or suggestions about {name}?",
+        "Share your story with {name}",
+        "Know any hidden uses for {name}?",
+        "Leave a comment about {name}",
+        "Is {name} worth getting?",
+        "Let's discuss the pros and cons of {name}"
+      ],
+      "focus": [
+        "Speechless? Is there something special about {name}?",
+        "The cursor is ready—share your real thoughts on {name}",
+        "Don't hesitate—what do you know about {name}?",
+        "Since you're here, how does {name} perform in combat?"
+      ],
+      "blur": [
+        "Not sure what to write? Click again to add more about {name}",
+        "It's okay to hesitate—come back and talk about {name} anytime",
+        "Anything else you'd like to add about {name}?",
+        "Click the input to keep sharing your thoughts on {name}"
+      ]
+    }
   },
   "portal": {
     "title": "Portal",
@@ -5910,6 +5939,9 @@
       "subscription": "Subscription",
       "patreon": "Patreon",
       "afdian": "Afdian"
+    },
+    "col5": {
+      "title": "Account"
     },
     "serviceProvider": {
       "openSource": "Open Source Support",

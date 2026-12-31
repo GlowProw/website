@@ -1,9 +1,13 @@
 <script setup lang="ts">
-
+const props = withDefaults(defineProps<{
+  isMouseHover?: boolean;
+}>(), {
+  isMouseHover: false,
+});
 </script>
 
 <template>
-  <div class="assembly-touring">
+  <div class="assembly-touring" :class="{'assembly-touring--no-pointer': props.isMouseHover}">
     <div>
       <slot></slot>
     </div>
@@ -27,6 +31,10 @@
     height: 300%;
     transform: scale(0.4);
     transform-origin: top left;
+  }
+
+  &--no-pointer > div {
+    pointer-events: none;
   }
 }
 </style>

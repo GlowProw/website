@@ -1140,7 +1140,36 @@
     "sortLatest": "最新",
     "sortHot": "热门",
     "like": "点赞",
-    "liked": "已点赞"
+    "liked": "已点赞",
+    "placeholderFallbackName": "它",
+    "placeholders": {
+      "default": [
+        "说说你对这件{name}的看法吧",
+        "关于{name}，你有什么想分享的经验？",
+        "这件{name}用起来怎么样？来聊聊吧",
+        "你觉得{name}最适合什么流派？",
+        "分享你的{name}使用心得",
+        "有人试过{name}吗？说说感受",
+        "对{name}有什么疑问或建议？",
+        "写下你与{name}的故事",
+        "{name}的隐藏用法，你知道吗？",
+        "来为{name}留下一条评论吧",
+        "你觉得{name}值得入手吗？",
+        "聊聊{name}的优缺点"
+      ],
+      "focus": [
+        "欲言又止，难道这件{name}有什么特别之处？",
+        "光标已经就位，快说说你对{name}的真实想法",
+        "别犹豫，关于{name}你知道些什么？",
+        "既然点开了，不如聊聊{name}的实战表现"
+      ],
+      "blur": [
+        "还没想好怎么写？再点一下继续补充{name}的评论",
+        "欲言又止也没关系，随时回来聊聊{name}",
+        "关于{name}，你还有什么想补充的吗？",
+        "点一下输入框，继续写下你对{name}的看法"
+      ]
+    }
   },
   "portal": {
     "title": "首页",
@@ -5907,6 +5936,9 @@
       "subscription": "订阅",
       "patreon": "Patreon",
       "afdian": "爱发电"
+    },
+    "col5": {
+      "title": "账户"
     },
     "serviceProvider": {
       "openSource": "开源支持",

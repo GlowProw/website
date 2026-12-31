@@ -9,6 +9,7 @@ import {useAuthStore} from "~/stores/userAccountStore";
 
 import {resolveCommentPolicy} from "@/assets/sripts/comment_policies";
 import {handleApiError} from "@/assets/sripts/error_handler";
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 import {apis} from "@/assets/sripts/index";
 import {useIntersectionObserver} from "@/assets/sripts/intersection_observer";
 import {notifyReviewResult} from "@/assets/sripts/review";
@@ -32,7 +33,7 @@ const route = useRoute(),
     authStore = useAuthStore(),
     likeStore = useLikeStore(),
     notice = useNoticeStore(),
-    {t} = useI18n(),
+    {t, tm, locale} = useI18n(),
     props = withDefaults(defineProps<{
       id: string | number;
       type: commentTargetType;
@@ -67,6 +68,133 @@ const localPolicy = computed(() => resolveCommentPolicy(props.type));
 
 // 当前激活的功能区间键名
 const activeScopeKey = computed(() => localPolicy.value.scopeKey);
+
+const {
+  item: readItem,
+  ship: readShip,
+  material: readMaterial,
+  commoditie: readCommoditie,
+  cosmetic: readCosmetic,
+  modification: readModification,
+  ultimate: readUltimate,
+  set: readSet,
+  npc: readNpc,
+  enemy: readEnemy,
+  mapLocation: readMapLocation,
+  treasureMap: readTreasureMap,
+  empireSkill: readEmpireSkill,
+  mastery: readMastery,
+  quest: readQuest,
+} = useI18nReadName();
+
+/**
+ * 解析当前评论目标的展示名称
+ */
+const resolveTargetName = (): string => {
+  const id = String(props.id || "");
+  if (!id) return "";
+  switch (props.type) {
+    case "item":
+      return readItem(id).name();
+    case "ship":
+      return readShip(id).name();
+    case "material":
+      return readMaterial(id).name();
+    case "commoditie":
+      return readCommoditie(id).name();
+    case "cosmetic":
+      return readCosmetic(id).name();
+    case "mod":
+    case "modification":
+      return readModification(id).name();
+    case "ultimate":
+      return readUltimate(id).name();
+    case "set":
+      return readSet(id).name();
+    case "npc":
+      return readNpc(id).name();
+    case "enemy":
+    case "enemies":
+      return readEnemy(id).name();
+    case "mapLocation":
+      return readMapLocation(id).name();
+    case "treasureMap":
+      return readTreasureMap(id).name(undefined);
+    case "empireSkill":
+      return readEmpireSkill(id).name();
+    case "mastery":
+      return readMastery(id).name();
+    case "quest":
+      return readQuest(id).name();
+    default:
+      return "";
+  }
+};
+
+const targetName = computed(() => resolveTargetName() || t("comment.placeholderFallbackName"));
+
+// 记录上一次随机下标，避免连续两次出现同一条占位文案
+let lastPlaceholderIndex = -1;
+
+/**
+ * 取得指定分组的全部占位文案 key
+ */
+const getPlaceholderKeys = (group: "default" | "focus" | "blur"): string[] => {
+  // 显式访问 locale 让占位文案随语言切换刷新
+  void locale.value;
+  const raw = tm(`comment.placeholders.${group}`) as unknown;
+  if (!Array.isArray(raw)) return [];
+  return (raw as unknown[]).map((_, index) => `comment.placeholders.${group}.${index}`);
+};
+
+/**
+ * 从指定分组中随机挑选一条占位文案
+ */
+const pickRandomPlaceholder = (group: "default" | "focus" | "blur"): string => {
+  const keys = getPlaceholderKeys(group);
+  if (keys.length === 0) return "";
+  let index = Math.floor(Math.random() * keys.length);
+  if (keys.length > 1 && index === lastPlaceholderIndex) {
+    index = (index + 1) % keys.length;
+  }
+  lastPlaceholderIndex = index;
+  return t(keys[index], {name: targetName.value});
+};
+
+const randomPlaceholder = ref("");
+
+// 外部传入固定 placeholder 时优先使用外部文案，否则使用随机占位文案
+const activePlaceholder = computed(() => props.placeholder || randomPlaceholder.value);
+
+/**
+ * 重新抽取指定分组的占位文案
+ */
+const setPlaceholderGroup = (group: "default" | "focus" | "blur") => {
+  if (props.placeholder) return;
+  randomPlaceholder.value = pickRandomPlaceholder(group);
+};
+
+/**
+ * 输入框获得焦点时切换为聚焦提示文案
+ */
+const onCommentFocused = () => {
+  setPlaceholderGroup("focus");
+};
+
+/**
+ * 输入框失去焦点时切换为失焦提示文案
+ */
+const onCommentBlur = () => {
+  setPlaceholderGroup("blur");
+};
+
+watch(
+    [() => props.id, () => props.type, () => props.placeholder, targetName, locale],
+    () => {
+      setPlaceholderGroup("default");
+    },
+    {immediate: true}
+);
 
 /**
  * 计算主评论生效的工具栏列表
@@ -603,7 +731,9 @@ defineOptions({
               :min-height="'60px'"
               :max-height="'100px'"
               :toolbar="effectiveCommentToolbar"
-              :placeholder="!authStore.isLogin ? t('comment.loginRequired') : props.placeholder"></Textarea>
+              :placeholder="!authStore.isLogin ? t('comment.loginRequired') : activePlaceholder"
+              @focused="onCommentFocused"
+              @blur="onCommentBlur"></Textarea>
         </v-col>
         <v-col cols="auto" class="mb-2 d-flex align-end pt-13">
           <v-btn
@@ -709,7 +839,7 @@ defineOptions({
                 <Textarea
                     :model-value="i.content"
                     :min-height="'auto'"
-                    :placeholder="props.placeholder"
+                    :placeholder="activePlaceholder"
                     :toolbar="effectiveCommentToolbar"
                     :readonly="true"
                     v-if="!i.isEdit"></Textarea>
@@ -718,7 +848,7 @@ defineOptions({
                       v-model="i.editContent"
                       :min-height="'auto'"
                       :maxlength="commentMaxLength"
-                      :placeholder="props.placeholder"
+                      :placeholder="activePlaceholder"
                       :fullscreen="false"
                       :toolbar="effectiveCommentToolbar"
                       :readonly="false"></Textarea>

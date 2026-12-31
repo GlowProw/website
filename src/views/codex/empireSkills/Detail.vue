@@ -18,13 +18,11 @@ import BySeasonWidget from "@/components/BySeasonCardWidget.vue";
 import CodexItemStatsCard from "@/components/CodexItemStatsCard.vue";
 import CollectionToggle from "@/components/CollectionToggle.vue";
 import CommentWidget from "@/components/CommentWidget.vue";
-import HtmlLink from "@/components/HtmlLink.vue";
 import LikeWidget from "@/components/LikeWidget.vue";
 import ShareWidget from "@/components/ShareWidget.vue";
 import EmpireSkillDescription from "@/components/snbWidget/empireSkillDescription.vue";
 import EmpireSkillIconWidget from "@/components/snbWidget/empireSkillIconWidget.vue";
 import EmpireSkillName from "@/components/snbWidget/empireSkillName.vue";
-import FactionIconWidget from "@/components/snbWidget/factionIconWidget.vue";
 import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import VerticalScrollList from "@/components/VerticalScrollList.vue";
 

@@ -124,7 +124,7 @@ defineOptions({
 
     <v-hover v-slot="{ isHovering, props: hoverProps }">
       <div v-bind="hoverProps" class="position-relative">
-        <AssemblyTouring>
+        <AssemblyTouring :is-mouse-hover="true">
           <AssemblyWidget
               :readonly="true"
               :perfect-display="perfectDisplay"

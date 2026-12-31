@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import {nextTick, onMounted, onUnmounted, ref, watch} from "vue";
+import {computed, nextTick, onMounted, onUnmounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 
 import {useAppStore} from "~/stores/appStore";
 
 import {appFuns, appNavs} from "@/assets/sripts/index";
+import {accountMenuGroups} from "@/assets/sripts/nav_menu";
 
 import I18nWidget from "./i18nWidget.vue";
 import HorizontalScrollList from "@/components/HorizontalScrollList.vue";
@@ -19,17 +20,23 @@ defineOptions({
   name: 'Footer'
 })
 
-type FooterBlockId = 'service' | 'community' | 'contact' | 'support';
+type FooterBlockId = 'service' | 'community' | 'contact' | 'support' | 'account';
 
 // 瀑布流区块顺序，依次放入当前最矮的一列
-const footerBlockOrder: FooterBlockId[] = ['service', 'community', 'contact', 'support'];
+const footerBlockOrder: FooterBlockId[] = ['service', 'community', 'contact', 'support', 'account'];
 const waterfallRef = ref<HTMLElement | null>(null);
 const waterfallColumnCount = ref(3);
-const waterfallColumns = ref<FooterBlockId[][]>([['service', 'support'], ['community'], ['contact']]);
+const waterfallColumns = ref<FooterBlockId[][]>([['service', 'support'], ['community'], ['contact'], ['account']]);
 const blockRefs = new Map<FooterBlockId, HTMLElement>();
 let waterfallResizeObserver: ResizeObserver | null = null;
 let waterfallLastWidth = 0;
 let relayoutRaf: number | null = null;
+
+// 页脚账户空间菜单链接，按当前语言补齐路由前缀
+const footerAccountLinks = computed(() => accountMenuGroups.map(group => ({
+  title: group.name,
+  href: `/${locale.value}${group.path}`
+})));
 
 /**
  * 记录区块 DOM，用于测量实际高度
@@ -109,7 +116,7 @@ const relayoutWaterfall = async () => {
     // 列数变化后先用已有高度分配一次，保证所有区块仍在 DOM 中可被测量
     waterfallColumns.value = distributeBlocks(
         cols,
-        hasMeasuredHeight ? heights : {service: 220, community: 280, contact: 220, support: 140}
+        hasMeasuredHeight ? heights : {service: 220, community: 280, contact: 220, support: 140, account: 180}
     );
     await nextTick();
   }
@@ -266,10 +273,23 @@ onUnmounted(() => {
                       </li>
                     </ul>
                   </template>
-                  <template v-else>
+                  <template v-else-if="blockId === 'support'">
                     <b class="text-amber">{{ t('footer.col4.title') }}</b>
                     <ul>
                       <li v-for="(item, itemIndex) in appNavs.support" :key="itemIndex">
+                        <HtmlLink
+                            :is-icon="false"
+                            :is-iframe-show="false"
+                            :href="item.href" target="_blank">
+                          {{ t(item.title) }}
+                        </HtmlLink>
+                      </li>
+                    </ul>
+                  </template>
+                  <template v-else>
+                    <b class="text-amber">{{ t('footer.col5.title') }}</b>
+                    <ul>
+                      <li v-for="(item, itemIndex) in footerAccountLinks" :key="itemIndex">
                         <HtmlLink
                             :is-icon="false"
                             :is-iframe-show="false"

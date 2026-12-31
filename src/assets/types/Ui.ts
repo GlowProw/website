@@ -344,3 +344,25 @@ export interface PrimaryNavItem {
   // 点击后跳转的路由名
   route: string
 }
+
+// 账户与空间菜单的二级导航项
+
+export interface AccountNavChildItem {
+  // 二级菜单唯一标识，同时作为路由名使用
+  value: string
+  // i18n 文案键
+  name: string
+  // 菜单图标
+  icon: string
+}
+
+// 账户与空间菜单的一级导航组
+
+export interface AccountNavGroup extends PrimaryNavItem {
+  // 一级菜单图标
+  icon: string
+  // 不带语言前缀的路由路径
+  path: string
+  // 二级菜单列表
+  children: AccountNavChildItem[]
+}

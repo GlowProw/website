@@ -1120,7 +1120,36 @@
     "sortLatest": "最新",
     "sortHot": "熱門",
     "like": "點贊",
-    "liked": "已點贊"
+    "liked": "已點贊",
+    "placeholderFallbackName": "它",
+    "placeholders": {
+      "default": [
+        "說說你對這件{name}的看法吧",
+        "關於{name}，你有什麼想分享的經驗？",
+        "這件{name}用起來怎麼樣？來聊聊吧",
+        "你覺得{name}最適合什麼流派？",
+        "分享你的{name}使用心得",
+        "有人試過{name}嗎？說說感受",
+        "對{name}有什麼疑問或建議？",
+        "寫下你與{name}的故事",
+        "{name}的隱藏用法，你知道嗎？",
+        "來為{name}留下一條評論吧",
+        "你覺得{name}值得入手嗎？",
+        "聊聊{name}的優缺點"
+      ],
+      "focus": [
+        "欲言又止，難道這件{name}有什麼特別之處？",
+        "游標已經就位，快說說你對{name}的真實想法",
+        "別猶豫，關於{name}你知道些什麼？",
+        "既然點開了，不如聊聊{name}的實戰表現"
+      ],
+      "blur": [
+        "還沒想好怎麼寫？再點一下繼續補充{name}的評論",
+        "欲言又止也沒關係，隨時回來聊聊{name}",
+        "關於{name}，你還有什麼想補充的嗎？",
+        "點一下輸入框，繼續寫下你對{name}的看法"
+      ]
+    }
   },
   "portal": {
     "title": "首頁",
@@ -2146,6 +2175,9 @@
     "roles": "用戶權限角色",
     "profile": "賬戶檔案",
     "security": "安全設定",
+    "securityCenter": {
+      "title": "安全"
+    },
     "preference": "偏好設定",
     "media": {
       "title": "媒體庫",
@@ -5957,6 +5989,9 @@
       "subscription": "訂閱",
       "patreon": "Patreon",
       "afdian": "愛發電"
+    },
+    "col5": {
+      "title": "帳戶"
     },
     "serviceProvider": {
       "openSource": "開源支援",

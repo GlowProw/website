@@ -280,15 +280,6 @@ const onAddCalculator = () => {
 
             <AffixContainerView :offsetTop="80">
               <VerticalScrollList :force-draggable="false" :is-indicator="false" height="calc(100vh - 120px)">
-                <!-- 愿望清单栏目 S -->
-                <template v-if="wishlistMatch">
-                  <p class="text-no-wrap font-weight-bold mb-2 mt-2 d-flex align-center ga-1 text-amber">
-                    <v-icon icon="mdi-playlist-star" size="18"></v-icon>
-                    <span>{{ t('setting.wishlist.title') }}</span>
-                  </p>
-                  <WishlistMatchWidget :id="materialDetailData.id"></WishlistMatchWidget>
-                </template>
-                <!-- 愿望清单栏目 E -->
                 <template v-if="materialDetailData.blueprint">
                   <ByBluePrintWidget :data="materialDetailData"></ByBluePrintWidget>
                 </template>
