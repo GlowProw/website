@@ -3458,7 +3458,15 @@
       "noEvents": "近期暂无活动日程",
       "rewards": "掉落奖励"
     },
-    "drop": {
+        "assembly": {
+        "title": "本赛季近期配装",
+        "subtitle": "最近发布的赛季配装",
+        "noAssemblies": "本赛季暂无配装",
+        "comments": "评论",
+        "likes": "点赞",
+        "views": "浏览"
+      },
+  "drop": {
       "title": "当前可用掉宝",
       "subtitle": "Twitch Drops 限时掉宝活动与奖励",
       "noDrops": "当前暂无正在生效的掉宝活动"

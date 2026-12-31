@@ -1,14 +1,16 @@
 <script setup lang="ts">
 const props = withDefaults(defineProps<{
   isMouseHover?: boolean;
+  scale?: number;
 }>(), {
   isMouseHover: false,
+  scale: 0.4,
 });
 </script>
 
 <template>
   <div class="assembly-touring" :class="{'assembly-touring--no-pointer': props.isMouseHover}">
-    <div>
+    <div :style="`transform: scale(${scale})`">
       <slot></slot>
     </div>
   </div>
@@ -29,7 +31,6 @@ const props = withDefaults(defineProps<{
     border: 0;
     width: 300%;
     height: 300%;
-    transform: scale(0.4);
     transform-origin: top left;
   }
 

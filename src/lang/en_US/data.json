@@ -3459,7 +3459,15 @@
       "noEvents": "No recent events scheduled",
       "rewards": "Reward Drops"
     },
-    "drop": {
+        "assembly": {
+        "title": "Recent Season Builds",
+        "subtitle": "Recently published season builds",
+        "noAssemblies": "No builds for this season yet",
+        "comments": "Comments",
+        "likes": "Likes",
+        "views": "Views"
+      },
+  "drop": {
       "title": "Active Twitch Drops",
       "subtitle": "Limited-time Twitch Drops campaigns & rewards",
       "noDrops": "No active Twitch Drops campaigns at the moment"

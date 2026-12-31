@@ -3437,7 +3437,15 @@
       "noEvents": "近期暫無活動日程",
       "rewards": "掉落獎勵"
     },
-    "drop": {
+        "assembly": {
+        "title": "本賽季近期配裝",
+        "subtitle": "最近發布的賽季配裝",
+        "noAssemblies": "本賽季暫無配裝",
+        "comments": "評論",
+        "likes": "點讚",
+        "views": "瀏覽"
+      },
+  "drop": {
       "title": "當前可用掉寶",
       "subtitle": "Twitch Drops 限時掉寶活動與獎勵",
       "noDrops": "當前暫無正在生效的掉寶活動"

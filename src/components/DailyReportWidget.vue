@@ -15,6 +15,7 @@ import type {CalendarData, CalendarEvent, DailyCalendarEventItem} from "@/assets
 
 import AccountCardWidget from "@/components/AccountCardWidget.vue";
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
+import DailyReportAssemblyCard from "@/components/DailyReportAssemblyCard.vue";
 import DropWidget from "@/components/DropWidget.vue";
 import EmptyView from "@/components/EmptyView.vue";
 import Loading from "@/components/Loading.vue";
@@ -42,6 +43,7 @@ const props = withDefaults(
       showWarLink?: boolean;
       showDrop?: boolean;
       showConnoisseur?: boolean;
+      showAssembly?: boolean;
     }>(),
     {
       isWidget: false,
@@ -49,6 +51,7 @@ const props = withDefaults(
       showWarLink: true,
       showDrop: true,
       showConnoisseur: true,
+      showAssembly: true,
     }
 );
 
@@ -187,6 +190,10 @@ const upcomingEvents = computed<DailyCalendarEventItem[]>(() => {
 // 掉宝活动数据
 const dropLoading = ref<boolean>(false);
 const activeCampaigns = ref<any[]>([]);
+
+// 本赛季配装数据
+const assemblyLoading = ref<boolean>(false);
+const seasonAssemblies = ref<any[]>([]);
 
 // 鉴赏家周报数据
 const connoisseurLoading = ref<boolean>(false);
@@ -514,6 +521,45 @@ const fetchDropData = async (): Promise<boolean> => {
 };
 
 /**
+ * 获取本赛季最近发布的配装列表
+ */
+const fetchAssemblyData = async (): Promise<boolean> => {
+  if (!props.showAssembly) return true;
+  try {
+    assemblyLoading.value = true;
+    const baseParams = {
+      page: 1,
+      pageSize: 9,
+      sortField: 'createdTime',
+      sortOrder: 'desc',
+      isHasPassword: false,
+    } as any;
+    const extractList = (result: any): any[] => {
+      const d = result?.data;
+      const resData = d?.data || d;
+      const list = resData?.data || (Array.isArray(resData) ? resData : []);
+      return Array.isArray(list) ? list : [];
+    };
+
+    let list = extractList(await apis.assemblyApi().getAssemblyList({
+      ...baseParams,
+      seasons: targetSeasonId.value,
+    }));
+    if (list.length === 0) {
+      list = extractList(await apis.assemblyApi().getAssemblyList(baseParams));
+    }
+    seasonAssemblies.value = list.slice(0, 12);
+    return true;
+  } catch (err) {
+    console.error("Failed to load season assemblies for daily report:", err);
+    seasonAssemblies.value = [];
+    return false;
+  } finally {
+    assemblyLoading.value = false;
+  }
+};
+
+/**
  * 获取本周鉴赏家周报与评论
  */
 const fetchConnoisseurData = async (): Promise<boolean> => {
@@ -544,13 +590,14 @@ const fetchConnoisseurData = async (): Promise<boolean> => {
 
 /**
  * 刷新全部数据
- * 只有战事、日历、掉宝、鉴赏家四路数据全部成功才算全量就绪，
+ * 只有战事、日历、配装、掉宝、鉴赏家五路数据全部成功才算全量就绪，
  * 就绪后写入 data-ready 标记，并在挂件模式下派发 widget:ready 通知机器人截图
  */
 const refreshAll = async () => {
   const results = await Promise.allSettled([
     warStore.getStateOfWarData(targetSeasonId.value),
     fetchCalendarData(),
+    fetchAssemblyData(),
     fetchDropData(),
     fetchConnoisseurData(),
   ]);
@@ -948,6 +995,42 @@ const refreshAll = async () => {
           </v-col>
           <!-- 鉴赏家 E -->
 
+          <!-- 本赛季配装 S -->
+          <v-col cols="12" v-if="showAssembly" class="mt-10">
+            <AffixBoxHasTitleView class="section-card h-100" disabled-title>
+              <template v-slot:title>
+                {{ t("dailyReport.assembly.title") }}
+              </template>
+
+              <!-- 加载中状态 -->
+              <div v-if="assemblyLoading" class="py-8 text-center">
+                <Loading size="36"></Loading>
+              </div>
+
+              <!-- 空状态 -->
+              <div
+                  v-else-if="seasonAssemblies.length === 0"
+                  class="py-8 text-center text-medium-emphasis">
+                <v-icon icon="mdi-package-variant-closed" size="40" class="mb-2 opacity-30"></v-icon>
+                <p class="text-caption mb-0">{{ t("dailyReport.assembly.noAssemblies") }}</p>
+              </div>
+
+              <!-- 配装列表 S -->
+              <v-row v-else density="compact" :gap="40">
+                <v-col
+                    v-for="assembly in seasonAssemblies"
+                    :key="assembly.uuid"
+                    cols="12"
+                    sm="6"
+                    lg="4">
+                  <DailyReportAssemblyCard :item="assembly"/>
+                </v-col>
+              </v-row>
+              <!-- 配装列表 E -->
+            </AffixBoxHasTitleView>
+          </v-col>
+          <!-- 本赛季配装 E -->
+
           <!-- 当前可用掉宝 S -->
           <v-col cols="12" v-if="showDrop && activeCampaigns.length > 0" class="mt-10">
             <AffixBoxHasTitleView class="section-card h-100" disabled-title>
@@ -1052,4 +1135,6 @@ const refreshAll = async () => {
 .mini-drop-slot {
   border-radius: 4px;
 }
+
+
 </style>
