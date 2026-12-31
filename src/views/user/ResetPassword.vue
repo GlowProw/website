@@ -1,16 +1,19 @@
 <script setup lang="ts">
 import {onMounted, ref, Ref} from "vue";
-import {useRoute, useRouter} from "vue-router";
 import {useI18n} from "vue-i18n";
-import {useNoticeStore} from "~/stores/noticeStore";
+import {useRoute, useRouter} from "vue-router";
 import {useDisplay} from "vuetify/framework";
+
+import {useNoticeStore} from "~/stores/noticeStore";
+
 import {apis} from "@/assets/sripts";
+import {handleApiError} from "@/assets/sripts/error_handler";
 import {useRules} from "@/assets/sripts/rules_user"
 import {ResetPasswordParams} from "@/assets/types/User";
-import {handleApiError} from "@/assets/sripts/error_handler";
-import Silk from "@/components/Silk.vue";
+
 import HalfScreenBannerText from "@/components/HalfScreenBannerText.vue";
 import PasswordStrength from "@/components/PasswordStrength.vue";
+import Silk from "@/components/Silk.vue";
 
 const router = useRouter(),
     route = useRoute(),

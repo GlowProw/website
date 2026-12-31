@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n'
-import { use_pwa } from '@/assets/sripts/use_pwa'
 import {computed, onMounted, watch} from "vue";
+import { useI18n } from 'vue-i18n'
 import {useRoute} from "vue-router";
-import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
+
 import { useNoticeStore } from '~/stores/noticeStore';
+
+import { use_pwa } from '@/assets/sripts/use_pwa'
+
+import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
 
 const {t, locale} = useI18n();
 const { status, reload, install, isInstalled, needRefresh, offlineReady, installPrompt,closePwaUpdate } = use_pwa()

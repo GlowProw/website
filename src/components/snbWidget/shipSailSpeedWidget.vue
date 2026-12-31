@@ -2,11 +2,12 @@
 import type {Ship} from "glow-prow-data/src/entity/Ships.ts";
 import {computed, onUnmounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
-import WindFlowsWidget from "@/components/WindFlowsWidget.vue"
-import RhombusWidget from "@/components/snbWidget/rhombusWidget.vue";
+
 import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import ItemName from "@/components/snbWidget/itemName.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import RhombusWidget from "@/components/snbWidget/rhombusWidget.vue";
+import WindFlowsWidget from "@/components/WindFlowsWidget.vue"
 
 const props = withDefaults(defineProps<{
       data: Ship,

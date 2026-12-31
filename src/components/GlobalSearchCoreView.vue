@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import {useGlobalSearch} from '@/components/globalSearch/useGlobalSearch'
-import GlobalSearchHeader from '@/components/globalSearch/GlobalSearchHeader.vue'
-import GlobalSearchInputBar from '@/components/globalSearch/GlobalSearchInputBar.vue'
-import GlobalSearchHistory from '@/components/globalSearch/GlobalSearchHistory.vue'
 import GlobalSearchConditions from '@/components/globalSearch/GlobalSearchConditions.vue'
-import GlobalSearchTips from '@/components/globalSearch/GlobalSearchTips.vue'
+import GlobalSearchHeader from '@/components/globalSearch/GlobalSearchHeader.vue'
+import GlobalSearchHistory from '@/components/globalSearch/GlobalSearchHistory.vue'
+import GlobalSearchInputBar from '@/components/globalSearch/GlobalSearchInputBar.vue'
 import GlobalSearchResults from '@/components/globalSearch/GlobalSearchResults.vue'
+import GlobalSearchTips from '@/components/globalSearch/GlobalSearchTips.vue'
+import {useGlobalSearch} from '@/components/globalSearch/useGlobalSearch'
 import VerticalScrollList from '@/components/VerticalScrollList.vue'
 
 const props = withDefaults(defineProps<{
@@ -87,8 +87,8 @@ defineOptions({
 
 <template>
   <!-- 抽屉内嵌布局 S -->
-  <div v-if="props.embedded" class="globalSearchCore globalSearchCore--embedded d-flex flex-column">
-    <div class="globalSearchCore-fixed flex-shrink-0">
+  <div v-if="props.embedded" class="global-search-core global-search-core--embedded d-flex flex-column">
+    <div class="global-search-core-fixed flex-shrink-0">
       <GlobalSearchHeader
           :config="searchConfig"
           :open-new-window="searchOpenNewWindow"
@@ -115,19 +115,19 @@ defineOptions({
           @composition-end="onSearchCompositionEnd"/>
     </div>
 
-    <VerticalScrollList :show-controls="false" class="globalSearchCore-body flex-grow-1">
+    <VerticalScrollList :show-controls="false" class="global-search-core-body flex-grow-1">
       <!-- 空闲面板 S -->
       <template v-if="!hasSearchContent">
         <div class="d-flex flex-wrap ga-4">
           <GlobalSearchHistory
               v-if="searchSettingConfig.searchIsLogs && searchHistory.length"
               :history="searchHistory"
-              class="globalSearchCore-idlePanelItem flex-grow-1"
+              class="global-search-core-idle-panel-item flex-grow-1"
               @apply="applyHistory"
               @clear="clearHistory"/>
           <GlobalSearchTips
               v-if="searchSettingConfig.searchHint"
-              class="globalSearchCore-idlePanelItem flex-grow-1"
+              class="global-search-core-idle-panel-item flex-grow-1"
               @insert-field="insertFieldByKey"
               @insert-operator="insertOperatorByKey"/>
         </div>
@@ -151,8 +151,8 @@ defineOptions({
   <!-- 抽屉内嵌布局 E -->
 
   <!-- 独立页面布局 S -->
-  <v-card v-else elevation="0" class="bg-transparent globalSearchCore-page">
-    <div class="globalSearchCore-pageFixed">
+  <v-card v-else elevation="0" class="bg-transparent global-search-core-page">
+    <div class="global-search-core-page-fixed">
       <GlobalSearchHeader
           :config="searchConfig"
           :open-new-window="searchOpenNewWindow"
@@ -228,7 +228,7 @@ defineOptions({
 </template>
 
 <style scoped lang="less">
-.globalSearchCore {
+.global-search-core {
   &--embedded {
     flex: 1 1 0;
     min-height: 0;
@@ -252,7 +252,7 @@ defineOptions({
     }
   }
 
-  &-idlePanelItem {
+  &-idle-panel-item {
     min-width: 280px;
   }
 
@@ -260,7 +260,7 @@ defineOptions({
     overflow: visible !important;
   }
 
-  &-pageFixed {
+  &-page-fixed {
     position: sticky;
     top: var(--v-layout-top, 0px);
     z-index: 5;

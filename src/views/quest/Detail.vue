@@ -1,30 +1,31 @@
 <script lang="ts" setup>
+import {useHead} from "@unhead/vue";
+import {Questlog, Quests} from "glow-prow-data";
 import {computed, onMounted, ref, type Ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRoute, useRouter} from "vue-router";
-import {useHead} from "@unhead/vue";
-import {Questlog, Quests} from "glow-prow-data";
 
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import QuestIconWidget from "@/components/snbWidget/questIconWidget.vue";
-import QuestName from "@/components/snbWidget/questName.vue";
-import QuestDescription from "@/components/snbWidget/questDescription.vue";
+import {useAppStore} from "~/stores/appStore";
+import {useAuthStore} from "~/stores/userAccountStore";
+
+import {storage, getAppUrl} from "@/assets/sripts";
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
+
+import AffixContainerView from "@/components/AffixContainerView.vue";
+import Banner from "@/components/Banner.vue";
+import BySeasonWidget from "@/components/BySeasonCardWidget.vue";
+import ByStorylineWidget from "@/components/ByStorylineWidget.vue";
 import CommentWidget from "@/components/CommentWidget.vue";
 import LikeWidget from "@/components/LikeWidget.vue";
 import ShareWidget from "@/components/ShareWidget.vue";
-import TimeView from "@/components/TimeView.vue";
-import AffixContainerView from "@/components/AffixContainerView.vue";
-import VerticalScrollList from "@/components/VerticalScrollList.vue";
-
-import {storage, getAppUrl} from "@/assets/sripts";
-import {useAuthStore} from "~/stores/userAccountStore";
-import {useAppStore} from "~/stores/appStore";
-import BySeasonWidget from "@/components/BySeasonCardWidget.vue";
-import ByStorylineWidget from "@/components/ByStorylineWidget.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import QuestDescription from "@/components/snbWidget/questDescription.vue";
+import QuestIconWidget from "@/components/snbWidget/questIconWidget.vue";
+import QuestName from "@/components/snbWidget/questName.vue";
 import QuestPrerequisitesWidget from "@/components/snbWidget/questPrerequisitesWidget.vue";
 import QuestSubsequentWidget from "@/components/snbWidget/questSubsequentWidget.vue";
-import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
-import Banner from "@/components/Banner.vue";
+import TimeView from "@/components/TimeView.vue";
+import VerticalScrollList from "@/components/VerticalScrollList.vue";
 
 const {t, messages} = useI18n(),
     router = useRouter(),

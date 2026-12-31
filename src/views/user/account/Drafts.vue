@@ -1,18 +1,20 @@
 <script setup lang="ts">
 import {computed, onMounted, ref, watch} from "vue";
-import {useRouter} from "vue-router";
 import {useI18n} from "vue-i18n";
+import {useRouter} from "vue-router";
+
+import {useNoticeStore} from "~/stores/noticeStore";
+
 import {confirmDialog, formatDateInUserTimezone} from "@/assets/sripts";
 import {
   deleteAssemblyDraft,
   listAssemblyDrafts,
   type AssemblyDraftRecord
 } from "@/assets/sripts/assembly_draft";
-import {useNoticeStore} from "~/stores/noticeStore";
 
-import Loading from "@/components/Loading.vue";
-import EmptyView from "@/components/EmptyView.vue";
 import AffixContainerView from "@/components/AffixContainerView.vue";
+import EmptyView from "@/components/EmptyView.vue";
+import Loading from "@/components/Loading.vue";
 
 const {t} = useI18n();
 const router = useRouter();

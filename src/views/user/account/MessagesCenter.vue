@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {useI18n} from "vue-i18n";
+
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
 import MessagesPanel from "@/components/messages/MessagesPanel.vue";
 

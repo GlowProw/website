@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {computed, onBeforeUnmount, ref, watch} from "vue";
+
 import type {SwipeDrawerProps} from "@/assets/types/Ui";
 
 const props = withDefaults(defineProps<SwipeDrawerProps>(), {

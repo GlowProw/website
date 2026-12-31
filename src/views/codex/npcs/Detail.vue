@@ -1,46 +1,45 @@
 <script setup lang="ts">
+import {useHead} from "@unhead/vue";
+import {Commodities, Cosmetics, Items, Materials, Npc, Npcs} from "glow-prow-data";
+import {computed, onMounted, ref, type Ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRoute, useRouter} from "vue-router";
-import {computed, onMounted, ref, type Ref, watch} from "vue";
 
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import FactionIconWidget from "@/components/snbWidget/factionIconWidget.vue";
+import {useAppStore} from "~/stores/appStore";
+import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
+import {useAuthStore} from "~/stores/userAccountStore";
 
-import {Commodities, Cosmetics, Items, Materials, Npc, Npcs} from "glow-prow-data";
-
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
-import TimeView from "@/components/TimeView.vue";
-import Time from "@/components/Time.vue"
 import {rarity, storage, getAppUrl} from "@/assets/sripts";
+import {useCodexDetailHotkeys} from "@/assets/sripts/codex_detail_hotkeys";
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
+
+import AffixContainerView from "@/components/AffixContainerView.vue";
+import Banner from "@/components/Banner.vue";
+import ByObtainableWidget from "@/components/ByObtainableWidget.vue";
+import BySeasonWidget from "@/components/BySeasonCardWidget.vue";
+import ByWorldEventWidget from "@/components/ByWorldEventWidget.vue";
+import CodexItemStatsCard from "@/components/CodexItemStatsCard.vue";
+import CollectionToggle from "@/components/CollectionToggle.vue";
 import CommentWidget from "@/components/CommentWidget.vue";
 import LikeWidget from "@/components/LikeWidget.vue";
-import {useAuthStore} from "~/stores/userAccountStore";
-import {useHead} from "@unhead/vue";
-import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 import ShareWidget from "@/components/ShareWidget.vue";
-import CollectionToggle from "@/components/CollectionToggle.vue";
-import {useCodexDetailHotkeys} from "@/assets/sripts/codex_detail_hotkeys";
-import CodexItemStatsCard from "@/components/CodexItemStatsCard.vue";
-import BySeasonWidget from "@/components/BySeasonCardWidget.vue";
-import ByObtainableWidget from "@/components/ByObtainableWidget.vue";
-import ByWorldEventWidget from "@/components/ByWorldEventWidget.vue";
-import ItemNameRarity from "@/components/snbWidget/itemNameRarity.vue";
-import NpcName from "@/components/snbWidget/npcName.vue";
-import AffixContainerView from "@/components/AffixContainerView.vue";
-import NpcIconWidget from "@/components/snbWidget/npcIconWidget.vue";
-import ItemName from "@/components/snbWidget/itemName.vue";
-import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
-import MaterialIconWidget from "@/components/snbWidget/materialIconWidget.vue";
-import MaterialName from "@/components/snbWidget/materialName.vue";
-import CosmeticIconWidget from "@/components/snbWidget/cosmeticIconWidget.vue";
-import CosmeticName from "@/components/snbWidget/cosmeticName.vue";
 import CommoditieIconWidget from "@/components/snbWidget/commoditieIconWidget.vue";
 import CommoditieName from "@/components/snbWidget/commoditieName.vue";
-
-import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
+import CosmeticIconWidget from "@/components/snbWidget/cosmeticIconWidget.vue";
+import CosmeticName from "@/components/snbWidget/cosmeticName.vue";
+import FactionIconWidget from "@/components/snbWidget/factionIconWidget.vue";
+import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
+import ItemName from "@/components/snbWidget/itemName.vue";
+import ItemNameRarity from "@/components/snbWidget/itemNameRarity.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import MaterialIconWidget from "@/components/snbWidget/materialIconWidget.vue";
+import MaterialName from "@/components/snbWidget/materialName.vue";
+import NpcIconWidget from "@/components/snbWidget/npcIconWidget.vue";
+import NpcName from "@/components/snbWidget/npcName.vue";
+import Time from "@/components/Time.vue"
+import TimeView from "@/components/TimeView.vue";
 import VerticalScrollList from "@/components/VerticalScrollList.vue";
-import {useAppStore} from "~/stores/appStore";
-import Banner from "@/components/Banner.vue";
 
 const
     {t, te, messages} = useI18n(),

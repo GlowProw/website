@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import {useI18n} from "vue-i18n";
+
 import {useAppStore} from "~/stores/appStore";
+
 import {CDN_LANG_SOURCES, clearRemoteLangCache, loadRemoteLangMessages} from "@/assets/sripts/remote_i18n";
 
 const {t, locale} = useI18n();

@@ -1,42 +1,43 @@
 <script setup lang="ts">
-import {useI18n} from "vue-i18n";
-import {computed, onMounted, Ref, ref, watch} from "vue";
+import {useHead} from "@unhead/vue";
 import {TreasureMap, TreasureMaps} from "glow-prow-data";
+import {computed, onMounted, Ref, ref, watch} from "vue";
+import {useI18n} from "vue-i18n";
 import {useRoute, useRouter} from "vue-router";
+
+import {useAppStore} from "~/stores/appStore";
+import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
 import {useAuthStore} from "~/stores/userAccountStore";
+import {useWishlistStore} from "~/stores/wishlistStore";
+
+import {useCodexDetailHotkeys} from "@/assets/sripts/codex_detail_hotkeys";
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 import {rarity, storage, getAppUrl} from "@/assets/sripts/index";
 
-import Time from "@/components/Time.vue";
-import TimeView from "@/components/TimeView.vue";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import CommentWidget from "@/components/CommentWidget.vue";
+import AffixContainerView from "@/components/AffixContainerView.vue";
+import Banner from "@/components/Banner.vue";
+import ByObtainableWidget from "@/components/ByObtainableWidget.vue";
 import BySeasonWidget from "@/components/BySeasonCardWidget.vue";
+import CodexItemStatsCard from "@/components/CodexItemStatsCard.vue";
+import CollectionToggle from "@/components/CollectionToggle.vue";
+import CommentWidget from "@/components/CommentWidget.vue";
+import ImageMagnifyingGlass from "@/components/ImageMagnifyingGlass.vue";
 import LikeWidget from "@/components/LikeWidget.vue";
+import ShareWidget from "@/components/ShareWidget.vue";
+import CosmeticIconWidget from "@/components/snbWidget/cosmeticIconWidget.vue";
+import CosmeticName from "@/components/snbWidget/cosmeticName.vue";
+import ItemContentWidget from "@/components/snbWidget/itemContentWidget.vue";
+import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
+import ItemName from "@/components/snbWidget/itemName.vue";
+import ItemNameRarity from "@/components/snbWidget/itemNameRarity.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import TreasureMapIconWidget from "@/components/snbWidget/treasureMapIconWidget.vue";
 import TreasureMapName from "@/components/snbWidget/treasureMapName.vue";
-import ByObtainableWidget from "@/components/ByObtainableWidget.vue";
-import ImageMagnifyingGlass from "@/components/ImageMagnifyingGlass.vue";
-import AffixContainerView from "@/components/AffixContainerView.vue";
-import ItemNameRarity from "@/components/snbWidget/itemNameRarity.vue";
 import TreasureMapSameArea from "@/components/snbWidget/treasureMapSameArea.vue";
-import ItemContentWidget from "@/components/snbWidget/itemContentWidget.vue";
-import CosmeticIconWidget from "@/components/snbWidget/cosmeticIconWidget.vue";
-import ItemName from "@/components/snbWidget/itemName.vue";
-import CosmeticName from "@/components/snbWidget/cosmeticName.vue";
-import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
-import {useHead} from "@unhead/vue";
-import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
-import ShareWidget from "@/components/ShareWidget.vue";
-import CollectionToggle from "@/components/CollectionToggle.vue";
-import {useCodexDetailHotkeys} from "@/assets/sripts/codex_detail_hotkeys";
-import CodexItemStatsCard from "@/components/CodexItemStatsCard.vue";
-
-import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
-import {useWishlistStore} from "~/stores/wishlistStore";
 import WishlistMatchWidget from "@/components/snbWidget/wishlistMatchWidget.vue";
+import Time from "@/components/Time.vue";
+import TimeView from "@/components/TimeView.vue";
 import VerticalScrollList from "@/components/VerticalScrollList.vue";
-import {useAppStore} from "~/stores/appStore";
-import Banner from "@/components/Banner.vue";
 
 const {t, te, messages} = useI18n(),
     router = useRouter(),

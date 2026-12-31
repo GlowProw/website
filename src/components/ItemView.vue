@@ -2,9 +2,11 @@
 import {computed, ref, watch} from "vue"
 import {useI18n} from "vue-i18n";
 
-import AssemblyClassificationShowList from "@/components/AssemblyClassificationShowList.vue";
-import type {ContentSelectorOption} from "@/assets/types/Codex";
 import {useNoticeStore} from "~/stores/noticeStore";
+
+import type {ContentSelectorOption} from "@/assets/types/Codex";
+
+import AssemblyClassificationShowList from "@/components/AssemblyClassificationShowList.vue";
 
 export interface OpenPanelOptions {
   title?: string

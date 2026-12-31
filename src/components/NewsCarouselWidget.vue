@@ -7,8 +7,10 @@
 import {computed, onMounted, onUnmounted, ref, watch} from 'vue';
 import {useI18n} from 'vue-i18n';
 import {useDisplay} from 'vuetify';
+
 import {apis} from '@/assets/sripts';
 import type {NewsItem} from '@/assets/sripts/api/news_service';
+
 import Loading from '@/components/Loading.vue';
 
 const {t, locale} = useI18n();

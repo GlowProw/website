@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import {computed, onMounted, ref} from 'vue';
 import {useI18n} from 'vue-i18n';
-import {apis} from '@/assets/sripts';
+
 import {useNoticeStore} from '~/stores/noticeStore';
-import Loading from '@/components/Loading.vue';
-import AffixBoxHasTitleView from '@/components/AffixBoxHasTitleView.vue';
+
 import discordLogo from '@/assets/images/logos/discord.svg';
+import {apis} from '@/assets/sripts';
+
+import AffixBoxHasTitleView from '@/components/AffixBoxHasTitleView.vue';
+import Loading from '@/components/Loading.vue';
 
 const {t} = useI18n();
 const notice = useNoticeStore();

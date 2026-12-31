@@ -1,3 +1,40 @@
+<script setup lang="ts">
+import {computed} from 'vue';
+import {useI18n} from 'vue-i18n';
+
+import type {MapShapeType, ShapeStyle} from '@/assets/types/Map';
+
+const props = defineProps<{
+  shapeType: MapShapeType;
+  style: ShapeStyle;
+}>();
+
+const emit = defineEmits(['update:style']);
+
+const {t} = useI18n();
+
+const local = computed(() => props.style);
+
+const HEX_RE = /^#[0-9a-fA-F]{6}$/;
+
+/**
+ * 取色器回调：Vuetify 下发 {hex,...} 对象。
+ * 仅在得到合法 6 位 hex 时回写，避免空值（nullColor 黑色）污染样式。
+ */
+const pickColor = (v: any, key: 'color' | 'fillColor') => {
+  const hex = String(v?.hex ?? v ?? '').trim();
+  if (HEX_RE.test(hex)) patch({[key]: hex});
+};
+
+const patch = (data: Partial<ShapeStyle>) => {
+  emit('update:style', {...props.style, ...data});
+};
+
+defineOptions({
+  name: 'MapShapeStyleFields'
+});
+</script>
+
 <template>
   <v-row>
     <v-col cols="12">
@@ -135,44 +172,7 @@
   </v-row>
 </template>
 
-<script setup lang="ts">
-import {computed} from 'vue';
-import {useI18n} from 'vue-i18n';
-
-import type {MapShapeType, ShapeStyle} from '@/assets/types/Map';
-
-const props = defineProps<{
-  shapeType: MapShapeType;
-  style: ShapeStyle;
-}>();
-
-const emit = defineEmits(['update:style']);
-
-const {t} = useI18n();
-
-const local = computed(() => props.style);
-
-const HEX_RE = /^#[0-9a-fA-F]{6}$/;
-
-/**
- * 取色器回调：Vuetify 下发 {hex,...} 对象。
- * 仅在得到合法 6 位 hex 时回写，避免空值（nullColor 黑色）污染样式。
- */
-const pickColor = (v: any, key: 'color' | 'fillColor') => {
-  const hex = String(v?.hex ?? v ?? '').trim();
-  if (HEX_RE.test(hex)) patch({[key]: hex});
-};
-
-const patch = (data: Partial<ShapeStyle>) => {
-  emit('update:style', {...props.style, ...data});
-};
-
-defineOptions({
-  name: 'MapShapeStyleFields'
-});
-</script>
-
-<style scoped>
+<style scoped lang="less">
 .color-swatch {
   display: inline-block;
   width: 20px;

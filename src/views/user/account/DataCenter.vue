@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import {computed, onMounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
-import {Apis} from "@/assets/sripts/api";
-import {formatDateInUserTimezone} from "@/assets/sripts";
-import type {StatsAssemblyTop, StatsRankingTop, StatsOverview, StatsRange, StatsTrend, StatsVisitor} from "@/assets/types/Stats";
-import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
-import Loading from "@/components/Loading.vue";
-import HorizontalScrollList from "@/components/HorizontalScrollList.vue";
 import {VSparkline} from "vuetify/components/VSparkline";
+
+import {formatDateInUserTimezone} from "@/assets/sripts";
+import {Apis} from "@/assets/sripts/api";
+import type {StatsAssemblyTop, StatsRankingTop, StatsOverview, StatsRange, StatsTrend, StatsVisitor} from "@/assets/types/Stats";
+
+import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
+import HorizontalScrollList from "@/components/HorizontalScrollList.vue";
+import Loading from "@/components/Loading.vue";
 
 const {t} = useI18n();
 const statsApi = Apis.statsApi();

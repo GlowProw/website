@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { onMounted, nextTick } from "vue";
 import { useRoute } from "vue-router";
+
 import UltimateCardDetail from "@/components/snbWidget/ultimateCardDetail.vue";
+
 import { notifyWidgetReady } from "@/widgets/widgetNotifier";
 
 const route = useRoute();
@@ -26,7 +28,7 @@ onMounted(() => {
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 .ultimate-widget {
   background-color: transparent;
   width: 100%;

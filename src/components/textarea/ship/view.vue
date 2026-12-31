@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import {nodeViewProps, NodeViewWrapper} from "@tiptap/vue-3";
-import ShipIconWidget from "@/components/snbWidget/shipIconWidget.vue";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+
 import ItemNameRarity from "@/components/snbWidget/itemNameRarity.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import ShipIconWidget from "@/components/snbWidget/shipIconWidget.vue";
 import ShipName from "@/components/snbWidget/shipName.vue";
 import {useTextareaLangContext} from "@/components/textarea/lang/useTextareaLangContext";
 

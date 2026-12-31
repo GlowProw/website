@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import {ref, onMounted, nextTick} from "vue";
-import {useRoute} from "vue-router";
 import {useI18n} from "vue-i18n";
+import {useRoute} from "vue-router";
+
 import {apis, getAppHost} from "@/assets/sripts/index";
 import {createAssemblyPosterDefaults, normalizePosterQueryConfig} from "@/assets/sripts/poster_config";
+
 import AssemblyPoster from "@/components/AssemblyPoster.vue";
 
 const route = useRoute();
@@ -79,7 +81,7 @@ const loadAssemblyData = async () => {
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 .assembly-widget {
   display: flex;
   align-items: flex-start;

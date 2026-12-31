@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import {computed, onMounted, ref} from "vue";
-import {apis, formatDateInUserTimezone} from "@/assets/sripts/index";
 import {useI18n} from "vue-i18n";
-import {useNoticeStore} from "~/stores/noticeStore";
-import {handleApiError} from "@/assets/sripts/error_handler";
 
-import Loading from "@/components/Loading.vue";
-import EmptyView from "@/components/EmptyView.vue";
-import AffixContainerView from "@/components/AffixContainerView.vue";
-import Textarea from "@/components/textarea/index.vue";
+import {useNoticeStore} from "~/stores/noticeStore";
+
+import {handleApiError} from "@/assets/sripts/error_handler";
+import {apis, formatDateInUserTimezone} from "@/assets/sripts/index";
+
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
+import AffixContainerView from "@/components/AffixContainerView.vue";
+import EmptyView from "@/components/EmptyView.vue";
+import Loading from "@/components/Loading.vue";
+import Textarea from "@/components/textarea/index.vue";
 
 const notice = useNoticeStore(),
     {t} = useI18n()

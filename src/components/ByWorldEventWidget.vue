@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {computed, onMounted, ref, type Ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
+
 import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 
 const {t} = useI18n(),

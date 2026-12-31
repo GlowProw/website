@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import {computed, inject, unref, type Ref} from 'vue';
-import {useIconGlobalStyle} from '@/assets/sripts/use_icon_global_style';
+
 import {useWishlistStore} from '~/stores/wishlistStore';
+
+import {useIconGlobalStyle} from '@/assets/sripts/use_icon_global_style';
+
 import CollectionToggle from '@/components/CollectionToggle.vue';
 
 const props = withDefaults(
@@ -49,8 +52,12 @@ const wishlistStore = useWishlistStore();
 
 /**
  * 规范化尺寸输出，确保任何时候都带有合法的 CSS 长度单位
+ *
+ * @param {number | string | undefined} val 数值
+ * @param {number} defaultSize defaultSize
+ * @returns {string} 返回结果
  */
-function formatCssDimension(val: number | string | undefined, defaultSize: number = 99): string {
+const formatCssDimension = (val: number | string | undefined, defaultSize: number = 99): string => {
   if (val === undefined || val === null || val === '') return `${defaultSize}px`;
   const str = String(val).trim();
   const num = parseFloat(str);
@@ -58,7 +65,7 @@ function formatCssDimension(val: number | string | undefined, defaultSize: numbe
   return str.endsWith('px') || str.endsWith('%') || str.endsWith('rem') || str.endsWith('em') || str.endsWith('vw') || str.endsWith('vh')
     ? str
     : `${num}px`;
-}
+};
 
 // 自适应计算尺寸
 const rawAdaptiveSize = props.isAutoSize ? useIconAdaptiveSize(() => props.size, 99) : computed(() => props.size);

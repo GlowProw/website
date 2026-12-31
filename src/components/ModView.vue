@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { ref } from "vue"
-import ItemView, {OpenPanelOptions} from "@/components/ItemView.vue";
+
 import type {ContentSelectorOption} from "@/assets/types/Codex";
+
+import ItemView, {OpenPanelOptions} from "@/components/ItemView.vue";
 
 const emit = defineEmits(["finish", "close"])
 const itemViewRef = ref<InstanceType<typeof ItemView> | null>(null)

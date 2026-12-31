@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
+
 import type {ShinyTextProps} from '@/assets/types/Ui';
 
 const props = withDefaults(defineProps<ShinyTextProps>(), {
@@ -30,7 +31,7 @@ defineOptions({
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 @keyframes shine {
   0% {
     background-position: 100%;

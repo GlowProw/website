@@ -1,16 +1,19 @@
 <script setup lang="ts">
-import {useI18n} from "vue-i18n";
-import {nextTick, onBeforeUnmount, onMounted, ref, watch} from "vue";
-import {useCalculatorStore} from "~/stores/calculatorStore";
 import * as d3 from 'd3';
 import {sankey, sankeyLinkHorizontal} from 'd3-sankey';
-import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 import {Items, Materials, Ships} from 'glow-prow-data';
+import {nextTick, onBeforeUnmount, onMounted, ref, watch} from "vue";
+import {useI18n} from "vue-i18n";
+
+import {useCalculatorStore} from "~/stores/calculatorStore";
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
-import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
-import StandardDialog from "@/components/StandardDialog.vue";
-import EmptyView from "@/components/EmptyView.vue";
+
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 import type {SNode, SLink} from "@/assets/types/views";
+
+import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
+import EmptyView from "@/components/EmptyView.vue";
+import StandardDialog from "@/components/StandardDialog.vue";
 
 const {t, locale} = useI18n()
 const {currentService: currentImageService} = useCDNAssetsServiceStore()
@@ -29,9 +32,11 @@ let resizeObserver: ResizeObserver | null = null
 
 /**
  * 获取名称
- * @param id
+ * @param {string} id
+ *
+ * @returns {string} 返回结果
  */
-function getDisplayName(id: string): string {
+const getDisplayName = (id: string): string => {
   try {
     let nameData: any = null
     if (Materials[id]) {
@@ -50,12 +55,12 @@ function getDisplayName(id: string): string {
     // 异常回退
   }
   return id
-}
+};
 
 /**
  * 生成图
  */
-function drawSankey() {
+const drawSankey = () => {
   if (!svgContainer.value) return
 
   const data = store.sankeyData
@@ -277,28 +282,34 @@ function drawSankey() {
           return parts.join(' ')
         })
   }
-}
+};
 
 /**
  * 缩放控制按钮
  */
-function zoomIn() {
+const zoomIn = () => {
   if (zoomBehavior && svgSelection) {
     svgSelection.transition().duration(300).call(zoomBehavior.scaleBy, 1.3)
   }
-}
+};
 
-function zoomOut() {
+/**
+ * 缩小视图
+ */
+const zoomOut = () => {
   if (zoomBehavior && svgSelection) {
     svgSelection.transition().duration(300).call(zoomBehavior.scaleBy, 0.7)
   }
-}
+};
 
-function zoomReset() {
+/**
+ * 重置视图缩放
+ */
+const zoomReset = () => {
   if (zoomBehavior && svgSelection) {
     svgSelection.transition().duration(300).call(zoomBehavior.transform, d3.zoomIdentity)
   }
-}
+};
 
 /**
  * 监听数据变化重绘

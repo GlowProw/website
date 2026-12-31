@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import {computed, onMounted, onUnmounted, Ref, ref} from "vue";
-import {useBlogApi} from "@/assets/sripts/api/blog_service";
-
 import MarkdownIt from 'markdown-it';
+import {computed, onMounted, onUnmounted, Ref, ref} from "vue";
+
+import {useMediaViewerStore} from "~/stores/mediaViewerStore";
+
+import {useBlogApi} from "@/assets/sripts/api/blog_service";
+import {BlogData} from "@/assets/types/Blog";
 
 import EmptyView from "@/components/EmptyView.vue";
-import Loading from "@/components/Loading.vue";
-import {BlogData} from "@/assets/types/Blog";
 import HtmlLink from "@/components/HtmlLink.vue";
-import {useMediaViewerStore} from "~/stores/mediaViewerStore";
+import Loading from "@/components/Loading.vue";
 
 const md = new MarkdownIt({
       html: true,
@@ -94,10 +95,10 @@ let isNext = computed(() => {
 
 /**
  * 转化地址（支持 gif / png / jpg / webp 等所有格式及 pathname / 相对路径等各种写法）
- * @param path
- * @param apiBlogBaseUrl
+ * @param {string} path
+ * @param {string} apiBlogBaseUrl
  */
-function convertPath(path: string, apiBlogBaseUrl: string) {
+const convertPath = (path: string, apiBlogBaseUrl: string) => {
   if (!path) return '';
   if (/^https?:\/\//i.test(path)) return path;
 
@@ -113,7 +114,7 @@ function convertPath(path: string, apiBlogBaseUrl: string) {
   }
 
   return `${apiBlogBaseUrl}${cleanPath}`;
-}
+};
 
 /**
  * 取得博客信息内容

@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import {TreasureMap, TreasureMaps} from "glow-prow-data";
 import {computed} from "vue";
+
 import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
+
 import ItemCardTooltip from "@/components/snbWidget/itemCardTooltip.vue";
 import TreasureMapCardDetail from "@/components/snbWidget/treasureMapCardDetail.vue";
 

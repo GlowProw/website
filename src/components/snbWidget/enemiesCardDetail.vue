@@ -1,16 +1,19 @@
 <script setup lang="ts">
-import {computed, inject, onMounted, type Ref, ref, watch} from "vue";
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
-import {useRouter} from "vue-router";
 import {Enemy, Enemies} from "glow-prow-data";
+import {computed, inject, onMounted, type Ref, ref, watch} from "vue";
+import {useRouter} from "vue-router";
+
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
+
 import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
-import {notifyWidgetReady} from "@/widgets/widgetNotifier";
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
 
 import Banner from "@/components/Banner.vue";
 import BtnWidget from "@/components/snbWidget/btnWidget.vue";
 import EnemiesDescriptions from "@/components/snbWidget/enemiesDescriptions.vue";
 import LootEntriesWidget from "@/components/snbWidget/lootEntriesWidget.vue";
+
+import {notifyWidgetReady} from "@/widgets/widgetNotifier";
 
 const props = withDefaults(defineProps<{
   id?: string,

@@ -7,12 +7,15 @@
 import {computed, ref, watch} from 'vue';
 import {useI18n} from 'vue-i18n';
 import {useDisplay} from 'vuetify';
+
+import {useMediaViewerStore} from '~/stores/mediaViewerStore';
+import {useNoticeStore} from '~/stores/noticeStore';
+
 import {apis} from '@/assets/sripts';
 import type {NewsItem} from '@/assets/sripts/api/news_service';
-import {useNoticeStore} from '~/stores/noticeStore';
-import TimeView from '@/components/TimeView.vue';
+
 import Loading from '@/components/Loading.vue';
-import {useMediaViewerStore} from '~/stores/mediaViewerStore';
+import TimeView from '@/components/TimeView.vue';
 
 const props = withDefaults(defineProps<{
   modelValue: boolean;

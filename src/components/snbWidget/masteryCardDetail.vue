@@ -1,19 +1,21 @@
 <script setup lang="ts">
-import {computed, inject, onMounted, ref, type Ref, watch} from "vue";
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
-import {useRouter} from "vue-router";
 import {Masterys} from "glow-prow-data";
-import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
-import {notifyWidgetReady} from "@/widgets/widgetNotifier";
+import {computed, inject, onMounted, ref, type Ref, watch} from "vue";
+import {useRouter} from "vue-router";
 
-import Banner from "@/components/Banner.vue";
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
+
 import LightRays from "../LightRays.vue";
+import Banner from "@/components/Banner.vue";
 import BtnWidget from "@/components/snbWidget/btnWidget.vue";
-import MasteryName from "@/components/snbWidget/masteryName.vue";
 import MasteryDescription from "@/components/snbWidget/masteryDescription.vue";
-import SeasonName from "@/components/snbWidget/seasonName.vue";
+import MasteryName from "@/components/snbWidget/masteryName.vue";
 import MasteryPrerequisitesWidget from "@/components/snbWidget/masteryPrerequisitesWidget.vue";
 import MasterySubsequentWidget from "@/components/snbWidget/masterySubsequentWidget.vue";
+import SeasonName from "@/components/snbWidget/seasonName.vue";
+
+import {notifyWidgetReady} from "@/widgets/widgetNotifier";
 
 const props = withDefaults(defineProps<{
   id: string,

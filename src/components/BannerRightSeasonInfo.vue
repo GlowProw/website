@@ -2,9 +2,10 @@
 /**
  * 首页横幅右侧赛季信息挂件
  */
+import {Season} from "glow-prow-data/src/entity/Seasons";
 import {computed} from "vue";
 import {useI18n} from "vue-i18n";
-import {Season} from "glow-prow-data/src/entity/Seasons";
+
 import {getCurrentSeason, time} from "@/assets/sripts";
 import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 

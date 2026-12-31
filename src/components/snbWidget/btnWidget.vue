@@ -1,41 +1,6 @@
-<template>
-  <v-row
-      class="action-button ma-0"
-      align="center"
-      :class="{ 'hotkey-disabled': !hotkeysStore.enabled }"
-      @click="onRowClick"
-      @mousedown="startAction($event, 'mouse')"
-      @touchstart.passive="startAction($event, 'touch')"
-      @mouseup="endAction"
-      @mouseleave="endAction"
-      @touchend.passive="endAction">
-    <v-col
-        v-if="hotkeysStore.enabled"
-        cols="auto"
-        ref="actionButton"
-        class="position-relative"
-        :class="{ 'active': isHolding }">
-      <v-progress-circular
-          :size="size"
-          :width="2"
-          :model-value="progress"
-          :bg-color="lineColor"
-          :color="color">
-        <div class="shortcut-display">
-          <v-icon v-if="!activeShortcut" :icon="icon" :size="iconSize"></v-icon>
-          <span v-else>{{ activeShortcut.toUpperCase() }}</span>
-        </div>
-      </v-progress-circular>
-    </v-col>
-    <v-col cols="auto">
-      <slot></slot>
-    </v-col>
-  </v-row>
-</template>
-
-
 <script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
+
 import { useHotkeysStore } from '~/stores/hotkeysStore'
 
 const props = defineProps({
@@ -123,11 +88,11 @@ const onRowClick = () => {
  */
 const updateKeyboardListeners = (enabled: boolean) => {
   if (typeof window === 'undefined') return
-  window.removeEventListener('keydown', handleKeyDown)
-  window.removeEventListener('keyup', handleKeyUp)
+  window.removeEventListener('keydown', onKeyDown)
+  window.removeEventListener('keyup', onKeyUp)
   if (enabled && hotkeysStore.enabled && activeShortcut.value && !props.disabled) {
-    window.addEventListener('keydown', handleKeyDown)
-    window.addEventListener('keyup', handleKeyUp)
+    window.addEventListener('keydown', onKeyDown)
+    window.addEventListener('keyup', onKeyUp)
   }
 }
 
@@ -256,7 +221,7 @@ const matchShortcutEvent = (e: KeyboardEvent, shortcut: string): boolean => {
  * 键盘按下处理
  * @param e 键盘事件
  */
-const handleKeyDown = (e: KeyboardEvent) => {
+const onKeyDown = (e: KeyboardEvent) => {
   if (!activeShortcut.value || keyAlreadyPressed.value) return
 
   // 避免在文本输入框中打字时误触发按钮
@@ -296,7 +261,7 @@ const handleKeyDown = (e: KeyboardEvent) => {
  * 键盘抬起处理
  * @param e 键盘事件
  */
-const handleKeyUp = (e: KeyboardEvent) => {
+const onKeyUp = (e: KeyboardEvent) => {
   if (activeShortcut.value && matchShortcutEvent(e, activeShortcut.value)) {
     keyAlreadyPressed.value = false
 
@@ -319,7 +284,42 @@ defineOptions({
 })
 </script>
 
-<style scoped>
+<template>
+  <v-row
+      class="action-button ma-0"
+      align="center"
+      :class="{ 'hotkey-disabled': !hotkeysStore.enabled }"
+      @click="onRowClick"
+      @mousedown="startAction($event, 'mouse')"
+      @touchstart.passive="startAction($event, 'touch')"
+      @mouseup="endAction"
+      @mouseleave="endAction"
+      @touchend.passive="endAction">
+    <v-col
+        v-if="hotkeysStore.enabled"
+        cols="auto"
+        ref="actionButton"
+        class="position-relative"
+        :class="{ 'active': isHolding }">
+      <v-progress-circular
+          :size="size"
+          :width="2"
+          :model-value="progress"
+          :bg-color="lineColor"
+          :color="color">
+        <div class="shortcut-display">
+          <v-icon v-if="!activeShortcut" :icon="icon" :size="iconSize"></v-icon>
+          <span v-else>{{ activeShortcut.toUpperCase() }}</span>
+        </div>
+      </v-progress-circular>
+    </v-col>
+    <v-col cols="auto">
+      <slot></slot>
+    </v-col>
+  </v-row>
+</template>
+
+<style scoped lang="less">
 .action-button {
   position: relative;
   transition: all 0.3s ease;

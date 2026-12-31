@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import {useIconGlobalStyle} from "@/assets/sripts/use_icon_global_style";
 import {onMounted, type Ref, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
+
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
+
+import {useIconGlobalStyle} from "@/assets/sripts/use_icon_global_style";
 
 let src: Ref<string | null> = ref(null)
 

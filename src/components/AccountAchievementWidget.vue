@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
+
 import {apis, number, sessionUserInfo} from "@/assets/sripts";
 import type {PublicAchievementSummary} from "@/assets/types/Achievement";
 
@@ -152,7 +153,7 @@ defineOptions({
   </template>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 .achievement-list {
   overflow-y: auto;
 }

@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import {computed, inject, ref, type Ref} from "vue";
 import {nodeViewProps, NodeViewWrapper} from "@tiptap/vue-3";
+import {computed, inject, ref, type Ref} from "vue";
 import {useI18n} from "vue-i18n";
+
 import HtmlLink from "@/components/HtmlLink.vue";
 
 const props = defineProps(nodeViewProps);

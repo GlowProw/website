@@ -1,3 +1,106 @@
+<script setup lang="ts">
+import {computed, onMounted, ref, watch} from 'vue';
+import {useI18n} from 'vue-i18n';
+import {useDisplay} from 'vuetify/framework';
+
+import {useAuthStore} from '~/stores/userAccountStore';
+
+import {storage_account} from "@/assets/sripts/index";
+
+import AdsWidget from "@/components/ads/google/index.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import VerticalScrollList from "@/components/VerticalScrollList.vue";
+
+const props = defineProps<{
+  modelValue: boolean;
+  selectedCollectionUuid: string;
+  userCollectionsSelect: any[];
+  allLayersVisible: boolean;
+  availableCategories: any[];
+  groupedCategories: Record<string, any[]>;
+  layerVisibility: Record<string, boolean>;
+  groupVisibility: Record<string, boolean>;
+  getCategoryIcon: (category: string) => string;
+  getCategoryCount: (category: string) => number;
+  getPersonalMarkerIcon: () => string;
+  personalMarkersCount: number;
+  pathShapesCount: number;
+  regionShapesCount: number;
+}>();
+
+const emit = defineEmits(['update:modelValue', 'update:selectedCollectionUuid', 'toggle-all-layers', 'update:layer-visibility', 'update:group-visibility', 'init-visibility']);
+
+const {t} = useI18n();
+const {mobile} = useDisplay();
+const authStore = useAuthStore();
+
+const panelOpen = ref<number[]>([]);
+
+// 船长笔记
+const captainNotesVisible = computed(() =>
+    props.layerVisibility.shareLocation !== false
+    && props.layerVisibility.shapePath !== false
+    && props.layerVisibility.shapeRegion !== false,
+);
+
+/**
+ * 大类总开关一键切换三项（逐项走标准图层事件，持久化与全选状态由父级统一处理）
+ **/
+const onToggleCaptainNotes = (visible: boolean) => {
+  emit('update:layer-visibility', {category: 'shareLocation', visible});
+  emit('update:layer-visibility', {category: 'shapePath', visible});
+  emit('update:layer-visibility', {category: 'shapeRegion', visible});
+};
+
+watch([props.groupVisibility, props.layerVisibility], (value: any) => {
+  const isRemember = storage_account.getConfigurationItem('map', 'rememberMarkerSelection', {defaultValue: true});
+  if (isRemember) {
+    storage_account.updateConfiguration('map', 'marker.select', {
+      groupVisibility: value[0],
+      layerVisibility: value[1]
+    });
+  }
+}, {deep: true});
+
+onMounted(() => {
+  const isRemember = storage_account.getConfigurationItem('map', 'rememberMarkerSelection', {defaultValue: true});
+  if (isRemember) {
+    let d = storage_account.getConfigurationItem('map', 'marker.select');
+    if (d) {
+      emit('init-visibility', d);
+    }
+  }
+});
+
+/**
+ * 集合开关
+ * @param groupName
+ */
+const toggleGroupPanel = (groupName: string) => {
+  const keys = Object.keys(props.groupedCategories);
+  const index = keys.indexOf(groupName);
+
+  if (index !== -1) {
+    const i = panelOpen.value.indexOf(index);
+    if (i !== -1) {
+      panelOpen.value.splice(i, 1);
+    } else {
+      panelOpen.value.push(index);
+    }
+  }
+};
+
+onMounted(() => {
+  // 默认展开所有面板
+  if (props.groupedCategories) {
+    panelOpen.value = Object.keys(props.groupedCategories).map((_, i) => i);
+  }
+});
+
+
+defineOptions({name: 'LayerControl'});
+</script>
+
 <template>
   <v-navigation-drawer
       :model-value="modelValue"
@@ -249,107 +352,7 @@
   </v-navigation-drawer>
 </template>
 
-<script setup lang="ts">
-import {useI18n} from 'vue-i18n';
-import {useDisplay} from 'vuetify/framework';
-import {useAuthStore} from '~/stores/userAccountStore';
-import AdsWidget from "@/components/ads/google/index.vue";
-import {computed, onMounted, ref, watch} from 'vue';
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import {storage_account} from "@/assets/sripts/index";
-import VerticalScrollList from "@/components/VerticalScrollList.vue";
-
-const props = defineProps<{
-  modelValue: boolean;
-  selectedCollectionUuid: string;
-  userCollectionsSelect: any[];
-  allLayersVisible: boolean;
-  availableCategories: any[];
-  groupedCategories: Record<string, any[]>;
-  layerVisibility: Record<string, boolean>;
-  groupVisibility: Record<string, boolean>;
-  getCategoryIcon: (category: string) => string;
-  getCategoryCount: (category: string) => number;
-  getPersonalMarkerIcon: () => string;
-  personalMarkersCount: number;
-  pathShapesCount: number;
-  regionShapesCount: number;
-}>();
-
-const emit = defineEmits(['update:modelValue', 'update:selectedCollectionUuid', 'toggle-all-layers', 'update:layer-visibility', 'update:group-visibility', 'init-visibility']);
-
-const {t} = useI18n();
-const {mobile} = useDisplay();
-const authStore = useAuthStore();
-
-const panelOpen = ref<number[]>([]);
-
-// 船长笔记
-const captainNotesVisible = computed(() =>
-    props.layerVisibility.shareLocation !== false
-    && props.layerVisibility.shapePath !== false
-    && props.layerVisibility.shapeRegion !== false,
-);
-
-/**
- * 大类总开关一键切换三项（逐项走标准图层事件，持久化与全选状态由父级统一处理）
- **/
-const onToggleCaptainNotes = (visible: boolean) => {
-  emit('update:layer-visibility', {category: 'shareLocation', visible});
-  emit('update:layer-visibility', {category: 'shapePath', visible});
-  emit('update:layer-visibility', {category: 'shapeRegion', visible});
-};
-
-watch([props.groupVisibility, props.layerVisibility], (value: any) => {
-  const isRemember = storage_account.getConfigurationItem('map', 'rememberMarkerSelection', {defaultValue: true});
-  if (isRemember) {
-    storage_account.updateConfiguration('map', 'marker.select', {
-      groupVisibility: value[0],
-      layerVisibility: value[1]
-    });
-  }
-}, {deep: true});
-
-onMounted(() => {
-  const isRemember = storage_account.getConfigurationItem('map', 'rememberMarkerSelection', {defaultValue: true});
-  if (isRemember) {
-    let d = storage_account.getConfigurationItem('map', 'marker.select');
-    if (d) {
-      emit('init-visibility', d);
-    }
-  }
-});
-
-/**
- * 集合开关
- * @param groupName
- */
-const toggleGroupPanel = (groupName: string) => {
-  const keys = Object.keys(props.groupedCategories);
-  const index = keys.indexOf(groupName);
-
-  if (index !== -1) {
-    const i = panelOpen.value.indexOf(index);
-    if (i !== -1) {
-      panelOpen.value.splice(i, 1);
-    } else {
-      panelOpen.value.push(index);
-    }
-  }
-};
-
-onMounted(() => {
-  // 默认展开所有面板
-  if (props.groupedCategories) {
-    panelOpen.value = Object.keys(props.groupedCategories).map((_, i) => i);
-  }
-});
-
-
-defineOptions({name: 'LayerControl'});
-</script>
-
-<style scoped>
+<style scoped lang="less">
 .layer-control-panel {
   position: absolute;
   background-color: rgba(0, 0, 0, 0.67);

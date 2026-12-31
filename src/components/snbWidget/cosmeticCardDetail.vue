@@ -1,25 +1,28 @@
 <script setup lang="ts">
-import {computed, inject, onMounted, type Ref, ref, watch} from "vue";
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
-import {useRouter} from "vue-router";
 import {Cosmetic, Cosmetics} from "glow-prow-data";
-import {rarity} from "@/assets/sripts/index";
+import {computed, inject, onMounted, type Ref, ref, watch} from "vue";
+import {useRouter} from "vue-router";
+
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
 import {useWishlistStore} from "~/stores/wishlistStore";
-import {notifyWidgetReady} from "@/widgets/widgetNotifier";
 
-import Banner from "@/components/Banner.vue";
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
+import {rarity} from "@/assets/sripts/index";
+
 import LightRays from "../LightRays.vue"
-import CosmeticName from "@/components/snbWidget/cosmeticName.vue";
-import BtnWidget from "@/components/snbWidget/btnWidget.vue";
-import FactionIconWidget from "@/components/snbWidget/factionIconWidget.vue";
-import CosmeticPiecesTagWidget from "@/components/snbWidget/cosmeticPiecesTagWidget.vue";
-import CosmeticEffectTagWidget from "@/components/snbWidget/cosmeticEffectTagWidget.vue";
-import CosmeticDescription from "@/components/snbWidget/cosmeticDescription.vue";
+import Banner from "@/components/Banner.vue";
 import ByObtainableWidget from "@/components/ByObtainableWidget.vue";
-import WishlistMatchWidget from "@/components/snbWidget/wishlistMatchWidget.vue";
-import SetAvailableWidget from "@/components/snbWidget/setAvailableWidget.vue";
+import BtnWidget from "@/components/snbWidget/btnWidget.vue";
+import CosmeticDescription from "@/components/snbWidget/cosmeticDescription.vue";
+import CosmeticEffectTagWidget from "@/components/snbWidget/cosmeticEffectTagWidget.vue";
+import CosmeticName from "@/components/snbWidget/cosmeticName.vue";
+import CosmeticPiecesTagWidget from "@/components/snbWidget/cosmeticPiecesTagWidget.vue";
+import FactionIconWidget from "@/components/snbWidget/factionIconWidget.vue";
 import LinkedEntitiesWidget from "@/components/snbWidget/LinkedEntitiesWidget.vue";
+import SetAvailableWidget from "@/components/snbWidget/setAvailableWidget.vue";
+import WishlistMatchWidget from "@/components/snbWidget/wishlistMatchWidget.vue";
+
+import {notifyWidgetReady} from "@/widgets/widgetNotifier";
 
 const props = withDefaults(defineProps<{
   id: string,
@@ -144,23 +147,9 @@ defineOptions({
         </div>
       </template>
 
+      <SetAvailableWidget :id="i.set.id"></SetAvailableWidget>
+
       <v-expansion-panels flat class="mt-5" v-model="cosmeticCardData.panel" :multiple="isWidget" static eager>
-        <v-expansion-panel
-            class="bg-transparent"
-            color="transparent"
-            tile
-            static
-            value="set"
-            v-if="i.set && i.set.id">
-          <template v-slot:title>
-            <div class="title-long-flavor bg-black">
-              {{ t('codex.item.set') || t('codex.set.title') }}
-            </div>
-          </template>
-          <template v-slot:text>
-            <SetAvailableWidget :id="i.set.id"></SetAvailableWidget>
-          </template>
-        </v-expansion-panel>
         <v-expansion-panel
             class="bg-transparent"
             color="transparent"

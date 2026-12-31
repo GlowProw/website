@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import {computed, ref} from "vue";
 import {useI18n} from "vue-i18n";
-import type {ItemCalcResult} from "@/assets/sripts/item_carc";
+
 import {computeAssemblyCalcResult, normalizeAssemblyPayload} from "@/assets/sripts/assembly_calc";
+import type {ItemCalcResult} from "@/assets/sripts/item_carc";
+
 import CalcResultTable from "@/components/CalcResultTable.vue";
 import EmptyView from "@/components/EmptyView.vue";
 import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";

@@ -1,13 +1,16 @@
 <script setup lang="ts">
+import {Masterys} from "glow-prow-data";
 import {computed, ref, watch} from "vue";
+
 import {useAppStore} from "~/stores/appStore";
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
+
+import {rarity} from "@/assets/sripts/index";
 import {useIconGlobalStyle} from "@/assets/sripts/use_icon_global_style";
-import {Masterys} from "glow-prow-data";
+
+import Loading from "../Loading.vue";
 import MasteryCardDetail from "./masteryCardDetail.vue";
 import ItemCardTooltip from "@/components/snbWidget/itemCardTooltip.vue";
-import Loading from "../Loading.vue";
-import {rarity} from "@/assets/sripts/index";
 
 const props = withDefaults(defineProps<{
   id?: string,
@@ -243,8 +246,8 @@ defineOptions({
               {
                 'cursor-pointer': isOpenDetail && effectiveId,
                 'with-bg': withBackground,
-                'shape-diamond': withBackground && effectiveRole === 'seasonalPerk',
-                'shape-circle': withBackground && effectiveRole !== 'seasonalPerk',
+                'shape-diamond': withBackground && effectiveRole === 'seasonal-perk',
+                'shape-circle': withBackground && effectiveRole !== 'seasonal-perk',
               }
           ]"
           :style="containerStyle">
@@ -294,8 +297,8 @@ defineOptions({
         {
           'cursor-pointer': isOpenDetail && effectiveId,
           'with-bg': withBackground,
-          'shape-diamond': withBackground && effectiveRole === 'seasonalPerk',
-          'shape-circle': withBackground && effectiveRole !== 'seasonalPerk',
+          'shape-diamond': withBackground && effectiveRole === 'seasonal-perk',
+          'shape-circle': withBackground && effectiveRole !== 'seasonal-perk',
         }
       ]"
       :style="containerStyle">

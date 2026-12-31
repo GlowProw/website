@@ -4,17 +4,19 @@
  * 汇总各赛季图鉴构成与全站收藏量，数据截至前一天
  */
 import {computed, onMounted, ref, watch} from "vue";
-import {useRoute} from "vue-router";
 import {useI18n} from "vue-i18n";
-import {Apis} from "@/assets/sripts/api";
+import {useRoute} from "vue-router";
+
 import {formatDateInUserTimezone} from "@/assets/sripts";
+import {Apis} from "@/assets/sripts/api";
+import usePageHotkeys from "@/assets/sripts/page_hotkeys";
 import type {PublicSeasonStats, PublicSeasonSummary} from "@/assets/types/Statistics";
+
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
 import Loading from "@/components/Loading.vue";
-import SeasonName from "@/components/snbWidget/seasonName.vue";
-import SeasonViewWidget from "@/components/SeasonViewWidget.vue";
 import SeasonItemsDialog from "@/components/SeasonItemsDialog.vue";
-import usePageHotkeys from "@/assets/sripts/page_hotkeys";
+import SeasonViewWidget from "@/components/SeasonViewWidget.vue";
+import SeasonName from "@/components/snbWidget/seasonName.vue";
 
 const {t, te} = useI18n(),
     route = useRoute(),

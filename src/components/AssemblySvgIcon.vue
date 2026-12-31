@@ -3,13 +3,9 @@
 - 单独使用在配置视图图标，解决字体图标无法截取问题
 -->
 
-<template>
-  <component :is="iconComponent" v-bind="$attrs" :class="props.class"/>
-</template>
-
 <script setup lang="ts">
-import {computed, h} from 'vue'
 import {mdiAccount, mdiBlockHelper, mdiLink, mdiTableFurniture,} from '@mdi/js'
+import {computed, h} from 'vue'
 
 const props = defineProps<{
   name: string
@@ -43,7 +39,10 @@ const iconComponent = computed(() => {
   })
 })
 
-function getTransform() {
+/**
+ * 获取当前变换矩阵
+ */
+const getTransform = () => {
   const transforms = []
 
   if (props.rotate) {
@@ -61,14 +60,18 @@ function getTransform() {
   }
 
   return transforms.join(' ') || undefined
-}
+};
 
 defineOptions({
   name: "AssemblySvgIcon"
 })
 </script>
 
-<style scoped>
+<template>
+  <component :is="iconComponent" v-bind="$attrs" :class="props.class"/>
+</template>
+
+<style scoped lang="less">
 svg {
   display: inline-block;
   vertical-align: middle;

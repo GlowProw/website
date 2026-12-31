@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {MapLocation, TreasureMap, TreasureMaps} from "glow-prow-data";
 import {computed} from "vue";
+
 import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import TreasureMapIconWidget from "@/components/snbWidget/treasureMapIconWidget.vue";
 import TreasureMapName from "@/components/snbWidget/treasureMapName.vue";

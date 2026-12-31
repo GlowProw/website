@@ -1,18 +1,20 @@
 <script lang="ts" setup>
-import {useRoute, useRouter} from "vue-router";
-import {computed, onMounted, type Ref, ref, watch} from "vue";
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
-import {useIntersectionObserver} from "@/assets/sripts/intersection_observer";
-import {rarity} from "@/assets/sripts/index";
-import {useAssetsStore} from "~/stores/assetsStore";
-
-import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
-import NpcCardDetail from "@/components/snbWidget/npcCardDetail.vue";
-import ItemCardTooltip from "@/components/snbWidget/itemCardTooltip.vue";
-import {useAppStore} from "~/stores/appStore";
 import {Npc, Npcs} from "glow-prow-data";
+import {computed, onMounted, type Ref, ref, watch} from "vue";
+import {useRoute, useRouter} from "vue-router";
+
+import {useAppStore} from "~/stores/appStore";
+import {useAssetsStore} from "~/stores/assetsStore";
+import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
+
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
+import {rarity} from "@/assets/sripts/index";
+import {useIntersectionObserver} from "@/assets/sripts/intersection_observer";
 import {useIconGlobalStyle} from "@/assets/sripts/use_icon_global_style";
+
 import Loading from "@/components/Loading.vue";
+import ItemCardTooltip from "@/components/snbWidget/itemCardTooltip.vue";
+import NpcCardDetail from "@/components/snbWidget/npcCardDetail.vue";
 
 const
     {asString, sanitizeString} = useI18nUtils(),

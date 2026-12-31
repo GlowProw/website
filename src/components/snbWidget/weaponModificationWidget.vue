@@ -1,22 +1,25 @@
 <script setup lang="ts">
-import RhombusWidget from "@/components/snbWidget/rhombusWidget.vue";
-import {Item} from "glow-prow-data/src/entity/Items";
-import {computed, nextTick, onMounted, ref, toRaw, watch} from "vue";
-import type {Rarity} from "glow-prow-data/src/types/Rarity";
 import {Modifications} from "glow-prow-data";
+import {Item} from "glow-prow-data/src/entity/Items";
+import type {Rarity} from "glow-prow-data/src/types/Rarity";
+import {computed, nextTick, onMounted, ref, toRaw, watch} from "vue";
 import {useI18n} from "vue-i18n";
+
+import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
+
+import {filterAvailableModifications, getWeaponAllowedGrades, WEAPON_MOD_SLOT_CONFIG,} from "@/assets/sripts/modification_util";
+import type {ModCategory, ModItem, ModRarity, ModSlot} from "@/assets/types/Codex";
+
+import AffixContainerView from "@/components/AffixContainerView.vue";
 import EmptyView from "@/components/EmptyView.vue";
-import ModName from "@/components/snbWidget/modName.vue";
-import ModDescription from "@/components/snbWidget/modDescription.vue";
 import BtnWidget from "@/components/snbWidget/btnWidget.vue";
-import ModIconWidget from "@/components/snbWidget/modIconWidget.vue";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
 import ItemName from "@/components/snbWidget/itemName.vue";
-import type {ModCategory, ModItem, ModRarity, ModSlot} from "@/assets/types/Codex";
-import {filterAvailableModifications, getWeaponAllowedGrades, WEAPON_MOD_SLOT_CONFIG,} from "@/assets/sripts/modification_util";
-import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
-import AffixContainerView from "@/components/AffixContainerView.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import ModDescription from "@/components/snbWidget/modDescription.vue";
+import ModIconWidget from "@/components/snbWidget/modIconWidget.vue";
+import ModName from "@/components/snbWidget/modName.vue";
+import RhombusWidget from "@/components/snbWidget/rhombusWidget.vue";
 import VerticalScrollList from "@/components/VerticalScrollList.vue";
 
 const MOD_TYPE_ICON_CATEGORY = 'modifications/slotTypeIcons'

@@ -1,16 +1,18 @@
 <script setup lang="ts">
-import { useIconGlobalStyle } from "@/assets/sripts/use_icon_global_style";
-import {computed, onMounted, type Ref, ref, watch} from "vue";
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
-import {useAssetsStore} from "~/stores/assetsStore";
-import {rarity} from "@/assets/sripts/index";
 import {Material, Materials} from "glow-prow-data";
+import {computed, onMounted, type Ref, ref, watch} from "vue";
 
-import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
-import MaterialCardDetail from "@/components/snbWidget/materialCardDetail.vue";
-import ItemCardTooltip from "@/components/snbWidget/itemCardTooltip.vue";
 import {useAppStore} from "~/stores/appStore";
+import {useAssetsStore} from "~/stores/assetsStore";
+import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
+
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
+import {rarity} from "@/assets/sripts/index";
+import { useIconGlobalStyle } from "@/assets/sripts/use_icon_global_style";
+
 import Loading from "@/components/Loading.vue";
+import ItemCardTooltip from "@/components/snbWidget/itemCardTooltip.vue";
+import MaterialCardDetail from "@/components/snbWidget/materialCardDetail.vue";
 
 const props = withDefaults(defineProps<{
       id: string,

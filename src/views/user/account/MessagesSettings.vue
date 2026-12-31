@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import {computed, onMounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
+
+import {useAuthStore} from "~/stores/userAccountStore";
+
 import {useMessagesApi} from "@/assets/sripts/api/messages_service";
 import {usePageHotkeys} from "@/assets/sripts/page_hotkeys";
-import {useAuthStore} from "~/stores/userAccountStore";
 import type {UserAttr} from "@/assets/types/User";
+
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
 
 const {t} = useI18n();

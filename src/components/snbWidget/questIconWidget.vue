@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import {useIconGlobalStyle} from "@/assets/sripts/use_icon_global_style";
 import {Quests, Questlog} from "glow-prow-data";
-import {rarity} from "@/assets/sripts/index";
 import {computed} from "vue";
+
 import {useAppStore} from "~/stores/appStore";
-import QuestCardDetail from "@/components/snbWidget/questCardDetail.vue";
+
+import {rarity} from "@/assets/sripts/index";
+import {useIconGlobalStyle} from "@/assets/sripts/use_icon_global_style";
+
 import ItemCardTooltip from "@/components/snbWidget/itemCardTooltip.vue";
+import QuestCardDetail from "@/components/snbWidget/questCardDetail.vue";
 
 const props = withDefaults(defineProps<{
       id: string,

@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import {nodeViewProps, NodeViewWrapper} from "@tiptap/vue-3";
-
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
-import ItemNameRarity from "@/components/snbWidget/itemNameRarity.vue"
-import ItemName from "@/components/snbWidget/itemName.vue";
 import {Items} from "glow-prow-data";
+
+import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
+import ItemName from "@/components/snbWidget/itemName.vue";
+import ItemNameRarity from "@/components/snbWidget/itemNameRarity.vue"
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import {useTextareaLangContext} from "@/components/textarea/lang/useTextareaLangContext";
 
 const props = defineProps(nodeViewProps)

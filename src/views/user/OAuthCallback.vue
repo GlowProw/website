@@ -1,21 +1,23 @@
 <script setup lang="ts">
 import {computed, onMounted, ref} from 'vue';
-import {useRoute, useRouter} from 'vue-router';
 import {useI18n} from 'vue-i18n';
-import {useAuthStore} from '~/stores/userAccountStore';
-import {useNoticeStore} from '~/stores/noticeStore';
-import {apis, goBackUrl} from '@/assets/sripts';
-import {useRules} from '@/assets/sripts/rules_user';
+import {useRoute, useRouter} from 'vue-router';
 import {useDisplay} from 'vuetify/framework';
 
-import Silk from '@/components/Silk.vue';
-import HalfScreenBannerText from '@/components/HalfScreenBannerText.vue';
-import AffixContainerView from '@/components/AffixContainerView.vue';
-import Loading from '@/components/Loading.vue';
-import Captcha from '@/components/captcha/index.vue';
-import TwoFactorSetupWidget from '@/components/TwoFactorSetupWidget.vue';
-import {CaptchaParams} from '@/assets/types/Captcha';
+import {useNoticeStore} from '~/stores/noticeStore';
+import {useAuthStore} from '~/stores/userAccountStore';
+
+import {apis, goBackUrl} from '@/assets/sripts';
+import {useRules} from '@/assets/sripts/rules_user';
 import {setTrustToken} from '@/assets/sripts/two_fa_trust';
+import {CaptchaParams} from '@/assets/types/Captcha';
+
+import AffixContainerView from '@/components/AffixContainerView.vue';
+import Captcha from '@/components/captcha/index.vue';
+import HalfScreenBannerText from '@/components/HalfScreenBannerText.vue';
+import Loading from '@/components/Loading.vue';
+import Silk from '@/components/Silk.vue';
+import TwoFactorSetupWidget from '@/components/TwoFactorSetupWidget.vue';
 
 const route = useRoute();
 const router = useRouter();

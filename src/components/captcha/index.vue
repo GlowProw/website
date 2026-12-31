@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
+
 import { useAppStore } from '~/stores/appStore'
+
+import { CaptchaType, TURNSTILE_KEYS } from "@/assets/types/Captcha";
+
 import SvgCaptchaWidget from "./svg.vue"
 import TurnstileCaptchaWidget from "./turnstile.vue"
-import { CaptchaType, TURNSTILE_KEYS } from "@/assets/types/Captcha";
 
 const props = withDefaults(defineProps<{
   rules?: [] | any;

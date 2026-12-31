@@ -1,8 +1,9 @@
 <script setup lang="ts">
 
-import ShipTopDownPerspectiveWidget from "@/components/snbWidget/shipTopDownPerspectiveWidget.vue";
 import {Ship} from "glow-prow-data";
 import {useI18n} from "vue-i18n";
+
+import ShipTopDownPerspectiveWidget from "@/components/snbWidget/shipTopDownPerspectiveWidget.vue";
 
 const props = withDefaults(defineProps<{ data: Ship }>(), {
       data: null

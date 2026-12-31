@@ -12,5 +12,5 @@ const {t} = useI18n()
   </v-container>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 </style>

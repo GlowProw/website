@@ -1,38 +1,37 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import type { TimeBasedDrop } from '@/assets/types/Drop';
+
 import { matchDropReward } from '@/assets/sripts/drop_reward_matcher';
+import type { TimeBasedDrop } from '@/assets/types/Drop';
 
 import Loading from '@/components/Loading.vue';
-import ItemSlotBase from '@/components/snbWidget/ItemSlotBase.vue';
-import ItemSlotCard from '@/components/snbWidget/ItemSlotCard.vue';
-
+import CommoditieIconWidget from '@/components/snbWidget/commoditieIconWidget.vue';
+import CommoditieName from '@/components/snbWidget/commoditieName.vue';
+import CosmeticIconWidget from '@/components/snbWidget/cosmeticIconWidget.vue';
+import CosmeticName from '@/components/snbWidget/cosmeticName.vue';
+import EnemiesIconWidget from '@/components/snbWidget/enemiesIconWidget.vue';
+import EnemiesName from '@/components/snbWidget/enemiesName.vue';
 // 道具图标组件
 import ItemIconWidget from '@/components/snbWidget/itemIconWidget.vue';
-import CosmeticIconWidget from '@/components/snbWidget/cosmeticIconWidget.vue';
-import MaterialIconWidget from '@/components/snbWidget/materialIconWidget.vue';
-import CommoditieIconWidget from '@/components/snbWidget/commoditieIconWidget.vue';
-import ModIconWidget from '@/components/snbWidget/modIconWidget.vue';
-import ShipIconWidget from '@/components/snbWidget/shipIconWidget.vue';
-import UltimateIconWidget from '@/components/snbWidget/ultimateIconWidget.vue';
-import SetIconWidget from '@/components/snbWidget/setIconWidget.vue';
-import MapLocationIconWidget from '@/components/snbWidget/mapLocationIconWidget.vue';
-import MasteryIconWidget from '@/components/snbWidget/masteryIconWidget.vue';
-import EnemiesIconWidget from '@/components/snbWidget/enemiesIconWidget.vue';
-
 // 道具名称组件
 import ItemName from '@/components/snbWidget/itemName.vue';
-import CosmeticName from '@/components/snbWidget/cosmeticName.vue';
-import MaterialName from '@/components/snbWidget/materialName.vue';
-import CommoditieName from '@/components/snbWidget/commoditieName.vue';
-import ModName from '@/components/snbWidget/modName.vue';
-import ShipName from '@/components/snbWidget/shipName.vue';
-import UltimateName from '@/components/snbWidget/ultimateName.vue';
-import SetName from '@/components/snbWidget/setName.vue';
+import ItemSlotBase from '@/components/snbWidget/ItemSlotBase.vue';
+import ItemSlotCard from '@/components/snbWidget/ItemSlotCard.vue';
+import MapLocationIconWidget from '@/components/snbWidget/mapLocationIconWidget.vue';
 import MapLocationName from '@/components/snbWidget/mapLocationName.vue';
+import MasteryIconWidget from '@/components/snbWidget/masteryIconWidget.vue';
 import MasteryName from '@/components/snbWidget/masteryName.vue';
-import EnemiesName from '@/components/snbWidget/enemiesName.vue';
+import MaterialIconWidget from '@/components/snbWidget/materialIconWidget.vue';
+import MaterialName from '@/components/snbWidget/materialName.vue';
+import ModIconWidget from '@/components/snbWidget/modIconWidget.vue';
+import ModName from '@/components/snbWidget/modName.vue';
+import SetIconWidget from '@/components/snbWidget/setIconWidget.vue';
+import SetName from '@/components/snbWidget/setName.vue';
+import ShipIconWidget from '@/components/snbWidget/shipIconWidget.vue';
+import ShipName from '@/components/snbWidget/shipName.vue';
+import UltimateIconWidget from '@/components/snbWidget/ultimateIconWidget.vue';
+import UltimateName from '@/components/snbWidget/ultimateName.vue';
 
 const props = withDefaults(
   defineProps<{

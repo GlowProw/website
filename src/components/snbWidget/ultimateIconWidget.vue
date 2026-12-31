@@ -1,14 +1,17 @@
 <script setup lang="ts">
-import {useIconGlobalStyle} from "@/assets/sripts/use_icon_global_style";
 import {Ultimate, Ultimates} from "glow-prow-data"
 import {computed, onMounted, type Ref, ref} from "vue";
-import {useAppStore} from "~/stores/appStore";
-import {rarity} from "@/assets/sripts/index";
 import {useRouter} from "vue-router";
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
+
+import {useAppStore} from "~/stores/appStore";
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
-import UltimateCardDetail from "@/components/snbWidget/ultimateCardDetail.vue";
+
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
+import {rarity} from "@/assets/sripts/index";
+import {useIconGlobalStyle} from "@/assets/sripts/use_icon_global_style";
+
 import ItemCardTooltip from "@/components/snbWidget/itemCardTooltip.vue";
+import UltimateCardDetail from "@/components/snbWidget/ultimateCardDetail.vue";
 
 const props = withDefaults(defineProps<{
       id: string,

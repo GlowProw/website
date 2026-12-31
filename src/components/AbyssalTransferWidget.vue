@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import RhombusWidget from "@/components/snbWidget/rhombusWidget.vue";
 import ItemIconWidget from "./snbWidget/itemIconWidget.vue";
 import ItemSlotBase from "./snbWidget/ItemSlotBase.vue";
 import MaterialIconWidget from "./snbWidget/materialIconWidget.vue";
+import RhombusWidget from "@/components/snbWidget/rhombusWidget.vue";
 
 // 阶卡槽品质（列维度 Columns）
 const columns = [

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {computed, nextTick, onBeforeUnmount, onMounted, ref, watch} from 'vue';
 import {useI18n} from 'vue-i18n';
+
 import {inferMediaType, type MediaSourceInput, type MediaViewerItem, useMediaViewerStore} from '~/stores/mediaViewerStore';
 
 const props = defineProps({

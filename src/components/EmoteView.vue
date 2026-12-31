@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import {useI18n} from "vue-i18n";
 import {Editor} from "@tiptap/vue-3";
 import {onMounted, PropType, ref} from "vue";
+import {useI18n} from "vue-i18n";
+
 import emojisRaw from "@/config/emoji.json";
-import EmoteItem from "@/components/EmoteItem.vue";
+
 import type {EmojiConfig, EmojiItem, Position} from "@/assets/types/Codex";
+
+import EmoteItem from "@/components/EmoteItem.vue";
 
 const props = defineProps({
   editor: {

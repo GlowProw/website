@@ -2,8 +2,10 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useDisplay } from 'vuetify';
-import type { DropCampaignData, TimeBasedDrop, StreamerChannel } from '@/assets/types';
+
 import { useMediaViewerStore, type MediaViewerItem } from '~/stores/mediaViewerStore';
+
+import type { DropCampaignData, TimeBasedDrop, StreamerChannel } from '@/assets/types';
 
 import CountdownWidget from '@/components/CountdownWidget.vue';
 import DropRewardItem from '@/components/DropRewardItem.vue';

@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import {ref} from 'vue'
 import {useI18n} from 'vue-i18n'
-import {useAuthStore} from '~/stores/userAccountStore'
-import {useNoticeStore} from '~/stores/noticeStore'
+
 import {useCollectionStore} from '~/stores/collectionStore'
+import {useNoticeStore} from '~/stores/noticeStore'
+import {useAuthStore} from '~/stores/userAccountStore'
+
 import {useI18nReadName} from '@/assets/sripts/i18n_read_name'
+
 import BtnWidget from '@/components/snbWidget/btnWidget.vue'
 
 const props = withDefaults(defineProps<{

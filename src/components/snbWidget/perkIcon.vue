@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import { resolvePerkKey } from "@/assets/sripts/perk_resolver";
+
 import { useCDNAssetsServiceStore } from "~/stores/cdnAssetsStore";
+
+import { resolvePerkKey } from "@/assets/sripts/perk_resolver";
 
 const props = withDefaults(
     defineProps<{ id: string, size?: string | number, isBorder?: boolean }>(),

@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import {onMounted, ref} from "vue";
-import {storage_account} from "@/assets/sripts/index";
-import EmptyView from "@/components/EmptyView.vue";
 import {useI18n} from "vue-i18n";
+
+import {storage_account} from "@/assets/sripts/index";
+
+import EmptyView from "@/components/EmptyView.vue";
 
 const {t} = useI18n();
 

@@ -1,28 +1,31 @@
 <script setup lang="ts">
-import {useI18n} from "vue-i18n";
+import {useHead} from "@unhead/vue";
+import {storeToRefs} from "pinia";
 import {computed, nextTick, onMounted, type Ref, ref, watch} from "vue";
+import {useI18n} from "vue-i18n";
+import {useRoute, useRouter} from "vue-router";
+
 import {useNoticeStore} from "~/stores/noticeStore";
 import {useStateOfWarStore} from "~/stores/stateOfWarStore";
-import {storeToRefs} from "pinia";
-import {handleApiError} from "@/assets/sripts/error_handler";
-import {useHead} from "@unhead/vue";
-import {useRoute, useRouter} from "vue-router";
-import {formatCompactNumber, formatNumber} from "@/assets/sripts/number";
-import {getAppUrl, getCurrentSeasonId} from "@/assets/sripts";
 import {useAuthStore} from "~/stores/userAccountStore";
 
-import Silk from "@/components/Silk.vue";
-import ZoneName from "@/components/snbWidget/zoneName.vue";
-import RegionName from "@/components/snbWidget/regionName.vue";
-import EmptyView from "@/components/EmptyView.vue";
-import FactionIconWidget from "@/components/snbWidget/factionIconWidget.vue";
-import LightRays from "@/components/LightRays.vue";
-import FactionNameWidget from "@/components/snbWidget/factionNameWidget.vue";
-import AffixContainerView from "@/components/AffixContainerView.vue";
-import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
-import Loading from "@/components/Loading.vue";
-import TimeView from "@/components/TimeView.vue";
+import {getAppUrl, getCurrentSeasonId} from "@/assets/sripts";
+import {handleApiError} from "@/assets/sripts/error_handler";
 import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
+import {formatCompactNumber, formatNumber} from "@/assets/sripts/number";
+
+import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
+import AffixContainerView from "@/components/AffixContainerView.vue";
+import EmptyView from "@/components/EmptyView.vue";
+import LightRays from "@/components/LightRays.vue";
+import Loading from "@/components/Loading.vue";
+import Silk from "@/components/Silk.vue";
+import FactionIconWidget from "@/components/snbWidget/factionIconWidget.vue";
+import FactionNameWidget from "@/components/snbWidget/factionNameWidget.vue";
+import RegionName from "@/components/snbWidget/regionName.vue";
+import ZoneName from "@/components/snbWidget/zoneName.vue";
+import TimeView from "@/components/TimeView.vue";
+
 import {notifyWidgetReady} from "@/widgets/widgetNotifier";
 
 const {t} = useI18n(),
@@ -808,7 +811,7 @@ watch(
                     <div class="d-flex align-center ga-3 text-caption">
                       <v-chip
                           size="small"
-                          :color="(region[factionAKey] || 0) === (region[factionBKey] || 0) ? 'grey' : ((region[factionAKey] || 0) > (region[factionBKey] || 0) ? 'blue' : 'red')"
+                          :style="{ borderColor: (region[factionAKey] || 0) === (region[factionBKey] || 0) ? '#888' : ((region[factionAKey] || 0) > (region[factionBKey] || 0) ? factionAColor : factionBColor), color: (region[factionAKey] || 0) === (region[factionBKey] || 0) ? '#aaa' : ((region[factionAKey] || 0) > (region[factionBKey] || 0) ? factionAColor : factionBColor) }"
                           variant="tonal"
                           class="font-weight-bold">
                         <template v-if="(region[factionAKey] || 0) === (region[factionBKey] || 0)">

@@ -1,11 +1,13 @@
 <script setup lang="ts">
+import {Quests, Questlog} from "glow-prow-data";
 import {computed, nextTick, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
-import {Quests, Questlog} from "glow-prow-data";
+import {useDisplay} from "vuetify/framework";
+
+import type {FlowBranch, FlowStep, StoryArc} from "@/assets/types";
+
 import QuestName from "@/components/snbWidget/questName.vue";
 import ZoomableCanvas from "@/components/ZoomableCanvas.vue";
-import {useDisplay} from "vuetify/framework";
-import type {FlowBranch, FlowStep, StoryArc} from "@/assets/types";
 
 const props = defineProps<{
   data: Questlog

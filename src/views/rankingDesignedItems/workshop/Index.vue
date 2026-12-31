@@ -1,23 +1,25 @@
 <script setup lang="ts">
+import {v6 as uuidv6} from "uuid";
 import {computed, nextTick, onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRoute, useRouter} from "vue-router";
 import {useDisplay, useGoTo} from "vuetify/framework";
-import {useNoticeStore} from "~/stores/noticeStore";
+
 import {useAppStore} from "~/stores/appStore";
-import {StorageIntermediateTransferSaveType} from "@/assets/sripts/storage_assembly";
-import {storageIntermediateTransfer, formatDateInUserTimezone} from "@/assets/sripts/index";
+import {useNoticeStore} from "~/stores/noticeStore";
+
 import {useRankingDesignedApi} from "@/assets/sripts/api/ranking_designed_service";
 import {handleApiError} from "@/assets/sripts/error_handler";
+import {storageIntermediateTransfer, formatDateInUserTimezone} from "@/assets/sripts/index";
+import {cancelAndBack} from "@/assets/sripts/navigation";
+import RankingDesignedItemsDataProcessing from "@/assets/sripts/ranking_designed_items_data_processing";
+import {StorageIntermediateTransferSaveType} from "@/assets/sripts/storage_assembly";
+
+import EmptyView from "@/components/EmptyView.vue";
+import RankingDesignedView from "@/components/RankingDesignedView.vue";
+import RankingSettingWidget from "@/components/RankingSettingWidget.vue";
 import Silk from "@/components/Silk.vue";
 import Textarea from "@/components/textarea/index.vue";
-import RankingDesignedView from "@/components/RankingDesignedView.vue";
-import RankingDesignedItemsDataProcessing from "@/assets/sripts/ranking_designed_items_data_processing";
-import {cancelAndBack} from "@/assets/sripts/navigation";
-
-import {v6 as uuidv6} from "uuid";
-import EmptyView from "@/components/EmptyView.vue";
-import RankingSettingWidget from "@/components/RankingSettingWidget.vue";
 
 const {t, locale} = useI18n();
 const route = useRoute();

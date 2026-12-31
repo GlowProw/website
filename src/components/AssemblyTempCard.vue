@@ -1,3 +1,67 @@
+<script setup lang="ts">
+import {computed, nextTick, onMounted, ref, watch} from 'vue';
+import {useI18n} from 'vue-i18n';
+
+import AccountCardWidget from '@/components/AccountCardWidget.vue';
+import AssemblyTouring from '@/components/AssemblyTouring.vue';
+import AssemblyWidget from '@/components/AssemblyWidget.vue';
+import UserAvatar from '@/components/UserAvatar.vue';
+
+const props = withDefaults(defineProps<{
+  item: any;
+  showLikes?: boolean;
+  perfectDisplay?: boolean;
+}>(), {
+  showLikes: true,
+  perfectDisplay: true,
+});
+
+const {t} = useI18n();
+const assemblyWidgetRef = ref<any>(null);
+
+// 配装开启点赞时才展示点赞数量
+const showLikeStat = computed(() => props.showLikes && props.item?.attr?.isLike !== false);
+
+// 配装开启评论时才展示评论数量
+const showCommentStat = computed(() => props.item?.attr?.isComment !== false);
+
+const loadData = () => {
+  if (assemblyWidgetRef.value?.onLoad && props.item) {
+    assemblyWidgetRef.value
+        .setSetting({
+          assemblyUseVersion: props.item?.attr?.assemblyUseVersion,
+          isShowItemName: props.item?.attr?.isShowItemName,
+        })
+        .onLoad(props.item?.assembly || {});
+  }
+};
+
+onMounted(() => {
+  nextTick(() => {
+    requestAnimationFrame(() => {
+      loadData();
+    });
+  });
+});
+
+watch(() => props.item, () => {
+  nextTick(() => {
+    requestAnimationFrame(() => {
+      loadData();
+    });
+  });
+}, {deep: true});
+
+defineExpose({
+  assemblyWidgetRef,
+  loadData,
+});
+
+defineOptions({
+  name: 'AssemblyTempCard',
+});
+</script>
+
 <template>
   <v-card class="card-enlargement-mask-flavor pa-5">
     <v-row class="pt-2 px-1">
@@ -78,66 +142,3 @@
     <slot name="actions"></slot>
   </v-card>
 </template>
-
-<script setup lang="ts">
-import {computed, nextTick, onMounted, ref, watch} from 'vue';
-import {useI18n} from 'vue-i18n';
-import AccountCardWidget from '@/components/AccountCardWidget.vue';
-import UserAvatar from '@/components/UserAvatar.vue';
-import AssemblyWidget from '@/components/AssemblyWidget.vue';
-import AssemblyTouring from '@/components/AssemblyTouring.vue';
-
-const props = withDefaults(defineProps<{
-  item: any;
-  showLikes?: boolean;
-  perfectDisplay?: boolean;
-}>(), {
-  showLikes: true,
-  perfectDisplay: true,
-});
-
-const {t} = useI18n();
-const assemblyWidgetRef = ref<any>(null);
-
-// 配装开启点赞时才展示点赞数量
-const showLikeStat = computed(() => props.showLikes && props.item?.attr?.isLike !== false);
-
-// 配装开启评论时才展示评论数量
-const showCommentStat = computed(() => props.item?.attr?.isComment !== false);
-
-const loadData = () => {
-  if (assemblyWidgetRef.value?.onLoad && props.item) {
-    assemblyWidgetRef.value
-        .setSetting({
-          assemblyUseVersion: props.item?.attr?.assemblyUseVersion,
-          isShowItemName: props.item?.attr?.isShowItemName,
-        })
-        .onLoad(props.item?.assembly || {});
-  }
-};
-
-onMounted(() => {
-  nextTick(() => {
-    requestAnimationFrame(() => {
-      loadData();
-    });
-  });
-});
-
-watch(() => props.item, () => {
-  nextTick(() => {
-    requestAnimationFrame(() => {
-      loadData();
-    });
-  });
-}, {deep: true});
-
-defineExpose({
-  assemblyWidgetRef,
-  loadData,
-});
-
-defineOptions({
-  name: 'AssemblyTempCard',
-});
-</script>

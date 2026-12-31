@@ -1,17 +1,19 @@
 <script setup lang="ts">
 import {computed, onMounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
-import {Apis, type MediaItem} from "@/assets/sripts/api";
+
 import {useNoticeStore} from "~/stores/noticeStore";
+
+import {Apis, type MediaItem} from "@/assets/sripts/api";
 import {handleApiError} from "@/assets/sripts/error_handler";
 
 import AffixContainerView from "@/components/AffixContainerView.vue";
-import QuotaLimitWidget from "@/components/QuotaLimitWidget.vue";
-import Loading from "@/components/Loading.vue";
 import EmptyView from "@/components/EmptyView.vue";
-import PaginationBar from "@/components/PaginationBar.vue";
-import TimeView from "@/components/TimeView.vue";
 import HtmlLink from "@/components/HtmlLink.vue";
+import Loading from "@/components/Loading.vue";
+import PaginationBar from "@/components/PaginationBar.vue";
+import QuotaLimitWidget from "@/components/QuotaLimitWidget.vue";
+import TimeView from "@/components/TimeView.vue";
 
 const {t} = useI18n();
 const notice = useNoticeStore();
@@ -560,7 +562,7 @@ defineOptions({
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 .media-thumb-wrapper {
   overflow: hidden;
 }

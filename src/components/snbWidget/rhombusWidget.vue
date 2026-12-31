@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue';
+
 import type {RhombusType} from '@/assets/types/Codex';
 
 const props = withDefaults(defineProps<{

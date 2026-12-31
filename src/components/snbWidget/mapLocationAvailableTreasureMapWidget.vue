@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import {TreasureMaps} from "glow-prow-data";
 import {computed} from "vue";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import TreasureMapIconWidget from "@/components/snbWidget/treasureMapIconWidget.vue";
+
 import EmptyView from "@/components/EmptyView.vue";
 import HorizontalScrollList from "@/components/HorizontalScrollList.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import TreasureMapIconWidget from "@/components/snbWidget/treasureMapIconWidget.vue";
 
 const props = defineProps<{ id: string }>(),
     treasureMaps = computed(() =>

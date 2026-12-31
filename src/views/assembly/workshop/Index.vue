@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import {useI18n} from "vue-i18n";
-import {computed, nextTick, onBeforeUnmount, onMounted, type Ref, ref, toRaw, watch} from "vue";
-import {useRoute, useRouter} from "vue-router";
 import {v6 as uuidv6} from "uuid";
+import {computed, nextTick, onBeforeUnmount, onMounted, type Ref, ref, toRaw, watch} from "vue";
+import {useI18n} from "vue-i18n";
+import {useRoute, useRouter} from "vue-router";
+
+import {useAppStore} from "~/stores/appStore";
+import {useNoticeStore} from "~/stores/noticeStore";
 
 import {apis, confirmDialog, formatDateInUserTimezone, storageIntermediateTransfer} from "@/assets/sripts";
-import {StorageIntermediateTransferSaveType} from "@/assets/sripts/storage_assembly";
+import AssemblyDataProcessing from "@/assets/sripts/assembly_data_processing";
 import {
   deleteAssemblyDraft,
   draftMatchesContext,
@@ -18,28 +21,26 @@ import {
   type AssemblyDraftRecord,
   type AssemblyDraftType
 } from "@/assets/sripts/assembly_draft";
-import {useNoticeStore} from "~/stores/noticeStore";
-import {useAppStore} from "~/stores/appStore";
-
-import EmptyView from "@/components/EmptyView.vue";
-import Silk from "@/components/Silk.vue";
-import Loading from "@/components/Loading.vue";
-import BtnWidget from "@/components/snbWidget/btnWidget.vue";
-import AssemblyDataProcessing from "@/assets/sripts/assembly_data_processing";
-import WheelDataProcessing from "@/assets/sripts/wheel_data_processing";
-import WarehouseDataProcessing from "@/assets/sripts/warehouse_data_processing";
+import {handleApiError} from "@/assets/sripts/error_handler";
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
 import MasteryDataProcessing from "@/assets/sripts/mastery_data_processing";
+import {cancelAndBack} from "@/assets/sripts/navigation";
+import {usePageHotkeys} from "@/assets/sripts/page_hotkeys";
+import {StorageIntermediateTransferSaveType} from "@/assets/sripts/storage_assembly";
+import WarehouseDataProcessing from "@/assets/sripts/warehouse_data_processing";
+import WheelDataProcessing from "@/assets/sripts/wheel_data_processing";
+
+import AffixContainerView from "@/components/AffixContainerView.vue";
 import AssemblyMainSubjectView from "@/components/AssemblyMainSubjectView.vue";
-import Textarea from "@/components/textarea/index.vue";
+import AssemblyTagChip from "@/components/AssemblyTagChip.vue";
 import AssemblyTagsWidget from "@/components/AssemblyTagsWidget.vue";
 import AssemblySettingWidget from "@/components/AssmblySettingWidget.vue";
-import AssemblyTagChip from "@/components/AssemblyTagChip.vue";
-import {handleApiError} from "@/assets/sripts/error_handler";
-import {usePageHotkeys} from "@/assets/sripts/page_hotkeys";
-import AffixContainerView from "@/components/AffixContainerView.vue";
+import EmptyView from "@/components/EmptyView.vue";
+import Loading from "@/components/Loading.vue";
+import Silk from "@/components/Silk.vue";
+import BtnWidget from "@/components/snbWidget/btnWidget.vue";
 import StandardDialog from "@/components/StandardDialog.vue";
-import {cancelAndBack} from "@/assets/sripts/navigation";
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
+import Textarea from "@/components/textarea/index.vue";
 import VerticalScrollList from "@/components/VerticalScrollList.vue";
 
 const {t, locale} = useI18n(),

@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import {useIconGlobalStyle} from "@/assets/sripts/use_icon_global_style";
-import {computed, ComputedRef, defineAsyncComponent, onMounted, type Ref, ref, watch} from "vue";
 import {Item, Items} from "glow-prow-data/src/entity/Items";
-import {rarity, number} from "@/assets/sripts/index";
+import {computed, ComputedRef, defineAsyncComponent, onMounted, type Ref, ref, watch} from "vue";
 
-import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
 import {useAppStore} from "~/stores/appStore";
+import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
+
+import {rarity, number} from "@/assets/sripts/index";
+import {useIconGlobalStyle} from "@/assets/sripts/use_icon_global_style";
+
 import Loading from "@/components/Loading.vue";
 import ItemCardTooltip from "@/components/snbWidget/itemCardTooltip.vue";
 import ItemSlotCard from "@/components/snbWidget/ItemSlotCard.vue";

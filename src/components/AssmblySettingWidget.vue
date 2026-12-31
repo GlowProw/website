@@ -1,21 +1,23 @@
 <script setup lang="ts">
 import {computed, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
-import {apis, assemblyViewConfig} from "@/assets/sripts/index";
 import {useRoute, useRouter} from "vue-router";
 
-import AssemblyDataProcessing from "@/assets/sripts/assembly_data_processing";
-import WheelDataProcessing from "@/assets/sripts/wheel_data_processing";
-import WarehouseDataProcessing from "@/assets/sripts/warehouse_data_processing";
-import MasteryDataProcessing from "@/assets/sripts/mastery_data_processing";
+import languagesConfig from "@/config/languages";
 import {useNoticeStore} from "~/stores/noticeStore";
+import {useAuthStore} from "~/stores/userAccountStore";
+
+import AssemblyDataProcessing from "@/assets/sripts/assembly_data_processing";
 import {handleApiError} from "@/assets/sripts/error_handler";
+import {apis, assemblyViewConfig} from "@/assets/sripts/index";
+import MasteryDataProcessing from "@/assets/sripts/mastery_data_processing";
+import WarehouseDataProcessing from "@/assets/sripts/warehouse_data_processing";
+import WheelDataProcessing from "@/assets/sripts/wheel_data_processing";
+import type {SimpleUserItem} from "@/assets/types/Assembly";
+
+import VerticalScrollList from "./VerticalScrollList.vue";
 import ImgView from "@/components/ImgView.vue";
 import UserAvatar from "@/components/UserAvatar.vue";
-import languagesConfig from "@/config/languages";
-import VerticalScrollList from "./VerticalScrollList.vue";
-import {useAuthStore} from "~/stores/userAccountStore";
-import type {SimpleUserItem} from "@/assets/types/Assembly";
 
 const {t, messages} = useI18n(),
     route = useRoute(),

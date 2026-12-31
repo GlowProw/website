@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import {rarity} from "@/assets/sripts/index";
 import {Commodities} from "glow-prow-data/src/entity/Commodities";
+
+import {rarity} from "@/assets/sripts/index";
 
 const props = withDefaults(
         defineProps<{ id: string }>(),

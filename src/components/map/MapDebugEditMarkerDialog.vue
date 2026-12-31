@@ -1,3 +1,125 @@
+<script setup lang="ts">
+import { ref, watch, computed } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+import { useNoticeStore } from '~/stores/noticeStore';
+
+const props = defineProps<{
+  modelValue: boolean;
+  markerData: any;
+  availableCategories: Array<{ value: string; text: string }>;
+  getCategoryIcon: (category: string) => string;
+}>();
+
+const emit = defineEmits<{
+  (e: 'update:modelValue', value: boolean): void;
+  (e: 'save', updatedData: any): void;
+  (e: 'cancel'): void;
+}>();
+
+const { t } = useI18n();
+const notice = useNoticeStore();
+
+const activeTab = ref<'form' | 'json'>('form');
+const formRef = ref<any>(null);
+const formData = ref<Record<string, any>>({});
+const rawJsonText = ref<string>('');
+const jsonError = ref<string | null>(null);
+
+const isRankCategory = computed(() => {
+  return ['den', 'outpost', 'megafort', 'militaryBase'].includes(formData.value?.category);
+});
+
+// 初始化数据
+watch(() => props.markerData, (newVal) => {
+  if (newVal) {
+    formData.value = JSON.parse(JSON.stringify(newVal));
+    rawJsonText.value = JSON.stringify(newVal, null, 2);
+    jsonError.value = null;
+  }
+}, { immediate: true, deep: true });
+
+// 切换到 JSON 标签时，同步表单数据
+watch(activeTab, (tab) => {
+  if (tab === 'json') {
+    rawJsonText.value = JSON.stringify(formData.value, null, 2);
+    jsonError.value = null;
+  } else if (tab === 'form') {
+    try {
+      formData.value = JSON.parse(rawJsonText.value);
+      jsonError.value = null;
+    } catch (e: any) {
+      jsonError.value = e.message || 'JSON 格式错误';
+    }
+  }
+});
+
+const onJsonInput = (val: string) => {
+  try {
+    const parsed = JSON.parse(val);
+    formData.value = parsed;
+    jsonError.value = null;
+  } catch (e: any) {
+    jsonError.value = e.message;
+  }
+};
+
+const formatJson = () => {
+  try {
+    const parsed = JSON.parse(rawJsonText.value);
+    rawJsonText.value = JSON.stringify(parsed, null, 2);
+    formData.value = parsed;
+    jsonError.value = null;
+  } catch (e: any) {
+    jsonError.value = e.message;
+  }
+};
+
+const copyJson = async () => {
+  try {
+    await navigator.clipboard.writeText(rawJsonText.value);
+    notice.success(t('map.contextMenu.copiedMarkerJsonTip') || '标记 JSON 已复制到剪贴板');
+  } catch (e) {
+    console.error('Copy failed', e);
+  }
+};
+
+const copyMarkerInfo = async () => {
+  try {
+    const data = activeTab.value === 'json' ? JSON.parse(rawJsonText.value) : formData.value;
+    const summary = `ID: ${data.id}\n类型: ${data.category}\n经纬度: [${data.longitude}, ${data.latitude}]${data.name ? `\n名称: ${data.name}` : ''}`;
+    await navigator.clipboard.writeText(summary);
+    notice.success('标记信息已复制到剪贴板');
+  } catch (e) {
+    console.error('Copy info failed', e);
+  }
+};
+
+const onSave = async () => {
+  if (activeTab.value === 'json') {
+    try {
+      const parsed = JSON.parse(rawJsonText.value);
+      if (!parsed.id) {
+        notice.error('标记 ID 不能为空');
+        return;
+      }
+      emit('save', parsed);
+    } catch (e: any) {
+      jsonError.value = e.message;
+      notice.error(t('map.contextMenu.invalidJson') || 'JSON 格式错误，请检查');
+    }
+  } else {
+    if (formRef.value) {
+      const { valid } = await formRef.value.validate();
+      if (!valid) return;
+    }
+    emit('save', JSON.parse(JSON.stringify(formData.value)));
+  }
+};
+
+defineOptions({ name: 'MapDebugEditMarkerDialog' });
+</script>
+
 <template>
   <!-- 编辑地图标记 (DEBUG) -->
   <!-- 开发者移动图标使用 -->
@@ -199,128 +321,7 @@
   </v-dialog>
 </template>
 
-<script setup lang="ts">
-import { ref, watch, computed } from 'vue';
-import { useI18n } from 'vue-i18n';
-import { useNoticeStore } from '~/stores/noticeStore';
-
-const props = defineProps<{
-  modelValue: boolean;
-  markerData: any;
-  availableCategories: Array<{ value: string; text: string }>;
-  getCategoryIcon: (category: string) => string;
-}>();
-
-const emit = defineEmits<{
-  (e: 'update:modelValue', value: boolean): void;
-  (e: 'save', updatedData: any): void;
-  (e: 'cancel'): void;
-}>();
-
-const { t } = useI18n();
-const notice = useNoticeStore();
-
-const activeTab = ref<'form' | 'json'>('form');
-const formRef = ref<any>(null);
-const formData = ref<Record<string, any>>({});
-const rawJsonText = ref<string>('');
-const jsonError = ref<string | null>(null);
-
-const isRankCategory = computed(() => {
-  return ['den', 'outpost', 'megafort', 'militaryBase'].includes(formData.value?.category);
-});
-
-// 初始化数据
-watch(() => props.markerData, (newVal) => {
-  if (newVal) {
-    formData.value = JSON.parse(JSON.stringify(newVal));
-    rawJsonText.value = JSON.stringify(newVal, null, 2);
-    jsonError.value = null;
-  }
-}, { immediate: true, deep: true });
-
-// 切换到 JSON 标签时，同步表单数据
-watch(activeTab, (tab) => {
-  if (tab === 'json') {
-    rawJsonText.value = JSON.stringify(formData.value, null, 2);
-    jsonError.value = null;
-  } else if (tab === 'form') {
-    try {
-      formData.value = JSON.parse(rawJsonText.value);
-      jsonError.value = null;
-    } catch (e: any) {
-      jsonError.value = e.message || 'JSON 格式错误';
-    }
-  }
-});
-
-const onJsonInput = (val: string) => {
-  try {
-    const parsed = JSON.parse(val);
-    formData.value = parsed;
-    jsonError.value = null;
-  } catch (e: any) {
-    jsonError.value = e.message;
-  }
-};
-
-const formatJson = () => {
-  try {
-    const parsed = JSON.parse(rawJsonText.value);
-    rawJsonText.value = JSON.stringify(parsed, null, 2);
-    formData.value = parsed;
-    jsonError.value = null;
-  } catch (e: any) {
-    jsonError.value = e.message;
-  }
-};
-
-const copyJson = async () => {
-  try {
-    await navigator.clipboard.writeText(rawJsonText.value);
-    notice.success(t('map.contextMenu.copiedMarkerJsonTip') || '标记 JSON 已复制到剪贴板');
-  } catch (e) {
-    console.error('Copy failed', e);
-  }
-};
-
-const copyMarkerInfo = async () => {
-  try {
-    const data = activeTab.value === 'json' ? JSON.parse(rawJsonText.value) : formData.value;
-    const summary = `ID: ${data.id}\n类型: ${data.category}\n经纬度: [${data.longitude}, ${data.latitude}]${data.name ? `\n名称: ${data.name}` : ''}`;
-    await navigator.clipboard.writeText(summary);
-    notice.success('标记信息已复制到剪贴板');
-  } catch (e) {
-    console.error('Copy info failed', e);
-  }
-};
-
-const onSave = async () => {
-  if (activeTab.value === 'json') {
-    try {
-      const parsed = JSON.parse(rawJsonText.value);
-      if (!parsed.id) {
-        notice.error('标记 ID 不能为空');
-        return;
-      }
-      emit('save', parsed);
-    } catch (e: any) {
-      jsonError.value = e.message;
-      notice.error(t('map.contextMenu.invalidJson') || 'JSON 格式错误，请检查');
-    }
-  } else {
-    if (formRef.value) {
-      const { valid } = await formRef.value.validate();
-      if (!valid) return;
-    }
-    emit('save', JSON.parse(JSON.stringify(formData.value)));
-  }
-};
-
-defineOptions({ name: 'MapDebugEditMarkerDialog' });
-</script>
-
-<style scoped>
+<style scoped lang="less">
 .edit-marker-dialog {
   background-color: hsl(from rgb(var(--v-theme-background)) h s l / 0.95);
   backdrop-filter: blur(16px);

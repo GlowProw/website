@@ -1,13 +1,6 @@
-<template>
-  <canvas
-      ref="grainRef"
-      class="pointer-events-none absolute top-0 left-0 h-screen w-screen"
-      :style="`image-rendering: pixelated; mix-blend-mode: ${props.mixBlendMode}`">
-  </canvas>
-</template>
-
 <script setup lang="ts">
 import { onMounted, onBeforeUnmount, useTemplateRef } from 'vue';
+
 import type {NoiseProps} from '@/assets/types/Ui';
 
 const props = withDefaults(defineProps<NoiseProps>(), {
@@ -76,3 +69,11 @@ onBeforeUnmount(() => {
   cancelAnimationFrame(animationId)
 })
 </script>
+
+<template>
+  <canvas
+      ref="grainRef"
+      class="pointer-events-none absolute top-0 left-0 h-screen w-screen"
+      :style="`image-rendering: pixelated; mix-blend-mode: ${props.mixBlendMode}`">
+  </canvas>
+</template>

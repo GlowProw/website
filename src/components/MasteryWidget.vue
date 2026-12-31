@@ -2,11 +2,12 @@
 import {computed, nextTick, ref, toRaw, watch} from "vue";
 import {useI18n} from "vue-i18n";
 
-import MasteryView from "@/components/mastery/MasteryView.vue";
-import {useMasteryController} from "@/assets/sripts/use_mastery_controller";
 import MasteryDataProcessing from "@/assets/sripts/mastery_data_processing";
-import type {MasterySaveData} from "@/assets/types/Mastery";
+import {useMasteryController} from "@/assets/sripts/use_mastery_controller";
 import type {MasteryAttr} from "@/assets/types/Assembly";
+import type {MasterySaveData} from "@/assets/types/Mastery";
+
+import MasteryView from "@/components/mastery/MasteryView.vue";
 
 const props = withDefaults(defineProps<{
       readonly?: boolean,
@@ -54,7 +55,7 @@ watch([selectedSeasonId, () => Array.from(selectedNodeIds.value), selectedSeason
 /**
  * 重置加点并通知工作台动态重验
  */
-const handleResetPoints = () => {
+const onResetPoints = () => {
   resetPoints();
   nextTick(() => {
     emit('update:item-change', 'mastery');
@@ -211,7 +212,7 @@ defineOptions({
           </span>
         </v-col>
         <v-col cols="auto" v-if="!readonly">
-          <v-btn size="small" variant="tonal" density="compact" @click="handleResetPoints">
+          <v-btn size="small" variant="tonal" density="compact" @click="onResetPoints">
             <v-icon start icon="mdi-refresh"></v-icon>
             {{ t('mastery.reset') }}
           </v-btn>

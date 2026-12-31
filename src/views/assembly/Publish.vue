@@ -1,26 +1,28 @@
 <script lang="ts" setup>
-import {useRoute, useRouter} from "vue-router";
 import {computed, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
-import {apis, storageIntermediateTransfer} from "@/assets/sripts";
-import {StorageIntermediateTransferSaveType} from "@/assets/sripts/storage_assembly";
-import {handleApiError} from "@/assets/sripts/error_handler";
-import {notifyReviewResult} from "@/assets/sripts/review";
+import {useRoute, useRouter} from "vue-router";
+import {useGoTo} from "vuetify/framework";
+
+import {useAppStore} from "~/stores/appStore";
 import {useNoticeStore} from "~/stores/noticeStore";
 
-import Textarea from "@/components/textarea/index.vue"
+import {apis, storageIntermediateTransfer} from "@/assets/sripts";
+import AssemblyDataProcessing from "@/assets/sripts/assembly_data_processing"
+import {handleApiError} from "@/assets/sripts/error_handler";
+import MasteryDataProcessing from "@/assets/sripts/mastery_data_processing"
+import { cancelAndBack } from "@/assets/sripts/navigation";
+import {notifyReviewResult} from "@/assets/sripts/review";
+import {StorageIntermediateTransferSaveType} from "@/assets/sripts/storage_assembly";
+import WarehouseDataProcessing from "@/assets/sripts/warehouse_data_processing"
+import WheelDataProcessing from "@/assets/sripts/wheel_data_processing"
+
 import AssemblyMainSubjectView from "@/components/AssemblyMainSubjectView.vue";
-import Silk from "@/components/Silk.vue";
+import AssemblyTagChip from "@/components/AssemblyTagChip.vue";
 import AssemblyTagsWidget from "@/components/AssemblyTagsWidget.vue";
 import AssemblySettingWidget from "@/components/AssmblySettingWidget.vue"
-import AssemblyTagChip from "@/components/AssemblyTagChip.vue";
-import AssemblyDataProcessing from "@/assets/sripts/assembly_data_processing"
-import WheelDataProcessing from "@/assets/sripts/wheel_data_processing"
-import WarehouseDataProcessing from "@/assets/sripts/warehouse_data_processing"
-import MasteryDataProcessing from "@/assets/sripts/mastery_data_processing"
-import {useGoTo} from "vuetify/framework";
-import {useAppStore} from "~/stores/appStore";
-import { cancelAndBack } from "@/assets/sripts/navigation";
+import Silk from "@/components/Silk.vue";
+import Textarea from "@/components/textarea/index.vue"
 
 const route = useRoute(),
     router = useRouter(),

@@ -1,94 +1,6 @@
-<template>
-  <Teleport to="body">
-    <Transition name="ctx-menu">
-      <v-card
-          v-if="visible"
-          ref="menuRef"
-          border
-          rounded="lg"
-          elevation="24"
-          class="map-ctx-menu pa-1"
-          :style="{ top: safeY + 'px', left: safeX + 'px' }"
-          @click.stop
-          @contextmenu.prevent>
-        <v-list density="compact" min-width="260" class="pa-0">
-          <template v-for="(item, i) in items" :key="i">
-            <v-divider v-if="item.type === 'divider'" class="my-1"/>
-
-            <!-- 二级菜单父项：与 HeaderAccount 语言切换菜单同款悬停 v-menu -->
-            <v-menu
-                v-else-if="item.children && item.children.length"
-                :model-value="subIndex === i"
-                open-on-hover
-                :open-on-click="false"
-                :location="subLocation"
-                :close-on-content-click="true"
-                @update:model-value="(v) => onSubOpenChange(i, v)">
-              <template v-slot:activator="{ props: subProps }">
-                <v-list-item
-                    v-bind="subProps"
-                    :disabled="item.disabled"
-                    :color="itemColor(item)"
-                    rounded="lg"
-                    density="compact">
-                  <template v-slot:prepend>
-                    <v-icon size="18">{{ item.icon }}</v-icon>
-                  </template>
-                  <v-list-item-title class="ctx-title">{{ item.label }}</v-list-item-title>
-                  <template v-slot:append>
-                    <span v-if="item.badge" class="ctx-badge">{{ item.badge }}</span>
-                    <v-icon icon="mdi-chevron-right" size="small" class="opacity-60"></v-icon>
-                  </template>
-                </v-list-item>
-              </template>
-
-              <v-list density="compact" min-width="210" class="pa-1" border rounded="lg">
-                <template v-for="(child, ci) in item.children" :key="ci">
-                  <v-divider v-if="child.type === 'divider'" class="my-1"/>
-                  <v-list-item
-                      v-else
-                      :disabled="child.disabled"
-                      :color="itemColor(child)"
-                      rounded="lg"
-                      density="compact"
-                      @click="onItemClick(child)">
-                    <template v-slot:prepend>
-                      <v-icon size="18">{{ child.icon }}</v-icon>
-                    </template>
-                    <v-list-item-title class="ctx-title">{{ child.label }}</v-list-item-title>
-                    <template v-slot:append v-if="child.badge">
-                      <span class="ctx-badge">{{ child.badge }}</span>
-                    </template>
-                  </v-list-item>
-                </template>
-              </v-list>
-            </v-menu>
-
-            <!-- 普通菜单项 -->
-            <v-list-item
-                v-else
-                :disabled="item.disabled"
-                :color="itemColor(item)"
-                rounded="lg"
-                density="compact"
-                @click="onItemClick(item)">
-              <template v-slot:prepend>
-                <v-icon size="18">{{ item.icon }}</v-icon>
-              </template>
-              <v-list-item-title class="ctx-title">{{ item.label }}</v-list-item-title>
-              <template v-slot:append v-if="item.badge">
-                <span class="ctx-badge">{{ item.badge }}</span>
-              </template>
-            </v-list-item>
-          </template>
-        </v-list>
-      </v-card>
-    </Transition>
-  </Teleport>
-</template>
-
 <script setup lang="ts">
 import {nextTick, onUnmounted, ref, watch} from 'vue';
+
 import type {ContextMenuItem} from '@/assets/types/Map';
 
 const props = defineProps<{
@@ -223,7 +135,96 @@ defineOptions({
 });
 </script>
 
-<style scoped>
+<template>
+  <Teleport to="body">
+    <Transition name="ctx-menu">
+      <v-card
+          v-if="visible"
+          ref="menuRef"
+          border
+          rounded="lg"
+          elevation="24"
+          class="map-ctx-menu pa-1"
+          :style="{ top: safeY + 'px', left: safeX + 'px' }"
+          @click.stop
+          @contextmenu.prevent>
+        <v-list density="compact" min-width="260" class="pa-0">
+          <template v-for="(item, i) in items" :key="i">
+            <v-divider v-if="item.type === 'divider'" class="my-1"/>
+
+            <!-- 二级菜单父项：与 HeaderAccount 语言切换菜单同款悬停 v-menu -->
+            <v-menu
+                v-else-if="item.children && item.children.length"
+                :model-value="subIndex === i"
+                open-on-hover
+                :open-on-click="false"
+                :location="subLocation"
+                :close-on-content-click="true"
+                @update:model-value="(v) => onSubOpenChange(i, v)">
+              <template v-slot:activator="{ props: subProps }">
+                <v-list-item
+                    v-bind="subProps"
+                    :disabled="item.disabled"
+                    :color="itemColor(item)"
+                    rounded="lg"
+                    density="compact">
+                  <template v-slot:prepend>
+                    <v-icon size="18">{{ item.icon }}</v-icon>
+                  </template>
+                  <v-list-item-title class="ctx-title">{{ item.label }}</v-list-item-title>
+                  <template v-slot:append>
+                    <span v-if="item.badge" class="ctx-badge">{{ item.badge }}</span>
+                    <v-icon icon="mdi-chevron-right" size="small" class="opacity-60"></v-icon>
+                  </template>
+                </v-list-item>
+              </template>
+
+              <v-list density="compact" min-width="210" class="pa-1" border rounded="lg">
+                <template v-for="(child, ci) in item.children" :key="ci">
+                  <v-divider v-if="child.type === 'divider'" class="my-1"/>
+                  <v-list-item
+                      v-else
+                      :disabled="child.disabled"
+                      :color="itemColor(child)"
+                      rounded="lg"
+                      density="compact"
+                      @click="onItemClick(child)">
+                    <template v-slot:prepend>
+                      <v-icon size="18">{{ child.icon }}</v-icon>
+                    </template>
+                    <v-list-item-title class="ctx-title">{{ child.label }}</v-list-item-title>
+                    <template v-slot:append v-if="child.badge">
+                      <span class="ctx-badge">{{ child.badge }}</span>
+                    </template>
+                  </v-list-item>
+                </template>
+              </v-list>
+            </v-menu>
+
+            <!-- 普通菜单项 -->
+            <v-list-item
+                v-else
+                :disabled="item.disabled"
+                :color="itemColor(item)"
+                rounded="lg"
+                density="compact"
+                @click="onItemClick(item)">
+              <template v-slot:prepend>
+                <v-icon size="18">{{ item.icon }}</v-icon>
+              </template>
+              <v-list-item-title class="ctx-title">{{ item.label }}</v-list-item-title>
+              <template v-slot:append v-if="item.badge">
+                <span class="ctx-badge">{{ item.badge }}</span>
+              </template>
+            </v-list-item>
+          </template>
+        </v-list>
+      </v-card>
+    </Transition>
+  </Teleport>
+</template>
+
+<style scoped lang="less">
 .map-ctx-menu {
   position: fixed;
   z-index: var(--z-dropdown, 200);

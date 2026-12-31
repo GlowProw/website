@@ -1,17 +1,20 @@
 <script setup lang="ts">
-import {computed, inject, onMounted, ref, type Ref, watch} from "vue";
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
-import {useRouter} from "vue-router";
 import {Modifications} from "glow-prow-data";
+import {computed, inject, onMounted, ref, type Ref, watch} from "vue";
+import {useRouter} from "vue-router";
+
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
 import {useWishlistStore} from "~/stores/wishlistStore";
-import {notifyWidgetReady} from "@/widgets/widgetNotifier";
+
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
 
 import Banner from "@/components/Banner.vue";
-import ModName from "@/components/snbWidget/modName.vue";
-import ModDescription from "@/components/snbWidget/modDescription.vue";
 import BtnWidget from "@/components/snbWidget/btnWidget.vue";
+import ModDescription from "@/components/snbWidget/modDescription.vue";
+import ModName from "@/components/snbWidget/modName.vue";
 import WishlistMatchWidget from "@/components/snbWidget/wishlistMatchWidget.vue";
+
+import {notifyWidgetReady} from "@/widgets/widgetNotifier";
 
 const props = withDefaults(defineProps<{
   id: string,

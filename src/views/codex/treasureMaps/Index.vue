@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import {useI18n} from "vue-i18n";
-import CodexViewData from "@/components/CodexViewData.vue";
 import {onMounted} from "vue";
+import {useI18n} from "vue-i18n";
 import {useRoute, useRouter} from "vue-router";
+
+import CodexViewData from "@/components/CodexViewData.vue";
 
 const {t} = useI18n(),
     route = useRoute(),

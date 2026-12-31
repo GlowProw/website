@@ -1,42 +1,45 @@
 <script setup lang="ts">
-import {computed, onBeforeUnmount, onMounted, provide, Ref, ref, watch} from 'vue'
-import {Editor, EditorContent, EditorOptions, Extension} from '@tiptap/vue-3'
-import StarterKit from '@tiptap/starter-kit'
 import Placeholder from '@tiptap/extension-placeholder'
-import {ItemNode as ItemWidget} from './item/index'
-import {ShipNode as ShipWidget} from './ship/index'
-import {EmoteNode as EmoteWidget} from './emote/index'
-import {UltimateNode as UltimatesWidget} from './ultimate/index'
-import {MasteryNode as MasteryWidget} from './mastery/index'
-import {ModNode as ModWidget} from './mod/index'
-import {LinkNode as LinkWidget} from './link/index'
-import {ImgNode as ImgWidget} from './img/index'
-import {VideoNode as VideoWidget} from './video/index'
-import {LangNode as LangWidget} from './lang/index'
-import {MaterialNode as MaterialWidget} from './material/index'
-import {CosmeticNode as CosmeticWidget} from './cosmetic/index'
-import {SetNode as SetWidget} from './set/index'
-import {TreasureMapNode as TreasureMapWidget} from './treasureMap/index'
-import {CommoditieNode as CommoditieWidget} from './commoditie/index'
-import {MapLocationNode as MapLocationWidget} from './mapLocation/index'
-import {NpcNode as NpcWidget} from './npc/index'
-import {EnemyNode as EnemyWidget} from './enemy/index'
-import {QuestNode as QuestWidget} from './quest/index'
-
-import ShipView from '../ShipView.vue'
-import ItemView from '../ItemView.vue'
-import EmoteView from '../EmoteView.vue'
-import UltimateView from "../UltimateView.vue";
-import ModView from "../ModView.vue"
+import StarterKit from '@tiptap/starter-kit'
+import {Editor, EditorContent, EditorOptions, Extension} from '@tiptap/vue-3'
+import {computed, onBeforeUnmount, onMounted, provide, Ref, ref, watch} from 'vue'
 import {useI18n} from "vue-i18n";
-import LinkView from "@/components/LinkView.vue";
-import ImgView from "@/components/ImgView.vue";
-import VideoView from "@/components/VideoView.vue";
+
 import languagesConfig from '@/config/languages';
-import FullItemRightClickMenu from "@/components/FullItemRightClickMenu.vue";
+
 import type {ToolbarItem} from '@/assets/types/Ui';
-import AffixContainerView from "@/components/AffixContainerView.vue";
+
+import EmoteView from '../EmoteView.vue'
 import HorizontalScrollList from '../HorizontalScrollList.vue'
+import ItemView from '../ItemView.vue'
+import ModView from "../ModView.vue"
+import ShipView from '../ShipView.vue'
+import UltimateView from "../UltimateView.vue";
+import AffixContainerView from "@/components/AffixContainerView.vue";
+import FullItemRightClickMenu from "@/components/FullItemRightClickMenu.vue";
+import ImgView from "@/components/ImgView.vue";
+import LinkView from "@/components/LinkView.vue";
+import VideoView from "@/components/VideoView.vue";
+
+import {CommoditieNode as CommoditieWidget} from './commoditie/index'
+import {CosmeticNode as CosmeticWidget} from './cosmetic/index'
+import {EmoteNode as EmoteWidget} from './emote/index'
+import {EnemyNode as EnemyWidget} from './enemy/index'
+import {ImgNode as ImgWidget} from './img/index'
+import {ItemNode as ItemWidget} from './item/index'
+import {LangNode as LangWidget} from './lang/index'
+import {LinkNode as LinkWidget} from './link/index'
+import {MapLocationNode as MapLocationWidget} from './mapLocation/index'
+import {MasteryNode as MasteryWidget} from './mastery/index'
+import {MaterialNode as MaterialWidget} from './material/index'
+import {ModNode as ModWidget} from './mod/index'
+import {NpcNode as NpcWidget} from './npc/index'
+import {QuestNode as QuestWidget} from './quest/index'
+import {SetNode as SetWidget} from './set/index'
+import {ShipNode as ShipWidget} from './ship/index'
+import {TreasureMapNode as TreasureMapWidget} from './treasureMap/index'
+import {UltimateNode as UltimatesWidget} from './ultimate/index'
+import {VideoNode as VideoWidget} from './video/index'
 
 const props = defineProps({
   index: {
@@ -183,11 +186,11 @@ watch(() => props.modelValue, (newVal) => {
 
 onMounted(() => {
   onInitEdit()
-  window.addEventListener('keydown', handleFullscreenKeydown)
+  window.addEventListener('keydown', onFullscreenKeydown)
 })
 
 onBeforeUnmount(() => {
-  window.removeEventListener('keydown', handleFullscreenKeydown)
+  window.removeEventListener('keydown', onFullscreenKeydown)
   document.body.style.overflow = ''
   tiptap.value?.destroy()
 })
@@ -272,7 +275,7 @@ const toggleFullscreen = () => {
   isFullscreen.value = !isFullscreen.value
 }
 
-const handleFullscreenKeydown = (event: KeyboardEvent) => {
+const onFullscreenKeydown = (event: KeyboardEvent) => {
   if (event.key === 'Escape' && isFullscreen.value) {
     isFullscreen.value = false
   }

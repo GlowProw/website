@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import {useI18n} from 'vue-i18n'
+
 import GlobalSearchFilterMenu from './GlobalSearchFilterMenu.vue'
+
 import type {SearchConfig} from './useGlobalSearch'
 
 withDefaults(defineProps<{

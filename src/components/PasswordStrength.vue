@@ -82,7 +82,7 @@ const levelLabel = computed(() => t(`passwordStrength.level.${score.value}`))
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 .password-strength {
   min-height: 1.2rem;
 }

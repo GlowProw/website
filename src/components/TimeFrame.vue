@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import DateRangePicker from './DateRangePicker.vue';
 import type {DateRangePickerProps} from '@/assets/types/Ui';
+
+import DateRangePicker from './DateRangePicker.vue';
 
 const props = withDefaults(defineProps<DateRangePickerProps>(), {
   allowModeSwitch: true,

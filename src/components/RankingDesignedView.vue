@@ -3,34 +3,36 @@ import {Ref, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRoute, useRouter} from "vue-router";
 
-import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
-import CosmeticIconWidget from "@/components/snbWidget/cosmeticIconWidget.vue";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import ItemNameRarity from "@/components/snbWidget/itemNameRarity.vue";
-import CosmeticName from "@/components/snbWidget/cosmeticName.vue";
-import UltimateIconWidget from "@/components/snbWidget/ultimateIconWidget.vue";
-import ItemName from "@/components/snbWidget/itemName.vue";
-import MaterialName from "@/components/snbWidget/materialName.vue";
-import MaterialIconWidget from "@/components/snbWidget/materialIconWidget.vue";
-import ModIconWidget from "@/components/snbWidget/modIconWidget.vue";
-import ModName from "@/components/snbWidget/modName.vue";
-import UltimateName from "@/components/snbWidget/ultimateName.vue";
-import ShipIconWidget from "@/components/snbWidget/shipIconWidget.vue";
-import ShipName from "@/components/snbWidget/shipName.vue";
-import CommoditieIconWidget from "@/components/snbWidget/commoditieIconWidget.vue";
-import CommoditieName from "@/components/snbWidget/commoditieName.vue";
-import SetIconWidget from "@/components/snbWidget/setIconWidget.vue";
-import SetName from "@/components/snbWidget/setName.vue";
-import TreasureMapIconWidget from "@/components/snbWidget/treasureMapIconWidget.vue";
-import TreasureMapName from "@/components/snbWidget/treasureMapName.vue";
-import MapLocationIconWidget from "@/components/snbWidget/mapLocationIconWidget.vue";
-import MapLocationName from "@/components/snbWidget/mapLocationName.vue";
-import ItemView from "@/components/ItemView.vue";
-import FullItemRightClickMenu from "@/components/FullItemRightClickMenu.vue";
-import RankingCustomDataDialog from "@/components/RankingCustomDataDialog.vue";
+import {useNoticeStore} from "~/stores/noticeStore";
+
 import RankingDesignedItemsDataProcessing from "@/assets/sripts/ranking_designed_items_data_processing";
 import {RankingAttr} from "@/assets/types/Ranking";
-import {useNoticeStore} from "~/stores/noticeStore";
+
+import FullItemRightClickMenu from "@/components/FullItemRightClickMenu.vue";
+import ItemView from "@/components/ItemView.vue";
+import RankingCustomDataDialog from "@/components/RankingCustomDataDialog.vue";
+import CommoditieIconWidget from "@/components/snbWidget/commoditieIconWidget.vue";
+import CommoditieName from "@/components/snbWidget/commoditieName.vue";
+import CosmeticIconWidget from "@/components/snbWidget/cosmeticIconWidget.vue";
+import CosmeticName from "@/components/snbWidget/cosmeticName.vue";
+import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
+import ItemName from "@/components/snbWidget/itemName.vue";
+import ItemNameRarity from "@/components/snbWidget/itemNameRarity.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import MapLocationIconWidget from "@/components/snbWidget/mapLocationIconWidget.vue";
+import MapLocationName from "@/components/snbWidget/mapLocationName.vue";
+import MaterialIconWidget from "@/components/snbWidget/materialIconWidget.vue";
+import MaterialName from "@/components/snbWidget/materialName.vue";
+import ModIconWidget from "@/components/snbWidget/modIconWidget.vue";
+import ModName from "@/components/snbWidget/modName.vue";
+import SetIconWidget from "@/components/snbWidget/setIconWidget.vue";
+import SetName from "@/components/snbWidget/setName.vue";
+import ShipIconWidget from "@/components/snbWidget/shipIconWidget.vue";
+import ShipName from "@/components/snbWidget/shipName.vue";
+import TreasureMapIconWidget from "@/components/snbWidget/treasureMapIconWidget.vue";
+import TreasureMapName from "@/components/snbWidget/treasureMapName.vue";
+import UltimateIconWidget from "@/components/snbWidget/ultimateIconWidget.vue";
+import UltimateName from "@/components/snbWidget/ultimateName.vue";
 
 const props = withDefaults(
     defineProps<{ readonly?: boolean; visibleCategories?: string[] }>(),

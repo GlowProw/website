@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import {computed, inject, ref, watch, type Ref} from "vue";
 import {nodeViewProps, NodeViewWrapper} from "@tiptap/vue-3";
+import {computed, inject, ref, watch, type Ref} from "vue";
+
 import {useMediaViewerStore} from "~/stores/mediaViewerStore";
+
 import MediaHoverOverlay from "../MediaHoverOverlay.vue";
+
 import {collectEditorMedia} from "../media";
 import {runMediaNodeAction, type MediaNodeAction} from "../mediaCommands";
 

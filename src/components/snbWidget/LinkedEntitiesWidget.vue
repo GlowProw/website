@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import {computed} from "vue";
 import type {Cosmetic, Set} from "glow-prow-data";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import {computed} from "vue";
+
 import CosmeticIconWidget from "@/components/snbWidget/cosmeticIconWidget.vue";
 import CosmeticName from "@/components/snbWidget/cosmeticName.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import SetIconWidget from "@/components/snbWidget/setIconWidget.vue";
 import SetName from "@/components/snbWidget/setName.vue";
 
@@ -44,7 +45,7 @@ defineOptions({
 
 <template>
   <!-- 关联内容容器 S -->
-  <div v-if="validLinked.length > 0" class="linkedEntitiesWidget">
+  <div v-if="validLinked.length > 0" class="linked-entities-widget">
     <div v-if="$slots.default" class="mb-6">
       <slot></slot>
     </div>
@@ -69,7 +70,7 @@ defineOptions({
 </template>
 
 <style scoped lang="less">
-.linkedEntitiesWidget {
+.linked-entities-widget {
   width: 100%;
 }
 </style>

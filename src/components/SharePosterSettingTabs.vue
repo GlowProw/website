@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {computed} from "vue";
 import {useI18n} from "vue-i18n";
+
 import {
   getSharePosterPanelTabs,
   type SharePosterPanelTab,
@@ -38,7 +39,7 @@ const tabs = computed(() => getSharePosterPanelTabs(props.type, props.hasMastery
       v-if="tabs.length > 0"
       v-model="activeTab"
       color="amber"
-      class="sharePosterSettingTabs-tabs border-b px-2"
+      class="share-poster-setting-tabs-tabs border-b px-2"
       show-arrows
       grow>
     <v-tab v-for="tab in tabs" :key="tab.value" :value="tab.value" class="text-caption">
@@ -48,7 +49,7 @@ const tabs = computed(() => getSharePosterPanelTabs(props.type, props.hasMastery
 </template>
 
 <style scoped lang="less">
-.sharePosterSettingTabs-tabs {
+.share-poster-setting-tabs-tabs {
   flex: 0 0 auto;
 }
 </style>

@@ -2,13 +2,15 @@
 import {computed, nextTick, onBeforeUnmount, onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRoute} from "vue-router";
-import {useAuthStore} from "~/stores/userAccountStore";
-import {useMessagesUnreadStore} from "~/stores/messagesUnreadStore";
-import {useMessagesApi} from "@/assets/sripts/api/messages_service";
-import {type Conversation, type MessageItem} from "@/assets/types/Message";
-import {storage} from "@/assets/sripts";
-import {usePageHotkeys} from "@/assets/sripts/page_hotkeys";
 import {useDisplay} from "vuetify/framework";
+
+import {useMessagesUnreadStore} from "~/stores/messagesUnreadStore";
+import {useAuthStore} from "~/stores/userAccountStore";
+
+import {storage} from "@/assets/sripts";
+import {useMessagesApi} from "@/assets/sripts/api/messages_service";
+import {usePageHotkeys} from "@/assets/sripts/page_hotkeys";
+import {type Conversation, type MessageItem} from "@/assets/types/Message";
 
 import AffixContainerView from "@/components/AffixContainerView.vue";
 import VerticalScrollList from "@/components/VerticalScrollList.vue";
@@ -630,7 +632,7 @@ defineOptions({
   </v-row>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 .messages-panel--embedded {
   margin: 0;
 }

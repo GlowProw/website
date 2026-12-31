@@ -1,158 +1,23 @@
-<template>
-  <!-- 编辑地图区域/路径弹窗 -->
-  <v-dialog :model-value="modelValue" persistent max-width="1024">
-    <v-card border elevation="12">
-      <v-card-title class="py-10 text-center bg-black mb-4 mx-n5 shape-card">
-        <v-icon size="72">{{ shapeType === 'path' ? 'mdi-vector-polyline' : 'mdi-vector-polygon' }}</v-icon>
-      </v-card-title>
-      <template v-slot:append>
-        <v-btn variant="tonal" icon @click="emit('cancel')">
-          <v-icon>mdi-close</v-icon>
-        </v-btn>
-      </template>
-
-      <v-card-text>
-        <v-form ref="formRef">
-          <v-row>
-            <v-col cols="12" lg="6">
-              <!-- 小型可交互地图容器 -->
-              <v-card variant="tonal" height="260" class="position-relative overflow-hidden rounded-lg border">
-                <MapView
-                    :draggable="true"
-                    :zoomable="true"
-                    :initialZoom="13"
-                    :latitude="centerLat"
-                    :longitude="centerLon"
-                    @map-created="onMiniMapCreated"
-                />
-
-                <!-- 地图控制小工具条 -->
-                <div class="position-absolute top-0 left-0 right-0 pa-2 d-flex align-center justify-space-between mini-map-toolbar">
-                  <span class="text-caption text-amber font-weight-medium">
-                    {{ isDrawing ? t('map.drawOnMap') : t('map.editVertices') }}
-                  </span>
-                  <div class="d-flex ga-1">
-                    <v-btn
-                        size="x-small"
-                        variant="tonal"
-                        color="amber"
-                        prepend-icon="mdi-pencil-ruler"
-                        @click="startDraw">
-                      {{ t('map.redraw') || '重新绘制' }}
-                    </v-btn>
-                  </div>
-                </div>
-              </v-card>
-
-              <div class="mt-4">
-                <MapShapeStyleFields
-                    :shape-type="shapeType"
-                    :style="form.style"
-                    @update:style="patchStyle($event)"></MapShapeStyleFields>
-              </div>
-            </v-col>
-
-            <v-col cols="12" lg="6">
-              <v-row>
-                <v-col cols="12">
-                  <v-text-field
-                      :model-value="form.title"
-                      @update:model-value="patch({ title: $event })"
-                      :label="t('map.shapeName')"
-                      :rules="[v => !!v || t('map.titleRequired')]"
-                      variant="outlined"
-                      maxlength="255"
-                      required></v-text-field>
-                </v-col>
-
-                <v-col cols="12" md="6">
-                  <v-select
-                      :model-value="form.collectionUuid"
-                      @update:model-value="onCollectionChange"
-                      item-title="title"
-                      item-value="uuid"
-                      :items="collectionItems"
-                      :label="t('map.selectCollection')"
-                      :placeholder="t('map.noCollection')"
-                      variant="outlined"
-                      clearable></v-select>
-                </v-col>
-
-                <v-col cols="12" md="6">
-                  <v-combobox
-                      :model-value="form.tags"
-                      @update:model-value="patch({ tags: $event })"
-                      :label="t('map.tags')"
-                      multiple
-                      chips
-                      variant="outlined"></v-combobox>
-                </v-col>
-
-                <v-col cols="12">
-                  <v-card border class="px-2 py-2">
-                     <Textarea
-                         :model-value="form.description"
-                         @update:model-value="patch({ description: $event })"
-                         :min-height="'160px'"
-                         :maxlength="2000"
-                         :value="form.description || t('map.shapeDescription')"
-                         :placeholder="t('map.shapeDescription')"
-                         :toolbar="['emote', 'item', 'ship', 'mod', 'ultimate', 'mastery']">
-                    </Textarea>
-                  </v-card>
-                </v-col>
-
-                <v-col cols="12">
-                  <v-select
-                      :model-value="publicSelectValue"
-                      @update:model-value="patch({ public: $event })"
-                      item-title="label"
-                      item-value="value"
-                      :items="visibilityItems"
-                      :label="t('map.visibility')"
-                      variant="outlined"
-                      :disabled="!!selectedCollection"
-                      :hint="selectedCollection ? t('map.publicFollowCollection') : undefined"
-                      persistent-hint></v-select>
-                </v-col>
-              </v-row>
-            </v-col>
-          </v-row>
-        </v-form>
-      </v-card-text>
-
-      <v-card-actions class="px-6 py-4">
-        <v-spacer></v-spacer>
-        <v-btn @click="emit('cancel')" variant="text">
-          {{ t('basic.button.cancel') }}
-        </v-btn>
-        <v-btn @click="onSubmit" :loading="saving" variant="flat" color="amber">
-          {{ mode === 'create' ? t('map.createShape') : t('basic.button.save') }}
-        </v-btn>
-      </v-card-actions>
-    </v-card>
-  </v-dialog>
-</template>
-
 <script setup lang="ts">
-import {computed, ref, watch} from 'vue';
-import {useI18n} from 'vue-i18n';
-import Map from 'ol/Map';
 import Feature from 'ol/Feature';
-import VectorSource from 'ol/source/Vector';
-import VectorLayer from 'ol/layer/Vector';
-import Draw from 'ol/interaction/Draw';
-import Modify from 'ol/interaction/Modify';
-import {fromLonLat, toLonLat} from 'ol/proj';
 import LineString from 'ol/geom/LineString';
 import Polygon from 'ol/geom/Polygon';
 import SimpleGeometry from 'ol/geom/SimpleGeometry';
+import Draw from 'ol/interaction/Draw';
+import Modify from 'ol/interaction/Modify';
+import VectorLayer from 'ol/layer/Vector';
+import Map from 'ol/Map';
+import {fromLonLat, toLonLat} from 'ol/proj';
+import VectorSource from 'ol/source/Vector';
+import {computed, ref, watch} from 'vue';
+import {useI18n} from 'vue-i18n';
 
-import Textarea from '@/components/textarea/index.vue';
-import MapShapeStyleFields from '@/components/map/MapShapeStyleFields.vue';
-import {MapShapeType, ShapeFormData, ShapeGeometry, ShapeStyle} from '@/assets/types/Map';
-import MapView from "@/components/map/MapView.vue";
 import {createShapeOlStyle} from '@/assets/sripts/map_draw_controller';
+import {MapShapeType, ShapeFormData, ShapeGeometry, ShapeStyle} from '@/assets/types/Map';
+
+import MapShapeStyleFields from '@/components/map/MapShapeStyleFields.vue';
+import MapView from "@/components/map/MapView.vue";
+import Textarea from '@/components/textarea/index.vue';
 
 const props = defineProps<{
   modelValue: boolean;
@@ -416,7 +281,143 @@ defineOptions({
 });
 </script>
 
-<style scoped>
+<template>
+  <!-- 编辑地图区域/路径弹窗 -->
+  <v-dialog :model-value="modelValue" persistent max-width="1024">
+    <v-card border elevation="12">
+      <v-card-title class="py-10 text-center bg-black mb-4 mx-n5 shape-card">
+        <v-icon size="72">{{ shapeType === 'path' ? 'mdi-vector-polyline' : 'mdi-vector-polygon' }}</v-icon>
+      </v-card-title>
+      <template v-slot:append>
+        <v-btn variant="tonal" icon @click="emit('cancel')">
+          <v-icon>mdi-close</v-icon>
+        </v-btn>
+      </template>
+
+      <v-card-text>
+        <v-form ref="formRef">
+          <v-row>
+            <v-col cols="12" lg="6">
+              <!-- 小型可交互地图容器 -->
+              <v-card variant="tonal" height="260" class="position-relative overflow-hidden rounded-lg border">
+                <MapView
+                    :draggable="true"
+                    :zoomable="true"
+                    :initialZoom="13"
+                    :latitude="centerLat"
+                    :longitude="centerLon"
+                    @map-created="onMiniMapCreated"
+                />
+
+                <!-- 地图控制小工具条 -->
+                <div class="position-absolute top-0 left-0 right-0 pa-2 d-flex align-center justify-space-between mini-map-toolbar">
+                  <span class="text-caption text-amber font-weight-medium">
+                    {{ isDrawing ? t('map.drawOnMap') : t('map.editVertices') }}
+                  </span>
+                  <div class="d-flex ga-1">
+                    <v-btn
+                        size="x-small"
+                        variant="tonal"
+                        color="amber"
+                        prepend-icon="mdi-pencil-ruler"
+                        @click="startDraw">
+                      {{ t('map.redraw') || '重新绘制' }}
+                    </v-btn>
+                  </div>
+                </div>
+              </v-card>
+
+              <div class="mt-4">
+                <MapShapeStyleFields
+                    :shape-type="shapeType"
+                    :style="form.style"
+                    @update:style="patchStyle($event)"></MapShapeStyleFields>
+              </div>
+            </v-col>
+
+            <v-col cols="12" lg="6">
+              <v-row>
+                <v-col cols="12">
+                  <v-text-field
+                      :model-value="form.title"
+                      @update:model-value="patch({ title: $event })"
+                      :label="t('map.shapeName')"
+                      :rules="[v => !!v || t('map.titleRequired')]"
+                      variant="outlined"
+                      maxlength="255"
+                      required></v-text-field>
+                </v-col>
+
+                <v-col cols="12" md="6">
+                  <v-select
+                      :model-value="form.collectionUuid"
+                      @update:model-value="onCollectionChange"
+                      item-title="title"
+                      item-value="uuid"
+                      :items="collectionItems"
+                      :label="t('map.selectCollection')"
+                      :placeholder="t('map.noCollection')"
+                      variant="outlined"
+                      clearable></v-select>
+                </v-col>
+
+                <v-col cols="12" md="6">
+                  <v-combobox
+                      :model-value="form.tags"
+                      @update:model-value="patch({ tags: $event })"
+                      :label="t('map.tags')"
+                      multiple
+                      chips
+                      variant="outlined"></v-combobox>
+                </v-col>
+
+                <v-col cols="12">
+                  <v-card border class="px-2 py-2">
+                     <Textarea
+                         :model-value="form.description"
+                         @update:model-value="patch({ description: $event })"
+                         :min-height="'160px'"
+                         :maxlength="2000"
+                         :value="form.description || t('map.shapeDescription')"
+                         :placeholder="t('map.shapeDescription')"
+                         :toolbar="['emote', 'item', 'ship', 'mod', 'ultimate', 'mastery']">
+                    </Textarea>
+                  </v-card>
+                </v-col>
+
+                <v-col cols="12">
+                  <v-select
+                      :model-value="publicSelectValue"
+                      @update:model-value="patch({ public: $event })"
+                      item-title="label"
+                      item-value="value"
+                      :items="visibilityItems"
+                      :label="t('map.visibility')"
+                      variant="outlined"
+                      :disabled="!!selectedCollection"
+                      :hint="selectedCollection ? t('map.publicFollowCollection') : undefined"
+                      persistent-hint></v-select>
+                </v-col>
+              </v-row>
+            </v-col>
+          </v-row>
+        </v-form>
+      </v-card-text>
+
+      <v-card-actions class="px-6 py-4">
+        <v-spacer></v-spacer>
+        <v-btn @click="emit('cancel')" variant="text">
+          {{ t('basic.button.cancel') }}
+        </v-btn>
+        <v-btn @click="onSubmit" :loading="saving" variant="flat" color="amber">
+          {{ mode === 'create' ? t('map.createShape') : t('basic.button.save') }}
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+</template>
+
+<style scoped lang="less">
 .shape-card {
   margin-top: -80px !important;
 }
@@ -428,7 +429,7 @@ defineOptions({
 }
 </style>
 
-<style scoped>
+<style scoped lang="less">
 .shape-card {
   margin-top: -80px !important;
 }

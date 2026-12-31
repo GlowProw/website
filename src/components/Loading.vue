@@ -138,7 +138,7 @@ defineOptions({
       alt="loading"/>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 .loading-img {
   display: inline-block !important;
   vertical-align: middle;

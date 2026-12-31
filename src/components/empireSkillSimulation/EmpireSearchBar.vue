@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import {useI18n} from 'vue-i18n';
+
 import {isImeComposing} from '@/assets/sripts';
+
 import FullscreenBtn from '@/components/FullscreenBtn.vue';
 
 const props = defineProps<{

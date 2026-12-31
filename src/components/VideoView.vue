@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import {computed, onBeforeUnmount, ref, watch} from "vue";
 import {Editor} from "@tiptap/vue-3";
+import {computed, onBeforeUnmount, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
-import {normalizeVideoUrl} from "./textarea/video/index";
+
 import {useVideoApi} from "@/assets/sripts/api/video_service";
 import type {NormalizeVideoResult} from "@/assets/types/Video";
+
+import {normalizeVideoUrl} from "./textarea/video/index";
 
 const props = defineProps({
       editor: {

@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
-import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 import {computed} from "vue";
-import ItemCardTooltip from "@/components/snbWidget/itemCardTooltip.vue";
+
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
+
 import EmpireSkillCardDetail from "@/components/snbWidget/empireSkillCardDetail.vue";
+import ItemCardTooltip from "@/components/snbWidget/itemCardTooltip.vue";
 
 const props = defineProps<{ id: string, isShowTooltip?: boolean }>(),
     {locale: localLocale} = useI18nUtils(),

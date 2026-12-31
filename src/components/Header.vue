@@ -1,19 +1,21 @@
 <script setup lang="ts">
-import Logo from "./Logo.vue";
 import {storeToRefs} from "pinia";
-import {appFuns, appNavs} from "@/assets/sripts/index";
 import {useI18n} from "vue-i18n";
 import {useRoute} from "vue-router";
+
 import {useAppStore} from "~/stores/appStore";
 
-import HeaderAccount from "@/components/HeaderAccount.vue";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import GlobalSearchDrawer from "@/components/GlobalSearchDrawer.vue";
-import CodexHistoryDrawer from "@/components/CodexHistoryDrawer.vue";
-import MessagesDrawer from "@/components/messages/MessagesDrawer.vue";
-import SwipeDrawer from "@/components/SwipeDrawer.vue";
+import {appFuns, appNavs} from "@/assets/sripts/index";
+
 import AffixContainerView from "./AffixContainerView.vue";
+import Logo from "./Logo.vue";
 import VerticalScrollList from "./VerticalScrollList.vue";
+import CodexHistoryDrawer from "@/components/CodexHistoryDrawer.vue";
+import GlobalSearchDrawer from "@/components/GlobalSearchDrawer.vue";
+import HeaderAccount from "@/components/HeaderAccount.vue";
+import MessagesDrawer from "@/components/messages/MessagesDrawer.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import SwipeDrawer from "@/components/SwipeDrawer.vue";
 
 const {t} = useI18n(),
     route = useRoute(),
@@ -131,7 +133,7 @@ defineOptions({
   </header>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 @import "@/assets/styles/header.less";
 
 .header-drawer {

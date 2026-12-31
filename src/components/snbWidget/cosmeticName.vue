@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 import {computed} from "vue";
-import ItemCardTooltip from "@/components/snbWidget/itemCardTooltip.vue";
+
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
+
 import CosmeticCardDetail from "@/components/snbWidget/cosmeticCardDetail.vue";
+import ItemCardTooltip from "@/components/snbWidget/itemCardTooltip.vue";
 
 const props = defineProps<{ id: string, grade?: string, isShowTooltip?: boolean }>(),
     {cosmetic} = useI18nReadName()

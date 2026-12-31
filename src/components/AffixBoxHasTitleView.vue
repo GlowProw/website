@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import AffixView from '@/components/AffixView.vue';
+
 import type { AffixBoxHasTitleViewProps } from '@/assets/types/Ui';
+
+import AffixView from '@/components/AffixView.vue';
 
 export type AffixBoxHasTitleSlotProps = {
   prop: AffixBoxHasTitleViewProps;
@@ -78,7 +80,7 @@ defineOptions({
   <!-- 固钉视图容器 E -->
 </template>
 
-<style scoped>
+<style scoped lang="less">
 .affix-title {
   writing-mode: vertical-rl;
   display: inline-flex;

@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import {computed, nextTick, onBeforeUnmount, onMounted, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
-import {isImeComposing} from '@/assets/sripts/ime'
-import {useOS} from '@/assets/sripts/os'
+
 import {
   ADVANCED_OPERATOR_PRESETS,
   isConditionToken,
   parseConditionToken,
 } from '@/assets/sripts/advanced_query_parser'
+import {isImeComposing} from '@/assets/sripts/ime'
+import {useOS} from '@/assets/sripts/os'
 
 const props = withDefaults(defineProps<{
   modelValue?: string
@@ -778,12 +779,12 @@ defineExpose({
 
 <template>
   <div
-      class="v-input v-input--horizontal v-input--center-affix v-input--glow v-input--hide-spin-buttons v-input--density-default v-text-field advancedSearchInput-field"
+      class="v-input v-input--horizontal v-input--center-affix v-input--glow v-input--hide-spin-buttons v-input--density-default v-text-field advanced-search-input-field"
       :class="{
         'v-input--focused': isFocused,
         'v-input--dirty': !!displayValue,
         'v-input--disabled': disabled,
-        'advancedSearchInput-field--composing': isComposing,
+        'advanced-search-input-field--composing': isComposing,
       }">
     <div class="v-input__control">
       <div
@@ -801,10 +802,10 @@ defineExpose({
         </div>
         <div class="v-field__field" data-no-activator="">
           <!-- 输入框高亮衬底层 S -->
-          <div class="advancedSearchInput-backdrop" aria-hidden="true">
+          <div class="advanced-search-input-backdrop" aria-hidden="true">
             <div
                 ref="backdropInnerRef"
-                class="advancedSearchInput-backdropInner"
+                class="advanced-search-input-backdrop-inner"
                 :style="backdropTypography">
               <template v-for="(seg, index) in highlightSegments" :key="index">
                 <u v-if="seg.isCondition" class="u">{{ seg.text }}</u>
@@ -845,8 +846,8 @@ defineExpose({
         <div class="v-field__append-inner">
           <v-icon
               icon="mdi-menu-down"
-              class="advancedSearchInput-menuToggle cursor-pointer"
-              :class="{'advancedSearchInput-menuToggle--open': isMenuOpen}"
+              class="advanced-search-input-menu-toggle cursor-pointer"
+              :class="{'advanced-search-input-menu-toggle--open': isMenuOpen}"
               :title="t('search.conditions')"
               @mousedown.prevent
               @click.stop="toggleManualMenu"/>
@@ -872,7 +873,7 @@ defineExpose({
         :min-width="Math.min(menuWidth, 300)"
         transition="fade-transition"
         @update:model-value="onMenuModelUpdate">
-      <v-card ref="menuCardRef" bg-surface border rounded="lg" elevation="8" class="advancedSearchInput-suggestionCard overflow-hidden" @mousedown.prevent @focusin="onMenuCardFocusIn">
+      <v-card ref="menuCardRef" bg-surface border rounded="lg" elevation="8" class="advanced-search-input-suggestion-card overflow-hidden" @mousedown.prevent @focusin="onMenuCardFocusIn">
         <div class="px-4 pt-2 pb-1 d-flex align-center justify-space-between text-caption text-medium-emphasis">
           <span class="d-flex align-center ga-2">
             <span>{{ isOperatorMenu ? t('search.menuTitles.operator') : t('search.menuTitles.field') }}</span>
@@ -885,7 +886,7 @@ defineExpose({
           </span>
           <v-icon size="14" :icon="isOperatorMenu ? 'mdi-calculator-variant-outline' : 'mdi-code-brackets'"/>
         </div>
-        <div class="advancedSearchInput-suggestionList">
+        <div class="advanced-search-input-suggestion-list">
           <!-- 字段预选 S -->
           <v-list v-if="!isOperatorMenu" density="compact" class="py-1 bg-transparent">
             <v-list-item
@@ -894,7 +895,7 @@ defineExpose({
                 :active="idx === activeSuggestionIndex"
                 color="amber"
                 rounded="lg"
-                class="advancedSearchInput-optionItem mx-1"
+                class="advanced-search-input-option-item mx-1"
                 @mousedown.prevent
                 @mouseenter="activeSuggestionIndex = idx"
                 @click="applyFieldSuggestion(field)">
@@ -903,8 +904,8 @@ defineExpose({
                 <span class="text-caption opacity-70">{{ t('search.filters.' + field.key) }}</span>
               </div>
               <div class="d-flex align-center justify-space-between ga-4 text-caption mt-1">
-                <span class="text-medium-emphasis advancedSearchInput-optionDesc">{{ t('search.fieldDescriptions.' + field.key) }}</span>
-                <u class="u advancedSearchInput-optionExample text-body-2 flex-shrink-0">{{ field.key }}:{{ field.example }}</u>
+                <span class="text-medium-emphasis advanced-search-input-option-desc">{{ t('search.fieldDescriptions.' + field.key) }}</span>
+                <u class="u advanced-search-input-option-example text-body-2 flex-shrink-0">{{ field.key }}:{{ field.example }}</u>
               </div>
             </v-list-item>
           </v-list>
@@ -918,7 +919,7 @@ defineExpose({
                 :active="idx === activeSuggestionIndex"
                 color="amber"
                 rounded="lg"
-                class="advancedSearchInput-optionItem mx-1"
+                class="advanced-search-input-option-item mx-1"
                 @mousedown.prevent
                 @mouseenter="activeSuggestionIndex = idx"
                 @click="applyOperatorSuggestion(option)">
@@ -935,8 +936,8 @@ defineExpose({
                 <span class="text-caption opacity-70">{{ option.title }}</span>
               </div>
               <div class="d-flex align-center justify-space-between ga-4 text-caption mt-1">
-                <span class="text-medium-emphasis advancedSearchInput-optionDesc">{{ option.description }}</span>
-                <u class="u advancedSearchInput-optionExample text-body-2 flex-shrink-0">{{ option.example }}</u>
+                <span class="text-medium-emphasis advanced-search-input-option-desc">{{ option.description }}</span>
+                <u class="u advanced-search-input-option-example text-body-2 flex-shrink-0">{{ option.example }}</u>
               </div>
             </v-list-item>
           </v-list>
@@ -947,18 +948,18 @@ defineExpose({
           </div>
         </div>
         <v-divider></v-divider>
-        <div class="px-4 py-2 text-caption text-medium-emphasis advancedSearchInput-menuHint">
+        <div class="px-4 py-2 text-caption text-medium-emphasis advanced-search-input-menu-hint">
           <template v-if="isMobilePlatform">
-            <span class="advancedSearchInput-menuHintItem">
+            <span class="advanced-search-input-menu-hint-item">
               <v-icon size="14">mdi-gesture-tap</v-icon>
               {{ isOperatorMenu ? t('search.menuHints.tapOperator') : t('search.menuHints.tapField') }}
             </span>
           </template>
           <template v-else>
             <template v-for="(hint, idx) in desktopHintItems" :key="hint.id">
-              <span v-if="idx > 0" class="advancedSearchInput-menuHintSep">·</span>
-              <span class="advancedSearchInput-menuHintItem">
-                <kbd v-for="key in hint.keys" :key="key" class="advancedSearchInput-menuKey">{{ key }}</kbd>
+              <span v-if="idx > 0" class="advanced-search-input-menu-hint-sep">·</span>
+              <span class="advanced-search-input-menu-hint-item">
+                <kbd v-for="key in hint.keys" :key="key" class="advanced-search-input-menu-key">{{ key }}</kbd>
                 <span>{{ hint.label }}</span>
               </span>
             </template>
@@ -971,7 +972,7 @@ defineExpose({
 </template>
 
 <style scoped lang="less">
-.advancedSearchInput {
+.advanced-search-input {
   &-field {
     input.v-field__input {
       position: relative;
@@ -997,7 +998,7 @@ defineExpose({
         color: rgb(var(--v-theme-on-surface));
       }
 
-      .advancedSearchInput-backdropInner {
+      .advanced-search-input-backdrop-inner {
         opacity: 0;
       }
     }
@@ -1010,7 +1011,7 @@ defineExpose({
     pointer-events: none;
     user-select: none;
 
-    &Inner {
+    &-inner {
       white-space: pre;
       width: max-content;
       min-width: 100%;
@@ -1024,7 +1025,7 @@ defineExpose({
     }
   }
 
-  &-menuToggle {
+  &-menu-toggle {
     transition: transform 0.2s ease;
 
     &--open {
@@ -1033,39 +1034,39 @@ defineExpose({
     }
   }
 
-  &-suggestionList {
+  &-suggestion-list {
     max-height: 420px;
     overflow-y: auto;
   }
 
-  &-optionItem {
+  &-option-item {
     min-height: 0 !important;
   }
 
-  &-optionDesc {
+  &-option-desc {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  &-menuHint {
+  &-menu-hint {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 4px 8px;
 
-    &Item {
+    &-item {
       display: inline-flex;
       align-items: center;
       gap: 4px;
     }
 
-    &Sep {
+    &-sep {
       opacity: 0.4;
     }
   }
 
-  &-menuKey {
+  &-menu-key {
     display: inline-flex;
     align-items: center;
     justify-content: center;

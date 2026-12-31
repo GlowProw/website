@@ -1,13 +1,15 @@
 <script setup lang="ts">
+import {useHead} from "@unhead/vue";
 import {computed, onMounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
+import {useRoute} from "vue-router";
+
 import {useAssetsStore} from "~/stores/assetsStore";
 
-import AppCodexNav from "@/assets/sripts/app_codex_nav";
-import CodexHistory from "@/components/CodexHistory.vue";
-import {useRoute} from "vue-router";
-import {useHead} from "@unhead/vue";
 import {getAppUrl} from "@/assets/sripts";
+import AppCodexNav from "@/assets/sripts/app_codex_nav";
+
+import CodexHistory from "@/components/CodexHistory.vue";
 
 const codexImages = import.meta.glob('@/assets/images/snb/codexIcons/*', {eager: true})
 

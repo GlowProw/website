@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import Footer from "@/components/Footer.vue";
-import Header from "@/components/Header.vue";
-import CodexSidebar from "@/views/codex/CodexSidebar.vue";
-import {useI18n} from "vue-i18n";
-import {useDisplay} from "vuetify/framework";
 import {computed} from "vue";
+import {useI18n} from "vue-i18n";
 import {useRoute} from "vue-router";
-import Silk from "@/components/Silk.vue";
+import {useDisplay} from "vuetify/framework";
+
 import AdsWidget from "@/components/ads/google/index.vue";
 import AffixContainerView from "@/components/AffixContainerView.vue";
+import Footer from "@/components/Footer.vue";
+import Header from "@/components/Header.vue";
+import Silk from "@/components/Silk.vue";
+
+import CodexSidebar from "@/views/codex/CodexSidebar.vue";
 
 const {t} = useI18n(),
     {mobile} = useDisplay(),

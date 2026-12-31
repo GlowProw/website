@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import {ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRoute} from "vue-router";
-import {ref, watch} from "vue";
 import {useDisplay} from "vuetify";
 
 import AppCodexNav from "@/assets/sripts/app_codex_nav";
+
 import VerticalScrollList from "@/components/VerticalScrollList.vue";
 
 const {t} = useI18n(),

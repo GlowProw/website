@@ -1,26 +1,27 @@
 <script setup lang="ts">
+import {Seasons} from "glow-prow-data";
+import {Season} from "glow-prow-data/src/entity/Seasons";
 import {computed, nextTick, onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRoute, useRouter} from "vue-router";
-import {Seasons} from "glow-prow-data";
-import {apis, getCurrentSeason as _getCurrentSeason, http, storage, time, getUserTimezone} from "@/assets/sripts";
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
-import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 
-import {Season} from "glow-prow-data/src/entity/Seasons";
+import {useNoticeStore} from "~/stores/noticeStore";
+
+import {apis, getCurrentSeason as _getCurrentSeason, http, storage, time, getUserTimezone} from "@/assets/sripts";
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
+import {usePageHotkeys} from "@/assets/sripts/page_hotkeys";
 import {CalendarData, FormattedCalendar} from "@/assets/types";
 import {ApiError} from "@/assets/types/Api";
 import type {ViewMode} from "@/assets/types/views";
-import {useNoticeStore} from "~/stores/noticeStore";
 
-import Loading from "@/components/Loading.vue";
-import CalendarEventSLotWidget from "@/components/snbWidget/calendarEventSLotWidget.vue";
-import HorizontalScrollList from "@/components/HorizontalScrollList.vue";
-import Silk from "@/components/Silk.vue";
 import AdsWidget from "@/components/ads/google/index.vue";
-import EmptyView from "@/components/EmptyView.vue";
 import AffixContainerView from "@/components/AffixContainerView.vue";
-import {usePageHotkeys} from "@/assets/sripts/page_hotkeys";
+import EmptyView from "@/components/EmptyView.vue";
+import HorizontalScrollList from "@/components/HorizontalScrollList.vue";
+import Loading from "@/components/Loading.vue";
+import Silk from "@/components/Silk.vue";
+import CalendarEventSLotWidget from "@/components/snbWidget/calendarEventSLotWidget.vue";
 
 const {t, te} = useI18n()
 const {asString} = useI18nUtils()

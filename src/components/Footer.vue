@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import {nextTick, onMounted, onUnmounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
-import I18nWidget from "./i18nWidget.vue";
-import {appFuns, appNavs} from "@/assets/sripts/index";
+
 import {useAppStore} from "~/stores/appStore";
 
-import ServiceProviderWidget from "@/components/ServiceProviderWidget.vue";
+import {appFuns, appNavs} from "@/assets/sripts/index";
+
+import I18nWidget from "./i18nWidget.vue";
 import HorizontalScrollList from "@/components/HorizontalScrollList.vue";
-import Logo from "@/components/Logo.vue";
 import HtmlLink from "@/components/HtmlLink.vue";
+import Logo from "@/components/Logo.vue";
+import ServiceProviderWidget from "@/components/ServiceProviderWidget.vue";
 
 const {t, locale} = useI18n(),
     appStore = useAppStore()

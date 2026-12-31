@@ -1,27 +1,9 @@
-<template>
-  <div v-if="disabled" class="vertical-scroll-list-disabled w-100">
-    <slot></slot>
-  </div>
-  <BaseScrollList
-      v-else
-      ref="baseRef"
-      direction="vertical"
-      v-bind="props"
-      :prev-button-aria-label="topButtonAriaLabel || prevButtonAriaLabel"
-      :next-button-aria-label="bottomButtonAriaLabel || nextButtonAriaLabel"
-      @scroll="$emit('scroll', $event)"
-      @scroll-start="$emit('scroll-start', $event)"
-      @scroll-end="$emit('scroll-end', $event)">
-    <template v-for="(_, slotName) in $slots" :key="slotName" #[slotName]="slotProps">
-      <slot :name="slotName" v-bind="slotProps || {}"></slot>
-    </template>
-  </BaseScrollList>
-</template>
-
 <script setup lang="ts">
 import { ref } from 'vue'
-import BaseScrollList from './BaseScrollList.vue'
+
 import type {ScrollState, VerticalScrollListProps} from '@/assets/types/Ui'
+
+import BaseScrollList from './BaseScrollList.vue'
 
 const props = withDefaults(defineProps<VerticalScrollListProps>(), {
   btnSize: 45,
@@ -82,3 +64,23 @@ defineExpose({
   getScrollState: () => baseRef.value?.getScrollState()
 })
 </script>
+
+<template>
+  <div v-if="disabled" class="vertical-scroll-list-disabled w-100">
+    <slot></slot>
+  </div>
+  <BaseScrollList
+      v-else
+      ref="baseRef"
+      direction="vertical"
+      v-bind="props"
+      :prev-button-aria-label="topButtonAriaLabel || prevButtonAriaLabel"
+      :next-button-aria-label="bottomButtonAriaLabel || nextButtonAriaLabel"
+      @scroll="$emit('scroll', $event)"
+      @scroll-start="$emit('scroll-start', $event)"
+      @scroll-end="$emit('scroll-end', $event)">
+    <template v-for="(_, slotName) in $slots" :key="slotName" #[slotName]="slotProps">
+      <slot :name="slotName" v-bind="slotProps || {}"></slot>
+    </template>
+  </BaseScrollList>
+</template>

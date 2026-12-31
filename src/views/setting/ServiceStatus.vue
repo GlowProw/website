@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {onMounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
+
 import {useServiceStatusApi} from "@/assets/sripts/api/service_status_service";
 import type {
   BuildRun,

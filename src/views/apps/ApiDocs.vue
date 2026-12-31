@@ -1,133 +1,20 @@
-<template>
-  <div>
-    <v-card height="200px" class="header-card">
-      <template v-slot:image>
-        <Silk
-            :speed="3"
-            :scale=".7"
-            :color="'#1c1c1c'"
-            :noise-intensity="0.1"
-            :rotation="-.6"
-            class="bg-black">
-        </Silk>
-      </template>
-      <template v-slot:default>
-        <v-breadcrumbs density="compact" class="ma-0 pa-0">
-          <v-container>
-            <v-breadcrumbs-item to="/">{{ t('portal.title') }}</v-breadcrumbs-item>
-            <v-breadcrumbs-divider></v-breadcrumbs-divider>
-            <v-breadcrumbs-item to="/apps">{{ t('apps.title') }}</v-breadcrumbs-item>
-            <v-breadcrumbs-divider></v-breadcrumbs-divider>
-            <v-breadcrumbs-item>{{ t('apps.apiDocs.name') }}</v-breadcrumbs-item>
-          </v-container>
-        </v-breadcrumbs>
-        <v-divider opacity=".01"></v-divider>
-
-        <v-container class="position-relative">
-          <div class="position-absolute top-0 right-0 opacity-10 d-flex ga-2">
-            <v-icon icon="mdi-api" size="120"></v-icon>
-            <v-icon icon="mdi-code-json" size="120"></v-icon>
-          </div>
-        </v-container>
-      </template>
-    </v-card>
-    <v-divider opacity=".06"></v-divider>
-
-    <v-container class="py-0">
-      <v-row>
-        <v-col cols="12">
-          <v-tabs
-              stacked
-              align-tabs="center"
-              color="var(--main-color)"
-              item-value="value.value"
-              v-model="activeTab">
-            <v-tab
-                v-for="tab in apiTabs"
-                :key="tab.value"
-                :text="tab.label"
-                :value="tab.value">
-              {{ tab.label }}
-            </v-tab>
-          </v-tabs>
-        </v-col>
-      </v-row>
-    </v-container>
-    <v-divider></v-divider>
-
-    <v-container>
-      <v-row>
-        <v-col cols="12" lg="3">
-          <AffixBoxHasTitleView>
-            <p class="text-subtitle-1 text-medium-emphasis mb-5">
-              {{ t('apps.apiDocs.intro1') }}
-            </p>
-
-            <p class="text-subtitle-1 text-medium-emphasis mb-5">
-              {{ t('apps.apiDocs.intro2') }}
-            </p>
-            <template v-slot:title>{{ t('apps.apiDocs.descriptionTitle') }}</template>
-          </AffixBoxHasTitleView>
-        </v-col>
-
-        <v-col cols="12" lg="9">
-          <AffixBoxHasTitleView>
-            <div class="scalar-wrapper position-relative">
-              <div v-if="loading" class="py-16 text-center">
-                <Loading size="120"></Loading>
-              </div>
-
-              <!-- 错误提示 -->
-              <div v-if="error" class="py-16 text-center px-4">
-                <v-alert
-                    type="warning"
-                    variant="tonal"
-                    max-width="600"
-                    class="mx-auto mb-4 text-start">
-                  <p class="font-weight-bold mb-1">{{ t('apps.apiDocs.loadError') }}</p>
-                  <p class="text-caption opacity-80">{{ error }}</p>
-                </v-alert>
-                <v-btn color="amber" variant="tonal" prepend-icon="mdi-refresh" @click="initScalar">
-                  {{ t('apps.apiDocs.retry') }}
-                </v-btn>
-              </div>
-
-              <!-- 容器 S -->
-              <div
-                  id="val-api-reference"
-                  ref="scalarContainerRef"
-                  class="scalar-container"
-                  v-show="!loading && !error">
-              </div>
-              <!-- 容器 E -->
-            </div>
-
-            <template v-slot:title>
-              {{ t('apps.apiDocs.apisTitle') }}
-            </template>
-          </AffixBoxHasTitleView>
-        </v-col>
-      </v-row>
-    </v-container>
-  </div>
-</template>
-
 <script setup lang="ts">
-import {computed, onMounted, onUnmounted, ref, watch} from "vue";
-import {useRoute, useRouter} from "vue-router";
-import {useI18n} from "vue-i18n";
+import '@scalar/api-reference/style.css';
 import {createApiReference} from '@scalar/api-reference';
-import {conf, http} from "@/assets/sripts";
-import {generateAuthGpHeader} from "@/assets/sripts/fingerprint_auth";
+import {computed, onMounted, onUnmounted, ref, watch} from "vue";
+import {useI18n} from "vue-i18n";
+import {useRoute, useRouter} from "vue-router";
+
 import {useAuthStore} from "~/stores/userAccountStore";
 
-import Silk from "@/components/Silk.vue";
-import Loading from "@/components/Loading.vue";
-import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
+import {conf, http} from "@/assets/sripts";
+import {generateAuthGpHeader} from "@/assets/sripts/fingerprint_auth";
 import scalarCustomCss from "@/assets/styles/scalar.less?raw";
 import type {ApiTab} from "@/assets/types/views";
 
-import '@scalar/api-reference/style.css';
+import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
+import Loading from "@/components/Loading.vue";
+import Silk from "@/components/Silk.vue";
 
 const {t, locale} = useI18n();
 const route = useRoute();
@@ -390,6 +277,120 @@ defineOptions({
   name: 'ApiDocsView'
 });
 </script>
+
+<template>
+  <div>
+    <v-card height="200px" class="header-card">
+      <template v-slot:image>
+        <Silk
+            :speed="3"
+            :scale=".7"
+            :color="'#1c1c1c'"
+            :noise-intensity="0.1"
+            :rotation="-.6"
+            class="bg-black">
+        </Silk>
+      </template>
+      <template v-slot:default>
+        <v-breadcrumbs density="compact" class="ma-0 pa-0">
+          <v-container>
+            <v-breadcrumbs-item to="/">{{ t('portal.title') }}</v-breadcrumbs-item>
+            <v-breadcrumbs-divider></v-breadcrumbs-divider>
+            <v-breadcrumbs-item to="/apps">{{ t('apps.title') }}</v-breadcrumbs-item>
+            <v-breadcrumbs-divider></v-breadcrumbs-divider>
+            <v-breadcrumbs-item>{{ t('apps.apiDocs.name') }}</v-breadcrumbs-item>
+          </v-container>
+        </v-breadcrumbs>
+        <v-divider opacity=".01"></v-divider>
+
+        <v-container class="position-relative">
+          <div class="position-absolute top-0 right-0 opacity-10 d-flex ga-2">
+            <v-icon icon="mdi-api" size="120"></v-icon>
+            <v-icon icon="mdi-code-json" size="120"></v-icon>
+          </div>
+        </v-container>
+      </template>
+    </v-card>
+    <v-divider opacity=".06"></v-divider>
+
+    <v-container class="py-0">
+      <v-row>
+        <v-col cols="12">
+          <v-tabs
+              stacked
+              align-tabs="center"
+              color="var(--main-color)"
+              item-value="value.value"
+              v-model="activeTab">
+            <v-tab
+                v-for="tab in apiTabs"
+                :key="tab.value"
+                :text="tab.label"
+                :value="tab.value">
+              {{ tab.label }}
+            </v-tab>
+          </v-tabs>
+        </v-col>
+      </v-row>
+    </v-container>
+    <v-divider></v-divider>
+
+    <v-container>
+      <v-row>
+        <v-col cols="12" lg="3">
+          <AffixBoxHasTitleView>
+            <p class="text-subtitle-1 text-medium-emphasis mb-5">
+              {{ t('apps.apiDocs.intro1') }}
+            </p>
+
+            <p class="text-subtitle-1 text-medium-emphasis mb-5">
+              {{ t('apps.apiDocs.intro2') }}
+            </p>
+            <template v-slot:title>{{ t('apps.apiDocs.descriptionTitle') }}</template>
+          </AffixBoxHasTitleView>
+        </v-col>
+
+        <v-col cols="12" lg="9">
+          <AffixBoxHasTitleView>
+            <div class="scalar-wrapper position-relative">
+              <div v-if="loading" class="py-16 text-center">
+                <Loading size="120"></Loading>
+              </div>
+
+              <!-- 错误提示 -->
+              <div v-if="error" class="py-16 text-center px-4">
+                <v-alert
+                    type="warning"
+                    variant="tonal"
+                    max-width="600"
+                    class="mx-auto mb-4 text-start">
+                  <p class="font-weight-bold mb-1">{{ t('apps.apiDocs.loadError') }}</p>
+                  <p class="text-caption opacity-80">{{ error }}</p>
+                </v-alert>
+                <v-btn color="amber" variant="tonal" prepend-icon="mdi-refresh" @click="initScalar">
+                  {{ t('apps.apiDocs.retry') }}
+                </v-btn>
+              </div>
+
+              <!-- 容器 S -->
+              <div
+                  id="val-api-reference"
+                  ref="scalarContainerRef"
+                  class="scalar-container"
+                  v-show="!loading && !error">
+              </div>
+              <!-- 容器 E -->
+            </div>
+
+            <template v-slot:title>
+              {{ t('apps.apiDocs.apisTitle') }}
+            </template>
+          </AffixBoxHasTitleView>
+        </v-col>
+      </v-row>
+    </v-container>
+  </div>
+</template>
 
 <style scoped lang="less">
 @import url(@/assets/styles/scalar.less);

@@ -1,17 +1,20 @@
 <script setup lang="ts">
-import {useI18n} from "vue-i18n";
 import {computed, ref} from "vue";
+import {useI18n} from "vue-i18n";
+
 import {useCalculatorStore} from "~/stores/calculatorStore";
+
 import type {MaterialTreeNode} from "@/assets/types/Calculator";
+import type {SortField, SortOrder} from "@/assets/types/views";
+
+import TreeNodeItem from "./TreeNodeItem.vue";
+import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
+import HtmlLink from "@/components/HtmlLink.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import MaterialIconWidget from "@/components/snbWidget/materialIconWidget.vue";
 import MaterialName from "@/components/snbWidget/materialName.vue";
 import MaterialNameRarity from "@/components/snbWidget/materialNameRarity.vue";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import HtmlLink from "@/components/HtmlLink.vue";
-import TreeNodeItem from "./TreeNodeItem.vue";
-import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
 import StandardDialog from "@/components/StandardDialog.vue";
-import type {SortField, SortOrder} from "@/assets/types/views";
 
 const {t} = useI18n()
 const store = useCalculatorStore()
@@ -77,7 +80,7 @@ const excludedNode = (nodeId: string) => {
 const expandAll = () => {
   const next = new Set<string>()
 
-  function collectKeys(nodes: MaterialTreeNode[], prefix: string = '') {
+  const collectKeys = (nodes: MaterialTreeNode[], prefix: string = ''): void => {
     nodes.forEach((node, index) => {
       const key = `${prefix}${node.id}-${index}`
       if (node.children.length > 0) {

@@ -1,17 +1,19 @@
 <script setup lang="ts">
-import {useIconGlobalStyle} from "@/assets/sripts/use_icon_global_style";
-import {computed, onMounted, type Ref, ref, watch} from "vue";
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
-import {useIntersectionObserver} from "@/assets/sripts/intersection_observer";
-import {useAssetsStore} from "~/stores/assetsStore";
-import {rarity} from "@/assets/sripts/index";
 import {Sets, Set} from "glow-prow-data";
+import {computed, onMounted, type Ref, ref, watch} from "vue";
+
+import {useAppStore} from "~/stores/appStore";
+import {useAssetsStore} from "~/stores/assetsStore";
+import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
+
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
+import {rarity} from "@/assets/sripts/index";
+import {useIntersectionObserver} from "@/assets/sripts/intersection_observer";
+import {useIconGlobalStyle} from "@/assets/sripts/use_icon_global_style";
 
 import Loading from "../Loading.vue";
-import {useAppStore} from "~/stores/appStore";
-import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
-import SetCardDetail from "@/components/snbWidget/setCardDetail.vue";
 import ItemCardTooltip from "@/components/snbWidget/itemCardTooltip.vue";
+import SetCardDetail from "@/components/snbWidget/setCardDetail.vue";
 
 const
     {asString, sanitizeString} = useI18nUtils(),

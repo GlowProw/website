@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {useRoute} from "vue-router";
+
 import EmpireSkillCardDetail from "@/components/snbWidget/empireSkillCardDetail.vue";
 
 const route = useRoute();
@@ -17,7 +18,7 @@ const id = (route.params.id as string) || '';
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 .empire-skill-widget {
   background-color: transparent;
   width: 100%;

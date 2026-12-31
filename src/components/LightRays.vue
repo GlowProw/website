@@ -1,18 +1,7 @@
-<template>
-  <div
-      ref="containerRef"
-      class="fade-in"
-      :class="[
-      'w-full h-full relative pointer-events-none z-[3] overflow-hidden',
-      className
-    ]"
-  />
-</template>
-
-
 <script setup lang="ts">
-import {computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch} from 'vue';
 import {Mesh, Program, Renderer, Triangle} from 'ogl';
+import {computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch} from 'vue';
+
 import type {
   AnchorAndDirection,
   LightRaysProps,
@@ -339,14 +328,14 @@ const initializeWebGL = async (): Promise<void> => {
       }
     };
 
-    const handleResize = (): void => {
+    const onResize = (): void => {
       debouncedUpdatePlacement(updatePlacement);
     };
 
-    window.addEventListener('resize', handleResize, {passive: true});
+    window.addEventListener('resize', onResize, {passive: true});
     // 监听容器自身尺寸变化，卡片/挂件宽度变化时让画布始终铺满 100%
     if (typeof ResizeObserver !== 'undefined') {
-      resizeObserverRef.value = new ResizeObserver(handleResize);
+      resizeObserverRef.value = new ResizeObserver(onResize);
       resizeObserverRef.value.observe(containerRef.value);
     }
     updatePlacement();
@@ -358,7 +347,7 @@ const initializeWebGL = async (): Promise<void> => {
         animationIdRef.value = null;
       }
 
-      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('resize', onResize);
 
       if (resizeObserverRef.value) {
         resizeObserverRef.value.disconnect();
@@ -397,7 +386,7 @@ const initializeWebGL = async (): Promise<void> => {
 };
 
 let mouseThrottleId: number | null = null;
-const handleMouseMove = (e: MouseEvent): void => {
+const onMouseMove = (e: MouseEvent): void => {
   if (!containerRef.value || !rendererRef.value) return;
 
   if (mouseThrottleId) return;
@@ -502,9 +491,9 @@ watch(
     (newFollowMouse: boolean): void => {
       if (typeof window === 'undefined') return;
       if (newFollowMouse) {
-        window.addEventListener('mousemove', handleMouseMove, {passive: true});
+        window.addEventListener('mousemove', onMouseMove, {passive: true});
       } else {
-        window.removeEventListener('mousemove', handleMouseMove);
+        window.removeEventListener('mousemove', onMouseMove);
         if (mouseThrottleId) {
           cancelAnimationFrame(mouseThrottleId);
           mouseThrottleId = null;
@@ -536,7 +525,7 @@ onUnmounted((): void => {
   }
 
   if (typeof window !== 'undefined') {
-    window.removeEventListener('mousemove', handleMouseMove);
+    window.removeEventListener('mousemove', onMouseMove);
   }
 });
 
@@ -545,6 +534,16 @@ defineOptions({
 })
 </script>
 
+<template>
+  <div
+      ref="containerRef"
+      class="fade-in"
+      :class="[
+      'w-full h-full relative pointer-events-none z-[3] overflow-hidden',
+      className
+    ]"
+  />
+</template>
 
 <style lang="less" scoped>
 .fade-in {

@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import {useI18n} from 'vue-i18n';
-import RhombusWidget from '@/components/snbWidget/rhombusWidget.vue';
-import MaterialIconWidget from '@/components/snbWidget/materialIconWidget.vue';
-import ItemSlotBase from '@/components/snbWidget/ItemSlotBase.vue';
-import FactionIconWidget from '@/components/snbWidget/factionIconWidget.vue';
-import MaterialName from '@/components/snbWidget/materialName.vue';
+
+import {number} from '@/assets/sripts/index';
+
 import HtmlLink from '@/components/HtmlLink.vue';
+import FactionIconWidget from '@/components/snbWidget/factionIconWidget.vue';
+import ItemSlotBase from '@/components/snbWidget/ItemSlotBase.vue';
+import MaterialIconWidget from '@/components/snbWidget/materialIconWidget.vue';
+import MaterialName from '@/components/snbWidget/materialName.vue';
+import RhombusWidget from '@/components/snbWidget/rhombusWidget.vue';
 import Time from '@/components/Time.vue';
 import TimeView from '@/components/TimeView.vue';
-import {number} from '@/assets/sripts/index';
 
 const props = defineProps<{
   modelValue: boolean;
@@ -33,8 +35,8 @@ const {t} = useI18n();
       v-show="modelValue && selectedKey && skills[selectedKey]"
       border
       elevation="12"
-      class="skill-tree-container-cardInfo"
-      :class="{'skill-tree-container-cardInfo--mobile': mobile}">
+      class="skill-tree-container-card-info"
+      :class="{'skill-tree-container-card-info--mobile': mobile}">
     <template v-slot:title>
       <div
           class="mb-1 d-flex align-center text-caption my-2 mr-2"
@@ -62,7 +64,7 @@ const {t} = useI18n();
     </template>
 
     <!-- 卡片内容 S -->
-    <div class="skill-tree-container-cardBody">
+    <div class="skill-tree-container-card-body">
       <!-- 效果说明 -->
       <div class="skill-tree-title px-10 mx-n6 py-2 text-amber-lighten-4">
         {{ t('empireSkillSimulation.effects') }}
@@ -229,7 +231,7 @@ const {t} = useI18n();
 <style scoped lang="less">
 @import "@/assets/styles/page-layout";
 
-.skill-tree-container-cardInfo {
+.skill-tree-container-card-info {
   .page-layout-card();
   display: flex;
   flex-direction: column;
@@ -247,7 +249,7 @@ const {t} = useI18n();
   }
 }
 
-.skill-tree-container-cardBody {
+.skill-tree-container-card-body {
   flex: 1 1 auto;
   min-height: 0;
   overflow-x: hidden;

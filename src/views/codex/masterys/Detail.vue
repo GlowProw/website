@@ -1,35 +1,36 @@
 <script lang="ts" setup>
+import {useHead} from "@unhead/vue";
+import {Mastery, Masterys} from "glow-prow-data";
+import {computed, onMounted, ref, type Ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRoute, useRouter} from "vue-router";
-import {computed, onMounted, ref, type Ref, watch} from "vue";
-import {Mastery, Masterys} from "glow-prow-data";
 
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import MasteryIconWidget from "@/components/snbWidget/masteryIconWidget.vue";
-import MasteryName from "@/components/snbWidget/masteryName.vue";
-import MasteryDescription from "@/components/snbWidget/masteryDescription.vue";
-import MasteryPrerequisitesWidget from "@/components/snbWidget/masteryPrerequisitesWidget.vue";
-import MasterySubsequentWidget from "@/components/snbWidget/masterySubsequentWidget.vue";
-import BySeasonWidget from "@/components/BySeasonCardWidget.vue";
+import {useAppStore} from "~/stores/appStore";
+import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
+import {useAuthStore} from "~/stores/userAccountStore";
+
+import {storage, getAppUrl} from "@/assets/sripts";
+import {useCodexDetailHotkeys} from "@/assets/sripts/codex_detail_hotkeys";
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
+
+import AffixContainerView from "@/components/AffixContainerView.vue";
+import Banner from "@/components/Banner.vue";
 import ByMasteryWidget from "@/components/ByMasteryWidget.vue";
+import BySeasonWidget from "@/components/BySeasonCardWidget.vue";
+import CodexItemStatsCard from "@/components/CodexItemStatsCard.vue";
+import CollectionToggle from "@/components/CollectionToggle.vue";
 import CommentWidget from "@/components/CommentWidget.vue";
 import LikeWidget from "@/components/LikeWidget.vue";
 import ShareWidget from "@/components/ShareWidget.vue";
-import CollectionToggle from "@/components/CollectionToggle.vue";
-import {useCodexDetailHotkeys} from "@/assets/sripts/codex_detail_hotkeys";
-import CodexItemStatsCard from "@/components/CodexItemStatsCard.vue";
-import TimeView from "@/components/TimeView.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import MasteryDescription from "@/components/snbWidget/masteryDescription.vue";
+import MasteryIconWidget from "@/components/snbWidget/masteryIconWidget.vue";
+import MasteryName from "@/components/snbWidget/masteryName.vue";
+import MasteryPrerequisitesWidget from "@/components/snbWidget/masteryPrerequisitesWidget.vue";
+import MasterySubsequentWidget from "@/components/snbWidget/masterySubsequentWidget.vue";
 import Time from "@/components/Time.vue";
-import AffixContainerView from "@/components/AffixContainerView.vue";
+import TimeView from "@/components/TimeView.vue";
 import VerticalScrollList from "@/components/VerticalScrollList.vue";
-
-import {storage, getAppUrl} from "@/assets/sripts";
-import {useAuthStore} from "~/stores/userAccountStore";
-import {useAppStore} from "~/stores/appStore";
-import {useHead} from "@unhead/vue";
-import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
-import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
-import Banner from "@/components/Banner.vue";
 
 const
     {t, messages} = useI18n(),
@@ -45,8 +46,13 @@ const id = computed(() => {
   return Array.isArray(paramId) ? paramId[0] : paramId;
 });
 
-// 查找专精节点：优先匹配 id，其次兜底匹配 key
-function findMasteryNode(idOrKey: string): Mastery | null {
+/**
+ * 查找专精节点：优先匹配 id，其次兜底匹配 key
+ *
+ * @param {string} idOrKey idOrKey
+ * @returns {Mastery | null} 返回结果
+ */
+const findMasteryNode = (idOrKey: string): Mastery | null => {
   if (!idOrKey) return null;
   // id 匹配
   for (const tree of Object.values(Masterys)) {
@@ -72,7 +78,7 @@ function findMasteryNode(idOrKey: string): Mastery | null {
     }
   }
   return null;
-}
+};
 
 const masteryDetailData = computed<Mastery | null>(() => {
   if (!id.value) return null;

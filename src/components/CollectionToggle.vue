@@ -1,9 +1,11 @@
 <script lang="ts" setup>
 import {computed, onMounted, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
-import {useAuthStore} from '~/stores/userAccountStore'
-import {useNoticeStore} from '~/stores/noticeStore'
+
 import {useCollectionStore} from '~/stores/collectionStore'
+import {useNoticeStore} from '~/stores/noticeStore'
+import {useAuthStore} from '~/stores/userAccountStore'
+
 import type {CollectionToggleChange, CollectionToggleType} from '@/assets/types/Collection'
 
 const props = withDefaults(defineProps<{

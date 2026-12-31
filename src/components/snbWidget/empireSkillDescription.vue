@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import {EmpireSkills} from "glow-prow-data";
 import {computed} from "vue";
 import {useI18n} from "vue-i18n";
-import {EmpireSkills} from "glow-prow-data";
+
 import {number} from "@/assets/sripts";
 
 const props = withDefaults(defineProps<{

@@ -1,3 +1,30 @@
+<script setup lang="ts">
+import {computed} from 'vue';
+
+import {MapShapeType, resolveShapeStyle, ShapeStyle} from '@/assets/types/Map';
+
+const props = withDefaults(defineProps<{
+  shapeType: MapShapeType;
+  shapeStyle?: ShapeStyle | null;
+  width?: number;
+  height?: number;
+}>(), {
+  shapeStyle: null,
+  width: 46,
+  height: 20,
+});
+
+/** 
+ * 补全默认颜色/透明度
+ * 确保旧数据也能正确呈现
+ */
+const resolved = computed(() => resolveShapeStyle(props.shapeStyle, props.shapeType));
+
+defineOptions({
+  name: 'MapShapeStylePreview'
+});
+</script>
+
 <template>
   <!-- 路径/区域样式迷你预览 -->
   <svg :width="width" :height="height" viewBox="0 0 100 60" aria-hidden="true" class="map-shape-style-preview">
@@ -27,33 +54,7 @@
   </svg>
 </template>
 
-<script setup lang="ts">
-import {computed} from 'vue';
-import {MapShapeType, resolveShapeStyle, ShapeStyle} from '@/assets/types/Map';
-
-const props = withDefaults(defineProps<{
-  shapeType: MapShapeType;
-  shapeStyle?: ShapeStyle | null;
-  width?: number;
-  height?: number;
-}>(), {
-  shapeStyle: null,
-  width: 46,
-  height: 20,
-});
-
-/** 
- * 补全默认颜色/透明度
- * 确保旧数据也能正确呈现
- */
-const resolved = computed(() => resolveShapeStyle(props.shapeStyle, props.shapeType));
-
-defineOptions({
-  name: 'MapShapeStylePreview'
-});
-</script>
-
-<style scoped>
+<style scoped lang="less">
 .map-shape-style-preview {
   display: inline-block;
   vertical-align: middle;

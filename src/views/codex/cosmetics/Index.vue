@@ -2,6 +2,7 @@
 
 import {useI18n} from "vue-i18n";
 import {useRoute} from "vue-router";
+
 import {useI18nUtils} from "@/assets/sripts/i18n_util";
 
 import CodexViewData from "@/components/CodexViewData.vue";

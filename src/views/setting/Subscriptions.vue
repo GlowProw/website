@@ -3,13 +3,16 @@
 import {computed, onMounted, onUnmounted, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useRoute} from 'vue-router'
+
+import {subscriptionsConfig} from '@/config/subscriptions'
+import {useAppStore} from '~/stores/appStore'
+import {useNoticeStore} from '~/stores/noticeStore'
+import {useAuthStore} from '~/stores/userAccountStore'
+
 import {number, storage} from '@/assets/sripts'
 import {CreateOrderParams, MyOrder, SubscriptionPlans, SubscriptionProgress, useSubscriptionApi} from '@/assets/sripts/api/subscription_service'
 import type {SubscriptionTierItem} from '@/assets/types/Subscription'
-import {subscriptionsConfig} from '@/config/subscriptions'
-import {useAuthStore} from '~/stores/userAccountStore'
-import {useNoticeStore} from '~/stores/noticeStore'
-import {useAppStore} from '~/stores/appStore'
+
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
 import AffixContainerView from "@/components/AffixContainerView.vue";
 
@@ -143,7 +146,7 @@ watch(hasExpiredPending, v => {
  *
  * @returns {Promise<void>}
  */
-async function loadMyOrders(): Promise<void> {
+const loadMyOrders = async (): Promise<void> => {
   if (!authStore.user?.token) {
     pendingOrders.value = []
     return
@@ -154,7 +157,7 @@ async function loadMyOrders(): Promise<void> {
   } catch {
     // 待支付区块加载失败做静默降级，不阻塞订阅主页
   }
-}
+};
 
 /**
  * 取消指定的待支付订单

@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import {computed, nextTick, onMounted, ref, watch} from "vue";
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
-import {useAuthStore} from "~/stores/userAccountStore";
-import {createEmpirePosterDefaults} from "@/assets/sripts/poster_config";
-import {number} from "@/assets/sripts";
 
-import Loading from "@/components/Loading.vue";
+import {useAuthStore} from "~/stores/userAccountStore";
+
+import {number} from "@/assets/sripts";
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
+import {createEmpirePosterDefaults} from "@/assets/sripts/poster_config";
+
 import EmpireCanvas from "@/components/empireSkillSimulation/EmpireCanvas.vue";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import FactionIconWidget from "@/components/snbWidget/factionIconWidget.vue";
+import Loading from "@/components/Loading.vue";
 import PosterLayout from "@/components/poster/PosterLayout.vue";
+import FactionIconWidget from "@/components/snbWidget/factionIconWidget.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 
 const authStore = useAuthStore();
 
@@ -38,10 +40,12 @@ const canvasRef = ref<InstanceType<typeof EmpireCanvas> | null>(null);
 /**
  * 读取节点效果文本，按节点阶段与已投入点数取对应等级
  *
- * @param skill 技能数据
- * @param points 已投入点数
+ * @param {any} skill 技能数据
+ * @param {number} points 已投入点数
+ *
+ * @returns {string} 返回结果
  */
-function getSkillEffect(skill: any, points: number): string {
+const getSkillEffect = (skill: any, points: number): string => {
   if (!skill) return '';
   const stage = Number(skill.stage) || 1;
   const level = Math.min(Math.max(Number(points) || 1, 1), stage);
@@ -59,7 +63,7 @@ function getSkillEffect(skill: any, points: number): string {
   }
   if (!te(effectKey)) return t('empireSkillSimulation.effectsNotContent');
   return t(effectKey, params);
-}
+};
 
 // 已激活技能条目
 const activeEntries = computed(() => {
@@ -232,21 +236,21 @@ defineExpose({
       :loading-size="100">
     <!-- 帝国技能头部统计 S -->
     <template v-slot:header-right>
-      <div class="empirePoster-headerStats d-flex align-center">
-        <div class="empirePoster-headerStat">
-          <div class="empirePoster-headerStatValue text-h5 font-weight-bold text-amber">
+      <div class="empire-poster-header-stats d-flex align-center">
+        <div class="empire-poster-header-stat">
+          <div class="empire-poster-header-stat-value text-h5 font-weight-bold text-amber">
             {{ totalPoints || 0 }}
           </div>
-          <div class="empirePoster-headerStatLabel text-caption opacity-60">
+          <div class="empire-poster-header-stat-label text-caption opacity-60">
             {{ t('empireSkillSimulation.share.pointsSpent') }}
           </div>
         </div>
         <v-divider vertical inset thickness="2" opacity=".3" class="mx-2"></v-divider>
-        <div class="empirePoster-headerStat">
-          <div class="empirePoster-headerStatValue text-h5 font-weight-bold">
+        <div class="empire-poster-header-stat">
+          <div class="empire-poster-header-stat-value text-h5 font-weight-bold">
             {{ activatedNodesCount || 0 }}
           </div>
-          <div class="empirePoster-headerStatLabel text-caption opacity-60">
+          <div class="empire-poster-header-stat-label text-caption opacity-60">
             {{ t('empireSkillSimulation.share.activatedNodes') }}
           </div>
         </div>
@@ -345,16 +349,16 @@ defineExpose({
 <style scoped lang="less">
 @import "@/assets/styles/icon";
 
-.empirePoster-headerStats {
+.empire-poster-header-stats {
   display: flex;
   align-items: center;
 
-  .empirePoster-headerStat {
+  .empire-poster-header-stat {
     min-width: 88px;
     text-align: center;
   }
 
-  .empirePoster-headerStatLabel {
+  .empire-poster-header-stat-label {
     line-height: 1.2;
   }
 }

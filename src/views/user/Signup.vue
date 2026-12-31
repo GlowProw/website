@@ -1,19 +1,21 @@
 <script setup lang="ts">
 import {Ref, ref, computed} from "vue";
-import {useRouter, useRoute} from "vue-router";
 import {useI18n} from "vue-i18n";
-import {useNoticeStore} from "~/stores/noticeStore";
+import {useRouter, useRoute} from "vue-router";
 import {useDisplay} from "vuetify/framework";
 
-import Captcha from "@/components/captcha/index.vue";
-import PasswordStrength from "@/components/PasswordStrength.vue";
-import {useRules} from "@/assets/sripts/rules_user"
+import {useNoticeStore} from "~/stores/noticeStore";
+
 import {apis, getUserTimezone} from "@/assets/sripts";
-import {SignupParams} from "@/assets/types/User.Signup";
-import {CaptchaParams} from "@/assets/types/Captcha";
 import {handleApiError} from "@/assets/sripts/error_handler";
-import Silk from "@/components/Silk.vue";
+import {useRules} from "@/assets/sripts/rules_user"
+import {CaptchaParams} from "@/assets/types/Captcha";
+import {SignupParams} from "@/assets/types/User.Signup";
+
+import Captcha from "@/components/captcha/index.vue";
 import HalfScreenBannerText from "@/components/HalfScreenBannerText.vue";
+import PasswordStrength from "@/components/PasswordStrength.vue";
+import Silk from "@/components/Silk.vue";
 import ThirdPartyLoginWidget from "@/components/ThirdPartyLoginWidget.vue";
 
 const router = useRouter(),

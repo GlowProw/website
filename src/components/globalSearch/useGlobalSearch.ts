@@ -410,7 +410,7 @@ export function useGlobalSearch(options: {
    */
   const onScrollSelectedIntoView = () => {
     requestAnimationFrame(() => {
-      document.querySelector('.globalSearchResults-item--selected')?.scrollIntoView({block: 'nearest'})
+      document.querySelector('.global-search-results-item--selected')?.scrollIntoView({block: 'nearest'})
     })
   }
 

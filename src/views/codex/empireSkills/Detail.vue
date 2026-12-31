@@ -1,29 +1,32 @@
 <script setup lang="ts">
+import {useHead} from "@unhead/vue";
+import {EmpireSkills} from "glow-prow-data";
 import {onMounted, type Ref, ref, computed} from "vue";
 import {useI18n} from "vue-i18n";
-import {EmpireSkills} from "glow-prow-data";
 import {useRoute, useRouter} from "vue-router";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+
+import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
+import {useAuthStore} from "~/stores/userAccountStore";
+
 import {storage, getAppUrl} from "@/assets/sripts";
+import {useCodexDetailHotkeys} from "@/assets/sripts/codex_detail_hotkeys";
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
+
+import AffixContainerView from "@/components/AffixContainerView.vue";
+import Banner from "@/components/Banner.vue";
+import BySeasonWidget from "@/components/BySeasonCardWidget.vue";
+import CodexItemStatsCard from "@/components/CodexItemStatsCard.vue";
+import CollectionToggle from "@/components/CollectionToggle.vue";
+import CommentWidget from "@/components/CommentWidget.vue";
+import HtmlLink from "@/components/HtmlLink.vue";
+import LikeWidget from "@/components/LikeWidget.vue";
+import ShareWidget from "@/components/ShareWidget.vue";
+import EmpireSkillDescription from "@/components/snbWidget/empireSkillDescription.vue";
 import EmpireSkillIconWidget from "@/components/snbWidget/empireSkillIconWidget.vue";
 import EmpireSkillName from "@/components/snbWidget/empireSkillName.vue";
-import EmpireSkillDescription from "@/components/snbWidget/empireSkillDescription.vue";
 import FactionIconWidget from "@/components/snbWidget/factionIconWidget.vue";
-import CommentWidget from "@/components/CommentWidget.vue";
-import LikeWidget from "@/components/LikeWidget.vue";
-import {useAuthStore} from "~/stores/userAccountStore";
-import {useHead} from "@unhead/vue";
-import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
-import ShareWidget from "@/components/ShareWidget.vue";
-import CollectionToggle from "@/components/CollectionToggle.vue";
-import {useCodexDetailHotkeys} from "@/assets/sripts/codex_detail_hotkeys";
-import CodexItemStatsCard from "@/components/CodexItemStatsCard.vue";
-import BySeasonWidget from "@/components/BySeasonCardWidget.vue";
-import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import VerticalScrollList from "@/components/VerticalScrollList.vue";
-import AffixContainerView from "@/components/AffixContainerView.vue";
-import HtmlLink from "@/components/HtmlLink.vue";
-import Banner from "@/components/Banner.vue";
 
 const {t, messages} = useI18n(),
     i18nReadName = useI18nReadName(),

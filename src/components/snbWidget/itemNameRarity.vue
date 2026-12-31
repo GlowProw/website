@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {Items} from "glow-prow-data/src/entity/Items";
+
 import {rarity} from "@/assets/sripts/index";
 
 const props = defineProps<{ id: string }>(),

@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import type { ReminderAdvanceUnit, ReminderIntervalUnit, ReminderRepeatType, ReminderScheduleType, ReminderTask, ReminderValidityType } from '@/assets/types/Reminder';
-import { getLocalizedText } from '@/assets/sripts/reminder_calc';
+
 import { REMINDER_PRESETS } from '@/config/reminderPresets';
+
+import { getLocalizedText } from '@/assets/sripts/reminder_calc';
+import type { ReminderAdvanceUnit, ReminderIntervalUnit, ReminderRepeatType, ReminderScheduleType, ReminderTask, ReminderValidityType } from '@/assets/types/Reminder';
+
 import Textarea from "@/components/textarea/index.vue";
 
 const props = defineProps<{

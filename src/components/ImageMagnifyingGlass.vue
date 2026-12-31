@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, computed, watch, nextTick } from 'vue'
+
 import type {ImageMagnifyingGlassProps} from '@/assets/types/Ui'
 
 const props = withDefaults(defineProps<ImageMagnifyingGlassProps>(), {
@@ -124,7 +125,7 @@ watch([mouseX, mouseY], () => {
 
 onMounted(() => {
   updateContainerRect()
-  window.addEventListener('resize', handleResize)
+  window.addEventListener('resize', onResize)
 
   // 监听容器内容变化
   if (containerRef.value) {
@@ -151,7 +152,7 @@ onUnmounted(() => {
   if (rafId) {
     cancelAnimationFrame(rafId)
   }
-  window.removeEventListener('resize', handleResize)
+  window.removeEventListener('resize', onResize)
 })
 
 /**
@@ -225,7 +226,7 @@ const updateZoomViewPosition = () => {
 /**
  * 鼠标事件处理
  */
-const handleMouseEnter = () => {
+const onMouseEnter = () => {
   updateContainerRect()
   isActive.value = true
   emit('zoomStart')
@@ -236,7 +237,7 @@ const handleMouseEnter = () => {
 /**
  * 鼠标结束处理
  */
-const handleMouseLeave = () => {
+const onMouseLeave = () => {
   isActive.value = false
   emit('zoomEnd')
   // 清理资源
@@ -250,7 +251,7 @@ const handleMouseLeave = () => {
  * 触摸移动处理
  * @param e
  */
-const handleMouseMove = (e: MouseEvent) => {
+const onMouseMove = (e: MouseEvent) => {
   if (!containerRef.value || !containerRect.value) return
 
   const rect = containerRect.value
@@ -261,20 +262,20 @@ const handleMouseMove = (e: MouseEvent) => {
 /**
  * 触摸事件处理
  */
-const handleTouchStart = (e: TouchEvent) => {
+const onTouchStart = (e: TouchEvent) => {
   updateContainerRect()
   isActive.value = true
   isTouchDevice.value = true
   emit('zoomStart')
   // 初始化放大视图
   initZoomView()
-  handleTouchMove(e)
+  onTouchMove(e)
 }
 
 /**
  * 触摸结束处理
  */
-const handleTouchEnd = () => {
+const onTouchEnd = () => {
   isActive.value = false
   emit('zoomEnd')
   // 清理资源
@@ -288,7 +289,7 @@ const handleTouchEnd = () => {
  * 触摸移动处理
  * @param e
  */
-const handleTouchMove = (e: TouchEvent) => {
+const onTouchMove = (e: TouchEvent) => {
   if (!containerRef.value || !containerRect.value || !isActive.value) return
 
   e.preventDefault()
@@ -301,7 +302,7 @@ const handleTouchMove = (e: TouchEvent) => {
 /**
  * 监听窗口大小变化
  */
-const handleResize = () => {
+const onResize = () => {
   updateContainerRect()
   if (isActive.value) {
     initZoomView()
@@ -314,13 +315,13 @@ const handleResize = () => {
     <div
         ref="containerRef"
         class="magnifier-content"
-        @mouseenter="handleMouseEnter"
-        @mouseleave="handleMouseLeave"
-        @mousemove="handleMouseMove"
-        @touchstart="handleTouchStart"
-        @touchend="handleTouchEnd"
-        @touchmove="handleTouchMove"
-        @touchcancel="handleTouchEnd">
+        @mouseenter="onMouseEnter"
+        @mouseleave="onMouseLeave"
+        @mousemove="onMouseMove"
+        @touchstart="onTouchStart"
+        @touchend="onTouchEnd"
+        @touchmove="onTouchMove"
+        @touchcancel="onTouchEnd">
       <div
           ref="lensRef"
           class="magnifier-lens"

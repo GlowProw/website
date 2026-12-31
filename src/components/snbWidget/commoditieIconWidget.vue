@@ -1,17 +1,19 @@
 <script setup lang="ts">
-import {useIconGlobalStyle} from "@/assets/sripts/use_icon_global_style";
-import {useRoute, useRouter} from "vue-router";
+import {Commodities, Commodity} from "glow-prow-data";
 import {computed, onMounted, type Ref, ref, watch} from "vue";
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
-import {useIntersectionObserver} from "@/assets/sripts/intersection_observer";
-import {rarity} from "@/assets/sripts/index";
-import {useAssetsStore} from "~/stores/assetsStore";
+import {useRoute, useRouter} from "vue-router";
 
+import {useAppStore} from "~/stores/appStore";
+import {useAssetsStore} from "~/stores/assetsStore";
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
+
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
+import {rarity} from "@/assets/sripts/index";
+import {useIntersectionObserver} from "@/assets/sripts/intersection_observer";
+import {useIconGlobalStyle} from "@/assets/sripts/use_icon_global_style";
+
 import CommoditieCardDetail from "@/components/snbWidget/commoditieCardDetail.vue";
 import ItemCardTooltip from "@/components/snbWidget/itemCardTooltip.vue";
-import {useAppStore} from "~/stores/appStore";
-import {Commodities, Commodity} from "glow-prow-data";
 
 const
     {asString, sanitizeString} = useI18nUtils(),

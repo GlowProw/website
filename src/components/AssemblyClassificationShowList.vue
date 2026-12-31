@@ -2,45 +2,46 @@
 import {Commodities, Cosmetics, Enemies, Items, MapLocations, Masterys, Materials, Modifications, Npcs, Quests, Sets, Ships, TreasureMaps, Ultimates} from "glow-prow-data";
 import {computed, onMounted, provide, ref, useSlots, watch} from "vue";
 import {useI18n} from "vue-i18n";
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
-import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
-import {AssemblyClassificationShowListProps, AvailableDataStructure, GroupedData} from "@/assets/types";
+
 import {useCollectionStore} from "~/stores/collectionStore";
 
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
-import CollectionToggle from "@/components/CollectionToggle.vue";
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
+import {AssemblyClassificationShowListProps, AvailableDataStructure, GroupedData} from "@/assets/types";
 
+import AffixContainerView from "@/components/AffixContainerView.vue";
+import CollectionToggle from "@/components/CollectionToggle.vue";
 import EmptyView from "@/components/EmptyView.vue";
-import ItemDamageTypeWidget from "@/components/snbWidget/itemDamageTypeWidget.vue";
-import ItemName from "@/components/snbWidget/itemName.vue";
-import ShipIconWidget from "@/components/snbWidget/shipIconWidget.vue";
-import ShipName from "@/components/snbWidget/shipName.vue";
-import UltimateIconWidget from "@/components/snbWidget/ultimateIconWidget.vue";
-import UltimateName from "@/components/snbWidget/ultimateName.vue";
-import MasteryIconWidget from "@/components/snbWidget/masteryIconWidget.vue";
-import MasteryName from "@/components/snbWidget/masteryName.vue";
-import ModIconWidget from "@/components/snbWidget/modIconWidget.vue";
-import ModName from "@/components/snbWidget/modName.vue";
-import MaterialIconWidget from "@/components/snbWidget/materialIconWidget.vue";
-import MaterialName from "@/components/snbWidget/materialName.vue";
-import CosmeticIconWidget from "@/components/snbWidget/cosmeticIconWidget.vue";
-import CosmeticName from "@/components/snbWidget/cosmeticName.vue";
-import SetIconWidget from "@/components/snbWidget/setIconWidget.vue";
-import SetName from "@/components/snbWidget/setName.vue";
 import CommoditieIconWidget from "@/components/snbWidget/commoditieIconWidget.vue";
 import CommoditieName from "@/components/snbWidget/commoditieName.vue";
-import TreasureMapIconWidget from "@/components/snbWidget/treasureMapIconWidget.vue";
-import TreasureMapName from "@/components/snbWidget/treasureMapName.vue";
-import MapLocationIconWidget from "@/components/snbWidget/mapLocationIconWidget.vue";
-import MapLocationName from "@/components/snbWidget/mapLocationName.vue";
-import NpcIconWidget from "@/components/snbWidget/npcIconWidget.vue";
-import NpcName from "@/components/snbWidget/npcName.vue";
+import CosmeticIconWidget from "@/components/snbWidget/cosmeticIconWidget.vue";
+import CosmeticName from "@/components/snbWidget/cosmeticName.vue";
 import EnemiesIconWidget from "@/components/snbWidget/enemiesIconWidget.vue";
 import EnemiesName from "@/components/snbWidget/enemiesName.vue";
+import ItemDamageTypeWidget from "@/components/snbWidget/itemDamageTypeWidget.vue";
+import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
+import ItemName from "@/components/snbWidget/itemName.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import MapLocationIconWidget from "@/components/snbWidget/mapLocationIconWidget.vue";
+import MapLocationName from "@/components/snbWidget/mapLocationName.vue";
+import MasteryIconWidget from "@/components/snbWidget/masteryIconWidget.vue";
+import MasteryName from "@/components/snbWidget/masteryName.vue";
+import MaterialIconWidget from "@/components/snbWidget/materialIconWidget.vue";
+import MaterialName from "@/components/snbWidget/materialName.vue";
+import ModIconWidget from "@/components/snbWidget/modIconWidget.vue";
+import ModName from "@/components/snbWidget/modName.vue";
+import NpcIconWidget from "@/components/snbWidget/npcIconWidget.vue";
+import NpcName from "@/components/snbWidget/npcName.vue";
 import QuestIconWidget from "@/components/snbWidget/questIconWidget.vue";
 import QuestName from "@/components/snbWidget/questName.vue";
-import AffixContainerView from "@/components/AffixContainerView.vue";
+import SetIconWidget from "@/components/snbWidget/setIconWidget.vue";
+import SetName from "@/components/snbWidget/setName.vue";
+import ShipIconWidget from "@/components/snbWidget/shipIconWidget.vue";
+import ShipName from "@/components/snbWidget/shipName.vue";
+import TreasureMapIconWidget from "@/components/snbWidget/treasureMapIconWidget.vue";
+import TreasureMapName from "@/components/snbWidget/treasureMapName.vue";
+import UltimateIconWidget from "@/components/snbWidget/ultimateIconWidget.vue";
+import UltimateName from "@/components/snbWidget/ultimateName.vue";
 
 const castToAny = (v: any) => v;
 
@@ -152,7 +153,7 @@ const nameCache = new Map()
 /**
  * 处理物品名称（带缓存）
  */
-const handleIDataName = (id: string) => {
+const onIDataName = (id: string) => {
   if (nameCache.has(id)) {
     return nameCache.get(id)
   }
@@ -230,7 +231,7 @@ const processedData = computed(() => {
   const mapped = filtered.map((i: any) => ({
     ...i,
     id: i.id || i.category,
-    name: handleIDataName(i.id || i.category),
+    name: onIDataName(i.id || i.category),
     rarity: i.rarity || 0,
   }))
 
@@ -299,7 +300,7 @@ const loadStarData = () => {
       .filter(id => rawData.value[id])
       .map(id => ({
         ...rawData.value[id],
-        name: handleIDataName(id)
+        name: onIDataName(id)
       }))
 };
 
@@ -333,8 +334,12 @@ const updateData = () => {
 
 /**
  * 排序函数
+ *
+ * @param {any[]} data data
+ * @param {string} sortBy 排序字段
+ * @returns {any[]} 返回结果
  */
-function sortItems(data: any[], sortBy: string): any[] {
+const sortItems = (data: any[], sortBy: string): any[] => {
   const sorted = [...data];
 
   switch (sortBy) {
@@ -346,12 +351,15 @@ function sortItems(data: any[], sortBy: string): any[] {
     default:
       return sorted.sort((a, b) => a.id.localeCompare(b.id))
   }
-}
+};
 
 /**
  * 分组函数
+ *
+ * @param {AvailableDataStructure[]} data data
+ * @returns {GroupedData[]} 返回结果
  */
-function groupByType(data: AvailableDataStructure[]): GroupedData[] {
+const groupByType = (data: AvailableDataStructure[]): GroupedData[] => {
   const typeMap = new Map<string, AvailableDataStructure[]>()
 
   data.forEach((d: any) => {
@@ -366,7 +374,7 @@ function groupByType(data: AvailableDataStructure[]): GroupedData[] {
     model: false,
     child,
   }))
-}
+};
 
 /**
  * 获取赛季显示名称（复用 AssemblyTagsWidget 的 readSeason(id).name() 规则）
@@ -472,7 +480,7 @@ const onCollectChange = (data: AvailableDataStructure, collected: boolean) => {
   if (index >= 0) return
   starData.value.push({
     ...rawData.value[data.id],
-    name: handleIDataName(data.id)
+    name: onIDataName(data.id)
   })
 };
 

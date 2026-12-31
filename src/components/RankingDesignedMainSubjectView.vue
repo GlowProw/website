@@ -1,7 +1,8 @@
 <script setup lang="ts">
 
-import RankingDesignedView from "@/components/RankingDesignedView.vue";
 import {computed, nextTick, onMounted, Ref, ref, useAttrs} from "vue";
+
+import RankingDesignedView from "@/components/RankingDesignedView.vue";
 
 const
     props = defineProps<{ readonly: boolean }>(),

@@ -1,42 +1,45 @@
 <script setup lang="ts">
 
+import {useHead} from "@unhead/vue";
+import {Ships} from "glow-prow-data";
+import {Ship} from "glow-prow-data/src/entity/Ships";
 import {computed, onMounted, type Ref, ref} from "vue";
 import {useI18n} from "vue-i18n";
-import {Ships} from "glow-prow-data";
 import {useRoute, useRouter} from "vue-router";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import ShipIconWidget from "@/components/snbWidget/shipIconWidget.vue";
-import PerksWidget from "@/components/snbWidget/perksWidget.vue";
-import {Ship} from "glow-prow-data/src/entity/Ships";
-import {number, storage, getAppUrl} from "@/assets/sripts";
-import CommentWidget from "@/components/CommentWidget.vue";
-import LikeWidget from "@/components/LikeWidget.vue";
+
+import {useCalculatorStore} from "~/stores/calculatorStore";
+import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
+import {useNoticeStore} from "~/stores/noticeStore";
 import {useAuthStore} from "~/stores/userAccountStore";
-import ShipWeaponInfoSlotWidget from "@/components/snbWidget/shipWeaponInfoSlotWidget.vue";
-import ShipBaseInfoSlotWidget from "@/components/snbWidget/shipBaseInfoSlotWidget.vue";
-import {useHead} from "@unhead/vue";
+import {useWishlistStore} from "~/stores/wishlistStore";
+
+import {number, storage, getAppUrl} from "@/assets/sripts";
+import {useCodexDetailHotkeys} from "@/assets/sripts/codex_detail_hotkeys";
 import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 import {useI18nUtils} from "@/assets/sripts/i18n_util";
-import ItemContentWidget from "@/components/snbWidget/itemContentWidget.vue";
-import TimeView from "@/components/TimeView.vue";
-import Time from "@/components/Time.vue";
-import BySeasonWidget from "@/components/BySeasonCardWidget.vue";
-import ItemMaterials from "@/components/snbWidget/itemMaterials.vue";
-import shipAvailableUpgradeWidget from "@/components/snbWidget/shipAvailableUpgradeWidget.vue";
-import ShipDescription from "@/components/snbWidget/shipDescription.vue";
-import ByBluePrintWidget from "@/components/ByBluePrintWidget.vue";
+
 import AffixContainerView from "@/components/AffixContainerView.vue";
-import ShareWidget from "@/components/ShareWidget.vue";
-import CollectionToggle from "@/components/CollectionToggle.vue";
-import {useCodexDetailHotkeys} from "@/assets/sripts/codex_detail_hotkeys";
-import CodexItemStatsCard from "@/components/CodexItemStatsCard.vue";
-import {useCalculatorStore} from "~/stores/calculatorStore";
-import {useNoticeStore} from "~/stores/noticeStore";
-import {useWishlistStore} from "~/stores/wishlistStore";
-import WishlistMatchWidget from "@/components/snbWidget/wishlistMatchWidget.vue";
-import VerticalScrollList from "@/components/VerticalScrollList.vue";
 import Banner from "@/components/Banner.vue";
-import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
+import ByBluePrintWidget from "@/components/ByBluePrintWidget.vue";
+import BySeasonWidget from "@/components/BySeasonCardWidget.vue";
+import CodexItemStatsCard from "@/components/CodexItemStatsCard.vue";
+import CollectionToggle from "@/components/CollectionToggle.vue";
+import CommentWidget from "@/components/CommentWidget.vue";
+import LikeWidget from "@/components/LikeWidget.vue";
+import ShareWidget from "@/components/ShareWidget.vue";
+import ItemContentWidget from "@/components/snbWidget/itemContentWidget.vue";
+import ItemMaterials from "@/components/snbWidget/itemMaterials.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import PerksWidget from "@/components/snbWidget/perksWidget.vue";
+import shipAvailableUpgradeWidget from "@/components/snbWidget/shipAvailableUpgradeWidget.vue";
+import ShipBaseInfoSlotWidget from "@/components/snbWidget/shipBaseInfoSlotWidget.vue";
+import ShipDescription from "@/components/snbWidget/shipDescription.vue";
+import ShipIconWidget from "@/components/snbWidget/shipIconWidget.vue";
+import ShipWeaponInfoSlotWidget from "@/components/snbWidget/shipWeaponInfoSlotWidget.vue";
+import WishlistMatchWidget from "@/components/snbWidget/wishlistMatchWidget.vue";
+import Time from "@/components/Time.vue";
+import TimeView from "@/components/TimeView.vue";
+import VerticalScrollList from "@/components/VerticalScrollList.vue";
 
 const
     {t, messages} = useI18n(),

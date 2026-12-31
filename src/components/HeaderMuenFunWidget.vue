@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import {ref} from "vue";
-import {appFuns, appNavs} from "@/assets/sripts/index";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import {useI18n} from "vue-i18n";
 import {useDisplay} from "vuetify/framework";
+
+import {appFuns, appNavs} from "@/assets/sripts/index";
+
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import VerticalScrollList from "@/components/VerticalScrollList.vue";
 
 const {t} = useI18n()

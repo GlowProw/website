@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {useRoute} from "vue-router";
+
 import MaterialCardDetail from "@/components/snbWidget/materialCardDetail.vue";
 
 const route = useRoute();
@@ -17,7 +18,7 @@ const id = (route.params.id as string) || 'iron_ore';
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 .material-widget {
   background-color: transparent;
   width: 100%;

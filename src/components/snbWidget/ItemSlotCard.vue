@@ -1,28 +1,6 @@
-<template>
-  <!-- 物品图标卡片外框 S -->
-  <v-card
-      width="100%"
-      height="100%"
-      variant="text"
-      class="border item-slot-card prohibit-drag"
-      :to="props.to || undefined"
-      :target="props.target || undefined"
-      :style="cardStyle"
-      :class="[
-          `ma-${computedMargin}`,
-          `pa-${computedPadding}`,
-          props.rarity ? `item-card-header-rarity-${props.rarity}` : '',
-          { 'cursor-pointer': !!props.to || props.clickable }
-      ]">
-    <div class="item-slot-card-body d-flex align-center justify-center w-100 h-100 overflow-hidden position-relative">
-      <slot></slot>
-    </div>
-  </v-card>
-  <!-- 物品图标卡片外框 E -->
-</template>
-
 <script setup lang="ts">
 import { computed } from 'vue';
+
 import { rarity } from '@/assets/sripts/index';
 import { useIconGlobalStyle } from '@/assets/sripts/use_icon_global_style';
 
@@ -82,6 +60,29 @@ defineOptions({
   name: 'ItemSlotCard',
 });
 </script>
+
+<template>
+  <!-- 物品图标卡片外框 S -->
+  <v-card
+      width="100%"
+      height="100%"
+      variant="text"
+      class="border item-slot-card prohibit-drag"
+      :to="props.to || undefined"
+      :target="props.target || undefined"
+      :style="cardStyle"
+      :class="[
+          `ma-${computedMargin}`,
+          `pa-${computedPadding}`,
+          props.rarity ? `item-card-header-rarity-${props.rarity}` : '',
+          { 'cursor-pointer': !!props.to || props.clickable }
+      ]">
+    <div class="item-slot-card-body d-flex align-center justify-center w-100 h-100 overflow-hidden position-relative">
+      <slot></slot>
+    </div>
+  </v-card>
+  <!-- 物品图标卡片外框 E -->
+</template>
 
 <style scoped lang="less">
 .item-slot-card {

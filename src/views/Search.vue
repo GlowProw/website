@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import {useI18n} from "vue-i18n";
 
-import GlobalSearchCoreView from "@/components/GlobalSearchCoreView.vue";
 import AdsWidget from "@/components/ads/google/index.vue";
+import GlobalSearchCoreView from "@/components/GlobalSearchCoreView.vue";
 import Silk from "@/components/Silk.vue";
 
 const {t} = useI18n()

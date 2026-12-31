@@ -2,8 +2,7 @@
 import {computed, onBeforeUnmount, onMounted, ref, useAttrs, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRoute, useRouter} from "vue-router";
-import Time from "@/components/Time.vue";
-import {useTooltipFollow} from "@/assets/sripts/use_tooltip_follow";
+
 import {
   activeTimezone,
   formatTimestampByPattern,
@@ -17,7 +16,10 @@ import {
   syncTimezoneFromStorage,
   type TimeDisplayFormat,
 } from "@/assets/sripts";
+import {useTooltipFollow} from "@/assets/sripts/use_tooltip_follow";
 import type {TimeMap} from "@/assets/types/Codex";
+
+import Time from "@/components/Time.vue";
 
 const props = withDefaults(defineProps<{
   time?: string | number | Date;
@@ -421,7 +423,7 @@ defineOptions({
       <u
           ref="activatorRef"
           v-bind="onBuildActivatorProps({...attrs, ...activatorProps})"
-          class="timeView-trigger spelling time-view singe-line">
+          class="time-view-trigger spelling time-view singe-line">
         <slot></slot>
         <Time :time="time" :relative="relative" :format="format" />
       </u>
@@ -433,15 +435,15 @@ defineOptions({
         ref="contentRef"
         @pointerenter="onContentEnter"
         @pointerleave="onContentLeave">
-      <v-card border class="timeView-card elevation-24 overflow-hidden">
+      <v-card border class="time-view-card elevation-24 overflow-hidden">
         <!-- 顶部栏 S -->
-        <div class="timeView-header bg-black px-4 py-3 d-flex align-center justify-space-between ga-3">
+        <div class="time-view-header bg-black px-4 py-3 d-flex align-center justify-space-between ga-3">
           <div class="d-flex align-center ga-3 min-w-0">
             <v-avatar color="amber" variant="tonal" size="38" rounded="lg">
               <v-icon size="22" color="amber">mdi-clock-time-eight-outline</v-icon>
             </v-avatar>
             <div class="min-w-0">
-              <div class="timeView-headerTime text-subtitle-2 font-weight-bold text-amber text-truncate">
+              <div class="time-view-header-time text-subtitle-2 font-weight-bold text-amber text-truncate">
                 {{ timeMap.targetFormatted }}
               </div>
               <div class="text-caption text-medium-emphasis text-truncate">
@@ -509,20 +511,20 @@ defineOptions({
           <!-- 时区与格式切换栏 E -->
 
           <!-- 本机时区转换对应时区面板 S -->
-          <div class="timeView-conversion rounded-lg border pa-3">
-            <div class="timeView-zoneBlock">
+          <div class="time-view-conversion rounded-lg border pa-3">
+            <div class="time-view-zone-block">
               <div class="d-flex align-center justify-space-between ga-2 mb-1">
                 <span class="text-caption text-medium-emphasis">{{ t('detail.dateView.systemTimezone') }}</span>
-                <span class="timeView-zoneBadge text-caption text-medium-emphasis">
+                <span class="time-view-zone-badge text-caption text-medium-emphasis">
                   [{{ timeMap.systemOffset }}] {{ timeMap.systemTimezone }}
                 </span>
               </div>
-              <div class="timeView-zoneValue text-body-2">
+              <div class="time-view-zone-value text-body-2">
                 {{ timeMap.systemFormatted }}
               </div>
             </div>
 
-            <div class="timeView-divider my-2 d-flex align-center ga-2">
+            <div class="time-view-divider my-2 d-flex align-center ga-2">
               <v-divider opacity="0.12"></v-divider>
               <v-chip size="x-small" variant="tonal" color="amber" prepend-icon="mdi-arrow-down">
                 {{ timeMap.timezoneDiff }}
@@ -530,14 +532,14 @@ defineOptions({
               <v-divider opacity="0.12"></v-divider>
             </div>
 
-            <div class="timeView-zoneBlock">
+            <div class="time-view-zone-block">
               <div class="d-flex align-center justify-space-between ga-2 mb-1">
                 <span class="text-caption text-amber">{{ t('detail.dateView.convertedTimezone') }}</span>
-                <span class="timeView-zoneBadge text-caption text-amber">
+                <span class="time-view-zone-badge text-caption text-amber">
                   [{{ timeMap.targetOffset }}] {{ timeMap.targetTimezone }}
                 </span>
               </div>
-              <div class="timeView-zoneValue timeView-zoneValue--target text-body-2 font-weight-bold text-amber">
+              <div class="time-view-zone-value time-view-zone-value--target text-body-2 font-weight-bold text-amber">
                 {{ timeMap.targetFormatted }}
               </div>
             </div>
@@ -561,7 +563,7 @@ defineOptions({
                   :subtitle="((item as any)?.raw ?? item)?.subtitle ?? ''"></v-list-item>
             </template>
             <template v-slot:selection>
-              <span class="timeView-rawValue text-body-2 text-truncate">{{ selectedPrimitiveText }}</span>
+              <span class="time-view-raw-value text-body-2 text-truncate">{{ selectedPrimitiveText }}</span>
             </template>
           </v-select>
           <!-- 原始值切换栏 E -->
@@ -573,7 +575,7 @@ defineOptions({
 </template>
 
 <style scoped lang="less">
-.timeView {
+.time-view {
   &-trigger {
     text-decoration: dashed underline;
     text-decoration-thickness: 2px;
@@ -599,7 +601,7 @@ defineOptions({
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
 
-  &-headerTime {
+  &-header-time {
     font-variant-numeric: tabular-nums;
   }
 
@@ -607,18 +609,18 @@ defineOptions({
     background: rgba(255, 255, 255, 0.02);
   }
 
-  &-zoneBadge {
+  &-zone-badge {
     font-variant-numeric: tabular-nums;
   }
 
-  &-zoneValue {
+  &-zone-value {
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-variant-numeric: tabular-nums;
     user-select: all;
     word-break: break-all;
   }
 
-  &-rawValue {
+  &-raw-value {
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-variant-numeric: tabular-nums;
   }

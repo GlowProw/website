@@ -1,15 +1,15 @@
 <script setup lang="ts">
+import {Item} from "glow-prow-data";
 import {computed, nextTick, onMounted, Ref, ref, watch} from "vue";
 
 import {useI18nUtils} from "@/assets/sripts/i18n_util";
+import {resolvePerkKeys} from "@/assets/sripts/perk_resolver";
+import type {ItemDamageTypeSize} from "@/assets/types/Codex";
 
 import EmptyView from "../EmptyView.vue";
 import ItemSlotBase from "./ItemSlotBase.vue";
-import {Item} from "glow-prow-data";
 import DamageIconWidget from "@/components/snbWidget/damageIconWidget.vue";
 import PerkIcon from "@/components/snbWidget/perkIcon.vue";
-import {resolvePerkKeys} from "@/assets/sripts/perk_resolver";
-import type {ItemDamageTypeSize} from "@/assets/types/Codex";
 
 const props = withDefaults(defineProps<{ data: Item | any, iconType?: "aggressivity" | "armor" , sizeType?: ItemDamageTypeSize, size?: number }>(), {
       data: null,

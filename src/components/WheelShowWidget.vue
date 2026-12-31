@@ -1,15 +1,17 @@
 <script setup lang="ts">
 
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import {computed, onMounted, ref, toRaw, watch} from "vue";
-import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
-import AssemblyClassificationShowList from "@/components/AssemblyClassificationShowList.vue";
-import BtnWidget from "@/components/snbWidget/btnWidget.vue";
-import RhombusWidget from "@/components/snbWidget/rhombusWidget.vue";
+import {useI18n} from "vue-i18n";
+
+import { useIconGlobalStyle } from "@/assets/sripts/use_icon_global_style";
 import WheelDataProcessing from "@/assets/sripts/wheel_data_processing";
 import {WheelAttr} from "@/assets/types";
-import {useI18n} from "vue-i18n";
-import { useIconGlobalStyle } from "@/assets/sripts/use_icon_global_style";
+
+import AssemblyClassificationShowList from "@/components/AssemblyClassificationShowList.vue";
+import BtnWidget from "@/components/snbWidget/btnWidget.vue";
+import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import RhombusWidget from "@/components/snbWidget/rhombusWidget.vue";
 
 const props = withDefaults(defineProps<{
       readonly?: boolean,

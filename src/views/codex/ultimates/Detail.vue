@@ -1,31 +1,33 @@
 <script setup lang="ts">
 
+import {useHead} from "@unhead/vue";
+import {Ultimates} from "glow-prow-data";
 import {computed, onMounted, type Ref, ref} from "vue";
 import {useI18n} from "vue-i18n";
-import {Ultimates} from "glow-prow-data";
 import {useRoute, useRouter} from "vue-router";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import {storage, getAppUrl} from "@/assets/sripts";
-import UltimateIconWidget from "@/components/snbWidget/ultimateIconWidget.vue";
-import CommentWidget from "@/components/CommentWidget.vue";
-import LikeWidget from "@/components/LikeWidget.vue";
-import {useAuthStore} from "~/stores/userAccountStore";
-import {useHead} from "@unhead/vue";
-import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
-import ShareWidget from "@/components/ShareWidget.vue";
-import CollectionToggle from "@/components/CollectionToggle.vue";
-import {useCodexDetailHotkeys} from "@/assets/sripts/codex_detail_hotkeys";
-import CodexItemStatsCard from "@/components/CodexItemStatsCard.vue";
-import UltimateName from "@/components/snbWidget/ultimateName.vue";
-import AffixContainerView from "@/components/AffixContainerView.vue";
-import BySeasonWidget from "@/components/BySeasonCardWidget.vue";
-import UltimateDescription from "@/components/snbWidget/ultimateDescription.vue";
 
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
+import {useAuthStore} from "~/stores/userAccountStore";
 import {useWishlistStore} from "~/stores/wishlistStore";
+
+import {storage, getAppUrl} from "@/assets/sripts";
+import {useCodexDetailHotkeys} from "@/assets/sripts/codex_detail_hotkeys";
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
+
+import AffixContainerView from "@/components/AffixContainerView.vue";
+import Banner from "@/components/Banner.vue";
+import BySeasonWidget from "@/components/BySeasonCardWidget.vue";
+import CodexItemStatsCard from "@/components/CodexItemStatsCard.vue";
+import CollectionToggle from "@/components/CollectionToggle.vue";
+import CommentWidget from "@/components/CommentWidget.vue";
+import LikeWidget from "@/components/LikeWidget.vue";
+import ShareWidget from "@/components/ShareWidget.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import UltimateDescription from "@/components/snbWidget/ultimateDescription.vue";
+import UltimateIconWidget from "@/components/snbWidget/ultimateIconWidget.vue";
+import UltimateName from "@/components/snbWidget/ultimateName.vue";
 import WishlistMatchWidget from "@/components/snbWidget/wishlistMatchWidget.vue";
 import VerticalScrollList from "@/components/VerticalScrollList.vue";
-import Banner from "@/components/Banner.vue";
 
 const
     {t, messages} = useI18n(),

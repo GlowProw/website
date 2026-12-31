@@ -1,7 +1,4 @@
 <script setup lang="ts">
-import {computed, onMounted, ref, watch} from "vue";
-import {useI18n} from "vue-i18n";
-import {useRoute} from "vue-router";
 import {
   Items,
   Ships,
@@ -18,6 +15,16 @@ import {
   Ultimates,
   Seasons
 } from "glow-prow-data";
+import {computed, onMounted, ref, watch} from "vue";
+import {useI18n} from "vue-i18n";
+import {useRoute} from "vue-router";
+import {VSparkline} from "vuetify/components/VSparkline";
+
+import {useCollectionStore} from "~/stores/collectionStore";
+import {useNoticeStore} from "~/stores/noticeStore";
+import {useAuthStore} from "~/stores/userAccountStore";
+
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 import type {
   CollectionDayStat,
   CollectionMetricCard,
@@ -26,18 +33,14 @@ import type {
   CollectionTypeStat,
   StatsRange
 } from "@/assets/types/Stats";
+
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
-import Loading from "@/components/Loading.vue";
+import AffixContainerView from "@/components/AffixContainerView.vue";
 import EmptyView from "@/components/EmptyView.vue";
-import TimeView from "@/components/TimeView.vue";
+import Loading from "@/components/Loading.vue";
 import SeasonViewWidget from "@/components/SeasonViewWidget.vue";
 import SeasonName from "@/components/snbWidget/seasonName.vue";
-import {VSparkline} from "vuetify/components/VSparkline";
-import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
-import {useAuthStore} from "~/stores/userAccountStore";
-import {useCollectionStore} from "~/stores/collectionStore";
-import {useNoticeStore} from "~/stores/noticeStore";
-import AffixContainerView from "@/components/AffixContainerView.vue";
+import TimeView from "@/components/TimeView.vue";
 
 const {t, te} = useI18n(),
     authStore = useAuthStore(),
@@ -93,8 +96,10 @@ const seasonData = Seasons;
 
 /**
  * 展平专精赛季树，按节点 ID 建立索引
+ *
+ * @returns {Record<string, any>} 返回结果
  */
-function flattenMasterys(): Record<string, any> {
+const flattenMasterys = (): Record<string, any> => {
   const result: Record<string, any> = {}
   for (const tree of Object.values(Masterys)) {
     for (const node of Object.values((tree as any)?.nodes || {}) as any[]) {
@@ -102,7 +107,7 @@ function flattenMasterys(): Record<string, any> {
     }
   }
   return result
-}
+};
 
 /**
  * 可收集的图鉴种类与对应数据集

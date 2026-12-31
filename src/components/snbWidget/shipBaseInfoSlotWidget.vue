@@ -1,8 +1,9 @@
 <script setup lang="ts">
 
-import ShipSailSpeedWidget from "@/components/snbWidget/shipSailSpeedWidget.vue";
 import {Ship} from "glow-prow-data";
 import {useI18n} from "vue-i18n";
+
+import ShipSailSpeedWidget from "@/components/snbWidget/shipSailSpeedWidget.vue";
 
 const props = withDefaults(defineProps<{ data: Ship, isSimulationShipSailSpeed?: boolean }>(), {
       data: null,

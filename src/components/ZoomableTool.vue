@@ -1,3 +1,14 @@
+<script setup lang="ts">
+import {useDisplay} from "vuetify/framework";
+
+const emit = defineEmits(['event-center', 'event-plus', 'event-minus']),
+    {mobile, lg} = useDisplay()
+
+defineOptions({
+  name: 'ZoomableTool'
+})
+</script>
+
 <template>
   <v-card elevation="10" class="zoomable-tool" width="40"
           :style="{'right': `calc(${mobile ? 40 : 0}px + 20px)`}">
@@ -13,18 +24,6 @@
     </v-btn>
   </v-card>
 </template>
-
-
-<script setup lang="ts">
-import {useDisplay} from "vuetify/framework";
-
-const emit = defineEmits(['event-center', 'event-plus', 'event-minus']),
-    {mobile, lg} = useDisplay()
-
-defineOptions({
-  name: 'ZoomableTool'
-})
-</script>
 
 <style scoped lang="less">
 .zoomable-tool {

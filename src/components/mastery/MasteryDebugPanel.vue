@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import {useI18n} from 'vue-i18n';
 import type {Mastery} from 'glow-prow-data';
+import {useI18n} from 'vue-i18n';
 
 const {t} = useI18n();
 

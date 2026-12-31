@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import {useI18n} from "vue-i18n";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
-import {computed, onMounted, Ref, ref} from "vue";
-import {useAppStore} from "~/stores/appStore";
 import {Item, Items} from "glow-prow-data";
-import ItemName from "@/components/snbWidget/itemName.vue";
+import {computed, onMounted, Ref, ref} from "vue";
+import {useI18n} from "vue-i18n";
+
+import {useAppStore} from "~/stores/appStore";
 
 import type {sizeConfig} from "@/assets/types/Codex";
+
+import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
+import ItemName from "@/components/snbWidget/itemName.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 
 const {t} = useI18n()
 const appStore = useAppStore(),

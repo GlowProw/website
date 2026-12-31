@@ -1,3 +1,165 @@
+<script setup lang="ts">
+import {computed, inject, onMounted, ref, watch, Ref} from 'vue';
+import {useI18n} from 'vue-i18n';
+
+import {useNoticeStore} from '~/stores/noticeStore';
+
+import {apis} from '@/assets/sripts';
+import {useRankingDesignedApi} from '@/assets/sripts/api/ranking_designed_service';
+import {handleApiError} from '@/assets/sripts/error_handler';
+import {SpaceUserResult} from '@/assets/types/User';
+
+import AccountAchievementWidget from '@/components/AccountAchievementWidget.vue';
+import AffixContainerView from '@/components/AffixContainerView.vue';
+import AssemblyTempCard from '@/components/AssemblyTempCard.vue';
+import HorizontalScrollList from "@/components/HorizontalScrollList.vue";
+import Loading from '@/components/Loading.vue';
+import RankingDesignedTempCard from '@/components/RankingDesignedTempCard.vue';
+import RolesTagWidget from '@/components/RolesTagWidget.vue';
+import Textarea from '@/components/textarea/index.vue';
+import Time from '@/components/Time.vue';
+import TimeView from '@/components/TimeView.vue';
+import UserAvatar from '@/components/UserAvatar.vue';
+
+const {t} = useI18n();
+const notice = useNoticeStore();
+const rankingApi = useRankingDesignedApi();
+
+const spaceContext = inject<{
+  targetUserId: Ref<string>;
+  isSelf: Ref<boolean>;
+  userData: Ref<Partial<SpaceUserResult>>;
+  loadingUser: Ref<boolean>;
+  spaceBlocked: Ref<boolean>;
+  basePath: Ref<string>;
+}>('spaceContext');
+
+const userData = computed(() => spaceContext?.userData?.value || {});
+const basePath = computed(() => spaceContext?.basePath?.value || '/space');
+const assemblysRoute = computed(() => `${basePath.value}/assemblys`);
+const rankingsRoute = computed(() => `${basePath.value}/rankings`);
+const teamupsRoute = computed(() => `${basePath.value}/teamups`);
+
+const displayUserId = computed(() => {
+  return String(userData.value.id || userData.value.uuid || spaceContext?.targetUserId?.value || '');
+});
+
+const userRoles = computed(() => {
+  const roles = userData.value.role || userData.value.privilege || [];
+  return Array.isArray(roles) ? roles : [];
+});
+
+const loadingAssemblies = ref(false);
+const loadingRankings = ref(false);
+const loadingTeamups = ref(false);
+
+const latestAssemblies = ref<any[]>([]);
+const latestRankings = ref<any[]>([]);
+const latestTeamups = ref<any[]>([]);
+
+/**
+ * 拉取用户最新 3 条配装
+ */
+const fetchLatestAssemblies = async (uid: string) => {
+  try {
+    loadingAssemblies.value = true;
+    const result = await apis.userApi().getUserAssemblys(uid, {
+      page: 1,
+      pageSize: 3,
+      sortField: 'createdTime',
+      sortOrder: 'desc',
+    });
+    const list = result.data?.data?.data || result.data?.data || [];
+    latestAssemblies.value = Array.isArray(list) ? list.slice(0, 3) : [];
+  } catch (e) {
+    handleApiError(e, notice, t, {component: 'UserSpaceOverview'});
+  } finally {
+    loadingAssemblies.value = false;
+  }
+};
+
+/**
+ * 拉取用户最新 3 条物品天梯
+ */
+const fetchLatestRankings = async (uid: string) => {
+  try {
+    loadingRankings.value = true;
+    const result = await rankingApi.getRankingList({
+      page: 1,
+      pageSize: 3,
+      userId: uid,
+      sortField: 'createdTime',
+      sortOrder: 'desc',
+    });
+    const payload = result.data?.data || result.data || {};
+    const list = Array.isArray(payload.data) ? payload.data : (Array.isArray(payload) ? payload : []);
+    latestRankings.value = list.slice(0, 3);
+  } catch (e) {
+    handleApiError(e, notice, t, {component: 'UserSpaceOverview'});
+  } finally {
+    loadingRankings.value = false;
+  }
+};
+
+/**
+ * 拉取用户最新 3 条组队搜寻
+ */
+const fetchLatestTeamups = async (uid: string) => {
+  try {
+    loadingTeamups.value = true;
+    const result = await apis.userApi().getUserTeamups(uid, {
+      page: 1,
+      pageSize: 3,
+      sortOrder: 'desc',
+    });
+    const list = result.data?.data?.data || result.data?.data || [];
+    latestTeamups.value = Array.isArray(list) ? list.slice(0, 3) : [];
+  } catch (e) {
+    handleApiError(e, notice, t, {component: 'UserSpaceOverview'});
+  } finally {
+    loadingTeamups.value = false;
+  }
+};
+
+const fetchOverviewData = () => {
+  const uid = spaceContext?.targetUserId?.value;
+  if (!uid || spaceContext?.spaceBlocked?.value) return;
+  fetchLatestAssemblies(uid);
+  fetchLatestRankings(uid);
+  fetchLatestTeamups(uid);
+};
+
+const copyUserId = async () => {
+  if (!displayUserId.value || typeof navigator === 'undefined' || !navigator.clipboard) return;
+  try {
+    await navigator.clipboard.writeText(displayUserId.value);
+    notice.success(t('basic.tips.copySuccess'), {mode: 'minimal'});
+  } catch {
+    // 忽略剪贴板权限错误
+  }
+};
+
+watch(() => spaceContext?.targetUserId?.value, (newUid) => {
+  if (newUid) {
+    fetchOverviewData();
+  }
+});
+
+watch(() => spaceContext?.spaceBlocked?.value, (blocked) => {
+  if (!blocked) {
+    fetchOverviewData();
+  }
+});
+
+onMounted(() => {
+  fetchOverviewData();
+});
+
+defineOptions({
+  name: 'SpaceOverview',
+});
+</script>
+
 <template>
   <v-row class="space-overview-root">
     <!-- 左侧 S -->
@@ -237,166 +399,6 @@
     <!-- 账户信息 E -->
   </v-row>
 </template>
-
-<script setup lang="ts">
-import {computed, inject, onMounted, ref, watch, Ref} from 'vue';
-import {useI18n} from 'vue-i18n';
-import {apis} from '@/assets/sripts';
-import {useRankingDesignedApi} from '@/assets/sripts/api/ranking_designed_service';
-import {useNoticeStore} from '~/stores/noticeStore';
-import {handleApiError} from '@/assets/sripts/error_handler';
-import {SpaceUserResult} from '@/assets/types/User';
-
-import AssemblyTempCard from '@/components/AssemblyTempCard.vue';
-import RankingDesignedTempCard from '@/components/RankingDesignedTempCard.vue';
-import Loading from '@/components/Loading.vue';
-import Time from '@/components/Time.vue';
-import TimeView from '@/components/TimeView.vue';
-import UserAvatar from '@/components/UserAvatar.vue';
-import RolesTagWidget from '@/components/RolesTagWidget.vue';
-import AccountAchievementWidget from '@/components/AccountAchievementWidget.vue';
-import AffixContainerView from '@/components/AffixContainerView.vue';
-import Textarea from '@/components/textarea/index.vue';
-import HorizontalScrollList from "@/components/HorizontalScrollList.vue";
-
-const {t} = useI18n();
-const notice = useNoticeStore();
-const rankingApi = useRankingDesignedApi();
-
-const spaceContext = inject<{
-  targetUserId: Ref<string>;
-  isSelf: Ref<boolean>;
-  userData: Ref<Partial<SpaceUserResult>>;
-  loadingUser: Ref<boolean>;
-  spaceBlocked: Ref<boolean>;
-  basePath: Ref<string>;
-}>('spaceContext');
-
-const userData = computed(() => spaceContext?.userData?.value || {});
-const basePath = computed(() => spaceContext?.basePath?.value || '/space');
-const assemblysRoute = computed(() => `${basePath.value}/assemblys`);
-const rankingsRoute = computed(() => `${basePath.value}/rankings`);
-const teamupsRoute = computed(() => `${basePath.value}/teamups`);
-
-const displayUserId = computed(() => {
-  return String(userData.value.id || userData.value.uuid || spaceContext?.targetUserId?.value || '');
-});
-
-const userRoles = computed(() => {
-  const roles = userData.value.role || userData.value.privilege || [];
-  return Array.isArray(roles) ? roles : [];
-});
-
-const loadingAssemblies = ref(false);
-const loadingRankings = ref(false);
-const loadingTeamups = ref(false);
-
-const latestAssemblies = ref<any[]>([]);
-const latestRankings = ref<any[]>([]);
-const latestTeamups = ref<any[]>([]);
-
-/**
- * 拉取用户最新 3 条配装
- */
-const fetchLatestAssemblies = async (uid: string) => {
-  try {
-    loadingAssemblies.value = true;
-    const result = await apis.userApi().getUserAssemblys(uid, {
-      page: 1,
-      pageSize: 3,
-      sortField: 'createdTime',
-      sortOrder: 'desc',
-    });
-    const list = result.data?.data?.data || result.data?.data || [];
-    latestAssemblies.value = Array.isArray(list) ? list.slice(0, 3) : [];
-  } catch (e) {
-    handleApiError(e, notice, t, {component: 'UserSpaceOverview'});
-  } finally {
-    loadingAssemblies.value = false;
-  }
-};
-
-/**
- * 拉取用户最新 3 条物品天梯
- */
-const fetchLatestRankings = async (uid: string) => {
-  try {
-    loadingRankings.value = true;
-    const result = await rankingApi.getRankingList({
-      page: 1,
-      pageSize: 3,
-      userId: uid,
-      sortField: 'createdTime',
-      sortOrder: 'desc',
-    });
-    const payload = result.data?.data || result.data || {};
-    const list = Array.isArray(payload.data) ? payload.data : (Array.isArray(payload) ? payload : []);
-    latestRankings.value = list.slice(0, 3);
-  } catch (e) {
-    handleApiError(e, notice, t, {component: 'UserSpaceOverview'});
-  } finally {
-    loadingRankings.value = false;
-  }
-};
-
-/**
- * 拉取用户最新 3 条组队搜寻
- */
-const fetchLatestTeamups = async (uid: string) => {
-  try {
-    loadingTeamups.value = true;
-    const result = await apis.userApi().getUserTeamups(uid, {
-      page: 1,
-      pageSize: 3,
-      sortOrder: 'desc',
-    });
-    const list = result.data?.data?.data || result.data?.data || [];
-    latestTeamups.value = Array.isArray(list) ? list.slice(0, 3) : [];
-  } catch (e) {
-    handleApiError(e, notice, t, {component: 'UserSpaceOverview'});
-  } finally {
-    loadingTeamups.value = false;
-  }
-};
-
-const fetchOverviewData = () => {
-  const uid = spaceContext?.targetUserId?.value;
-  if (!uid || spaceContext?.spaceBlocked?.value) return;
-  fetchLatestAssemblies(uid);
-  fetchLatestRankings(uid);
-  fetchLatestTeamups(uid);
-};
-
-const copyUserId = async () => {
-  if (!displayUserId.value || typeof navigator === 'undefined' || !navigator.clipboard) return;
-  try {
-    await navigator.clipboard.writeText(displayUserId.value);
-    notice.success(t('basic.tips.copySuccess'), {mode: 'minimal'});
-  } catch {
-    // 忽略剪贴板权限错误
-  }
-};
-
-watch(() => spaceContext?.targetUserId?.value, (newUid) => {
-  if (newUid) {
-    fetchOverviewData();
-  }
-});
-
-watch(() => spaceContext?.spaceBlocked?.value, (blocked) => {
-  if (!blocked) {
-    fetchOverviewData();
-  }
-});
-
-onMounted(() => {
-  fetchOverviewData();
-});
-
-defineOptions({
-  name: 'SpaceOverview',
-});
-</script>
 
 <style scoped lang="less">
 .overview-cards-row {

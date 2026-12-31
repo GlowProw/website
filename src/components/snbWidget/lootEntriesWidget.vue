@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import {computed} from "vue";
 import {Commodities, Items, Materials} from "glow-prow-data";
+import {computed} from "vue";
 
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
-import ItemName from "@/components/snbWidget/itemName.vue";
-import MaterialIconWidget from "@/components/snbWidget/materialIconWidget.vue";
-import MaterialName from "@/components/snbWidget/materialName.vue";
 import CommoditieIconWidget from "@/components/snbWidget/commoditieIconWidget.vue";
 import CommoditieName from "@/components/snbWidget/commoditieName.vue";
+import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
+import ItemName from "@/components/snbWidget/itemName.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import MaterialIconWidget from "@/components/snbWidget/materialIconWidget.vue";
+import MaterialName from "@/components/snbWidget/materialName.vue";
 
 /**
  * 掉落 / 召唤物的图标卡片行

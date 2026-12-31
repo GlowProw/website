@@ -1,14 +1,17 @@
 <script setup lang="ts">
+import {storeToRefs} from 'pinia'
 import {computed, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useRouter} from 'vue-router'
-import {storeToRefs} from 'pinia'
-import SwipeDrawer from '@/components/SwipeDrawer.vue'
-import CodexHistory from '@/components/CodexHistory.vue'
-import {storage} from '@/assets/sripts/index'
-import {getCodexDetailPath} from '@/assets/sripts/codex_detail'
-import {usePageHotkeys} from '@/assets/sripts/page_hotkeys'
+
 import {useCodexHistoryDrawerStore} from '~/stores/codexHistoryDrawerStore'
+
+import {getCodexDetailPath} from '@/assets/sripts/codex_detail'
+import {storage} from '@/assets/sripts/index'
+import {usePageHotkeys} from '@/assets/sripts/page_hotkeys'
+
+import CodexHistory from '@/components/CodexHistory.vue'
+import SwipeDrawer from '@/components/SwipeDrawer.vue'
 
 const {t} = useI18n()
 const router = useRouter()

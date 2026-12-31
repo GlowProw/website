@@ -1,22 +1,17 @@
 <script setup lang="ts">
 import {computed, ref, watch} from "vue";
-import {apis} from "@/assets/sripts/index";
-
-import {useAuthStore} from "~/stores/userAccountStore";
-import {useLikeStore} from "~/stores/likeStore";
-import {useRoute} from "vue-router";
 import {useI18n} from "vue-i18n";
-import {useNoticeStore} from "~/stores/noticeStore";
-import {handleApiError} from "@/assets/sripts/error_handler";
-import {notifyReviewResult} from "@/assets/sripts/review";
-import {resolveCommentPolicy} from "@/assets/sripts/comment_policies";
+import {useRoute} from "vue-router";
 
-import Textarea from "@/components/textarea/index.vue";
-import EmptyView from "@/components/EmptyView.vue";
-import Captcha from "@/components/captcha/index.vue";
-import TimeView from "@/components/TimeView.vue";
-import AffixContainerView from "@/components/AffixContainerView.vue";
+import {useLikeStore} from "~/stores/likeStore";
+import {useNoticeStore} from "~/stores/noticeStore";
+import {useAuthStore} from "~/stores/userAccountStore";
+
+import {resolveCommentPolicy} from "@/assets/sripts/comment_policies";
+import {handleApiError} from "@/assets/sripts/error_handler";
+import {apis} from "@/assets/sripts/index";
 import {useIntersectionObserver} from "@/assets/sripts/intersection_observer";
+import {notifyReviewResult} from "@/assets/sripts/review";
 import type {
   Comment,
   CommentReply,
@@ -24,8 +19,14 @@ import type {
   commentTargetType,
   CommentToolbarTool,
 } from "@/assets/types/Comment";
-import UserAvatar from "./UserAvatar.vue";
+
 import AccountCardWidget from "./AccountCardWidget.vue";
+import UserAvatar from "./UserAvatar.vue";
+import AffixContainerView from "@/components/AffixContainerView.vue";
+import Captcha from "@/components/captcha/index.vue";
+import EmptyView from "@/components/EmptyView.vue";
+import Textarea from "@/components/textarea/index.vue";
+import TimeView from "@/components/TimeView.vue";
 
 const route = useRoute(),
     authStore = useAuthStore(),

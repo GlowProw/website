@@ -21,8 +21,8 @@ const emit = defineEmits<{
       border
       elevation="20"
       width="300"
-      class="empireDebugPanel bg-surface-darken-2">
-    <div class="empireDebugPanel-header d-flex align-center justify-space-between pa-2 bg-error text-white font-weight-bold text-caption">
+      class="empire-debug-panel bg-surface-darken-2">
+    <div class="empire-debug-panel-header d-flex align-center justify-space-between pa-2 bg-error text-white font-weight-bold text-caption">
       <span><v-icon size="14" start>mdi-bug</v-icon>{{ t('empireSkillSimulation.debugEdit') }}</span>
       <v-btn icon="mdi-content-copy" size="x-small" variant="text"
              :title="t('empireSkillSimulation.exportAllNodes')"
@@ -47,7 +47,7 @@ const emit = defineEmits<{
 <style scoped lang="less">
 @import "@/assets/styles/page-layout";
 
-.empireDebugPanel {
+.empire-debug-panel {
   position: absolute;
   left: var(--page-inset);
   .page-layout-above-footer();
@@ -56,7 +56,7 @@ const emit = defineEmits<{
   pointer-events: auto;
 }
 
-.empireDebugPanel-header {
+.empire-debug-panel-header {
   border-top-left-radius: 8px;
   border-top-right-radius: 8px;
 }

@@ -1,24 +1,24 @@
 <script setup lang="ts">
-import {useAuthStore} from "~/stores/userAccountStore";
 import {computed, onMounted, onUnmounted, type Ref, ref, triggerRef, type UnwrapRef, watch} from "vue";
-import {apis, getBrowserFingerprint, storage, formatRemainingTime, formatDateInUserTimezone, formatTimestamp} from "@/assets/sripts";
-
 import {useI18n} from "vue-i18n";
 import type {VForm} from "vuetify/components";
+
 import {useNoticeStore} from "~/stores/noticeStore";
+import {useAuthStore} from "~/stores/userAccountStore";
 
+import {apis, getBrowserFingerprint, storage, formatRemainingTime, formatDateInUserTimezone, formatTimestamp} from "@/assets/sripts";
 import {handleApiError} from "@/assets/sripts/error_handler";
-import {getTeamsType} from "@/assets/types/views";
 import {usePageHotkeys} from "@/assets/sripts/page_hotkeys";
+import {getTeamsType} from "@/assets/types/views";
 
-import EmptyView from "@/components/EmptyView.vue";
-import TimeView from "@/components/TimeView.vue";
-import Loading from "@/components/Loading.vue";
-import Textarea from "@/components/textarea/index.vue";
 import AdsWidget from "@/components/ads/google/index.vue";
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
-import Silk from "@/components/Silk.vue";
 import AffixContainerView from "@/components/AffixContainerView.vue";
+import EmptyView from "@/components/EmptyView.vue";
+import Loading from "@/components/Loading.vue";
+import Silk from "@/components/Silk.vue";
+import Textarea from "@/components/textarea/index.vue";
+import TimeView from "@/components/TimeView.vue";
 
 const authStore = useAuthStore(),
     notice = useNoticeStore(),
@@ -765,7 +765,7 @@ usePageHotkeys({
                         </v-col>
                         <v-col cols="auto" align="right" class="d-flex ga-1">
                           <v-badge
-                              class="badge-flavor teamUp-tag-badge"
+                              class="badge-flavor team-up-tag-badge"
                               color="transparent"
                               v-for="(tag,tagIndex) in i.tags"
                               :key="tagIndex"
@@ -1065,7 +1065,7 @@ usePageHotkeys({
     background-color: var(--main-color) !important;
   }
 
-  .teamUp-tag-badge {
+  .team-up-tag-badge {
     color: hsl(from var(--main-color) h s calc(l * 0.3));
   }
 
@@ -1082,7 +1082,7 @@ usePageHotkeys({
 }
 </style>
 
-<style>
+<style lang="less">
 .team .text-emphasis {
   color: var(--main-color) !important;
 }

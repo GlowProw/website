@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import {computed, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
+import {VOtpInput} from 'vuetify/components/VOtpInput'
+
 import {useNoticeStore} from '~/stores/noticeStore'
 import {useAuthStore} from '~/stores/userAccountStore'
+
 import {apis} from '@/assets/sripts'
-import {VOtpInput} from 'vuetify/components/VOtpInput'
 import {handleApiError} from '@/assets/sripts/error_handler'
 import {usePageHotkeys} from '@/assets/sripts/page_hotkeys'
 import {ApiError} from '@/assets/types/Api'
+
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
 import TwoFactorSetupWidget from "@/components/TwoFactorSetupWidget.vue";
 
@@ -453,7 +456,7 @@ usePageHotkeys({
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 .twofactor-page .mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }

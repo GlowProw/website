@@ -1,32 +1,5 @@
 <script setup lang="ts">
 
-import ShipIconWidget from "@/components/snbWidget/shipIconWidget.vue";
-import CommoditieIconWidget from "@/components/snbWidget/commoditieIconWidget.vue";
-import TreasureMapIconWidget from "@/components/snbWidget/treasureMapIconWidget.vue";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
-import NpcIconWidget from "@/components/snbWidget/npcIconWidget.vue";
-import MapLocationIconWidget from "@/components/snbWidget/mapLocationIconWidget.vue";
-import UltimateIconWidget from "@/components/snbWidget/ultimateIconWidget.vue";
-import MaterialIconWidget from "@/components/snbWidget/materialIconWidget.vue";
-import CosmeticIconWidget from "@/components/snbWidget/cosmeticIconWidget.vue";
-import ModIconWidget from "@/components/snbWidget/modIconWidget.vue";
-import SetIconWidget from "@/components/snbWidget/setIconWidget.vue";
-import EmpireSkillIconWidget from "@/components/snbWidget/empireSkillIconWidget.vue";
-
-import ShipName from "@/components/snbWidget/shipName.vue";
-import ItemName from "@/components/snbWidget/itemName.vue";
-import CommoditieName from "@/components/snbWidget/commoditieName.vue";
-import MaterialName from "@/components/snbWidget/materialName.vue";
-import UltimateName from "@/components/snbWidget/ultimateName.vue";
-import CosmeticName from "@/components/snbWidget/cosmeticName.vue";
-import ModName from "@/components/snbWidget/modName.vue";
-import SetName from "@/components/snbWidget/setName.vue";
-import TreasureMapName from "@/components/snbWidget/treasureMapName.vue";
-import MapLocationName from "@/components/snbWidget/mapLocationName.vue";
-import NpcName from "@/components/snbWidget/npcName.vue";
-import EmpireSkillName from "@/components/snbWidget/empireSkillName.vue";
-
 import {
   Items,
   Ships,
@@ -44,10 +17,38 @@ import {
 import {computed, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRouter} from "vue-router";
+
 import {useAppStore} from "~/stores/appStore";
+
 import {getCurrentSeason, storage} from "@/assets/sripts";
-import HorizontalScrollList from "./HorizontalScrollList.vue";
+
 import AffixContainerView from "./AffixContainerView.vue";
+import HorizontalScrollList from "./HorizontalScrollList.vue";
+import CommoditieIconWidget from "@/components/snbWidget/commoditieIconWidget.vue";
+import CommoditieName from "@/components/snbWidget/commoditieName.vue";
+import CosmeticIconWidget from "@/components/snbWidget/cosmeticIconWidget.vue";
+import CosmeticName from "@/components/snbWidget/cosmeticName.vue";
+import EmpireSkillIconWidget from "@/components/snbWidget/empireSkillIconWidget.vue";
+import EmpireSkillName from "@/components/snbWidget/empireSkillName.vue";
+import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
+import ItemName from "@/components/snbWidget/itemName.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import MapLocationIconWidget from "@/components/snbWidget/mapLocationIconWidget.vue";
+import MapLocationName from "@/components/snbWidget/mapLocationName.vue";
+import MaterialIconWidget from "@/components/snbWidget/materialIconWidget.vue";
+import MaterialName from "@/components/snbWidget/materialName.vue";
+import ModIconWidget from "@/components/snbWidget/modIconWidget.vue";
+import ModName from "@/components/snbWidget/modName.vue";
+import NpcIconWidget from "@/components/snbWidget/npcIconWidget.vue";
+import NpcName from "@/components/snbWidget/npcName.vue";
+import SetIconWidget from "@/components/snbWidget/setIconWidget.vue";
+import SetName from "@/components/snbWidget/setName.vue";
+import ShipIconWidget from "@/components/snbWidget/shipIconWidget.vue";
+import ShipName from "@/components/snbWidget/shipName.vue";
+import TreasureMapIconWidget from "@/components/snbWidget/treasureMapIconWidget.vue";
+import TreasureMapName from "@/components/snbWidget/treasureMapName.vue";
+import UltimateIconWidget from "@/components/snbWidget/ultimateIconWidget.vue";
+import UltimateName from "@/components/snbWidget/ultimateName.vue";
 
 const
     router = useRouter(),

@@ -1,21 +1,23 @@
 <script setup lang="ts">
-import {onMounted, onUnmounted, ref} from "vue";
-import {appFuns, getCurrentSeason, time} from "@/assets/sripts";
 import {Season} from "glow-prow-data/src/entity/Seasons";
+import {onMounted, onUnmounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
+
+import {appFuns, getCurrentSeason, time} from "@/assets/sripts";
 import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
-import BlogWidget from "@/components/BlogWidget.vue";
-import AppVersionWidget from "@/components/AppVersionWidget.vue";
-import NewSeasonShowItem from "@/components/NewSeasonShowItem.vue";
+
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
 import AffixContainerView from "@/components/AffixContainerView.vue";
-import DonorsWidget from "@/components/DonorsWidget.vue";
-import Loading from "@/components/Loading.vue";
-import QQBotBannerWidget from "@/components/QQBotBannerWidget.vue";
-import QQBotShowcaseWidget from "@/components/QQBotShowcaseWidget.vue";
+import AppVersionWidget from "@/components/AppVersionWidget.vue";
 import Banner from "@/components/Banner.vue";
 import BannerRightSeasonInfo from "@/components/BannerRightSeasonInfo.vue";
+import BlogWidget from "@/components/BlogWidget.vue";
+import DonorsWidget from "@/components/DonorsWidget.vue";
+import Loading from "@/components/Loading.vue";
 import NewsCarouselWidget from "@/components/NewsCarouselWidget.vue";
+import NewSeasonShowItem from "@/components/NewSeasonShowItem.vue";
+import QQBotBannerWidget from "@/components/QQBotBannerWidget.vue";
+import QQBotShowcaseWidget from "@/components/QQBotShowcaseWidget.vue";
 
 const {t} = useI18n()
 const {season: readSeason} = useI18nReadName()
@@ -229,7 +231,7 @@ onUnmounted(() => {
   z-index: 5;
   overflow: hidden;
 
-  .portal-banner-backMark {
+  .portal-banner-back-mark {
     position: absolute;
     z-index: 0;
     top: 0;

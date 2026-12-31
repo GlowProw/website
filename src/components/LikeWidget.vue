@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import {useLikeStore} from '~/stores/likeStore.js';
 import {computed, onMounted, ref, useSlots, watch} from 'vue';
-import Loading from "./Loading.vue";
 import {useI18n} from "vue-i18n";
+
+import {useLikeStore} from '~/stores/likeStore.js';
 import {useNoticeStore} from "~/stores/noticeStore.js";
+
 import {handleApiError} from "@/assets/sripts/error_handler";
+
+import Loading from "./Loading.vue";
 
 const props = defineProps({
   class: String,
@@ -75,7 +78,7 @@ const onReady = async () => {
  * 点赞/取消点赞
  * @returns {Promise<void>}
  */
-const handleLike = async () => {
+const onLike = async () => {
   try {
     if (!isValidTarget.value) {
       return;
@@ -100,7 +103,7 @@ defineOptions({
 </script>
 
 <template>
-  <div @click="handleLike" :class="props.class">
+  <div @click="onLike" :class="props.class">
     <v-btn v-if="likeLoading" icon>
       <Loading size="25px"></Loading>
     </v-btn>

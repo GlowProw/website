@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import {useI18n} from "vue-i18n";
 import {ref} from "vue";
+import {useI18n} from "vue-i18n";
+
 import {useCalculatorStore} from "~/stores/calculatorStore";
-import StandardDialog from "@/components/StandardDialog.vue";
+
 import {formatDateInUserTimezone} from "@/assets/sripts";
+
+import StandardDialog from "@/components/StandardDialog.vue";
 
 const {t} = useI18n()
 const store = useCalculatorStore()
@@ -11,30 +14,43 @@ const store = useCalculatorStore()
 const dialog = ref(false)
 const configName = ref('')
 
-function onSave() {
+/**
+ * 处理保存配置
+ */
+const onSave = () => {
   if (!configName.value.trim()) return
   store.saveConfig(configName.value.trim())
   configName.value = ''
-}
+};
 
-function onLoad(uid: string) {
+/**
+ * 加载指定配置
+ *
+ * @param {string} uid 唯一标识
+ */
+const onLoad = (uid: string) => {
   store.loadConfig(uid)
   dialog.value = false
-}
+};
 
 /**
  * 确认后删除指定配置
- * @param uid 配置唯一标识
+ * @param {string} uid 配置唯一标识
  */
-async function onDelete(uid: string) {
+const onDelete = async (uid: string) => {
   const {confirmDialog} = await import('@/assets/sripts/confirm_dialog')
   if (!(await confirmDialog(t('comment.deleteWarning')))) return
   store.deleteConfig(uid)
-}
+};
 
-function formatDate(timestamp: number) {
+/**
+ * 格式化时间戳为日期字符串
+ *
+ * @param {number} timestamp 时间戳
+ */
+const formatDate = (timestamp: number) => {
   return formatDateInUserTimezone(timestamp)
-}
+};
 
 defineExpose({dialog})
 </script>

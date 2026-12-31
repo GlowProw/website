@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import {onMounted} from "vue";
-import {usePreloadStore} from "~/stores/preloadStore";
 import {useI18n} from "vue-i18n";
-import Logo from "@/components/Logo.vue";
-import BannerRightSeasonInfo from "@/components/BannerRightSeasonInfo.vue";
+
+import {usePreloadStore} from "~/stores/preloadStore";
+
 import {checkVersion} from "@/assets/sripts/version_updater";
+
+import BannerRightSeasonInfo from "@/components/BannerRightSeasonInfo.vue";
+import Logo from "@/components/Logo.vue";
 
 const preloadStore = usePreloadStore();
 const {t} = useI18n();
@@ -79,7 +82,7 @@ onMounted(() => {
   </Teleport>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 .global-preload-mask {
   position: fixed;
   inset: 0;

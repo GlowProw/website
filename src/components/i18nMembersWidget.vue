@@ -1,6 +1,7 @@
 <script setup lang="ts">
 
 import {onMounted, ref} from "vue";
+
 import {useCrowdinApi} from "@/assets/sripts/api/crowdin_service";
 
 withDefaults(defineProps<{ size?: number }>(), {

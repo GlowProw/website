@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import {computed} from "vue";
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
+
 import {useWishlistStore} from "~/stores/wishlistStore";
-import PerksName from "@/components/snbWidget/perksName.vue";
+
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
+
 import ModName from "./modName.vue";
+import PerksName from "@/components/snbWidget/perksName.vue";
 
 const props = defineProps<{
   id: string;

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import {useI18n} from 'vue-i18n';
-import MasteryControls from '@/components/mastery/MasteryControls.vue';
+
 import HtmlLink from "@/components/HtmlLink.vue";
+import MasteryControls from '@/components/mastery/MasteryControls.vue';
 
 const {t} = useI18n();
 

@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import {computed, onUnmounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
+
 import {useNoticeStore} from "~/stores/noticeStore";
+
 import {ERROR_CODES} from "@/assets/sripts/error_logger";
 import type {ErrorCodeInfo} from "@/assets/types/Error";
+
 import Logo from "./Logo.vue";
 
 const noticeStore = useNoticeStore();
@@ -81,7 +84,7 @@ watch(
 /**
  * 主动关闭当前消息
  */
-const handleClose = () => {
+const onClose = () => {
   if (timer) {
     clearInterval(timer);
     timer = null;
@@ -213,7 +216,7 @@ defineOptions({
                       variant="tonal"
                       size="large"
                       color="white"
-                      @click="handleClose"
+                      @click="onClose"
                       :title="t('notice.closeTitle')">
                   </v-btn>
                   <!-- 主动关闭按钮 E -->
@@ -316,7 +319,7 @@ defineOptions({
                 variant="tonal"
                 size="large"
                 color="white"
-                @click="handleClose"
+                @click="onClose"
                 :title="t('notice.closeTitle')">
             </v-btn>
             <!-- 主动关闭按钮 E -->

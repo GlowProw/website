@@ -2,11 +2,13 @@
 
 import {ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
-import {useSubscriptionApi} from '@/assets/sripts/api/subscription_service'
+
 import {storage} from '@/assets/sripts'
+import {useSubscriptionApi} from '@/assets/sripts/api/subscription_service'
 import {useIntersectionObserver} from '@/assets/sripts/intersection_observer'
-import UserAvatar from "@/components/UserAvatar.vue";
+
 import AccountCardWidget from "@/components/AccountCardWidget.vue";
+import UserAvatar from "@/components/UserAvatar.vue";
 
 /**
  * 捐助者组件

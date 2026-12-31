@@ -1,20 +1,22 @@
 <script setup lang="ts">
 import {computed, onBeforeUnmount, ref, watch} from "vue";
-import {apis, sessionUserInfo} from "@/assets/sripts/index";
 import {useI18n} from "vue-i18n";
-import {useNoticeStore} from "~/stores/noticeStore";
-import {handleApiError} from "@/assets/sripts/error_handler";
-import {item_card_tooltip_manager} from "@/assets/sripts/item_card_tooltip_manager";
 
-import Silk from "@/components/Silk.vue";
-import RolesTagWidget from "@/components/RolesTagWidget.vue";
-import UserAvatar from "@/components/UserAvatar.vue";
-import AccountAchievementWidget from "@/components/AccountAchievementWidget.vue";
-import Textarea from "@/components/textarea/index.vue";
-import {AccountCardWidgetProps, SpaceUserResult} from "@/assets/types/User";
+import {useNoticeStore} from "~/stores/noticeStore";
 import {useAuthStore} from "~/stores/userAccountStore";
+
+import {handleApiError} from "@/assets/sripts/error_handler";
+import {apis, sessionUserInfo} from "@/assets/sripts/index";
+import {item_card_tooltip_manager} from "@/assets/sripts/item_card_tooltip_manager";
 import {useTooltipFollow} from "@/assets/sripts/use_tooltip_follow";
+import {AccountCardWidgetProps, SpaceUserResult} from "@/assets/types/User";
+
+import AccountAchievementWidget from "@/components/AccountAchievementWidget.vue";
 import Banner from "@/components/Banner.vue";
+import RolesTagWidget from "@/components/RolesTagWidget.vue";
+import Silk from "@/components/Silk.vue";
+import Textarea from "@/components/textarea/index.vue";
+import UserAvatar from "@/components/UserAvatar.vue";
 
 const props = withDefaults(defineProps<AccountCardWidgetProps>(), {id: null}),
     notice = useNoticeStore(),

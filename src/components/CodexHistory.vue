@@ -1,25 +1,27 @@
 <script setup lang="ts">
-import UltimateIconWidget from "@/components/snbWidget/ultimateIconWidget.vue";
-import MapLocationIconWidget from "@/components/snbWidget/mapLocationIconWidget.vue";
-import MaterialIconWidget from "@/components/snbWidget/materialIconWidget.vue";
-import TreasureMapIconWidget from "@/components/snbWidget/treasureMapIconWidget.vue";
-import CosmeticIconWidget from "@/components/snbWidget/cosmeticIconWidget.vue";
+import {onMounted, ref} from "vue";
+import {useI18n} from "vue-i18n";
+
+import {getCodexDetailPath} from "@/assets/sripts/codex_detail";
+import {storage} from "@/assets/sripts/index";
+import type {CodexHistoryProps} from "@/assets/types/Ui";
+
 import CommoditieIconWidget from "@/components/snbWidget/commoditieIconWidget.vue";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import ShipIconWidget from "@/components/snbWidget/shipIconWidget.vue";
+import CosmeticIconWidget from "@/components/snbWidget/cosmeticIconWidget.vue";
+import EmpireSkillIconWidget from "@/components/snbWidget/empireSkillIconWidget.vue";
+import EnemiesIconWidget from "@/components/snbWidget/enemiesIconWidget.vue";
 import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import MapLocationIconWidget from "@/components/snbWidget/mapLocationIconWidget.vue";
+import MasteryIconWidget from "@/components/snbWidget/masteryIconWidget.vue";
+import MaterialIconWidget from "@/components/snbWidget/materialIconWidget.vue";
 import ModIconWidget from "@/components/snbWidget/modIconWidget.vue";
 import NpcIconWidget from "@/components/snbWidget/npcIconWidget.vue";
-import EmpireSkillIconWidget from "@/components/snbWidget/empireSkillIconWidget.vue";
-import MasteryIconWidget from "@/components/snbWidget/masteryIconWidget.vue";
 import QuestIconWidget from "@/components/snbWidget/questIconWidget.vue";
-import EnemiesIconWidget from "@/components/snbWidget/enemiesIconWidget.vue";
 import SetIconWidget from "@/components/snbWidget/setIconWidget.vue";
-import {onMounted, ref} from "vue";
-import {storage} from "@/assets/sripts/index";
-import {getCodexDetailPath} from "@/assets/sripts/codex_detail";
-import {useI18n} from "vue-i18n";
-import type {CodexHistoryProps} from "@/assets/types/Ui";
+import ShipIconWidget from "@/components/snbWidget/shipIconWidget.vue";
+import TreasureMapIconWidget from "@/components/snbWidget/treasureMapIconWidget.vue";
+import UltimateIconWidget from "@/components/snbWidget/ultimateIconWidget.vue";
 
 const {t} = useI18n();
 

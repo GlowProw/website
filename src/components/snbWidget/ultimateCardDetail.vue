@@ -1,21 +1,24 @@
 <script setup lang="ts">
-import {computed, inject, onMounted, type Ref, ref, watch} from "vue";
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
-import {useRouter} from "vue-router";
 import {Ultimate, Ultimates} from "glow-prow-data";
-import {rarity} from "@/assets/sripts/index";
+import {computed, inject, onMounted, type Ref, ref, watch} from "vue";
+import {useRouter} from "vue-router";
+
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
 import {useWishlistStore} from "~/stores/wishlistStore";
-import {notifyWidgetReady} from "@/widgets/widgetNotifier";
 
-import Banner from "@/components/Banner.vue";
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
+import {rarity} from "@/assets/sripts/index";
+
 import LightRays from "../LightRays.vue"
+import Banner from "@/components/Banner.vue";
 import BtnWidget from "@/components/snbWidget/btnWidget.vue";
-import UltimateName from "@/components/snbWidget/ultimateName.vue";
-import ShipUpgradedDescription from "@/components/snbWidget/shipUpgradedDescription.vue";
 import ItemDescription from "@/components/snbWidget/itemDescription.vue";
+import ShipUpgradedDescription from "@/components/snbWidget/shipUpgradedDescription.vue";
 import UltimateDescription from "@/components/snbWidget/ultimateDescription.vue";
+import UltimateName from "@/components/snbWidget/ultimateName.vue";
 import WishlistMatchWidget from "@/components/snbWidget/wishlistMatchWidget.vue";
+
+import {notifyWidgetReady} from "@/widgets/widgetNotifier";
 
 const props = withDefaults(defineProps<{
   id: string,

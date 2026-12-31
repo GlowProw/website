@@ -1,15 +1,17 @@
 <script setup lang="ts">
+import {Modifications} from "glow-prow-data";
+import {computed, onMounted, ref, watch} from "vue";
+
+import {useAppStore} from "~/stores/appStore";
+import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
+
+import {rarity} from "@/assets/sripts/index";
 import {useIconGlobalStyle} from "@/assets/sripts/use_icon_global_style";
 
-import {computed, onMounted, ref, watch} from "vue";
 import Loading from "@/components/Loading.vue";
-import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
-import ModCardDetail from "@/components/snbWidget/modCardDetail.vue";
 import ItemCardTooltip from "@/components/snbWidget/itemCardTooltip.vue";
 import ItemSlotCard from "@/components/snbWidget/ItemSlotCard.vue";
-import {useAppStore} from "~/stores/appStore";
-import {Modifications} from "glow-prow-data";
-import {rarity} from "@/assets/sripts/index";
+import ModCardDetail from "@/components/snbWidget/modCardDetail.vue";
 
 const props = withDefaults(defineProps<{
       id: string,

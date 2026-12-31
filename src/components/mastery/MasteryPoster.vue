@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import {computed, nextTick, onMounted, ref, watch} from "vue";
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
+
 import {useAuthStore} from "~/stores/userAccountStore";
+
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
 import {createMasteryPosterDefaults} from "@/assets/sripts/poster_config";
 
 import Loading from "@/components/Loading.vue";
 import MasteryView from "@/components/mastery/MasteryView.vue";
+import PosterLayout from "@/components/poster/PosterLayout.vue";
 import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import MasteryIconWidget from "@/components/snbWidget/masteryIconWidget.vue";
 import MasteryName from "@/components/snbWidget/masteryName.vue";
-import PosterLayout from "@/components/poster/PosterLayout.vue";
 
 const authStore = useAuthStore();
 
@@ -241,31 +243,31 @@ defineExpose({
       :loading-size="100">
     <!-- 精通头部统计 S -->
     <template v-slot:header-right>
-      <div class="masteryPoster-headerStats d-flex align-center">
-        <div class="masteryPoster-headerStat">
-          <div class="masteryPoster-headerStatValue text-h5 font-weight-bold text-amber">
+      <div class="mastery-poster-header-stats d-flex align-center">
+        <div class="mastery-poster-header-stat">
+          <div class="mastery-poster-header-stat-value text-h5 font-weight-bold text-amber">
             {{ regularPointsSpent || 0 }}<span class="text-caption opacity-50">/{{ maxPoints || 0 }}</span>
           </div>
-          <div class="masteryPoster-headerStatLabel text-caption opacity-60">
+          <div class="mastery-poster-header-stat-label text-caption opacity-60">
             {{ t('mastery.share.pointsSpent') }}
           </div>
         </div>
         <v-divider vertical inset thickness="2" opacity=".3" class="mx-2"></v-divider>
-        <div class="masteryPoster-headerStat">
-          <div class="masteryPoster-headerStatValue text-h5 font-weight-bold">
+        <div class="mastery-poster-header-stat">
+          <div class="mastery-poster-header-stat-value text-h5 font-weight-bold">
             {{ selectedNodeIds.size || 0 }}
           </div>
-          <div class="masteryPoster-headerStatLabel text-caption opacity-60">
+          <div class="mastery-poster-header-stat-label text-caption opacity-60">
             {{ t('mastery.share.activatedNodes') }}
           </div>
         </div>
         <template v-if="activeSeasonalPerks.length > 0">
           <v-divider vertical inset thickness="2" opacity=".3" class="mx-2"></v-divider>
-          <div class="masteryPoster-headerStat">
-            <div class="masteryPoster-headerStatValue text-h5 font-weight-bold text-amber-lighten-2">
+          <div class="mastery-poster-header-stat">
+            <div class="mastery-poster-header-stat-value text-h5 font-weight-bold text-amber-lighten-2">
               {{ activeSeasonalPerks.length }}
             </div>
-            <div class="masteryPoster-headerStatLabel text-caption opacity-60">
+            <div class="mastery-poster-header-stat-label text-caption opacity-60">
               {{ t('mastery.share.activePerks') }}
             </div>
           </div>
@@ -431,16 +433,16 @@ defineExpose({
 <style scoped lang="less">
 @import "@/assets/styles/icon";
 
-.masteryPoster-headerStats {
+.mastery-poster-header-stats {
   display: flex;
   align-items: center;
 
-  .masteryPoster-headerStat {
+  .mastery-poster-header-stat {
     min-width: 88px;
     text-align: center;
   }
 
-  .masteryPoster-headerStatLabel {
+  .mastery-poster-header-stat-label {
     line-height: 1.2;
   }
 }

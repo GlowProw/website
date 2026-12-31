@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import {ref} from "vue";
-import {CoreCalc} from "@/assets/sripts/item_carc";
 import {Items, Ships} from "glow-prow-data";
-import ModSlotWidget from "@/widgets/modSlot/Index.vue";
+import {ref} from "vue";
+
+import {CoreCalc} from "@/assets/sripts/item_carc";
+
+import AbyssalTransferWidget from "@/components/AbyssalTransferWidget.vue";
+
 import CombatEffectWidget from "@/widgets/combatEffect/Index.vue";
 import InfamyWidget from "@/widgets/infamy/Index.vue";
-import AbyssalTransferWidget from "@/components/AbyssalTransferWidget.vue";
+import ModSlotWidget from "@/widgets/modSlot/Index.vue";
 
 let result = ref(
     CoreCalc.create()

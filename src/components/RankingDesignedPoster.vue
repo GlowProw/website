@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import {computed, nextTick, onMounted, provide, ref, watch} from "vue";
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
 import QRCode from "qrcode";
+import {computed, nextTick, onMounted, provide, ref, watch} from "vue";
 
-import RankingDesignedView from "@/components/RankingDesignedView.vue";
-import Loading from "@/components/Loading.vue";
-import Textarea from "@/components/textarea/index.vue";
-import Logo from "@/components/Logo.vue";
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
+
 import AssemblySvgIcon from "@/components/AssemblySvgIcon.vue";
-import UserAvatar from "@/components/UserAvatar.vue";
 import AssemblyTagChip from "@/components/AssemblyTagChip.vue";
+import Loading from "@/components/Loading.vue";
+import Logo from "@/components/Logo.vue";
+import RankingDesignedView from "@/components/RankingDesignedView.vue";
+import Textarea from "@/components/textarea/index.vue";
+import UserAvatar from "@/components/UserAvatar.vue";
 
 const props = defineProps({
   detailData: {

@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import {Npc, Npcs} from "glow-prow-data";
 import {computed} from "vue";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+
 import EmptyView from "@/components/EmptyView.vue";
+import HorizontalScrollList from "@/components/HorizontalScrollList.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import NpcIconWidget from "@/components/snbWidget/npcIconWidget.vue";
 import NpcName from "@/components/snbWidget/npcName.vue";
-import HorizontalScrollList from "@/components/HorizontalScrollList.vue";
 
 const props = defineProps<{ id: string, category: string }>(),
     npcs = computed(() =>

@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import {Quests, Questlog} from "glow-prow-data";
 import {computed} from "vue";
+
 import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import QuestIconWidget from "@/components/snbWidget/questIconWidget.vue";
 import QuestName from "@/components/snbWidget/questName.vue";
-import {Quests, Questlog} from "glow-prow-data";
 
 const props = defineProps<{ id: string }>(),
     allQuestsMap = Quests as Record<string, Questlog>;

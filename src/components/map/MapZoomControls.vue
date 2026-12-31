@@ -1,3 +1,11 @@
+<script setup lang="ts">
+const emit = defineEmits(['zoom-in', 'zoom-out', 'reset-view']);
+
+defineOptions({
+  name: 'MapZoomControls'
+});
+</script>
+
 <template>
   <div class="map-controls">
     <v-btn class="control-btn" @click="emit('zoom-in')" variant="flat">
@@ -11,14 +19,6 @@
     </v-btn>
   </div>
 </template>
-
-<script setup lang="ts">
-const emit = defineEmits(['zoom-in', 'zoom-out', 'reset-view']);
-
-defineOptions({
-  name: 'MapZoomControls'
-});
-</script>
 
 <style scoped lang="less">
 @import "@/assets/styles/page-layout";

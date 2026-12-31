@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import {computed, onMounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
-import {Apis} from "@/assets/sripts/api";
+
 import {useNoticeStore} from "~/stores/noticeStore";
+
+import {Apis} from "@/assets/sripts/api";
 import type {SigninCalendarDay, SigninRecord, SigninStatus} from "@/assets/types/Achievement";
-import Loading from "@/components/Loading.vue";
-import AffixContainerView from "@/components/AffixContainerView.vue";
+
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
+import AffixContainerView from "@/components/AffixContainerView.vue";
+import Loading from "@/components/Loading.vue";
 
 const {t} = useI18n(),
     notice = useNoticeStore(),
@@ -352,7 +355,7 @@ defineOptions({
   </v-row>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 .rank-card {
 }
 

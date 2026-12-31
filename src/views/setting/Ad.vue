@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import AdViewListWidget from "@/components/ads/AdViewListWidget.vue";
-import AdManageBtn from "@/components/ads/AdManageBtn.vue";
-import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
 import {useI18n} from "vue-i18n";
+
+import AdManageBtn from "@/components/ads/AdManageBtn.vue";
+import AdViewListWidget from "@/components/ads/AdViewListWidget.vue";
+import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
 import AffixContainerView from "@/components/AffixContainerView.vue";
 
 const {t} = useI18n();

@@ -6,6 +6,7 @@
 import {computed, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {VSparkline} from "vuetify/components/VSparkline";
+
 import {usePublicStatsApi} from "@/assets/sripts/api/public_stats_service";
 import type {PublicCodexItemStats} from "@/assets/types/Statistics";
 

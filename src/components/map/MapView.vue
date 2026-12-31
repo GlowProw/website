@@ -1,22 +1,19 @@
-<template>
-  <div class="map-container" ref="mapContainerRef"></div>
-</template>
-
 <script setup lang="ts">
-import {computed, onMounted, onUnmounted, ref, shallowRef, watch} from 'vue';
-import Map from 'ol/Map';
-import View from 'ol/View';
-import TileLayer from 'ol/layer/Tile';
-import XYZ from 'ol/source/XYZ';
-import {fromLonLat, toLonLat, transformExtent} from 'ol/proj';
 import {defaults as defaultControls} from 'ol/control';
 import {defaults as defaultInteractions} from 'ol/interaction';
+import DoubleClickZoom from 'ol/interaction/DoubleClickZoom';
 import DragPan from 'ol/interaction/DragPan';
 import MouseWheelZoom from 'ol/interaction/MouseWheelZoom';
 import PinchZoom from 'ol/interaction/PinchZoom';
-import DoubleClickZoom from 'ol/interaction/DoubleClickZoom';
-import Storage from '@/assets/sripts/storage';
+import TileLayer from 'ol/layer/Tile';
+import Map from 'ol/Map';
+import {fromLonLat, toLonLat, transformExtent} from 'ol/proj';
+import XYZ from 'ol/source/XYZ';
+import View from 'ol/View';
+import {computed, onMounted, onUnmounted, ref, shallowRef, watch} from 'vue';
+
 import {storage_account} from '@/assets/sripts/index';
+import Storage from '@/assets/sripts/storage';
 
 const storage = new Storage();
 const SAVED_CENTER_STORAGE_KEY = 'map.view.center';
@@ -239,7 +236,11 @@ defineOptions({
 });
 </script>
 
-<style scoped>
+<template>
+  <div class="map-container" ref="mapContainerRef"></div>
+</template>
+
+<style scoped lang="less">
 .map-container {
   width: 100%;
   height: 100%;

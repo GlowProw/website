@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import {computed, inject, type Ref} from "vue";
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
-import {useRouter} from "vue-router";
 import {Quests, Questlog} from "glow-prow-data";
+import {computed, inject, type Ref} from "vue";
+import {useRouter} from "vue-router";
 
-import QuestName from "@/components/snbWidget/questName.vue";
-import QuestDescription from "@/components/snbWidget/questDescription.vue";
-import BtnWidget from "@/components/snbWidget/btnWidget.vue";
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
+
 import Banner from "@/components/Banner.vue";
+import BtnWidget from "@/components/snbWidget/btnWidget.vue";
+import QuestDescription from "@/components/snbWidget/questDescription.vue";
+import QuestName from "@/components/snbWidget/questName.vue";
 
 const props = withDefaults(defineProps<{
   id: string,

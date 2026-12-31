@@ -1,14 +1,16 @@
 <script setup lang="ts">
+import * as d3 from 'd3';
+import {type Mastery, type SeasonMasteryTree, type MasteryEdge, Masterys} from 'glow-prow-data';
 import {onMounted, onUnmounted, ref, watch, computed} from 'vue';
 import {useI18n} from 'vue-i18n';
 import {useRouter} from 'vue-router';
-import * as d3 from 'd3';
-import {type Mastery, type SeasonMasteryTree, type MasteryEdge, Masterys} from 'glow-prow-data';
-import type {DebugContextMenu} from '@/assets/types/Mastery';
-import type {NodeGridSnapResult} from '@/assets/types/CanvasGrid';
-import {useNodeGrid} from '@/assets/sripts/use_node_grid';
+
 import {useCDNAssetsServiceStore} from '~/stores/cdnAssetsStore';
+
 import {useI18nReadName} from '@/assets/sripts/i18n_read_name';
+import {useNodeGrid} from '@/assets/sripts/use_node_grid';
+import type {NodeGridSnapResult} from '@/assets/types/CanvasGrid';
+import type {DebugContextMenu} from '@/assets/types/Mastery';
 
 const {t} = useI18n();
 const router = useRouter();
@@ -208,7 +210,13 @@ let hasMovedSignificantly = false;
 // 图标缓存
 const imageCache = new Map<string, HTMLImageElement>();
 
-function getImage(url: string): HTMLImageElement | null {
+/**
+ * 获取并缓存图片资源
+ *
+ * @param {string} url 图片地址
+ * @returns {HTMLImageElement | null} 返回结果
+ */
+const getImage = (url: string): HTMLImageElement | null => {
   if (!url) return null;
   if (imageCache.has(url)) {
     const img = imageCache.get(url)!;
@@ -225,23 +233,35 @@ function getImage(url: string): HTMLImageElement | null {
   img.src = url;
   imageCache.set(url, img);
   return img.complete && img.naturalWidth !== 0 ? img : null;
-}
+};
 
 // 动画与渲染队列
 let animFrameId: number | null = null;
 
-function requestRender() {
+/**
+ * 请求下一帧重绘画布
+ */
+const requestRender = () => {
   if (animFrameId) return;
   animFrameId = requestAnimationFrame(() => {
     animFrameId = null;
     render();
   });
-}
+};
 
 // 颜色渐变缓存
 const gradientCache = new Map<string, CanvasGradient>();
 
-function getCategoryGradient(ctx: CanvasRenderingContext2D, category: string, y: number, r: number): CanvasGradient {
+/**
+ * 生成分类渐变背景
+ *
+ * @param {CanvasRenderingContext2D} ctx 画布上下文
+ * @param {string} category 分类标识
+ * @param {number} y 纵坐标
+ * @param {number} r 半径
+ * @returns {CanvasGradient} 返回结果
+ */
+const getCategoryGradient = (ctx: CanvasRenderingContext2D, category: string, y: number, r: number): CanvasGradient => {
   const key = `${category}_${Math.round(y)}_${r}`;
   let grad = gradientCache.get(key);
   if (!grad) {
@@ -271,10 +291,12 @@ function getCategoryGradient(ctx: CanvasRenderingContext2D, category: string, y:
     gradientCache.set(key, grad);
   }
   return grad;
-}
+};
 
-// 核心 Canvas 绘制函数
-function render() {
+/**
+ * 核心 Canvas 绘制函数
+ */
+const render = () => {
   const canvas = canvasRef.value;
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
@@ -688,10 +710,15 @@ function render() {
   }
 
   ctx.restore();
-}
+};
 
-// 屏幕坐标转画布世界坐标
-function screenToWorld(clientX: number, clientY: number) {
+/**
+ * 屏幕坐标转画布世界坐标
+ *
+ * @param {number} clientX 客户端 X 坐标
+ * @param {number} clientY 客户端 Y 坐标
+ */
+const screenToWorld = (clientX: number, clientY: number) => {
   const canvas = canvasRef.value;
   if (!canvas) return { wx: 0, wy: 0 };
   const rect = canvas.getBoundingClientRect();
@@ -701,10 +728,16 @@ function screenToWorld(clientX: number, clientY: number) {
   const wx = (x - t.x) / t.k;
   const wy = (y - t.y) / t.k;
   return { wx, wy };
-}
+};
 
-// 命中检测
-function findNodeAtWorld(wx: number, wy: number): Mastery | null {
+/**
+ * 命中检测
+ *
+ * @param {number} wx 世界坐标 X
+ * @param {number} wy 世界坐标 Y
+ * @returns {Mastery | null} 返回结果
+ */
+const findNodeAtWorld = (wx: number, wy: number): Mastery | null => {
   if (props.isolateTarget) {
     const target = effectiveTargetNode.value;
     if (!target || !target.position) return null;
@@ -722,10 +755,19 @@ function findNodeAtWorld(wx: number, wy: number): Mastery | null {
     }
   }
   return null;
-}
+};
 
-// 点到线段的距离（世界坐标），同时返回投影是否落在线段内部及投影坐标
-function distanceToSegment(px: number, py: number, x1: number, y1: number, x2: number, y2: number) {
+/**
+ * 点到线段的距离（世界坐标），同时返回投影是否落在线段内部及投影坐标
+ *
+ * @param {number} px px
+ * @param {number} py py
+ * @param {number} x1 x1
+ * @param {number} y1 y1
+ * @param {number} x2 x2
+ * @param {number} y2 y2
+ */
+const distanceToSegment = (px: number, py: number, x1: number, y1: number, x2: number, y2: number) => {
   const dx = x2 - x1;
   const dy = y2 - y1;
   const lenSq = dx * dx + dy * dy;
@@ -735,10 +777,16 @@ function distanceToSegment(px: number, py: number, x1: number, y1: number, x2: n
   const cx = x1 + u * dx;
   const cy = y1 + u * dy;
   return {dist: Math.hypot(px - cx, py - cy), inside: u > 0 && u < 1, cx, cy};
-}
+};
 
-// 命中某条连线（用于在两节点之间插入新节点）
-function findEdgeAtWorld(wx: number, wy: number): MasteryEdge | null {
+/**
+ * 命中某条连线（用于在两节点之间插入新节点）
+ *
+ * @param {number} wx 世界坐标 X
+ * @param {number} wy 世界坐标 Y
+ * @returns {MasteryEdge | null} 返回结果
+ */
+const findEdgeAtWorld = (wx: number, wy: number): MasteryEdge | null => {
   const threshold = 10 / currentTransform.value.k; // 屏幕约 10px
   const nodeClearance = 26; // 避开节点圆附近，让节点命中优先
   let best: MasteryEdge | null = null;
@@ -759,10 +807,14 @@ function findEdgeAtWorld(wx: number, wy: number): MasteryEdge | null {
     }
   }
   return best;
-}
+};
 
-// 事件监听与交互
-function onMouseDown(event: MouseEvent) {
+/**
+ * 事件监听与交互
+ *
+ * @param {MouseEvent} event 事件对象
+ */
+const onMouseDown = (event: MouseEvent) => {
   mouseDownPos = { x: event.clientX, y: event.clientY };
   hasMovedSignificantly = false;
 
@@ -775,9 +827,14 @@ function onMouseDown(event: MouseEvent) {
     isDraggingNode.value = true;
     draggedNode = hit;
   }
-}
+};
 
-function onMouseMove(event: MouseEvent) {
+/**
+ * 处理画布鼠标移动事件
+ *
+ * @param {MouseEvent} event 事件对象
+ */
+const onMouseMove = (event: MouseEvent) => {
   if (Math.hypot(event.clientX - mouseDownPos.x, event.clientY - mouseDownPos.y) > 4) {
     hasMovedSignificantly = true;
   }
@@ -804,18 +861,26 @@ function onMouseMove(event: MouseEvent) {
     }
     requestRender();
   }
-}
+};
 
-function onMouseUp(event: MouseEvent) {
+/**
+ * 处理画布鼠标松开事件
+ *
+ * @param {MouseEvent} event 事件对象
+ */
+const onMouseUp = (event: MouseEvent) => {
   if (isDraggingNode.value) {
     isDraggingNode.value = false;
     draggedNode = null;
     draggedGuides = null;
     requestRender();
   }
-}
+};
 
-function onMouseLeave() {
+/**
+ * 处理画布鼠标离开事件
+ */
+const onMouseLeave = () => {
   if (hoveredNode.value) {
     hoveredNode.value = null;
     if (canvasRef.value) {
@@ -823,9 +888,14 @@ function onMouseLeave() {
     }
     requestRender();
   }
-}
+};
 
-function onClick(event: MouseEvent) {
+/**
+ * 处理画布点击事件
+ *
+ * @param {MouseEvent} event 事件对象
+ */
+const onClick = (event: MouseEvent) => {
   // 如果是大幅度拖动平移，忽略点击
   if (hasMovedSignificantly) return;
 
@@ -866,7 +936,7 @@ function onClick(event: MouseEvent) {
     }
   }
   requestRender();
-}
+};
 
 const contextMenu = ref<DebugContextMenu | null>(null);
 
@@ -934,7 +1004,12 @@ const menuInsertBetweenLabel = computed(() => {
   });
 });
 
-function onContextMenu(event: MouseEvent) {
+/**
+ * 处理画布右键菜单事件
+ *
+ * @param {MouseEvent} event 事件对象
+ */
+const onContextMenu = (event: MouseEvent) => {
   if (!props.isDebug || props.isolateTarget) return;
   event.preventDefault();
 
@@ -945,33 +1020,48 @@ function onContextMenu(event: MouseEvent) {
   // 右键不改变当前选中节点：保留「先选中 A，再右键 B」的菜单入口（在 A/B 间插入、设为前置）；
   // 需要编辑 B 时由「编辑节点」菜单项负责选中
   contextMenu.value = { sx: event.clientX, sy: event.clientY, wx, wy, node: hit, edge: hitEdge };
-}
+};
 
-function closeContextMenu() {
+/**
+ * 关闭画布右键菜单
+ */
+const closeContextMenu = () => {
   contextMenu.value = null;
-}
+};
 
-// 仅响应主键（左键）点击外部关闭：右键呼出菜单的同一手势可能因节点卡片等元素
-// 即时挂载而产生余波 click（button=2），不能让它把刚打开的菜单关掉
-function onDocumentClickForMenu(event: MouseEvent) {
+/**
+ * 仅响应主键（左键）点击外部关闭：右键呼出菜单的同一手势可能因节点卡片等元素
+ * 即时挂载而产生余波 click（button=2），不能让它把刚打开的菜单关掉
+ *
+ * @param {MouseEvent} event 事件对象
+ */
+const onDocumentClickForMenu = (event: MouseEvent) => {
   if (event.button === 0) closeContextMenu();
-}
+};
 
-function onMenuEditNode() {
+/**
+ * 处理菜单编辑节点
+ */
+const onMenuEditNode = () => {
   const m = contextMenu.value;
   // 右键时不抢占选中，点「编辑节点」才选中并打开调试卡片
   if (m?.node) emit('select-node', m.node as Mastery);
   closeContextMenu();
-}
+};
 
-function onMenuAddNode() {
+/**
+ * 处理菜单新增节点
+ */
+const onMenuAddNode = () => {
   const m = contextMenu.value;
   emit('debug-add-node', { x: m?.wx ?? 0, y: m?.wy ?? 0 });
   closeContextMenu();
-}
+};
 
-// 在命中连线上插入：分割 source → target 连线
-function onMenuInsertOnEdge() {
+/**
+ * 在命中连线上插入：分割 source → target 连线
+ */
+const onMenuInsertOnEdge = () => {
   const m = contextMenu.value;
   if (m?.edge) {
     emit('debug-insert-node', {
@@ -981,10 +1071,12 @@ function onMenuInsertOnEdge() {
     });
   }
   closeContextMenu();
-}
+};
 
-// 在已选中节点与右键节点之间插入
-function onMenuInsertBetweenSelected() {
+/**
+ * 在已选中节点与右键节点之间插入
+ */
+const onMenuInsertBetweenSelected = () => {
   const m = contextMenu.value;
   const parent = menuParentNode.value;
   if (m?.node && parent) {
@@ -995,26 +1087,37 @@ function onMenuInsertBetweenSelected() {
     });
   }
   closeContextMenu();
-}
+};
 
-function onMenuDeleteNode() {
+/**
+ * 处理菜单删除节点
+ */
+const onMenuDeleteNode = () => {
   const m = contextMenu.value;
   if (m?.node) emit('debug-delete-node', m.node as Mastery);
   closeContextMenu();
-}
+};
 
-function onMenuToggleRequisite() {
+/**
+ * 处理菜单切换前置关系
+ */
+const onMenuToggleRequisite = () => {
   const m = contextMenu.value;
   const parent = menuParentNode.value;
   if (m?.node && parent) {
     emit('debug-toggle-requisite', { node: m.node as Mastery, requisiteKey: parent.key });
   }
   closeContextMenu();
-}
+};
 
-function onDocumentKeydown(event: KeyboardEvent) {
+/**
+ * 处理文档键盘快捷键
+ *
+ * @param {KeyboardEvent} event 事件对象
+ */
+const onDocumentKeydown = (event: KeyboardEvent) => {
   if (event.key === 'Escape') closeContextMenu();
-}
+};
 
 // 菜单打开时：点击其它区域 / 缩放平移 即关闭
 watch(contextMenu, (val) => {
@@ -1038,8 +1141,10 @@ watch(currentTransform, () => {
 let resizeObserver: ResizeObserver | null = null;
 let hasInitiallySized = false;
 
-// 尺寸自适应
-function resizeCanvas() {
+/**
+ * 尺寸自适应
+ */
+const resizeCanvas = () => {
   const container = containerRef.value;
   const canvas = canvasRef.value;
   if (!container || !canvas) return;
@@ -1069,10 +1174,17 @@ function resizeCanvas() {
   }
 
   requestRender();
-}
+};
 
-// 控制方法
-function setTransform(k: number, x: number, y: number, duration = 300) {
+/**
+ * 控制方法
+ *
+ * @param {number} k k
+ * @param {number} x x
+ * @param {number} y 纵坐标
+ * @param {number} duration 动画时长
+ */
+const setTransform = (k: number, x: number, y: number, duration = 300) => {
   const canvas = canvasRef.value;
   if (!canvas) return;
 
@@ -1094,9 +1206,15 @@ function setTransform(k: number, x: number, y: number, duration = 300) {
       .transition()
       .duration(duration)
       .call(zoomBehavior.transform as any, newTransform);
-}
+};
 
-function setScale(targetK: number, duration = 300) {
+/**
+ * 平滑设置画布缩放比例
+ *
+ * @param {number} targetK 目标缩放比例
+ * @param {number} duration 动画时长
+ */
+const setScale = (targetK: number, duration = 300) => {
   const canvas = canvasRef.value;
   if (!canvas || !zoomBehavior) return;
 
@@ -1105,19 +1223,24 @@ function setScale(targetK: number, duration = 300) {
       .transition()
       .duration(duration)
       .call(zoomBehavior.scaleTo as any, clamped);
-}
+};
 
-function zoomStep(delta: number) {
+/**
+ * 按步长缩放画布
+ *
+ * @param {number} delta 缩放步长
+ */
+const zoomStep = (delta: number) => {
   const currentK = currentTransform.value.k;
   const targetK = Math.max(props.scaleExtent[0], Math.min(props.scaleExtent[1], currentK + delta));
   setScale(targetK, 250);
-}
+};
 
 /**
  * 重置视图至居中状态
- * @param duration 过渡动画时长（毫秒），缺省时按只读属性平滑过渡
+ * @param {number} duration 过渡动画时长（毫秒），缺省时按只读属性平滑过渡
  */
-function resetView(duration?: number) {
+const resetView = (duration?: number) => {
   const container = containerRef.value;
   if (!container) return;
   const width = container.clientWidth || container.offsetWidth;
@@ -1129,9 +1252,15 @@ function resetView(duration?: number) {
   const targetY = props.initialTy ?? cy;
   const actualDuration = duration !== undefined ? duration : (props.readonly ? 0 : 500);
   setTransform(targetK, targetX, targetY, actualDuration);
-}
+};
 
-function locateNode(node: Mastery, duration = 500) {
+/**
+ * 定位并聚焦指定技能节点
+ *
+ * @param {Mastery} node 节点数据
+ * @param {number} duration 动画时长
+ */
+const locateNode = (node: Mastery, duration = 500) => {
   const container = containerRef.value;
   if (!container || !node || !node.position) return;
   const width = container.clientWidth || container.offsetWidth;
@@ -1145,9 +1274,14 @@ function locateNode(node: Mastery, duration = 500) {
   const newY = -node.position.y * targetScale + cy;
 
   setTransform(targetScale, newX, newY, duration);
-}
+};
 
-async function preloadAllIcons(): Promise<void> {
+/**
+ * 预加载全部专精图标
+ *
+ * @returns {Promise<void>} 返回结果
+ */
+const preloadAllIcons = async (): Promise<void> => {
   const urls: string[] = [];
   for (const node of Object.values(effectiveNodes.value || {})) {
     const iconUrl = effectiveGetNodeIconUrl((node as any).skill || node.id);
@@ -1174,7 +1308,7 @@ async function preloadAllIcons(): Promise<void> {
   }));
 
   requestRender();
-}
+};
 
 onMounted(() => {
   const canvas = canvasRef.value;

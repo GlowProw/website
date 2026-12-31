@@ -1,19 +1,21 @@
 <script setup lang="ts">
+import {Commodities, Items, Materials} from 'glow-prow-data';
 import {computed, ref, watch} from 'vue';
 import {useI18n} from 'vue-i18n';
-import {Commodities, Items, Materials} from 'glow-prow-data';
-import {useI18nReadName} from '@/assets/sripts/i18n_read_name';
+
 import {useNoticeStore} from '~/stores/noticeStore';
 
-import ItemName from '@/components/snbWidget/itemName.vue';
-import ItemIconWidget from '@/components/snbWidget/itemIconWidget.vue';
-import MaterialIconWidget from '@/components/snbWidget/materialIconWidget.vue';
-import ItemSlotBase from '@/components/snbWidget/ItemSlotBase.vue';
+import {useI18nReadName} from '@/assets/sripts/i18n_read_name';
+
+import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
 import EmptyView from '@/components/EmptyView.vue';
-import MaterialName from "@/components/snbWidget/materialName.vue";
 import CommoditieIconWidget from "@/components/snbWidget/commoditieIconWidget.vue";
 import CommoditieName from "@/components/snbWidget/commoditieName.vue";
-import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
+import ItemIconWidget from '@/components/snbWidget/itemIconWidget.vue';
+import ItemName from '@/components/snbWidget/itemName.vue';
+import ItemSlotBase from '@/components/snbWidget/ItemSlotBase.vue';
+import MaterialIconWidget from '@/components/snbWidget/materialIconWidget.vue';
+import MaterialName from "@/components/snbWidget/materialName.vue";
 
 const {t} = useI18n();
 const notice = useNoticeStore();

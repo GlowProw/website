@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {useI18n} from 'vue-i18n'
+
 import type {SearchCondition} from '@/assets/types/AdvancedQuery'
 
 defineProps<{
@@ -17,23 +18,23 @@ const {t} = useI18n()
 </script>
 
 <template>
-  <div class="globalSearchConditions-container">
-    <div class="globalSearchConditions-header">
+  <div class="global-search-conditions-container">
+    <div class="global-search-conditions-header">
       <span class="text-caption text-medium-emphasis">
         {{ t('search.conditions') }}
       </span>
     </div>
 
-    <div class="globalSearchConditions-list">
+    <div class="global-search-conditions-list">
       <v-chip
           v-for="(condition, index) in conditions"
           :key="index"
           size="small"
           closable
           @click:close="emit('remove', index)"
-          class="globalSearchConditions-chip">
-        <span class="globalSearchConditions-field">{{ condition.field }}</span>
-        <span class="globalSearchConditions-operator">{{ condition.operator }}</span>
+          class="global-search-conditions-chip">
+        <span class="global-search-conditions-field">{{ condition.field }}</span>
+        <span class="global-search-conditions-operator">{{ condition.operator }}</span>
         <span class="u">
           {{ Array.isArray(condition.value) ? condition.value.join(', ') : condition.value }}
         </span>
@@ -43,7 +44,7 @@ const {t} = useI18n()
 </template>
 
 <style scoped lang="less">
-.globalSearchConditions {
+.global-search-conditions {
   &-container {
     padding: 12px;
     border-radius: 6px;
@@ -60,11 +61,11 @@ const {t} = useI18n()
   }
 
   &-chip {
-    .globalSearchConditions-field {
+    .global-search-conditions-field {
       font-weight: 600;
     }
 
-    .globalSearchConditions-operator {
+    .global-search-conditions-operator {
       margin: 0 4px;
       color: #666;
     }

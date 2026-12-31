@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import {computed, nextTick, onMounted, ref, watch} from "vue";
 import {Ships} from "glow-prow-data";
+import {computed, nextTick, onMounted, ref, watch} from "vue";
+
 import {normalizeAssemblyPayload} from "@/assets/sripts/assembly_calc";
 import {createAssemblyPosterDefaults} from "@/assets/sripts/poster_config";
 
-import PosterLayout from "@/components/poster/PosterLayout.vue";
-import WheelShowWidget from "@/components/WheelShowWidget.vue";
-import WarehouseShowWidget from "@/components/WarehouseShowWidget.vue";
 import AssemblyDataInfoResultWidget from "@/components/AssemblyDataInfoResultWidget.vue";
+import PosterLayout from "@/components/poster/PosterLayout.vue";
+import WarehouseShowWidget from "@/components/WarehouseShowWidget.vue";
+import WheelShowWidget from "@/components/WheelShowWidget.vue";
 
 const props = defineProps({
   module: {

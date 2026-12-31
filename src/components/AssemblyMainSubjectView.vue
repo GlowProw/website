@@ -1,18 +1,19 @@
 <script setup lang="ts">
-import {assemblyViewConfig, storage_account} from "@/assets/sripts/index";
-import {useRoute, useRouter} from "vue-router";
-import {computed, nextTick, onMounted, Ref, ref, toRaw, useAttrs, watch} from "vue";
-import {useDisplay} from "vuetify/framework";
-import {useI18n} from "vue-i18n";
 import {Ships} from "glow-prow-data";
+import {computed, nextTick, onMounted, Ref, ref, toRaw, useAttrs, watch} from "vue";
+import {useI18n} from "vue-i18n";
+import {useRoute, useRouter} from "vue-router";
+import {useDisplay} from "vuetify/framework";
 
-import WarehouseShowWidget from "@/components/WarehouseShowWidget.vue";
-import WheelWidget from "@/components/WheelShowWidget.vue";
+import {hasMeaningfulModuleData} from "@/assets/sripts/assembly_poster_modules";
+import {assemblyViewConfig, storage_account} from "@/assets/sripts/index";
+
+import AffixContainerView from "@/components/AffixContainerView.vue";
+import AssemblyDataInfoResultWidget from "@/components/AssemblyDataInfoResultWidget.vue";
 import AssemblyWidget from "@/components/AssemblyWidget.vue";
 import MasteryWidget from "@/components/MasteryWidget.vue";
-import AssemblyDataInfoResultWidget from "@/components/AssemblyDataInfoResultWidget.vue";
-import AffixContainerView from "@/components/AffixContainerView.vue";
-import {hasMeaningfulModuleData} from "@/assets/sripts/assembly_poster_modules";
+import WarehouseShowWidget from "@/components/WarehouseShowWidget.vue";
+import WheelWidget from "@/components/WheelShowWidget.vue";
 
 const props = withDefaults(defineProps<{
       assemblyBackground?: string,

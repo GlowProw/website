@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import {useAssetsStore} from "~/stores/assetsStore";
+import {Season} from "glow-prow-data/src/entity/Seasons";
 import {computed, nextTick, onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {useDisplay} from "vuetify/framework";
-import {Season} from "glow-prow-data/src/entity/Seasons";
+
+import {useAssetsStore} from "~/stores/assetsStore";
 
 const seasonVideos = import.meta.glob('@/assets/videos/*.*', {eager: true}),
     seasonImages = import.meta.glob('@/assets/images/snb/season/*.*', {eager: true})

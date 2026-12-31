@@ -2,12 +2,15 @@
 import {computed, onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRoute, useRouter} from "vue-router";
+
+import {useNoticeStore} from "~/stores/noticeStore";
+
+import {ERROR_CODES, logError, useErrorLogger} from "@/assets/sripts/error_logger";
+
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
 import EmptyView from "@/components/EmptyView.vue";
-import StandardDialog from "@/components/StandardDialog.vue";
-import {ERROR_CODES, logError, useErrorLogger} from "@/assets/sripts/error_logger";
-import {useNoticeStore} from "~/stores/noticeStore";
 import HtmlLink from "@/components/HtmlLink.vue";
+import StandardDialog from "@/components/StandardDialog.vue";
 import TimeView from "@/components/TimeView.vue";
 
 const {t} = useI18n();

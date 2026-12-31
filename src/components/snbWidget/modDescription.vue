@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
 import {computed} from "vue";
+
 import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
 import {formatModificationRange} from "@/assets/sripts/modification_util";
 
 const props = defineProps<{ id: string, variants?: any, grade?: any, type?: string, range?: any[], class?: string }>(),

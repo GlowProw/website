@@ -1,108 +1,6 @@
-<template>
-  <div
-      class="scroll-container"
-      :class="[
-      isVertical ? 'scroll-container--vertical' : 'scroll-container--horizontal'
-    ]"
-      :style="containerStyle"
-      ref="containerRef">
-    <!-- 上/左侧滚动按钮 S -->
-    <v-btn
-        icon
-        v-if="showControls && canScrollPrev"
-        :class="[
-        'scroll-button',
-        isVertical ? 'scroll-button--top' : 'scroll-button--left',
-        'bg-amber text-black',
-        {'scroll-button--sticky': isFollowScreenCenter}
-      ]"
-        :style="buttonPrevStyle"
-        @click="scrollPrev"
-        :size="btnSize"
-        :aria-label="effectivePrevAriaLabel">
-      <slot name="prev-button">
-        <slot name="left-button">
-          <slot name="top-button">
-            <v-icon :icon="isVertical ? 'mdi-chevron-up' : 'mdi-arrow-left-thin'"></v-icon>
-          </slot>
-        </slot>
-      </slot>
-    </v-btn>
-    <!-- 上/左侧滚动按钮 E -->
-
-    <!-- 主要滚动区域 S -->
-    <div
-        ref="scrollWrapper"
-        class="scroll-wrapper"
-        :class="{
-        'scroll-wrapper--vertical': isVertical,
-        'scroll-wrapper--horizontal': !isVertical,
-        'scroll-wrapper--draggable': forceDraggable && canScroll,
-        'scroll-wrapper--grabbing': isDragging,
-        'scroll-wrapper--hide-scrollbar': hideScrollbar
-      }"
-        :style="wrapperStyle"
-        @mousedown="handleMouseDown"
-        @wheel="handleWheel"
-        @scroll="handleScroll"
-        @dragstart="handleDragStart">
-      <div
-          class="scroll-content"
-          :class="{ 'scroll-content--vertical': isVertical, 'scroll-content--horizontal': !isVertical }"
-          :style="contentStyle">
-        <slot></slot>
-      </div>
-    </div>
-    <!-- 主要滚动区域 E -->
-
-    <!-- 下/右侧滚动按钮 S -->
-    <v-btn
-        icon
-        v-if="showControls && canScrollNext"
-        :class="[
-        'scroll-button',
-        isVertical ? 'scroll-button--bottom' : 'scroll-button--right',
-        'bg-amber text-black',
-        {'scroll-button--sticky': isFollowScreenCenter}
-      ]"
-        :style="buttonNextStyle"
-        @click="scrollNext"
-        :size="btnSize"
-        :aria-label="effectiveNextAriaLabel">
-      <slot name="next-button">
-        <slot name="right-button">
-          <slot name="bottom-button">
-            <v-icon :icon="isVertical ? 'mdi-chevron-down' : 'mdi-arrow-right-thin'"></v-icon>
-          </slot>
-        </slot>
-      </slot>
-    </v-btn>
-    <!-- 下/右侧滚动按钮 E -->
-
-    <!-- 滚动指示器 S -->
-    <div
-        v-if="isIndicator && showScrollIndicator && maxScroll > 0"
-        :class="[
-        'scroll-indicator',
-        isVertical ? 'scroll-indicator--vertical' : 'scroll-indicator--horizontal'
-      ]">
-      <div
-          class="scroll-track"
-          :class="{ 'scroll-track--vertical': isVertical, 'scroll-track--horizontal': !isVertical }"
-          @click="handleTrackClick">
-        <div
-            class="scroll-thumb"
-            :class="{ 'scroll-thumb--vertical': isVertical, 'scroll-thumb--horizontal': !isVertical }"
-            :style="thumbStyle"
-        ></div>
-      </div>
-    </div>
-    <!-- 滚动指示器 E -->
-  </div>
-</template>
-
 <script setup lang="ts">
 import { computed, CSSProperties, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+
 import type { ScrollListProps, ScrollState } from '@/assets/types/Ui'
 
 const props = withDefaults(defineProps<ScrollListProps>(), {
@@ -305,8 +203,8 @@ onUnmounted(() => {
     mutationObserver = null
   }
 
-  document.removeEventListener('mousemove', handleMouseMove)
-  document.removeEventListener('mouseup', handleMouseUp)
+  document.removeEventListener('mousemove', onMouseMove)
+  document.removeEventListener('mouseup', onMouseUp)
 
   window.removeEventListener('resize', checkScrollability)
 
@@ -425,7 +323,7 @@ const isDraggableTarget = (target: EventTarget | null): boolean => {
 /**
  * 原生拖拽开始：允许内部可拖拽元素发起拖拽，其余元素禁止原生拖拽以免干扰拖拽滚动
  */
-const handleDragStart = (e: DragEvent) => {
+const onDragStart = (e: DragEvent) => {
   if (isDraggableTarget(e.target)) return
   e.preventDefault()
 }
@@ -433,7 +331,7 @@ const handleDragStart = (e: DragEvent) => {
 /**
  * 鼠标拖拽功能
  */
-const handleMouseDown = (e: MouseEvent) => {
+const onMouseDown = (e: MouseEvent) => {
   if (e.button !== 0) return // 只响应左键
   if (isDraggableTarget(e.target)) return
 
@@ -448,11 +346,11 @@ const handleMouseDown = (e: MouseEvent) => {
   startPos.value = isVertical.value ? e.clientY : e.clientX
   startScrollPos.value = isVertical.value ? scrollWrapper.value.scrollTop : scrollWrapper.value.scrollLeft
 
-  document.addEventListener('mousemove', handleMouseMove)
-  document.addEventListener('mouseup', handleMouseUp)
+  document.addEventListener('mousemove', onMouseMove)
+  document.addEventListener('mouseup', onMouseUp)
 }
 
-const handleMouseMove = (e: MouseEvent) => {
+const onMouseMove = (e: MouseEvent) => {
   if (!isPointerDown.value) return
 
   const currentPos = isVertical.value ? e.clientY : e.clientX
@@ -492,15 +390,15 @@ const handleMouseMove = (e: MouseEvent) => {
   smoothScrollTo(boundedScrollPos)
 }
 
-const handleMouseUp = () => {
+const onMouseUp = () => {
   if (!isPointerDown.value) return
 
   isPointerDown.value = false
   const wasDragging = isDragging.value
   isDragging.value = false
 
-  document.removeEventListener('mousemove', handleMouseMove)
-  document.removeEventListener('mouseup', handleMouseUp)
+  document.removeEventListener('mousemove', onMouseMove)
+  document.removeEventListener('mouseup', onMouseUp)
 
   if (rafId.value !== null) {
     cancelAnimationFrame(rafId.value)
@@ -530,7 +428,7 @@ const handleMouseUp = () => {
 /**
  * 鼠标滚轮处理
  */
-const handleWheel = (e: WheelEvent) => {
+const onWheel = (e: WheelEvent) => {
   if (!props.wheelScroll || !scrollWrapper.value) return
 
   const now = Date.now()
@@ -601,7 +499,7 @@ const scrollDown = scrollNext
 /**
  * 滚动指示器点击
  */
-const handleTrackClick = (e: MouseEvent) => {
+const onTrackClick = (e: MouseEvent) => {
   if (!scrollWrapper.value || maxScroll.value <= 0) return
 
   const track = e.currentTarget as HTMLElement
@@ -621,7 +519,7 @@ const handleTrackClick = (e: MouseEvent) => {
 /**
  * 处理滚动事件
  */
-const handleScroll = () => {
+const onScroll = () => {
   checkScrollability()
 }
 
@@ -689,6 +587,109 @@ defineExpose({
   getScrollState
 })
 </script>
+
+<template>
+  <div
+      class="scroll-container"
+      :class="[
+      isVertical ? 'scroll-container--vertical' : 'scroll-container--horizontal'
+    ]"
+      :style="containerStyle"
+      ref="containerRef">
+    <!-- 上/左侧滚动按钮 S -->
+    <v-btn
+        icon
+        v-if="showControls && canScrollPrev"
+        :class="[
+        'scroll-button',
+        isVertical ? 'scroll-button--top' : 'scroll-button--left',
+        'bg-amber text-black',
+        {'scroll-button--sticky': isFollowScreenCenter}
+      ]"
+        :style="buttonPrevStyle"
+        @click="scrollPrev"
+        :size="btnSize"
+        :aria-label="effectivePrevAriaLabel">
+      <slot name="prev-button">
+        <slot name="left-button">
+          <slot name="top-button">
+            <v-icon :icon="isVertical ? 'mdi-chevron-up' : 'mdi-arrow-left-thin'"></v-icon>
+          </slot>
+        </slot>
+      </slot>
+    </v-btn>
+    <!-- 上/左侧滚动按钮 E -->
+
+    <!-- 主要滚动区域 S -->
+    <div
+        ref="scrollWrapper"
+        class="scroll-wrapper"
+        :class="{
+        'scroll-wrapper--vertical': isVertical,
+        'scroll-wrapper--horizontal': !isVertical,
+        'scroll-wrapper--draggable': forceDraggable && canScroll,
+        'scroll-wrapper--grabbing': isDragging,
+        'scroll-wrapper--hide-scrollbar': hideScrollbar
+      }"
+        :style="wrapperStyle"
+        @mousedown="onMouseDown"
+        @wheel="onWheel"
+        @scroll="onScroll"
+        @dragstart="onDragStart">
+      <div
+          class="scroll-content"
+          :class="{ 'scroll-content--vertical': isVertical, 'scroll-content--horizontal': !isVertical }"
+          :style="contentStyle">
+        <slot></slot>
+      </div>
+    </div>
+    <!-- 主要滚动区域 E -->
+
+    <!-- 下/右侧滚动按钮 S -->
+    <v-btn
+        icon
+        v-if="showControls && canScrollNext"
+        :class="[
+        'scroll-button',
+        isVertical ? 'scroll-button--bottom' : 'scroll-button--right',
+        'bg-amber text-black',
+        {'scroll-button--sticky': isFollowScreenCenter}
+      ]"
+        :style="buttonNextStyle"
+        @click="scrollNext"
+        :size="btnSize"
+        :aria-label="effectiveNextAriaLabel">
+      <slot name="next-button">
+        <slot name="right-button">
+          <slot name="bottom-button">
+            <v-icon :icon="isVertical ? 'mdi-chevron-down' : 'mdi-arrow-right-thin'"></v-icon>
+          </slot>
+        </slot>
+      </slot>
+    </v-btn>
+    <!-- 下/右侧滚动按钮 E -->
+
+    <!-- 滚动指示器 S -->
+    <div
+        v-if="isIndicator && showScrollIndicator && maxScroll > 0"
+        :class="[
+        'scroll-indicator',
+        isVertical ? 'scroll-indicator--vertical' : 'scroll-indicator--horizontal'
+      ]">
+      <div
+          class="scroll-track"
+          :class="{ 'scroll-track--vertical': isVertical, 'scroll-track--horizontal': !isVertical }"
+          @click="onTrackClick">
+        <div
+            class="scroll-thumb"
+            :class="{ 'scroll-thumb--vertical': isVertical, 'scroll-thumb--horizontal': !isVertical }"
+            :style="thumbStyle"
+        ></div>
+      </div>
+    </div>
+    <!-- 滚动指示器 E -->
+  </div>
+</template>
 
 <style scoped lang="less">
 .scroll-container {

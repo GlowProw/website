@@ -1,22 +1,16 @@
 <script setup lang="ts">
 // 伤害类型图标 (Damage Types)
-import imgFire from "@/assets/images/snb/damageTypes/fire.webp";
+import imgElectric from "@/assets/images/snb/damageTypes/electric.webp";
 import imgExplosive from "@/assets/images/snb/damageTypes/explosive.webp";
+import imgFire from "@/assets/images/snb/damageTypes/fire.webp";
 import imgFlooding from "@/assets/images/snb/damageTypes/flooding.webp";
 import imgPiercing from "@/assets/images/snb/damageTypes/piercing.webp";
-import imgElectric from "@/assets/images/snb/damageTypes/electric.webp";
 import imgToxic from "@/assets/images/snb/damageTypes/toxic.webp";
-
+import imgAvenger from "@/assets/images/snb/statusEffects/avenger.webp";
+import imgDetonator from "@/assets/images/snb/statusEffects/detonator.webp";
+import imgMartyrsCall from "@/assets/images/snb/statusEffects/martyrsCall.webp";
 // 状态效果图标 (Status Effects & Season Modifiers)
 import imgPicture1 from "@/assets/images/snb/statusEffects/Picture1.webp";
-import imgPicture2 from "@/assets/images/snb/statusEffects/Picture2.webp";
-import imgPicture3 from "@/assets/images/snb/statusEffects/Picture3.webp";
-import imgPicture4 from "@/assets/images/snb/statusEffects/Picture4.webp";
-import imgPicture5 from "@/assets/images/snb/statusEffects/Picture5.webp";
-import imgPicture6 from "@/assets/images/snb/statusEffects/Picture6.webp";
-import imgPicture7 from "@/assets/images/snb/statusEffects/Picture7.webp";
-import imgPicture8 from "@/assets/images/snb/statusEffects/Picture8.webp";
-import imgPicture9 from "@/assets/images/snb/statusEffects/Picture9.webp";
 import imgPicture10 from "@/assets/images/snb/statusEffects/Picture10.webp";
 import imgPicture11 from "@/assets/images/snb/statusEffects/Picture11.webp";
 import imgPicture12 from "@/assets/images/snb/statusEffects/Picture12.webp";
@@ -25,10 +19,15 @@ import imgPicture14 from "@/assets/images/snb/statusEffects/Picture14.webp";
 import imgPicture15 from "@/assets/images/snb/statusEffects/Picture15.webp";
 import imgPicture16 from "@/assets/images/snb/statusEffects/Picture16.webp";
 import imgPicture18 from "@/assets/images/snb/statusEffects/Picture18.webp";
-import imgAvenger from "@/assets/images/snb/statusEffects/avenger.webp";
-import imgDetonator from "@/assets/images/snb/statusEffects/detonator.webp";
+import imgPicture2 from "@/assets/images/snb/statusEffects/Picture2.webp";
+import imgPicture3 from "@/assets/images/snb/statusEffects/Picture3.webp";
+import imgPicture4 from "@/assets/images/snb/statusEffects/Picture4.webp";
+import imgPicture5 from "@/assets/images/snb/statusEffects/Picture5.webp";
+import imgPicture6 from "@/assets/images/snb/statusEffects/Picture6.webp";
+import imgPicture7 from "@/assets/images/snb/statusEffects/Picture7.webp";
+import imgPicture8 from "@/assets/images/snb/statusEffects/Picture8.webp";
+import imgPicture9 from "@/assets/images/snb/statusEffects/Picture9.webp";
 import imgStormbringer from "@/assets/images/snb/statusEffects/stormbringer.webp";
-import imgMartyrsCall from "@/assets/images/snb/statusEffects/martyrsCall.webp";
 
 const damageTypes = [
   {
@@ -318,7 +317,7 @@ const seasonModifiers = [
   </v-card>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 .combat-effect-guide {
   width: 100%;
 }

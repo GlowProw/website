@@ -1,17 +1,19 @@
 <script setup lang="ts">
+import type {Mastery} from 'glow-prow-data';
 import {computed, onMounted, ref, watch} from 'vue';
 import {useI18n} from 'vue-i18n';
-import type {Mastery} from 'glow-prow-data';
+
 import {useMasteryController} from '@/assets/sripts/use_mastery_controller';
-import MasteryView from '@/components/mastery/MasteryView.vue';
-import MasteryToolbar from '@/components/mastery/MasteryToolbar.vue';
+
+import MasteryDebugNodeCard from '@/components/mastery/MasteryDebugNodeCard.vue';
+import MasteryDebugPanel from '@/components/mastery/MasteryDebugPanel.vue';
+import MasteryFooter from '@/components/mastery/MasteryFooter.vue';
 import MasteryInfoPanel from '@/components/mastery/MasteryInfoPanel.vue';
 import MasteryNodeCard from '@/components/mastery/MasteryNodeCard.vue';
-import MasteryDebugNodeCard from '@/components/mastery/MasteryDebugNodeCard.vue';
-import MasteryFooter from '@/components/mastery/MasteryFooter.vue';
-import MasteryDebugPanel from '@/components/mastery/MasteryDebugPanel.vue';
-import MasteryShareDialog from '@/components/mastery/MasteryShareDialog.vue';
 import MasterySaveDialog from '@/components/mastery/MasterySaveDialog.vue';
+import MasteryShareDialog from '@/components/mastery/MasteryShareDialog.vue';
+import MasteryToolbar from '@/components/mastery/MasteryToolbar.vue';
+import MasteryView from '@/components/mastery/MasteryView.vue';
 import SkillTreeSetting from '@/components/setting/SkillTreeSetting.vue';
 import StylizedLineBackground from '@/components/StylizedLineBackground.vue';
 
@@ -105,13 +107,18 @@ const activeSeasonTitle = computed(() => {
   return seasonOptions.value?.find(s => s.id === selectedSeasonId.value)?.title || selectedSeasonId.value;
 });
 
-function onLocateNode(id: string) {
+/**
+ * 定位指定专精节点
+ *
+ * @param {string} id 目标标识
+ */
+const onLocateNode = (id: string) => {
   locateNodeById(id);
   const node = localNodes.value[id];
   if (node) {
     canvasCompRef.value?.locateNode(node);
   }
-}
+};
 
 watch(searchSelected, (val) => {
   if (val) {
@@ -134,7 +141,10 @@ watch(selectedSeasonId, (newSeason) => {
   });
 });
 
-function exportDebugJson() {
+/**
+ * 导出调试 JSON 数据
+ */
+const exportDebugJson = () => {
   // 导出当前赛季的原始数据
   // 而非运行时处理过的节点实例
   const data = exportRawSeasonTree();
@@ -143,78 +153,118 @@ function exportDebugJson() {
   }).catch(() => {
     notify(t('mastery.shareDialog.copyFailed'), 'error');
   });
-}
+};
 
 // localNodes 为浅拷贝的普通对象
 // 缺少 Mastery 的 _entityType 标记，这里对齐既有做法做边界转换
 const debugSelectedNode = computed<Mastery | null>(() => selectedNode.value as Mastery | null);
 
-function requestCanvasRender() {
+/**
+ * 请求重绘画布
+ */
+const requestCanvasRender = () => {
   canvasCompRef.value?.requestRender();
-}
+};
 
-function onDebugAddNode(position: { x: number; y: number }) {
+/**
+ * 处理调试新增节点
+ *
+ * @param {{ x: number; y: number }} position 节点位置
+ */
+const onDebugAddNode = (position: { x: number; y: number }) => {
   debugCreateNode(position);
   requestCanvasRender();
-}
+};
 
-function onDebugInsertNode(payload: { parentKey: string; childKey: string; position: { x: number; y: number } }) {
+/**
+ * 处理调试插入节点
+ *
+ * @param {{ parentKey: string; childKey: string; position: { x: number; y: number } }} payload 事件数据
+ */
+const onDebugInsertNode = (payload: { parentKey: string; childKey: string; position: { x: number; y: number } }) => {
   debugInsertNodeBetween(payload.parentKey, payload.childKey, payload.position);
   requestCanvasRender();
-}
+};
 
 /**
  * 调试模式下确认并删除指定专精节点
  *
- * @param node 目标节点信息
+ * @param {{ key: string; id: string }} node 目标节点信息
+ *
+ * @param {{ key: string; id: string }} node 节点数据
  */
-async function onDebugDeleteNode(node: { key: string; id: string }) {
+const onDebugDeleteNode = async (node: { key: string; id: string }) => {
   const name = getSkillName(node.id, node.key);
   const { confirmDialog } = await import('@/assets/sripts/confirm_dialog');
   if (!(await confirmDialog(t('mastery.debugCard.deleteNodeConfirm', { name })))) return;
   debugDeleteNode(node.key);
   requestCanvasRender();
-}
+};
 
 /**
  * 调试模式下按节点键名确认并删除专精节点
  *
- * @param key 节点唯一键名
+ * @param {string} key 节点唯一键名
  */
-async function onDebugDeleteKey(key: string) {
+const onDebugDeleteKey = async (key: string) => {
   const node = localNodes.value[key];
   const name = node ? getSkillName(node.id, node.key) : key;
   const { confirmDialog } = await import('@/assets/sripts/confirm_dialog');
   if (!(await confirmDialog(t('mastery.debugCard.deleteNodeConfirm', { name })))) return;
   debugDeleteNode(key);
   requestCanvasRender();
-}
+};
 
-function onDebugToggleRequisite(payload: { node: { key: string }; requisiteKey: string }) {
+/**
+ * 处理调试切换前置关系
+ *
+ * @param {{ node: { key: string }; requisiteKey: string }} payload 事件数据
+ */
+const onDebugToggleRequisite = (payload: { node: { key: string }; requisiteKey: string }) => {
   debugToggleRequisite(payload.node.key, payload.requisiteKey);
   requestCanvasRender();
-}
+};
 
-function onDebugRenameKey(payload: { oldKey: string; newKey: string }) {
+/**
+ * 处理调试重命名节点标识
+ *
+ * @param {{ oldKey: string; newKey: string }} payload 事件数据
+ */
+const onDebugRenameKey = (payload: { oldKey: string; newKey: string }) => {
   debugRenameNode(payload.oldKey, payload.newKey);
   requestCanvasRender();
-}
+};
 
-function onAddRequisite(payload: { nodeKey: string; requisiteKey: string }) {
+/**
+ * 添加前置节点
+ *
+ * @param {{ nodeKey: string; requisiteKey: string }} payload 事件数据
+ */
+const onAddRequisite = (payload: { nodeKey: string; requisiteKey: string }) => {
   debugToggleRequisite(payload.nodeKey, payload.requisiteKey);
   requestCanvasRender();
-}
+};
 
-function onRemoveRequisite(payload: { nodeKey: string; requisiteKey: string }) {
+/**
+ * 移除前置节点
+ *
+ * @param {{ nodeKey: string; requisiteKey: string }} payload 事件数据
+ */
+const onRemoveRequisite = (payload: { nodeKey: string; requisiteKey: string }) => {
   debugToggleRequisite(payload.nodeKey, payload.requisiteKey);
   requestCanvasRender();
-}
+};
 
-function onApplyEffects(payload: { nodeKey: string; effects: any[] }) {
+/**
+ * 处理应用效果修改
+ *
+ * @param {{ nodeKey: string; effects: any[] }} payload 事件数据
+ */
+const onApplyEffects = (payload: { nodeKey: string; effects: any[] }) => {
   debugUpdateNodeFields(payload.nodeKey, { effects: payload.effects });
   notify(t('mastery.debugCard.effectsApplied'), 'success');
   requestCanvasRender();
-}
+};
 
 onMounted(() => {
   initFromUrlParams();

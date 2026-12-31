@@ -1,24 +1,27 @@
 <script setup lang="ts">
-import {computed, nextTick, onMounted, onUnmounted, Ref, ref, watch} from "vue";
-import {apis, getAppHost, getAppOrigin, storage_account} from "@/assets/sripts/index";
-import {useRankingDesignedApi} from "@/assets/sripts/api/ranking_designed_service";
 import {snapdom} from '@zumer/snapdom';
-import {useRoute, useRouter} from "vue-router";
+import {computed, nextTick, onMounted, onUnmounted, Ref, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
-import {useDisplay} from "vuetify/framework";
-import {useNoticeStore} from "~/stores/noticeStore";
+import {useRoute, useRouter} from "vue-router";
 import {useGoTo} from "vuetify";
-import RankingDesignedPoster from "@/components/RankingDesignedPoster.vue";
-import {handleApiError} from "@/assets/sripts/error_handler";
-import AdsWidget from "@/components/ads/google/index.vue";
+import {useDisplay} from "vuetify/framework";
+
 import languagesConfig from "@/config/languages";
-import Loading from "@/components/Loading.vue";
-import HorizontalScrollList from "@/components/HorizontalScrollList.vue";
-import SharePosterSettingPanel from "@/components/SharePosterSettingPanel.vue";
-import StandardDialog from "@/components/StandardDialog.vue";
+import {useNoticeStore} from "~/stores/noticeStore";
+
+import {useRankingDesignedApi} from "@/assets/sripts/api/ranking_designed_service";
+import {handleApiError} from "@/assets/sripts/error_handler";
+import {apis, getAppHost, getAppOrigin, storage_account} from "@/assets/sripts/index";
+
+import AdsWidget from "@/components/ads/google/index.vue";
 import AffixContainerView from "@/components/AffixContainerView.vue";
-import VerticalScrollList from "@/components/VerticalScrollList.vue";
+import HorizontalScrollList from "@/components/HorizontalScrollList.vue";
+import Loading from "@/components/Loading.vue";
+import RankingDesignedPoster from "@/components/RankingDesignedPoster.vue";
+import SharePosterSettingPanel from "@/components/SharePosterSettingPanel.vue";
 import Silk from "@/components/Silk.vue";
+import StandardDialog from "@/components/StandardDialog.vue";
+import VerticalScrollList from "@/components/VerticalScrollList.vue";
 
 const route = useRoute(),
     router = useRouter(),

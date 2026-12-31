@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import {computed, nextTick, onMounted, ref} from "vue";
-import {apis, formatDateInUserTimezone} from "@/assets/sripts/index";
 import {useI18n} from "vue-i18n";
-import {useNoticeStore} from "~/stores/noticeStore";
-import {handleApiError} from "@/assets/sripts/error_handler";
 
-import Loading from "@/components/Loading.vue";
+import {useNoticeStore} from "~/stores/noticeStore";
+
+import {handleApiError} from "@/assets/sripts/error_handler";
+import {apis, formatDateInUserTimezone} from "@/assets/sripts/index";
+
+import AffixContainerView from "@/components/AffixContainerView.vue";
 import AssemblySettingPanel from "@/components/AssemblySettingPanel.vue";
 import EmptyView from "@/components/EmptyView.vue";
-import AffixContainerView from "@/components/AffixContainerView.vue";
+import Loading from "@/components/Loading.vue";
 import QuotaLimitWidget from "@/components/QuotaLimitWidget.vue";
 
 const notice = useNoticeStore(),

@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import {ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
+
 import {useCalculatorStore} from "~/stores/calculatorStore";
 import {useNoticeStore} from "~/stores/noticeStore";
+
 import {storageIntermediateTransfer, apis} from "@/assets/sripts";
 import {StorageIntermediateTransferSaveType} from "@/assets/sripts/storage_assembly";
+
 import EmptyView from "@/components/EmptyView.vue";
 import StandardDialog from "@/components/StandardDialog.vue";
 
@@ -37,7 +40,7 @@ watch(() => props.modelValue, (val) => {
 /**
  * 加载本地保存的配装草稿
  */
-function onLoadDrafts() {
+const onLoadDrafts = () => {
   const d = storageIntermediateTransfer.gets({
     saveType: StorageIntermediateTransferSaveType.Draft,
     category: 'assembly'
@@ -45,25 +48,25 @@ function onLoadDrafts() {
   if (d.code === 0) {
     assemblyDrafts.value = d.data
   }
-}
+};
 
 /**
  * 从本地草稿列表中导入配装
- * @param item 草稿项
+ * @param {any} item 草稿项
  */
-function onImportAssembly(item: any) {
+const onImportAssembly = (item: any) => {
   const assemblyData = item.assembly?.data || item.assembly
   if (assemblyData) {
     store.importAssembly(assemblyData)
     onClose()
     emit('imported')
   }
-}
+};
 
 /**
  * 通过配装 ID (UID) 从服务器导入配装
  */
-async function onImportByUid() {
+const onImportByUid = async () => {
   if (!importUid.value) return
 
   importLoading.value = true
@@ -86,14 +89,14 @@ async function onImportByUid() {
   } finally {
     importLoading.value = false
   }
-}
+};
 
 /**
  * 关闭对话框
  */
-function onClose() {
+const onClose = () => {
   emit('update:modelValue', false)
-}
+};
 </script>
 
 <template>

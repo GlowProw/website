@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import {onMounted, ref, watch} from "vue";
-import HorizontalScrollList from "@/components/HorizontalScrollList.vue";
-import {useAssetsStore} from "~/stores/assetsStore";
 import {useDisplay} from "vuetify/framework";
+
+import {useAssetsStore} from "~/stores/assetsStore";
 import {useMediaViewerStore, type MediaViewerItem} from "~/stores/mediaViewerStore";
+
+import HorizontalScrollList from "@/components/HorizontalScrollList.vue";
 
 const props = withDefaults(defineProps<{
   cardWidth?: number;

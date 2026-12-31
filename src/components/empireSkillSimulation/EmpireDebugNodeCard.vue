@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import {Seasons} from 'glow-prow-data/src/entity/Seasons';
 import {computed, ref, watch} from 'vue';
 import {useI18n} from 'vue-i18n';
-import {Seasons} from 'glow-prow-data/src/entity/Seasons';
 
 const {t} = useI18n();
 
@@ -66,45 +66,47 @@ watch(() => props.selectedKey, () => {
 /**
  * 把字段直接写回技能数据并通知画布重绘
  *
- * @param field 字段名
- * @param value 新的字段值
+ * @param {string} field 字段名
+ * @param {any} value 新的字段值
  */
-function setField(field: string, value: any) {
+const setField = (field: string, value: any) => {
   if (!node.value) return;
   node.value[field] = value;
   emit('changed');
-}
+};
 
 /**
  * 把日期输入框的值转成日期对象写回数据
  *
- * @param field 日期字段名
- * @param value 日期字符串
+ * @param {'dateAdded' | 'lastUpdated'} field 日期字段名
+ * @param {string} value 日期字符串
  */
-function setDateField(field: 'dateAdded' | 'lastUpdated', value: string) {
+const setDateField = (field: 'dateAdded' | 'lastUpdated', value: string) => {
   if (!node.value || !value) return;
   node.value[field] = new Date(`${value}T00:00:00`);
   emit('changed');
-}
+};
 
 /**
  * 把日期值格式化成日期输入框需要的 YYYY-MM-DD
  *
- * @param value 日期对象或日期字符串
+ * @param {any} value 日期对象或日期字符串
+ *
+ * @returns {string} 返回结果
  */
-function toDateInput(value: any): string {
+const toDateInput = (value: any): string => {
   if (!value) return '';
   const date = value instanceof Date ? value : new Date(value);
   return isNaN(date.getTime()) ? '' : date.toISOString().slice(0, 10);
-}
+};
 
 /**
  * 修改节点在画布上的坐标
  *
- * @param axis 坐标轴
- * @param value 新的坐标值
+ * @param {'x' | 'y'} axis 坐标轴
+ * @param {string | number} value 新的坐标值
  */
-function onPositionInput(axis: 'x' | 'y', value: string | number) {
+const onPositionInput = (axis: 'x' | 'y', value: string | number) => {
   const key = props.selectedKey;
   const num = Number(value);
   if (!key || Number.isNaN(num)) return;
@@ -112,38 +114,38 @@ function onPositionInput(axis: 'x' | 'y', value: string | number) {
   emit('set-position', axis === 'x'
       ? {key, x: num, y: current.y}
       : {key, x: current.x, y: num});
-}
+};
 
 /**
  * 把选中的节点加入当前节点的前置列表
  *
- * @param requisiteKey 前置节点 key
+ * @param {string | null} requisiteKey 前置节点 key
  */
-function onAddRequisite(requisiteKey: string | null) {
+const onAddRequisite = (requisiteKey: string | null) => {
   if (!node.value || !requisiteKey) return;
   node.value.requisite = [...requisiteKeys.value, requisiteKey];
   addReqValue.value = null;
   emit('changed');
-}
+};
 
 /**
  * 从当前节点的前置列表里移除指定节点
  *
- * @param requisiteKey 前置节点 key
+ * @param {string} requisiteKey 前置节点 key
  */
-function onRemoveRequisite(requisiteKey: string) {
+const onRemoveRequisite = (requisiteKey: string) => {
   if (!node.value) return;
   node.value.requisite = requisiteKeys.value.filter(key => key !== requisiteKey);
   emit('changed');
-}
+};
 
 /**
  * 解析并写回 attr / requiredCost 的 JSON 文本
  *
- * @param field 目标字段名
- * @param text 输入框中的 JSON 文本
+ * @param {'attr' | 'requiredCost'} field 目标字段名
+ * @param {string} text 输入框中的 JSON 文本
  */
-function onApplyJson(field: 'attr' | 'requiredCost', text: string) {
+const onApplyJson = (field: 'attr' | 'requiredCost', text: string) => {
   if (!node.value) return;
   try {
     node.value[field] = JSON.parse(text);
@@ -155,18 +157,18 @@ function onApplyJson(field: 'attr' | 'requiredCost', text: string) {
     if (field === 'attr') attrError.value = message;
     else costError.value = message;
   }
-}
+};
 
 /**
  * 切换节点所属赛季
  *
- * @param seasonKey 赛季 key
+ * @param {string} seasonKey 赛季 key
  */
-function onSeasonUpdate(seasonKey: string) {
+const onSeasonUpdate = (seasonKey: string) => {
   if (!node.value || !seasonKey) return;
   node.value.bySeason = (Seasons as any)[seasonKey];
   emit('changed');
-}
+};
 </script>
 
 <template>
@@ -174,8 +176,8 @@ function onSeasonUpdate(seasonKey: string) {
       v-if="node"
       border
       elevation="12"
-      class="empireDebugNodeCard"
-      :class="{'empireDebugNodeCard--mobile': mobile}">
+      class="empire-debug-node-card"
+      :class="{'empire-debug-node-card--mobile': mobile}">
     <template v-slot:title>
       <div class="d-flex align-center ga-2">
         <v-icon color="error" size="20">mdi-bug-check-outline</v-icon>
@@ -190,9 +192,9 @@ function onSeasonUpdate(seasonKey: string) {
     </template>
 
     <!-- 卡片内容 S -->
-    <div class="empireDebugNodeCard-body">
+    <div class="empire-debug-node-card-body">
     <!-- 基础信息 S -->
-    <div class="empireDebugNodeCard-title px-10 mx-n6 py-2 text-amber-lighten-4">{{ t('empireSkillSimulation.debugCard.sectionBasic') }}</div>
+    <div class="empire-debug-node-card-title px-10 mx-n6 py-2 text-amber-lighten-4">{{ t('empireSkillSimulation.debugCard.sectionBasic') }}</div>
     <div class="py-3 px-5 mb-3">
       <v-row density="compact">
         <v-col cols="12">
@@ -272,7 +274,7 @@ function onSeasonUpdate(seasonKey: string) {
     <!-- 基础信息 E -->
 
     <!-- 坐标 S -->
-    <div class="empireDebugNodeCard-title px-10 mx-n6 py-2 text-amber-lighten-4">{{ t('empireSkillSimulation.debugCard.sectionPosition') }}</div>
+    <div class="empire-debug-node-card-title px-10 mx-n6 py-2 text-amber-lighten-4">{{ t('empireSkillSimulation.debugCard.sectionPosition') }}</div>
     <div class="py-3 px-5 mb-3">
       <v-row density="compact">
         <v-col cols="6">
@@ -301,7 +303,7 @@ function onSeasonUpdate(seasonKey: string) {
     <!-- 坐标 E -->
 
     <!-- 前置关系 S -->
-    <div class="empireDebugNodeCard-title px-10 mx-n6 py-2 text-amber-lighten-4">{{ t('empireSkillSimulation.debugCard.sectionRequisites') }}</div>
+    <div class="empire-debug-node-card-title px-10 mx-n6 py-2 text-amber-lighten-4">{{ t('empireSkillSimulation.debugCard.sectionRequisites') }}</div>
     <div class="py-3 px-5 mb-3">
       <div v-if="requisiteKeys.length" class="d-flex flex-wrap ga-2 mb-3">
         <v-chip
@@ -332,7 +334,7 @@ function onSeasonUpdate(seasonKey: string) {
     <!-- 前置关系 E -->
 
     <!-- 额外属性 S -->
-    <div class="empireDebugNodeCard-title px-10 mx-n6 py-2 text-amber-lighten-4">{{ t('empireSkillSimulation.debugCard.sectionAttr') }}</div>
+    <div class="empire-debug-node-card-title px-10 mx-n6 py-2 text-amber-lighten-4">{{ t('empireSkillSimulation.debugCard.sectionAttr') }}</div>
     <div class="py-3 px-5 mb-3">
       <v-textarea
           v-model="attrText"
@@ -340,7 +342,7 @@ function onSeasonUpdate(seasonKey: string) {
           density="compact"
           variant="outlined"
           hide-details
-          class="empireDebugNodeCard-json"
+          class="empire-debug-node-card-json"
           @update:model-value="attrError = ''"></v-textarea>
       <div class="d-flex align-center ga-2 mt-2">
         <v-btn size="small" color="amber" variant="tonal" @click="onApplyJson('attr', attrText)">
@@ -353,7 +355,7 @@ function onSeasonUpdate(seasonKey: string) {
     <!-- 额外属性 E -->
 
     <!-- 升级消耗 S -->
-    <div class="empireDebugNodeCard-title px-10 mx-n6 py-2 text-amber-lighten-4">{{ t('empireSkillSimulation.debugCard.sectionCost') }}</div>
+    <div class="empire-debug-node-card-title px-10 mx-n6 py-2 text-amber-lighten-4">{{ t('empireSkillSimulation.debugCard.sectionCost') }}</div>
     <div class="py-3 px-5 mb-3">
       <v-textarea
           v-model="costText"
@@ -361,7 +363,7 @@ function onSeasonUpdate(seasonKey: string) {
           density="compact"
           variant="outlined"
           hide-details
-          class="empireDebugNodeCard-json"
+          class="empire-debug-node-card-json"
           @update:model-value="costError = ''"></v-textarea>
       <div class="d-flex align-center ga-2 mt-2">
         <v-btn size="small" color="amber" variant="tonal" @click="onApplyJson('requiredCost', costText)">
@@ -380,7 +382,7 @@ function onSeasonUpdate(seasonKey: string) {
 <style scoped lang="less">
 @import "@/assets/styles/page-layout";
 
-.empireDebugNodeCard {
+.empire-debug-node-card {
   .page-layout-card();
   display: flex;
   flex-direction: column;

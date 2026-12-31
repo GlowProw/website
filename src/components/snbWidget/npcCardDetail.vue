@@ -1,17 +1,20 @@
 <script setup lang="ts">
-import {computed, inject, onMounted, type Ref, ref, watch} from "vue";
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
-import {useRouter} from "vue-router";
-import {rarity} from "@/assets/sripts/index";
 import {Npc, Npcs} from "glow-prow-data";
+import {computed, inject, onMounted, type Ref, ref, watch} from "vue";
+import {useRouter} from "vue-router";
+
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
-import {notifyWidgetReady} from "@/widgets/widgetNotifier";
+
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
+import {rarity} from "@/assets/sripts/index";
 
 import Banner from "@/components/Banner.vue";
 import LightRays from "@/components/LightRays.vue";
 import BtnWidget from "@/components/snbWidget/btnWidget.vue";
-import NpcName from "@/components/snbWidget/npcName.vue";
 import MapLocationName from "@/components/snbWidget/mapLocationName.vue";
+import NpcName from "@/components/snbWidget/npcName.vue";
+
+import {notifyWidgetReady} from "@/widgets/widgetNotifier";
 
 const props = withDefaults(defineProps<{
   id?: string,

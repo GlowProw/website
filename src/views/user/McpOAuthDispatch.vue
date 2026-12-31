@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import {computed} from "vue";
 import {useRoute} from "vue-router";
-import OAuthCallback from "./OAuthCallback.vue";
+
 import McpConsent from "./McpConsent.vue";
+import OAuthCallback from "./OAuthCallback.vue";
 
 const route = useRoute();
 

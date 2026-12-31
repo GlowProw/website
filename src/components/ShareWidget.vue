@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+
 import { useNoticeStore } from '~/stores/noticeStore';
+
 import { getAppOrigin, getAppUrl } from '@/assets/sripts/app_host';
 
 const props = withDefaults(defineProps<{

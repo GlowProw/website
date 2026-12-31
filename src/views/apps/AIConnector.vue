@@ -1,3 +1,121 @@
+<script setup lang="ts">
+import {computed, ref} from "vue";
+import {useI18n} from "vue-i18n";
+
+import {appApps, http} from "@/assets/sripts/index";
+
+import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
+import AffixContainerView from "@/components/AffixContainerView.vue";
+import HorizontalScrollList from "@/components/HorizontalScrollList.vue";
+import Silk from "@/components/Silk.vue";
+
+const {t, tm, locale} = useI18n();
+const id = ref('aiConnector');
+
+/**
+ * MCP 连接器地址：按当前环境的 MCP 配置动态生成
+ * 中文优化版指向 /mcp/zh-CN，通用版指向 /mcp
+ */
+const mcpBase = String(http.globalUrl?.mcpLocation || 'https://mcp.glow-prow.top').replace(/\/+$/, '');
+const connectorUrlZh = `${mcpBase}/mcp/zh-CN`;
+const connectorUrlEn = `${mcpBase}/mcp`;
+
+/** 其他应用的示例配置（默认展示中文推荐端点） */
+const configExample = computed(() => `{
+  "mcpServers": {
+    "glow-prow": {
+      "type": "http",
+      "url": "${connectorUrlZh}"
+    }
+  }
+}`);
+
+const copiedZh = ref(false);
+const copiedEn = ref(false);
+
+/** 特性标签：描述区与展示区共用 */
+const connectorFeatures = computed(() => [
+  t('apps.aiConnector.features.assembly'),
+  t('apps.aiConnector.features.codex'),
+  t('apps.aiConnector.features.team'),
+  t('apps.aiConnector.features.war'),
+  t('apps.aiConnector.features.drops'),
+  t('apps.aiConnector.features.site'),
+  t('apps.aiConnector.features.account'),
+  t('apps.aiConnector.features.login'),
+]);
+
+// 示例问题列表
+const askExamples = computed<Record<string, string | string[]>>(() => ({
+  assembly: t('apps.aiConnector.ask.assembly'),
+  codex: t('apps.aiConnector.ask.codex'),
+  team: t('apps.aiConnector.ask.team'),
+  war: t('apps.aiConnector.ask.war'),
+  drops: t('apps.aiConnector.ask.drops'),
+  calendar: [
+    t('apps.aiConnector.ask.calendar'),
+    t('apps.aiConnector.ask.calendarSync'),
+  ],
+  site: t('apps.aiConnector.ask.site'),
+  account: t('apps.aiConnector.ask.account'),
+}));
+
+// 示例问题图标映射
+const askIcons: Record<string, string> = {
+  assembly: 'mdi-sail-boat',
+  codex: 'mdi-book-open-variant',
+  team: 'mdi-account-group-outline',
+  war: 'mdi-shield-sword-outline',
+  drops: 'mdi-gift-outline',
+  calendar: 'mdi-calendar-month-outline',
+  calendarSync: 'mdi-calendar-sync-outline',
+  site: 'mdi-compass-outline',
+  account: 'mdi-account-circle-outline',
+};
+
+/** 如何连接 */
+const isZhEnv = computed(() => String(locale.value || '').toLowerCase().startsWith('zh'));
+const connectTabs = computed(() => isZhEnv.value
+    ? ['workbuddy', 'claude', 'claudeCode', 'chatgpt', 'grok', 'other']
+    : ['claude', 'claudeCode', 'chatgpt', 'grok', 'workbuddy', 'other']
+);
+const connectTab = ref(isZhEnv.value ? 'workbuddy' : 'claude');
+
+const connectSteps = (tab: string): string[] => {
+  const steps = tm(`apps.aiConnector.connect.steps.${tab}`) as unknown;
+  return Array.isArray(steps) ? (steps as string[]) : [];
+};
+
+/** 常见问题 */
+const faqItems = computed(() => {
+  const items = tm('apps.aiConnector.faq.items') as unknown;
+  return Array.isArray(items) ? (items as Array<{ q: string; a: string }>) : [];
+});
+
+/**
+ * 复制指定连接器 URL 到剪贴板并触发短暂反馈状态
+ *
+ * @param url 待复制的连接器地址
+ * @param type 语言类型标识
+ */
+const copyUrl = async (url: string, type: 'zh' | 'en') => {
+  const { copyTextToClipboard } = await import('@/assets/sripts/clipboard');
+  const ok = await copyTextToClipboard(url);
+  if (!ok) return;
+  if (type === 'zh') {
+    copiedZh.value = true;
+    setTimeout(() => (copiedZh.value = false), 2000);
+  } else {
+    copiedEn.value = true;
+    setTimeout(() => (copiedEn.value = false), 2000);
+  }
+};
+
+defineOptions({
+  name: 'AIConnectorView'
+});
+</script>
+
 <template>
   <v-card height="200px">
     <template v-slot:image>
@@ -308,123 +426,6 @@
   </v-container>
   <!-- 常见问题 E -->
 </template>
-
-<script setup lang="ts">
-import {computed, ref} from "vue";
-import {useI18n} from "vue-i18n";
-import {appApps, http} from "@/assets/sripts/index";
-
-import Silk from "@/components/Silk.vue";
-import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
-import AffixContainerView from "@/components/AffixContainerView.vue";
-import HorizontalScrollList from "@/components/HorizontalScrollList.vue";
-
-const {t, tm, locale} = useI18n();
-const id = ref('aiConnector');
-
-/**
- * MCP 连接器地址：按当前环境的 MCP 配置动态生成
- * 中文优化版指向 /mcp/zh-CN，通用版指向 /mcp
- */
-const mcpBase = String(http.globalUrl?.mcpLocation || 'https://mcp.glow-prow.top').replace(/\/+$/, '');
-const connectorUrlZh = `${mcpBase}/mcp/zh-CN`;
-const connectorUrlEn = `${mcpBase}/mcp`;
-
-/** 其他应用的示例配置（默认展示中文推荐端点） */
-const configExample = computed(() => `{
-  "mcpServers": {
-    "glow-prow": {
-      "type": "http",
-      "url": "${connectorUrlZh}"
-    }
-  }
-}`);
-
-const copiedZh = ref(false);
-const copiedEn = ref(false);
-
-/** 特性标签：描述区与展示区共用 */
-const connectorFeatures = computed(() => [
-  t('apps.aiConnector.features.assembly'),
-  t('apps.aiConnector.features.codex'),
-  t('apps.aiConnector.features.team'),
-  t('apps.aiConnector.features.war'),
-  t('apps.aiConnector.features.drops'),
-  t('apps.aiConnector.features.site'),
-  t('apps.aiConnector.features.account'),
-  t('apps.aiConnector.features.login'),
-]);
-
-// 示例问题列表
-const askExamples = computed<Record<string, string | string[]>>(() => ({
-  assembly: t('apps.aiConnector.ask.assembly'),
-  codex: t('apps.aiConnector.ask.codex'),
-  team: t('apps.aiConnector.ask.team'),
-  war: t('apps.aiConnector.ask.war'),
-  drops: t('apps.aiConnector.ask.drops'),
-  calendar: [
-    t('apps.aiConnector.ask.calendar'),
-    t('apps.aiConnector.ask.calendarSync'),
-  ],
-  site: t('apps.aiConnector.ask.site'),
-  account: t('apps.aiConnector.ask.account'),
-}));
-
-// 示例问题图标映射
-const askIcons: Record<string, string> = {
-  assembly: 'mdi-sail-boat',
-  codex: 'mdi-book-open-variant',
-  team: 'mdi-account-group-outline',
-  war: 'mdi-shield-sword-outline',
-  drops: 'mdi-gift-outline',
-  calendar: 'mdi-calendar-month-outline',
-  calendarSync: 'mdi-calendar-sync-outline',
-  site: 'mdi-compass-outline',
-  account: 'mdi-account-circle-outline',
-};
-
-/** 如何连接 */
-const isZhEnv = computed(() => String(locale.value || '').toLowerCase().startsWith('zh'));
-const connectTabs = computed(() => isZhEnv.value
-    ? ['workbuddy', 'claude', 'claudeCode', 'chatgpt', 'grok', 'other']
-    : ['claude', 'claudeCode', 'chatgpt', 'grok', 'workbuddy', 'other']
-);
-const connectTab = ref(isZhEnv.value ? 'workbuddy' : 'claude');
-
-const connectSteps = (tab: string): string[] => {
-  const steps = tm(`apps.aiConnector.connect.steps.${tab}`) as unknown;
-  return Array.isArray(steps) ? (steps as string[]) : [];
-};
-
-/** 常见问题 */
-const faqItems = computed(() => {
-  const items = tm('apps.aiConnector.faq.items') as unknown;
-  return Array.isArray(items) ? (items as Array<{ q: string; a: string }>) : [];
-});
-
-/**
- * 复制指定连接器 URL 到剪贴板并触发短暂反馈状态
- *
- * @param url 待复制的连接器地址
- * @param type 语言类型标识
- */
-const copyUrl = async (url: string, type: 'zh' | 'en') => {
-  const { copyTextToClipboard } = await import('@/assets/sripts/clipboard');
-  const ok = await copyTextToClipboard(url);
-  if (!ok) return;
-  if (type === 'zh') {
-    copiedZh.value = true;
-    setTimeout(() => (copiedZh.value = false), 2000);
-  } else {
-    copiedEn.value = true;
-    setTimeout(() => (copiedEn.value = false), 2000);
-  }
-};
-
-defineOptions({
-  name: 'AIConnectorView'
-});
-</script>
 
 <style scoped lang="less">
 .badge-flavor {

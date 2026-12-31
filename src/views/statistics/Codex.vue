@@ -5,15 +5,17 @@
  */
 import {computed, onMounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
-import {Apis} from "@/assets/sripts/api";
+
 import {formatDateInUserTimezone} from "@/assets/sripts";
+import {Apis} from "@/assets/sripts/api";
+import usePageHotkeys from "@/assets/sripts/page_hotkeys";
 import type {PublicCodexStats, PublicStatsCardItem, PublicStatsRange} from "@/assets/types/Statistics";
+
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
 import Loading from "@/components/Loading.vue";
 import PublicStatsBreakdownList from "@/components/PublicStatsBreakdownList.vue";
 import PublicStatsMetricCard from "@/components/PublicStatsMetricCard.vue";
 import PublicStatsTrendChart from "@/components/PublicStatsTrendChart.vue";
-import usePageHotkeys from "@/assets/sripts/page_hotkeys";
 
 const {t, te} = useI18n(),
     statsApi = Apis.publicStatsApi(),

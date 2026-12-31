@@ -134,7 +134,7 @@ defineOptions({
   </component>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 .logo {
   text-decoration: none;
   cursor: pointer;

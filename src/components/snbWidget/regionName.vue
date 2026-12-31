@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { use_local_locale } from "@/assets/sripts/use_local_locale";
 import { useI18n } from "vue-i18n";
+
+import { use_local_locale } from "@/assets/sripts/use_local_locale";
 import type {EitherDataOrId} from "@/assets/types/Codex";
 
 const { localLocale } = use_local_locale();

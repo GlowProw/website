@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {ref, useTemplateRef} from 'vue';
+
 import type {Position, SpotlightCardProps} from '@/assets/types/Ui';
 
 const {className = '', spotlightColor = 'rgba(255, 255, 255, 1)'} = defineProps<SpotlightCardProps>()
@@ -9,28 +10,28 @@ const isFocused = ref<boolean>(false)
 const position = ref<Position>({x: 0, y: 0})
 const opacity = ref<number>(0)
 
-const handleMouseMove = (e: MouseEvent) => {
+const onMouseMove = (e: MouseEvent) => {
   if (!divRef.value || isFocused.value) return;
 
   const rect = divRef.value.getBoundingClientRect()
   position.value = {x: e.clientX - rect.left, y: e.clientY - rect.top};
 };
 
-const handleFocus = () => {
+const onFocus = () => {
   isFocused.value = true;
   opacity.value = 0.6;
 };
 
-const handleBlur = () => {
+const onBlur = () => {
   isFocused.value = false;
   opacity.value = 0;
 };
 
-const handleMouseEnter = () => {
+const onMouseEnter = () => {
   opacity.value = 0.6;
 };
 
-const handleMouseLeave = () => {
+const onMouseLeave = () => {
   opacity.value = 0;
 };
 </script>
@@ -39,11 +40,11 @@ const handleMouseLeave = () => {
   <div
       class="position-relative"
       ref="divRef"
-      @mousemove="handleMouseMove"
-      @focus="handleFocus"
-      @blur="handleBlur"
-      @mouseenter="handleMouseEnter"
-      @mouseleave="handleMouseLeave"
+      @mousemove="onMouseMove"
+      @focus="onFocus"
+      @blur="onBlur"
+      @mouseenter="onMouseEnter"
+      @mouseleave="onMouseLeave"
       :class="['position-relative overflow-hidden pa-5', className]">
     <div
         class="w-100 h-100 left-0 top-0 pointer-events-none absolute inset-0 transition-opacity duration-500 ease-in-out"

@@ -4,16 +4,17 @@
  * 采用一级分类选项卡与二级垂直选项卡联动的层级布局架构（对齐账户中心设计规范）
  */
 import { computed, watch } from "vue";
+import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import { useDisplay } from "vuetify/framework";
-import { useI18n } from "vue-i18n";
-import { useTooltipFollow } from "@/assets/sripts/use_tooltip_follow";
-
-import Silk from "@/components/Silk.vue";
-import AffixContainerView from "@/components/AffixContainerView.vue";
-import VerticalScrollList from "@/components/VerticalScrollList.vue";
 
 import { useAuthStore } from "~/stores/userAccountStore";
+
+import { useTooltipFollow } from "@/assets/sripts/use_tooltip_follow";
+
+import AffixContainerView from "@/components/AffixContainerView.vue";
+import Silk from "@/components/Silk.vue";
+import VerticalScrollList from "@/components/VerticalScrollList.vue";
 
 const route = useRoute(),
     router = useRouter(),

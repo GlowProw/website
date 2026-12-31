@@ -1,22 +1,23 @@
 <script setup lang="ts">
+import 'vue-json-pretty/lib/styles.css';
 import {computed, ref, watch, Ref} from "vue";
 import {useI18n} from "vue-i18n";
+import VueJsonPretty from 'vue-json-pretty';
+
+import {useNoticeStore} from "~/stores/noticeStore";
+
+import AssemblyDataProcessing from "@/assets/sripts/assembly_data_processing";
+import {handleApiError} from "@/assets/sripts/error_handler";
 import {useHttpToken} from "@/assets/sripts/http_util";
 import {apis, copyTextToClipboard} from "@/assets/sripts/index";
-import {useNoticeStore} from "~/stores/noticeStore";
-import {ApiError} from "@/assets/types/Api";
-import {handleApiError} from "@/assets/sripts/error_handler";
-import {PublishAssemblyData} from "@/assets/types";
-
-import Loading from "@/components/Loading.vue";
-import AssemblySettingWidget from "@/components/AssmblySettingWidget.vue"
-import AssemblyDataProcessing from "@/assets/sripts/assembly_data_processing";
-import VueJsonPretty from 'vue-json-pretty';
-import WheelDataProcessing from "@/assets/sripts/wheel_data_processing";
-import WarehouseDataProcessing from "@/assets/sripts/warehouse_data_processing";
 import MasteryDataProcessing from "@/assets/sripts/mastery_data_processing";
+import WarehouseDataProcessing from "@/assets/sripts/warehouse_data_processing";
+import WheelDataProcessing from "@/assets/sripts/wheel_data_processing";
+import {PublishAssemblyData} from "@/assets/types";
+import {ApiError} from "@/assets/types/Api";
 
-import 'vue-json-pretty/lib/styles.css';
+import AssemblySettingWidget from "@/components/AssmblySettingWidget.vue"
+import Loading from "@/components/Loading.vue";
 
 const {t, locale} = useI18n(),
     http = useHttpToken(),

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {ref} from 'vue'
 import {useI18n} from 'vue-i18n'
+
 import AdvancedSearchInput from '@/components/AdvancedSearchInput.vue'
 import Loading from '@/components/Loading.vue'
 

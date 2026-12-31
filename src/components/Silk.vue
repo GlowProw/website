@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, watch, useTemplateRef } from 'vue';
 import { Renderer, Program, Mesh, Plane, Camera } from 'ogl';
+import { onMounted, onUnmounted, watch, useTemplateRef } from 'vue';
+
 import type {SilkProps} from '@/assets/types/Ui';
 
 const props = withDefaults(defineProps<SilkProps>(), {

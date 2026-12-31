@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { useIconGlobalStyle } from "@/assets/sripts/use_icon_global_style";
 import {computed, nextTick, onMounted, ref} from "vue";
+
 import {useAssetsStore} from "~/stores/assetsStore";
+
+import { useIconGlobalStyle } from "@/assets/sripts/use_icon_global_style";
 
 const props = withDefaults(
         defineProps<{ id: string, iconType?: "aggressivity"| "armor", size?: string | number, isBorder?: boolean, padding?: any, margin?: any }>(),

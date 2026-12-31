@@ -375,7 +375,7 @@ const formatNumber = (val: number) => val.toLocaleString("en-US");
   </v-card>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 .infamy-guide {
   width: 100%;
 }

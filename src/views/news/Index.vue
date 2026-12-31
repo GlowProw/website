@@ -2,24 +2,26 @@
 /**
  * 新闻资讯页面
  */
-import {computed, onMounted, ref, watch} from 'vue';
-import {useRoute, useRouter} from 'vue-router';
-import {useI18n} from 'vue-i18n';
 import {useHead} from '@unhead/vue';
-import {apis} from '@/assets/sripts';
-import type {NewsItem} from '@/assets/sripts/api/news_service';
+import {computed, onMounted, ref, watch} from 'vue';
+import {useI18n} from 'vue-i18n';
+import {useRoute, useRouter} from 'vue-router';
+
+import {useMediaViewerStore} from '~/stores/mediaViewerStore';
 import {useNoticeStore} from '~/stores/noticeStore';
 
-import Header from '@/components/Header.vue';
-import Footer from '@/components/Footer.vue';
-import Silk from '@/components/Silk.vue';
+import {apis} from '@/assets/sripts';
+import type {NewsItem} from '@/assets/sripts/api/news_service';
+
 import AffixBoxHasTitleView from '@/components/AffixBoxHasTitleView.vue';
 import AffixContainerView from '@/components/AffixContainerView.vue';
-import PaginationBar from '@/components/PaginationBar.vue';
+import Footer from '@/components/Footer.vue';
+import Header from '@/components/Header.vue';
 import Loading from '@/components/Loading.vue';
-import TimeView from "@/components/TimeView.vue";
 import NewsDetailDialog from '@/components/NewsDetailDialog.vue';
-import {useMediaViewerStore} from '~/stores/mediaViewerStore';
+import PaginationBar from '@/components/PaginationBar.vue';
+import Silk from '@/components/Silk.vue';
+import TimeView from "@/components/TimeView.vue";
 
 const {t, locale} = useI18n();
 const route = useRoute();

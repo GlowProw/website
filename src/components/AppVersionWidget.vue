@@ -1,12 +1,12 @@
 <script lang="ts" setup>
-import {onMounted, onUnmounted, Ref, ref} from "vue";
-import {VersionData} from "@/assets/types/Blog";
-
 import MarkdownIt from 'markdown-it';
+import {onMounted, onUnmounted, Ref, ref} from "vue";
+
+import {useBlogApi} from "@/assets/sripts/api/blog_service";
+import {VersionData} from "@/assets/types/Blog";
 
 import EmptyView from "@/components/EmptyView.vue";
 import Loading from "@/components/Loading.vue";
-import {useBlogApi} from "@/assets/sripts/api/blog_service";
 
 const md = new MarkdownIt({
       html: true,
@@ -62,10 +62,10 @@ onUnmounted(() => {
 
 /**
  * 转化地址（支持 gif / png / jpg / webp 等所有格式及 pathname / 相对路径等各种写法）
- * @param path
- * @param apiBlogBaseUrl
+ * @param {string} path
+ * @param {string} apiBlogBaseUrl
  */
-function convertPath(path: string, apiBlogBaseUrl: string) {
+const convertPath = (path: string, apiBlogBaseUrl: string) => {
   if (!path) return '';
   if (/^https?:\/\//i.test(path)) return path;
 
@@ -81,7 +81,7 @@ function convertPath(path: string, apiBlogBaseUrl: string) {
   }
 
   return `${apiBlogBaseUrl}${cleanPath}`;
-}
+};
 
 /**
  * 取得版本更新信息

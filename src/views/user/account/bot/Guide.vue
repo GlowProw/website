@@ -2,10 +2,13 @@
 import {onMounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRouter} from "vue-router";
-import {apis} from "@/assets/sripts";
+
 import {useNoticeStore} from "~/stores/noticeStore";
+
+import {apis} from "@/assets/sripts";
 import {handleApiError} from "@/assets/sripts/error_handler";
 import type {BotInstanceOption, BotPlatformOption} from "@/assets/types/Bot";
+
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
 import AffixContainerView from "@/components/AffixContainerView.vue";
 

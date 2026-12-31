@@ -1,21 +1,9 @@
-<template>
-    <span class="privilege-tag-box d-flex ga-2">
-      <span v-for="(p_item, pIndex) in tags" :key="pIndex">
-        <v-chip :type="tagType" :size="size"
-                :color="p_item.class"
-                :density="density"
-                class="tag"
-                :title="t('basic.privilege.' + p_item.value)">
-          {{ t('basic.privilege.' + p_item.value) }}
-        </v-chip>
-      </span>
-    </span>
-</template>
-
 <script setup lang="ts">
 import {onMounted, ref, watch} from "vue";
-import privileges from "@/config/role.json"
 import {useI18n} from "vue-i18n";
+
+import privileges from "@/config/role.json"
+
 import {RolesTagWidgetProps} from "@/assets/types/User";
 
 const {t} = useI18n()
@@ -49,3 +37,17 @@ const onUpdateTag = (userPrivileges?: string[] | string) => {
 }
 
 </script>
+
+<template>
+    <span class="privilege-tag-box d-flex ga-2">
+      <span v-for="(p_item, pIndex) in tags" :key="pIndex">
+        <v-chip :type="tagType" :size="size"
+                :color="p_item.class"
+                :density="density"
+                class="tag"
+                :title="t('basic.privilege.' + p_item.value)">
+          {{ t('basic.privilege.' + p_item.value) }}
+        </v-chip>
+      </span>
+    </span>
+</template>

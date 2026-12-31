@@ -1,23 +1,9 @@
-<template>
-  <BaseScrollList
-      ref="baseRef"
-      direction="horizontal"
-      v-bind="props"
-      :prev-button-aria-label="leftButtonAriaLabel || prevButtonAriaLabel"
-      :next-button-aria-label="rightButtonAriaLabel || nextButtonAriaLabel"
-      @scroll="$emit('scroll', $event)"
-      @scroll-start="$emit('scroll-start', $event)"
-      @scroll-end="$emit('scroll-end', $event)">
-    <template v-for="(_, slotName) in $slots" :key="slotName" #[slotName]="slotProps">
-      <slot :name="slotName" v-bind="slotProps || {}"></slot>
-    </template>
-  </BaseScrollList>
-</template>
-
 <script setup lang="ts">
 import { ref } from 'vue'
-import BaseScrollList from './BaseScrollList.vue'
+
 import type {HorizontalScrollListProps, ScrollState} from '@/assets/types/Ui'
+
+import BaseScrollList from './BaseScrollList.vue'
 
 const props = withDefaults(defineProps<HorizontalScrollListProps>(), {
   btnSize: 45,
@@ -85,3 +71,19 @@ defineOptions({
   name: 'HorizontalScrollList'
 })
 </script>
+
+<template>
+  <BaseScrollList
+      ref="baseRef"
+      direction="horizontal"
+      v-bind="props"
+      :prev-button-aria-label="leftButtonAriaLabel || prevButtonAriaLabel"
+      :next-button-aria-label="rightButtonAriaLabel || nextButtonAriaLabel"
+      @scroll="$emit('scroll', $event)"
+      @scroll-start="$emit('scroll-start', $event)"
+      @scroll-end="$emit('scroll-end', $event)">
+    <template v-for="(_, slotName) in $slots" :key="slotName" #[slotName]="slotProps">
+      <slot :name="slotName" v-bind="slotProps || {}"></slot>
+    </template>
+  </BaseScrollList>
+</template>

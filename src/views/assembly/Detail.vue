@@ -1,30 +1,32 @@
 <script setup lang="ts">
-import {useRoute, useRouter} from "vue-router";
+import {useHead} from "@unhead/vue";
 import {onMounted, Ref, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
-import {useAuthStore} from "~/stores/userAccountStore";
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
-import {useHead} from "@unhead/vue";
-import {useNoticeStore} from "~/stores/noticeStore";
-import {apis, getAppUrl} from "@/assets/sripts/index";
-import {handleApiError} from "@/assets/sripts/error_handler";
-import {useBrowseApi} from "@/assets/sripts/api/browse_service";
-import {useLikeStore} from "~/stores/likeStore";
+import {useRoute, useRouter} from "vue-router";
 
+import {useLikeStore} from "~/stores/likeStore";
+import {useNoticeStore} from "~/stores/noticeStore";
+import {useAuthStore} from "~/stores/userAccountStore";
+
+import {useBrowseApi} from "@/assets/sripts/api/browse_service";
+import {handleApiError} from "@/assets/sripts/error_handler";
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
+import {apis, getAppUrl} from "@/assets/sripts/index";
+
+import AccountCardWidget from "@/components/AccountCardWidget.vue";
+import AdsWidget from "@/components/ads/google/index.vue";
+import AffixContainerView from "@/components/AffixContainerView.vue";
+import AssemblyMainSubjectView from "@/components/AssemblyMainSubjectView.vue";
+import AssemblySettingPanel from "@/components/AssemblySettingPanel.vue";
 import AssemblyTagChip from "@/components/AssemblyTagChip.vue";
-import LikeWidget from "@/components/LikeWidget.vue";
-import Textarea from "@/components/textarea/index.vue";
-import Loading from "@/components/Loading.vue";
-import Silk from "@/components/Silk.vue";
 import AssemblyTagsWidget from "@/components/AssemblyTagsWidget.vue";
 import CommentWidget from "@/components/CommentWidget.vue";
-import AssemblySettingPanel from "@/components/AssemblySettingPanel.vue";
+import LikeWidget from "@/components/LikeWidget.vue";
+import Loading from "@/components/Loading.vue";
+import Silk from "@/components/Silk.vue";
+import Textarea from "@/components/textarea/index.vue";
 import TimeView from "@/components/TimeView.vue";
 import UserAvatar from "@/components/UserAvatar.vue";
-import AssemblyMainSubjectView from "@/components/AssemblyMainSubjectView.vue";
-import AdsWidget from "@/components/ads/google/index.vue";
-import AccountCardWidget from "@/components/AccountCardWidget.vue";
-import AffixContainerView from "@/components/AffixContainerView.vue";
 import VerticalScrollList from "@/components/VerticalScrollList.vue"
 
 const route = useRoute(),

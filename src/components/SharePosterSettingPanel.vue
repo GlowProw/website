@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import {computed} from "vue";
 import {useI18n} from "vue-i18n";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+
 import languagesConfig from "@/config/languages";
+
 import {
   getSharePosterPanelTabs,
   type SharePosterPanelTab,
   type SharePosterPanelType
 } from "@/assets/sripts/share_poster_tabs";
+
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 
 const props = withDefaults(defineProps<{
   type?: SharePosterPanelType;
@@ -95,7 +98,7 @@ const getLanguageLabel = (val: any) => {
 </script>
 
 <template>
-  <div class="sharePosterSettingPanel-root">
+  <div class="share-poster-setting-panel-root">
     <v-window class="mt-2 px-5" :model-value="activeWindow">
       <!-- 排行海报设置页 S -->
       <v-window-item value="ranking" v-if="showRankingOnly">

@@ -23,12 +23,15 @@ const emit = defineEmits<{
 
 const importInput = ref('');
 
-function onImport() {
+/**
+ * 处理导入分享数据
+ */
+const onImport = () => {
   if (!importInput.value.trim()) return;
   emit('import-code', importInput.value.trim());
   importInput.value = '';
   emit('update:modelValue', false);
-}
+};
 </script>
 
 <template>

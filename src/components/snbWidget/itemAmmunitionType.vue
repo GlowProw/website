@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { Item } from "glow-prow-data";
-import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import ItemName from "@/components/snbWidget/itemName.vue";
 import {computed} from "vue";
+
+import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
+import ItemName from "@/components/snbWidget/itemName.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 
 const props = defineProps<{ data: Item }>();
 

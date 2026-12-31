@@ -1,17 +1,17 @@
 <script setup lang="ts">
+import {Ship} from "glow-prow-data/src/entity/Ships";
 import {computed, onMounted, ref, toRaw, watch} from "vue";
+import {useI18n} from "vue-i18n";
+
+import {useIconGlobalStyle} from "@/assets/sripts/use_icon_global_style";
+import WarehouseDataProcessing from "@/assets/sripts/warehouse_data_processing";
 import {WarehouseAttr} from "@/assets/types";
 
-import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import ItemName from "@/components/snbWidget/itemName.vue";
 import AssemblyClassificationShowList from "@/components/AssemblyClassificationShowList.vue";
-import {useI18n} from "vue-i18n";
-import {useIconGlobalStyle} from "@/assets/sripts/use_icon_global_style";
-
-import WarehouseDataProcessing from "@/assets/sripts/warehouse_data_processing";
+import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
+import ItemName from "@/components/snbWidget/itemName.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import ShipIconWidget from "@/components/snbWidget/shipIconWidget.vue";
-import {Ship} from "glow-prow-data/src/entity/Ships";
 import ShipName from "@/components/snbWidget/shipName.vue";
 
 const props = withDefaults(defineProps<{

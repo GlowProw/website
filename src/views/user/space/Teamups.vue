@@ -1,3 +1,129 @@
+<script setup lang="ts">
+import {computed, inject, onMounted, ref, watch, Ref} from 'vue';
+import {useI18n} from 'vue-i18n';
+
+import {useNoticeStore} from '~/stores/noticeStore';
+
+import {apis} from '@/assets/sripts';
+import {handleApiError} from '@/assets/sripts/error_handler';
+import {ResultData} from '@/assets/types';
+
+import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
+import AffixContainerView from '@/components/AffixContainerView.vue';
+import EmptyView from '@/components/EmptyView.vue';
+import Loading from '@/components/Loading.vue';
+import PaginationBar from '@/components/PaginationBar.vue';
+import Textarea from '@/components/textarea/index.vue';
+import TimeFrame from '@/components/TimeFrame.vue';
+import TimeView from '@/components/TimeView.vue';
+
+const {t} = useI18n();
+const notice = useNoticeStore();
+
+const spaceContext = inject<{
+  targetUserId: Ref<string>;
+  spaceBlocked: Ref<boolean>;
+}>('spaceContext');
+
+// 加载状态
+const loading = ref(false);
+// 搜索关键字
+const searchQuery = ref('');
+// 空间用户组队招募数据
+const userTeamUpData = ref<ResultData<any[]> & { pagination?: any }>({
+  code: '0',
+  data: [],
+});
+// 分页参数
+const spacePagination = ref({
+  page: 1,
+  pageSize: 10,
+});
+const spaceFilter = ref({
+  data: {
+    sortOrder: 'desc',
+    createdStartAndEnd: null as string | null,
+  },
+  assumption: {
+    slotOrders: [
+      {value: 'asc', label: t('assembly.browse.filter.asc')},
+      {value: 'desc', label: t('assembly.browse.filter.desc')}
+    ]
+  }
+});
+
+/**
+ * 获取指定空间用户的组队招募列表
+ */
+const getUserTeamUpsData = async () => {
+  const uid = spaceContext?.targetUserId?.value;
+  if (!uid || spaceContext?.spaceBlocked?.value) return;
+
+  try {
+    loading.value = true;
+
+    // 拆分时间范围为起止参数
+    const {sortOrder, createdStartAndEnd} = spaceFilter.value.data;
+    const createdStart = createdStartAndEnd && createdStartAndEnd.split(',')[0] || null,
+        createdEnd = createdStartAndEnd && createdStartAndEnd.split(',')[1] || null;
+
+    const result = await apis.userApi().getUserTeamups(uid, {
+      ...spacePagination.value,
+      sortOrder,
+      createdStart,
+      createdEnd,
+    });
+    userTeamUpData.value = result.data?.data || {code: '0', data: []};
+  } catch (e) {
+    handleApiError(e, notice, t, {component: 'UserSpaceTeamups'});
+  } finally {
+    loading.value = false;
+  }
+};
+
+/**
+ * 提交筛选条件并回到第一页刷新列表
+ */
+const onFilterSubmit = () => {
+  spacePagination.value.page = 1;
+  getUserTeamUpsData();
+};
+
+/**
+ * 经过搜索关键词过滤后的组队列表
+ */
+const filteredList = computed(() => {
+  const list = userTeamUpData.value?.data || [];
+  if (!searchQuery.value.trim()) return list;
+  const q = searchQuery.value.toLowerCase().trim();
+  return list.filter((i: any) => {
+    return (i.description && i.description.toLowerCase().includes(q)) ||
+        (i.player && i.player.toLowerCase().includes(q));
+  });
+});
+
+watch(() => spaceContext?.targetUserId?.value, (newUid) => {
+  if (newUid) {
+    spacePagination.value.page = 1;
+    getUserTeamUpsData();
+  }
+});
+
+watch(() => spaceContext?.spaceBlocked?.value, (blocked) => {
+  if (!blocked) {
+    getUserTeamUpsData();
+  }
+});
+
+onMounted(() => {
+  getUserTeamUpsData();
+});
+
+defineOptions({
+  name: 'SpaceTeamups',
+});
+</script>
+
 <template>
   <v-row>
     <v-col cols="12" lg="3">
@@ -131,127 +257,3 @@
     </v-col>
   </v-row>
 </template>
-
-<script setup lang="ts">
-import {computed, inject, onMounted, ref, watch, Ref} from 'vue';
-import {useI18n} from 'vue-i18n';
-import {apis} from '@/assets/sripts';
-import {useNoticeStore} from '~/stores/noticeStore';
-import {handleApiError} from '@/assets/sripts/error_handler';
-import {ResultData} from '@/assets/types';
-
-import TimeView from '@/components/TimeView.vue';
-import EmptyView from '@/components/EmptyView.vue';
-import Loading from '@/components/Loading.vue';
-import TimeFrame from '@/components/TimeFrame.vue';
-import AffixContainerView from '@/components/AffixContainerView.vue';
-import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
-import PaginationBar from '@/components/PaginationBar.vue';
-import Textarea from '@/components/textarea/index.vue';
-
-const {t} = useI18n();
-const notice = useNoticeStore();
-
-const spaceContext = inject<{
-  targetUserId: Ref<string>;
-  spaceBlocked: Ref<boolean>;
-}>('spaceContext');
-
-// 加载状态
-const loading = ref(false);
-// 搜索关键字
-const searchQuery = ref('');
-// 空间用户组队招募数据
-const userTeamUpData = ref<ResultData<any[]> & { pagination?: any }>({
-  code: '0',
-  data: [],
-});
-// 分页参数
-const spacePagination = ref({
-  page: 1,
-  pageSize: 10,
-});
-const spaceFilter = ref({
-  data: {
-    sortOrder: 'desc',
-    createdStartAndEnd: null as string | null,
-  },
-  assumption: {
-    slotOrders: [
-      {value: 'asc', label: t('assembly.browse.filter.asc')},
-      {value: 'desc', label: t('assembly.browse.filter.desc')}
-    ]
-  }
-});
-
-/**
- * 获取指定空间用户的组队招募列表
- */
-const getUserTeamUpsData = async () => {
-  const uid = spaceContext?.targetUserId?.value;
-  if (!uid || spaceContext?.spaceBlocked?.value) return;
-
-  try {
-    loading.value = true;
-
-    // 拆分时间范围为起止参数
-    const {sortOrder, createdStartAndEnd} = spaceFilter.value.data;
-    const createdStart = createdStartAndEnd && createdStartAndEnd.split(',')[0] || null,
-        createdEnd = createdStartAndEnd && createdStartAndEnd.split(',')[1] || null;
-
-    const result = await apis.userApi().getUserTeamups(uid, {
-      ...spacePagination.value,
-      sortOrder,
-      createdStart,
-      createdEnd,
-    });
-    userTeamUpData.value = result.data?.data || {code: '0', data: []};
-  } catch (e) {
-    handleApiError(e, notice, t, {component: 'UserSpaceTeamups'});
-  } finally {
-    loading.value = false;
-  }
-};
-
-/**
- * 提交筛选条件并回到第一页刷新列表
- */
-const onFilterSubmit = () => {
-  spacePagination.value.page = 1;
-  getUserTeamUpsData();
-};
-
-/**
- * 经过搜索关键词过滤后的组队列表
- */
-const filteredList = computed(() => {
-  const list = userTeamUpData.value?.data || [];
-  if (!searchQuery.value.trim()) return list;
-  const q = searchQuery.value.toLowerCase().trim();
-  return list.filter((i: any) => {
-    return (i.description && i.description.toLowerCase().includes(q)) ||
-        (i.player && i.player.toLowerCase().includes(q));
-  });
-});
-
-watch(() => spaceContext?.targetUserId?.value, (newUid) => {
-  if (newUid) {
-    spacePagination.value.page = 1;
-    getUserTeamUpsData();
-  }
-});
-
-watch(() => spaceContext?.spaceBlocked?.value, (blocked) => {
-  if (!blocked) {
-    getUserTeamUpsData();
-  }
-});
-
-onMounted(() => {
-  getUserTeamUpsData();
-});
-
-defineOptions({
-  name: 'SpaceTeamups',
-});
-</script>

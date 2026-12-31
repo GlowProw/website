@@ -2,20 +2,22 @@
 import { onMounted, Ref, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
-import { ApiError } from "@/assets/types/Api";
-import { isImeComposing } from "@/assets/sripts";
-import { useNoticeStore } from "~/stores/noticeStore";
-import { useRankingDesignedApi } from "@/assets/sripts/api/ranking_designed_service";
 
-import RankingDesignedTempCard from "@/components/RankingDesignedTempCard.vue";
-import EmptyView from "@/components/EmptyView.vue";
-import TimeFrame from "@/components/TimeFrame.vue";
-import Loading from "@/components/Loading.vue";
-import Silk from "@/components/Silk.vue";
+import { useNoticeStore } from "~/stores/noticeStore";
+
+import { isImeComposing } from "@/assets/sripts";
+import { useRankingDesignedApi } from "@/assets/sripts/api/ranking_designed_service";
+import { ApiError } from "@/assets/types/Api";
+
 import AdsWidget from "@/components/ads/google/index.vue";
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
-import PaginationBar from "@/components/PaginationBar.vue";
 import AffixContainerView from "@/components/AffixContainerView.vue";
+import EmptyView from "@/components/EmptyView.vue";
+import Loading from "@/components/Loading.vue";
+import PaginationBar from "@/components/PaginationBar.vue";
+import RankingDesignedTempCard from "@/components/RankingDesignedTempCard.vue";
+import Silk from "@/components/Silk.vue";
+import TimeFrame from "@/components/TimeFrame.vue";
 
 const { t } = useI18n();
 const route = useRoute();

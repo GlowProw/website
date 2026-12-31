@@ -17,7 +17,7 @@ const tipOperators = [':', '=', '!=', '>', '>=', '<', '<=']
 
 <template>
   <div>
-    <div class="globalSearchTips-header text-grey">
+    <div class="global-search-tips-header text-grey">
       <span class="text-caption text-medium-emphasis">
         <v-icon>mdi-lightbulb-on-10</v-icon>
         {{ t('search.useTip') }}
@@ -57,7 +57,7 @@ const tipOperators = [':', '=', '!=', '>', '>=', '<', '<=']
 </template>
 
 <style scoped lang="less">
-.globalSearchTips-header {
+.global-search-tips-header {
   display: flex;
   justify-content: space-between;
   align-items: center;

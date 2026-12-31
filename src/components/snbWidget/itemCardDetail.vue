@@ -1,32 +1,35 @@
 <script setup lang="ts">
-import {computed, inject, onMounted, type Ref, ref, watch} from "vue";
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
-import {useRouter} from "vue-router";
-import {Item, Items} from "glow-prow-data/src/entity/Items";
 import {Cosmetics} from "glow-prow-data";
-import {number, rarity} from "@/assets/sripts/index";
-import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
+import {Item, Items} from "glow-prow-data/src/entity/Items";
+import {computed, inject, onMounted, type Ref, ref, watch} from "vue";
+import {useRouter} from "vue-router";
 
-import Banner from "@/components/Banner.vue";
-import LightRays from "../LightRays.vue"
-import ItemName from "@/components/snbWidget/itemName.vue";
-import BtnWidget from "@/components/snbWidget/btnWidget.vue";
-import FactionIconWidget from "@/components/snbWidget/factionIconWidget.vue";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import ItemNameRarity from "@/components/snbWidget/itemNameRarity.vue";
-import ItemDamageTypeWidget from "@/components/snbWidget/itemDamageTypeWidget.vue";
-import PerksWidget from "@/components/snbWidget/perksWidget.vue";
-import DamageMitigationWidget from "@/components/snbWidget/damageMitigationWidget.vue";
-import ByObtainableWidget from "@/components/ByObtainableWidget.vue";
-import ItemDescription from "@/components/snbWidget/itemDescription.vue";
-import ItemContentWidget from "@/components/snbWidget/itemContentWidget.vue";
-import ShipUpgradedDescription from "@/components/snbWidget/shipUpgradedDescription.vue";
-import HtmlLink from "@/components/HtmlLink.vue";
+import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
 import {useWishlistStore} from "~/stores/wishlistStore";
-import PerksName from "@/components/snbWidget/perksName.vue";
-import WishlistMatchWidget from "@/components/snbWidget/wishlistMatchWidget.vue";
-import WeaponModificationWidget from "@/components/snbWidget/weaponModificationWidget.vue";
+
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
+import {number, rarity} from "@/assets/sripts/index";
 import {isItemSupportsModification} from "@/assets/sripts/modification_util";
+
+import LightRays from "../LightRays.vue"
+import Banner from "@/components/Banner.vue";
+import ByObtainableWidget from "@/components/ByObtainableWidget.vue";
+import HtmlLink from "@/components/HtmlLink.vue";
+import BtnWidget from "@/components/snbWidget/btnWidget.vue";
+import DamageMitigationWidget from "@/components/snbWidget/damageMitigationWidget.vue";
+import FactionIconWidget from "@/components/snbWidget/factionIconWidget.vue";
+import ItemContentWidget from "@/components/snbWidget/itemContentWidget.vue";
+import ItemDamageTypeWidget from "@/components/snbWidget/itemDamageTypeWidget.vue";
+import ItemDescription from "@/components/snbWidget/itemDescription.vue";
+import ItemName from "@/components/snbWidget/itemName.vue";
+import ItemNameRarity from "@/components/snbWidget/itemNameRarity.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import PerksName from "@/components/snbWidget/perksName.vue";
+import PerksWidget from "@/components/snbWidget/perksWidget.vue";
+import ShipUpgradedDescription from "@/components/snbWidget/shipUpgradedDescription.vue";
+import WeaponModificationWidget from "@/components/snbWidget/weaponModificationWidget.vue";
+import WishlistMatchWidget from "@/components/snbWidget/wishlistMatchWidget.vue";
+
 import { notifyWidgetReady } from "@/widgets/widgetNotifier";
 
 const props = withDefaults(defineProps<{

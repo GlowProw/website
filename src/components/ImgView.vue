@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import {computed, ref, watch} from "vue";
 import {Editor} from "@tiptap/vue-3";
+import {computed, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
-import {Apis, type MediaItem} from "@/assets/sripts/api";
-import {useAuthStore} from "~/stores/userAccountStore";
+
 import {useNoticeStore} from "~/stores/noticeStore";
+import {useAuthStore} from "~/stores/userAccountStore";
+
+import {Apis, type MediaItem} from "@/assets/sripts/api";
+
 import Loading from "@/components/Loading.vue";
 
 const props = defineProps({

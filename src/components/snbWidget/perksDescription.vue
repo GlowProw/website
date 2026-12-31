@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 import {Item, Ship} from "glow-prow-data";
+
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 
 const props = defineProps<{ data: Item | Ship | any, id: string, class?: string }>(),
     {perk} = useI18nReadName()

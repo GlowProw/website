@@ -1,27 +1,29 @@
 <script setup lang="ts">
-import AppMessageWidget from '@/components/AppMessageWidget.vue'
-import GlobalConfirmDialog from '@/components/GlobalConfirmDialog.vue'
-import GlobalSupportPrompt from '@/components/GlobalSupportPrompt.vue'
-import GlobalPreloadOverlay from '@/components/GlobalPreloadOverlay.vue'
-import MediaViewer from '@/components/MediaViewer.vue'
-import ScrollUpBtn from '@/components/ScrollUpBtn.vue'
+import {useHead} from "@unhead/vue";
 import {computed, onMounted, onUnmounted, ref, watch} from "vue";
 import {useI18n} from 'vue-i18n';
 import {useRoute, useRouter} from "vue-router";
-import {useHead} from "@unhead/vue";
-import {getAppOrigin, getAppUrl, storage} from "@/assets/sripts";
+
 import {DEFAULT_LANG, isSupportedLang, setCurrentLang, SUPPORTED_LANGS} from "@/config/languages";
-import {useReminderStore} from "~/stores/reminderStore";
-import {useMessagesUnreadStore} from "~/stores/messagesUnreadStore";
 import {useAppStore} from "~/stores/appStore";
+import {useMessagesUnreadStore} from "~/stores/messagesUnreadStore";
 import {usePreloadStore} from "~/stores/preloadStore";
-import {useWishlistStore} from "~/stores/wishlistStore";
+import {useReminderStore} from "~/stores/reminderStore";
 import {useAuthStore} from "~/stores/userAccountStore";
-import {loadRemoteLangMessages} from "@/assets/sripts/remote_i18n";
+import {useWishlistStore} from "~/stores/wishlistStore";
+
+import {getAppOrigin, getAppUrl, storage} from "@/assets/sripts";
 import {setupGlobalHotkeys} from "@/assets/sripts/global_hotkeys";
+import {loadRemoteLangMessages} from "@/assets/sripts/remote_i18n";
+
+import AppMessageWidget from '@/components/AppMessageWidget.vue'
+import GlobalConfirmDialog from '@/components/GlobalConfirmDialog.vue'
+import GlobalPreloadOverlay from '@/components/GlobalPreloadOverlay.vue'
+import GlobalSupportPrompt from '@/components/GlobalSupportPrompt.vue'
+import MediaViewer from '@/components/MediaViewer.vue'
+import ScrollUpBtn from '@/components/ScrollUpBtn.vue'
 
 const isClient = ref(true);
-
 const {t, locale} = useI18n();
 const reminderStore = useReminderStore();
 const messagesUnreadStore = useMessagesUnreadStore();
@@ -29,11 +31,8 @@ const appStore = useAppStore();
 const preloadStore = usePreloadStore();
 const wishlistStore = useWishlistStore();
 const authStore = useAuthStore();
-
 const route = useRoute();
 const router = useRouter();
-
-// 路由跳转过渡进度条激活状态
 const isPageNavigating = ref(false);
 
 /**
@@ -176,7 +175,7 @@ onMounted(async () => {
     }
   }
   cleanupHotkeys = setupGlobalHotkeys();
-  document.addEventListener('visibilitychange', handleVisibilityChange);
+  document.addEventListener('visibilitychange', onVisibilityChange);
   preloadStore.registerTask({
     id: 'site-assets',
     phase: t('basic.preload.siteAssets'),
@@ -254,7 +253,7 @@ onMounted(async () => {
 });
 
 onUnmounted(() => {
-  document.removeEventListener('visibilitychange', handleVisibilityChange);
+  document.removeEventListener('visibilitychange', onVisibilityChange);
   if (cleanupHotkeys) {
     cleanupHotkeys();
     cleanupHotkeys = null;
@@ -264,7 +263,7 @@ onUnmounted(() => {
 /**
  * 页面被切到后台时暂停活动提醒计时与未读私信轮询，回到前台立即恢复并拉一次未读
  */
-const handleVisibilityChange = () => {
+const onVisibilityChange = () => {
   if (typeof document === 'undefined') return;
   if (document.hidden) {
     reminderStore.pauseWorker();

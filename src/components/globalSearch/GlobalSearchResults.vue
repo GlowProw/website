@@ -1,33 +1,36 @@
 <script setup lang="ts">
 import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
+
+import {AdvancedQueryParser} from '@/assets/sripts/advanced_query_parser'
+
 import AffixBoxHasTitleView from '@/components/AffixBoxHasTitleView.vue'
-import ItemName from '@/components/snbWidget/itemName.vue'
-import MaterialName from '@/components/snbWidget/materialName.vue'
-import ModName from '@/components/snbWidget/modName.vue'
-import CosmeticName from '@/components/snbWidget/cosmeticName.vue'
-import UltimateName from '@/components/snbWidget/ultimateName.vue'
-import ItemIconWidget from '@/components/snbWidget/itemIconWidget.vue'
-import MaterialIconWidget from '@/components/snbWidget/materialIconWidget.vue'
-import ModIconWidget from '@/components/snbWidget/modIconWidget.vue'
+import CommoditieIconWidget from '@/components/snbWidget/commoditieIconWidget.vue'
+import CommoditieName from '@/components/snbWidget/commoditieName.vue'
 import CosmeticIconWidget from '@/components/snbWidget/cosmeticIconWidget.vue'
-import UltimateIconWidget from '@/components/snbWidget/ultimateIconWidget.vue'
+import CosmeticName from '@/components/snbWidget/cosmeticName.vue'
+import EnemiesIconWidget from '@/components/snbWidget/enemiesIconWidget.vue'
+import EnemiesName from '@/components/snbWidget/enemiesName.vue'
+import ItemIconWidget from '@/components/snbWidget/itemIconWidget.vue'
+import ItemName from '@/components/snbWidget/itemName.vue'
 import ItemSlotBase from '@/components/snbWidget/ItemSlotBase.vue'
 import MapLocationIconWidget from '@/components/snbWidget/mapLocationIconWidget.vue'
 import MapLocationName from '@/components/snbWidget/mapLocationName.vue'
-import CommoditieIconWidget from '@/components/snbWidget/commoditieIconWidget.vue'
-import CommoditieName from '@/components/snbWidget/commoditieName.vue'
-import SetIconWidget from '@/components/snbWidget/setIconWidget.vue'
-import SetName from '@/components/snbWidget/setName.vue'
 import MasteryIconWidget from '@/components/snbWidget/masteryIconWidget.vue'
 import MasteryName from '@/components/snbWidget/masteryName.vue'
-import EnemiesIconWidget from '@/components/snbWidget/enemiesIconWidget.vue'
-import EnemiesName from '@/components/snbWidget/enemiesName.vue'
+import MaterialIconWidget from '@/components/snbWidget/materialIconWidget.vue'
+import MaterialName from '@/components/snbWidget/materialName.vue'
+import ModIconWidget from '@/components/snbWidget/modIconWidget.vue'
+import ModName from '@/components/snbWidget/modName.vue'
+import SetIconWidget from '@/components/snbWidget/setIconWidget.vue'
+import SetName from '@/components/snbWidget/setName.vue'
 import ShipIconWidget from '@/components/snbWidget/shipIconWidget.vue'
 import ShipName from '@/components/snbWidget/shipName.vue'
-import {TYPE_TO_I18N_KEY, TYPE_TO_LIST_PATH} from './searchMeta'
+import UltimateIconWidget from '@/components/snbWidget/ultimateIconWidget.vue'
+import UltimateName from '@/components/snbWidget/ultimateName.vue'
+
 import {buildCodexListQueryParams} from './codexListQuery'
-import {AdvancedQueryParser} from '@/assets/sripts/advanced_query_parser'
+import {TYPE_TO_I18N_KEY, TYPE_TO_LIST_PATH} from './searchMeta'
 
 const props = withDefaults(defineProps<{
   /**
@@ -149,7 +152,7 @@ const getMoreLink = (type: string) => ({
                 rounded="lg"
                 :key="i.id || index"
                 class="pl-1 pr-2"
-                :class="{'globalSearchResults-item--selected': resultIndexOffset(String(type)) + index === selectedResultIndex}"
+                :class="{'global-search-results-item--selected': resultIndexOffset(String(type)) + index === selectedResultIndex}"
                 @click="emit('open-item', i, String(type))"
                 three-line>
               <template v-slot:prepend>
@@ -255,7 +258,7 @@ const getMoreLink = (type: string) => ({
 </template>
 
 <style scoped lang="less">
-.globalSearchResults-item {
+.global-search-results-item {
   &--selected {
     outline: 2px solid rgb(var(--v-theme-primary));
     outline-offset: -2px;

@@ -1,43 +1,45 @@
 <script setup lang="ts">
 
-import {useI18n} from "vue-i18n";
-import {computed,onMounted, Ref, ref, watch} from "vue";
+import {useHead} from "@unhead/vue";
 import {Materials} from "glow-prow-data";
+import {computed,onMounted, Ref, ref, watch} from "vue";
+import {useI18n} from "vue-i18n";
 import {useRoute} from "vue-router";
+
+import {useAppStore} from "~/stores/appStore";
+import {useCalculatorStore} from "~/stores/calculatorStore";
+import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
+import {useNoticeStore} from "~/stores/noticeStore";
 import {useAuthStore} from "~/stores/userAccountStore";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import CommentWidget from "@/components/CommentWidget.vue";
-import BySeasonWidget from "@/components/BySeasonCardWidget.vue";
-import LikeWidget from "@/components/LikeWidget.vue";
-import MaterialIconWidget from "@/components/snbWidget/materialIconWidget.vue";
-import MaterialName from "@/components/snbWidget/materialName.vue";
-import MaterialDescription from "@/components/snbWidget/materialDescription.vue";
+import {useWishlistStore} from "~/stores/wishlistStore";
+
+import {useCodexDetailHotkeys} from "@/assets/sripts/codex_detail_hotkeys";
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 import {rarity, storage, getAppUrl} from "@/assets/sripts/index";
+
+import AffixContainerView from "@/components/AffixContainerView.vue";
+import Banner from "@/components/Banner.vue";
+import ByBluePrintWidget from "@/components/ByBluePrintWidget.vue";
+import ByEventWidget from "@/components/ByEventWidget.vue";
+import ByObtainableWidget from "@/components/ByObtainableWidget.vue";
+import BySeasonWidget from "@/components/BySeasonCardWidget.vue";
+import ByWorldEventWidget from "@/components/ByWorldEventWidget.vue";
+import CodexItemStatsCard from "@/components/CodexItemStatsCard.vue";
+import CollectionToggle from "@/components/CollectionToggle.vue";
+import CommentWidget from "@/components/CommentWidget.vue";
+import LikeWidget from "@/components/LikeWidget.vue";
+import ShareWidget from "@/components/ShareWidget.vue";
 import FactionIconWidget from "@/components/snbWidget/factionIconWidget.vue";
 import ItemMaterials from "@/components/snbWidget/itemMaterials.vue";
-import ByWorldEventWidget from "@/components/ByWorldEventWidget.vue";
-import TimeView from "@/components/TimeView.vue";
-import ByBluePrintWidget from "@/components/ByBluePrintWidget.vue";
-import AffixContainerView from "@/components/AffixContainerView.vue";
-import ByEventWidget from "@/components/ByEventWidget.vue";
-import Time from "@/components/Time.vue";
-import ByObtainableWidget from "@/components/ByObtainableWidget.vue";
 import ItemNameRarity from "@/components/snbWidget/itemNameRarity.vue";
-import {useHead} from "@unhead/vue";
-import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
-import ShareWidget from "@/components/ShareWidget.vue";
-import CollectionToggle from "@/components/CollectionToggle.vue";
-import {useCodexDetailHotkeys} from "@/assets/sripts/codex_detail_hotkeys";
-import CodexItemStatsCard from "@/components/CodexItemStatsCard.vue";
-import {useCalculatorStore} from "~/stores/calculatorStore";
-import {useNoticeStore} from "~/stores/noticeStore";
-
-import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
-import VerticalScrollList from "@/components/VerticalScrollList.vue";
-import {useAppStore} from "~/stores/appStore";
-import {useWishlistStore} from "~/stores/wishlistStore";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import MaterialDescription from "@/components/snbWidget/materialDescription.vue";
+import MaterialIconWidget from "@/components/snbWidget/materialIconWidget.vue";
+import MaterialName from "@/components/snbWidget/materialName.vue";
 import WishlistMatchWidget from "@/components/snbWidget/wishlistMatchWidget.vue";
-import Banner from "@/components/Banner.vue";
+import Time from "@/components/Time.vue";
+import TimeView from "@/components/TimeView.vue";
+import VerticalScrollList from "@/components/VerticalScrollList.vue";
 
 const {t, messages} = useI18n(),
     route = useRoute(),

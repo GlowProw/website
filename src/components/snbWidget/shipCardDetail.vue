@@ -1,23 +1,26 @@
 <script setup lang="ts">
-import {computed, inject, onMounted, ref, type Ref, watch} from "vue";
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
-import {useRouter} from "vue-router";
 import {Ships} from "glow-prow-data";
+import {computed, inject, onMounted, ref, type Ref, watch} from "vue";
+import {useRouter} from "vue-router";
 
-import Banner from "@/components/Banner.vue";
-import ShinyText from "@/components/ShinyText.vue";
-import ShipBaseInfoSlotWidget from "@/components/snbWidget/shipBaseInfoSlotWidget.vue";
-import ShipWeaponInfoSlotWidget from "@/components/snbWidget/shipWeaponInfoSlotWidget.vue";
-import BtnWidget from "@/components/snbWidget/btnWidget.vue";
-import EmptyView from "../EmptyView.vue";
-import PerksWidget from "./perksWidget.vue";
-import ShipDescription from "@/components/snbWidget/shipDescription.vue";
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
 import {useWishlistStore} from "~/stores/wishlistStore";
-import {notifyWidgetReady} from "@/widgets/widgetNotifier";
-import DamageMitigationWidget from "@/components/snbWidget/damageMitigationWidget.vue";
-import WishlistMatchWidget from "@/components/snbWidget/wishlistMatchWidget.vue";
+
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
+
+import EmptyView from "../EmptyView.vue";
+import PerksWidget from "./perksWidget.vue";
+import Banner from "@/components/Banner.vue";
 import ByObtainableWidget from "@/components/ByObtainableWidget.vue";
+import ShinyText from "@/components/ShinyText.vue";
+import BtnWidget from "@/components/snbWidget/btnWidget.vue";
+import DamageMitigationWidget from "@/components/snbWidget/damageMitigationWidget.vue";
+import ShipBaseInfoSlotWidget from "@/components/snbWidget/shipBaseInfoSlotWidget.vue";
+import ShipDescription from "@/components/snbWidget/shipDescription.vue";
+import ShipWeaponInfoSlotWidget from "@/components/snbWidget/shipWeaponInfoSlotWidget.vue";
+import WishlistMatchWidget from "@/components/snbWidget/wishlistMatchWidget.vue";
+
+import {notifyWidgetReady} from "@/widgets/widgetNotifier";
 
 const props = withDefaults(defineProps<{
   id: string,

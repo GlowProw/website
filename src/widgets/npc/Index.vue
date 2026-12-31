@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {useRoute} from "vue-router";
+
 import NpcCardDetail from "@/components/snbWidget/npcCardDetail.vue";
 
 const route = useRoute();
@@ -16,7 +17,7 @@ const id = (route.params.id as string) || '';
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 .npc-widget {
   background-color: transparent;
   width: 100%;

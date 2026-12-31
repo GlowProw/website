@@ -2,19 +2,22 @@
 import {computed, onMounted, reactive, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRouter} from "vue-router";
-import {type EntityListState, type MapCollection, type MapCollectionResult, type MapPoint, type MapShape, type MapShapeType, parseShapeGeometry, parseShapeStyle, parseShapeTags, type PointFormData, resolveShapeStyle, type ShapeFormData, type ShapeGeometry, type TabKey,} from "@/assets/types/Map";
-import {useMapApi} from "@/assets/sripts/api/map_service";
-import {useNoticeStore} from "~/stores/noticeStore";
+
 import {useAssetsStore} from "~/stores/assetsStore";
+import {useNoticeStore} from "~/stores/noticeStore";
+
+import {useMapApi} from "@/assets/sripts/api/map_service";
 import {ApiError} from "@/assets/types/Api";
+import {type EntityListState, type MapCollection, type MapCollectionResult, type MapPoint, type MapShape, type MapShapeType, parseShapeGeometry, parseShapeStyle, parseShapeTags, type PointFormData, resolveShapeStyle, type ShapeFormData, type ShapeGeometry, type TabKey,} from "@/assets/types/Map";
+
+import AffixContainerView from "@/components/AffixContainerView.vue";
 import EmptyView from "@/components/EmptyView.vue";
 import Loading from "@/components/Loading.vue";
-import AffixContainerView from "@/components/AffixContainerView.vue";
 import MapEditMarkerDialog from "@/components/map/MapEditMarkerDialog.vue";
 import MapShapeEditDialog from "@/components/map/MapShapeEditDialog.vue";
 import MapShapeStylePreview from "@/components/map/MapShapeStylePreview.vue";
-import QuotaLimitWidget from "@/components/QuotaLimitWidget.vue";
 import PaginationBar from "@/components/PaginationBar.vue";
+import QuotaLimitWidget from "@/components/QuotaLimitWidget.vue";
 
 const {t} = useI18n(),
     api = useMapApi(),

@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
-import { useI18n } from 'vue-i18n';
 import { useHead } from '@unhead/vue';
+import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useRoute, useRouter } from 'vue-router';
+
 import { useNoticeStore } from '~/stores/noticeStore';
+
 import { copyTextToClipboard } from '@/assets/sripts';
 import { parseExternalTargetUrl } from '@/assets/sripts/external_link_interceptor';
 
@@ -140,7 +142,7 @@ const onGoBack = (): void => {
   </v-container>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 .min-h-container {
   min-height: calc(100dvh - 180px);
 }

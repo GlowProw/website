@@ -1,17 +1,18 @@
 <script setup lang="ts">
+import {useHead} from '@unhead/vue';
 import {computed, onMounted, ref, watch} from 'vue';
 import {useI18n} from 'vue-i18n';
-import {useHead} from '@unhead/vue';
+
 import {apis} from '@/assets/sripts';
 import type {DropCampaignData, StreamerChannel} from "@/assets/types";
 
-import Header from '@/components/Header.vue';
-import Footer from '@/components/Footer.vue';
-import Silk from '@/components/Silk.vue';
-import DropWidget from '@/components/DropWidget.vue';
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
 import AffixContainerView from "@/components/AffixContainerView.vue";
+import DropWidget from '@/components/DropWidget.vue';
+import Footer from '@/components/Footer.vue';
+import Header from '@/components/Header.vue';
 import PaginationBar from "@/components/PaginationBar.vue";
+import Silk from '@/components/Silk.vue';
 
 const {t} = useI18n();
 const dropApi = apis.dropApi();

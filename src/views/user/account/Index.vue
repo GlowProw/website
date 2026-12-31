@@ -1,16 +1,18 @@
 <script setup lang="ts">
 import {computed, ref, watch} from "vue";
+import {useI18n} from "vue-i18n";
 import {useRoute, useRouter} from "vue-router";
 import {useDisplay} from "vuetify/framework";
-import {useI18n} from "vue-i18n";
+
 import {useAuthStore} from "~/stores/userAccountStore";
-import {useTooltipFollow} from "@/assets/sripts/use_tooltip_follow";
+
 import {apis} from "@/assets/sripts";
 import {primaryNavItems} from "@/assets/sripts/nav_menu";
+import {useTooltipFollow} from "@/assets/sripts/use_tooltip_follow";
 
-import Silk from "@/components/Silk.vue";
-import EmptyView from "@/components/EmptyView.vue";
 import AffixContainerView from "@/components/AffixContainerView.vue";
+import EmptyView from "@/components/EmptyView.vue";
+import Silk from "@/components/Silk.vue";
 import VerticalScrollList from "@/components/VerticalScrollList.vue";
 
 const route = useRoute(),

@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import {computed, nextTick, onMounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
-import {Apis} from "@/assets/sripts/api";
+
 import {useNoticeStore} from "~/stores/noticeStore";
+
+import {Apis} from "@/assets/sripts/api";
 import type {AchievementCategory, AchievementItem, AchievementOverview} from "@/assets/types/Achievement";
-import Loading from "@/components/Loading.vue";
+
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
 import HorizontalScrollList from "@/components/HorizontalScrollList.vue";
+import Loading from "@/components/Loading.vue";
 
 const {t, te} = useI18n(),
     notice = useNoticeStore(),
@@ -287,7 +290,7 @@ defineOptions({
   </v-row>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 .rank-card {
   background: rgba(255, 255, 255, 0.02);
   border-color: rgba(255, 255, 255, 0.08);

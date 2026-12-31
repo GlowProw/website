@@ -1,3 +1,17 @@
+<script setup lang="ts">
+import {ref} from "vue";
+import {useI18n} from "vue-i18n";
+
+import {appApps} from "@/assets/sripts/index";
+
+import QQBotBannerWidget from "@/components/QQBotBannerWidget.vue";
+import QQBotShowcaseWidget from "@/components/QQBotShowcaseWidget.vue";
+import Silk from "@/components/Silk.vue";
+
+const {t} = useI18n();
+let id = ref('qqBot');
+</script>
+
 <template>
   <v-card height="200px">
     <template v-slot:image>
@@ -76,19 +90,6 @@
     <QQBotShowcaseWidget/>
   </v-container>
 </template>
-
-<script setup lang="ts">
-import Silk from "@/components/Silk.vue";
-import {useI18n} from "vue-i18n";
-import {appApps} from "@/assets/sripts/index";
-import {ref} from "vue";
-
-import QQBotBannerWidget from "@/components/QQBotBannerWidget.vue";
-import QQBotShowcaseWidget from "@/components/QQBotShowcaseWidget.vue";
-
-const {t} = useI18n();
-let id = ref('qqBot');
-</script>
 
 <style scoped lang="less">
 .header-card {

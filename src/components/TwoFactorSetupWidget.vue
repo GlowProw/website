@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { VOtpInput } from 'vuetify/components/VOtpInput';
+
 import { useNoticeStore } from '~/stores/noticeStore';
 
 interface TwoFactorSetupWidgetProps {
@@ -244,7 +245,7 @@ const onUpdateTrustDevice = (val: boolean | null) => {
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 .twofactor-setup-widget .mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }

@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
+
 import { useNoticeStore } from "~/stores/noticeStore";
 import { useAuthStore } from "~/stores/userAccountStore";
+
+import { formatDateInUserTimezone } from "@/assets/sripts";
 import { useRankingDesignedApi } from "@/assets/sripts/api/ranking_designed_service";
 import { handleApiError } from "@/assets/sripts/error_handler";
-import { formatDateInUserTimezone } from "@/assets/sripts";
 
-import Loading from "@/components/Loading.vue";
-import EmptyView from "@/components/EmptyView.vue";
 import AffixContainerView from "@/components/AffixContainerView.vue";
+import EmptyView from "@/components/EmptyView.vue";
+import Loading from "@/components/Loading.vue";
 import QuotaLimitWidget from "@/components/QuotaLimitWidget.vue";
 import RankingSettingPanel from "@/components/RankingSettingPanel.vue";
 

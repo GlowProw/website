@@ -1,3 +1,73 @@
+<script setup lang="ts">
+import { nextTick, onMounted, ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
+
+import AccountCardWidget from "@/components/AccountCardWidget.vue";
+import AssemblyTouring from '@/components/AssemblyTouring.vue';
+import RankingDesignedView from "@/components/RankingDesignedView.vue";
+import UserAvatar from "@/components/UserAvatar.vue";
+
+const props = withDefaults(defineProps<{
+  item: any;
+  showLikes?: boolean;
+}>(), {
+  showLikes: true,
+});
+
+const { t } = useI18n();
+
+// 画布视图引用
+const rankingViewRef = ref<any>(null);
+
+/**
+ * 载入天梯数据到画布视图
+ */
+const loadData = () => {
+  if (rankingViewRef.value && props.item) {
+    if (typeof rankingViewRef.value.setSetting === "function") {
+      let rawAttr = props.item.ranking?.attr || props.item.attr || {};
+      if (typeof rawAttr === "string") {
+        try {
+          rawAttr = JSON.parse(rawAttr);
+        } catch {
+          rawAttr = {};
+        }
+      }
+      rankingViewRef.value.setSetting(rawAttr);
+    }
+    if (typeof rankingViewRef.value.onLoad === "function") {
+      const raw = props.item.ranking || props.item.data || [];
+      rankingViewRef.value.onLoad(raw);
+    }
+  }
+};
+
+onMounted(() => {
+  nextTick(() => {
+    requestAnimationFrame(() => {
+      loadData();
+    });
+  });
+});
+
+watch(() => props.item, () => {
+  nextTick(() => {
+    requestAnimationFrame(() => {
+      loadData();
+    });
+  });
+}, { deep: true });
+
+defineExpose({
+  rankingViewRef,
+  loadData,
+});
+
+defineOptions({
+  name: "RankingDesignedTempCard",
+});
+</script>
+
 <template>
   <!-- 天梯卡片 S -->
   <v-card class="card-enlargement-mask-flavor pa-5" height="320">
@@ -72,72 +142,3 @@
   </v-card>
   <!-- 天梯卡片 E -->
 </template>
-
-<script setup lang="ts">
-import { nextTick, onMounted, ref, watch } from "vue";
-import { useI18n } from "vue-i18n";
-import AccountCardWidget from "@/components/AccountCardWidget.vue";
-import UserAvatar from "@/components/UserAvatar.vue";
-import RankingDesignedView from "@/components/RankingDesignedView.vue";
-import AssemblyTouring from '@/components/AssemblyTouring.vue';
-
-const props = withDefaults(defineProps<{
-  item: any;
-  showLikes?: boolean;
-}>(), {
-  showLikes: true,
-});
-
-const { t } = useI18n();
-
-// 画布视图引用
-const rankingViewRef = ref<any>(null);
-
-/**
- * 载入天梯数据到画布视图
- */
-const loadData = () => {
-  if (rankingViewRef.value && props.item) {
-    if (typeof rankingViewRef.value.setSetting === "function") {
-      let rawAttr = props.item.ranking?.attr || props.item.attr || {};
-      if (typeof rawAttr === "string") {
-        try {
-          rawAttr = JSON.parse(rawAttr);
-        } catch {
-          rawAttr = {};
-        }
-      }
-      rankingViewRef.value.setSetting(rawAttr);
-    }
-    if (typeof rankingViewRef.value.onLoad === "function") {
-      const raw = props.item.ranking || props.item.data || [];
-      rankingViewRef.value.onLoad(raw);
-    }
-  }
-};
-
-onMounted(() => {
-  nextTick(() => {
-    requestAnimationFrame(() => {
-      loadData();
-    });
-  });
-});
-
-watch(() => props.item, () => {
-  nextTick(() => {
-    requestAnimationFrame(() => {
-      loadData();
-    });
-  });
-}, { deep: true });
-
-defineExpose({
-  rankingViewRef,
-  loadData,
-});
-
-defineOptions({
-  name: "RankingDesignedTempCard",
-});
-</script>

@@ -1,3 +1,211 @@
+<script setup lang="ts">
+import type Feature from 'ol/Feature';
+import type Geometry from 'ol/geom/Geometry';
+import {onMounted, ref} from 'vue';
+import {useI18n} from 'vue-i18n';
+
+import {storage_account} from '@/assets/sripts/index';
+import {usePageHotkeys} from '@/assets/sripts/page_hotkeys';
+import {use_map_controller} from '@/assets/sripts/use_map_controller';
+
+import MapCollectionShareDialog from '@/components/map/MapCollectionShareDialog.vue';
+import MapContextMenu from '@/components/map/MapContextMenu.vue';
+import MapCreateMarkerDialog from '@/components/map/MapCreateMarkerDialog.vue';
+import MapDebugEditMarkerDialog from '@/components/map/MapDebugEditMarkerDialog.vue';
+import MapEditMarkerDialog from '@/components/map/MapEditMarkerDialog.vue';
+import MapFooter from '@/components/map/MapFooter.vue';
+import MapLayerControl from '@/components/map/MapLayerControl.vue';
+import MapLocationCard from '@/components/map/MapLocationCard.vue';
+import MapSetting from '@/components/map/MapSetting.vue';
+import MapShapeEditDialog from '@/components/map/MapShapeEditDialog.vue';
+import MapShapeInfoCard from '@/components/map/MapShapeInfoCard.vue';
+import MapToolbar from '@/components/map/MapToolbar.vue';
+import MapView from '@/components/map/MapView.vue';
+import MapZoomControls from '@/components/map/MapZoomControls.vue';
+
+const {
+  authStore,
+  mobile,
+  mapInstance,
+  vectorLayerRef,
+  mapCenterLocation,
+  mapBounds,
+  locations,
+  icons,
+  isFull,
+  model,
+  selectedLocationData,
+  showCoordinateInfo,
+  clickedCoordinate,
+  hoveedCoordinate,
+  targetLongitude,
+  targetLatitude,
+  targetZoom,
+  targetLocationId,
+  searchQuery,
+  searchInput,
+  searchSuggestions,
+  isShowMarkModel,
+  isShowSettings,
+  layerVisibility,
+  groupVisibility,
+  allLayersVisible,
+  userCollections,
+  selectedCollectionUuid,
+  selectedLocationNearbyPoints,
+  personalMarkers,
+  selectedShape,
+  selectedShapeUuid,
+  showCreateMarkerDialog,
+  creatingMarker,
+  selectedPoint,
+  markerFormRef,
+  newMarkerData,
+  editingMarker,
+  availableCategories,
+  groupedCategories,
+  personalMarkersCount,
+  pathShapesCount,
+  regionShapesCount,
+  userCollectionsSelect,
+  isDebug,
+  shapeVertexEditingUuid,
+  showShapeDialog,
+  shapeDialogMode,
+  shapeDialogType,
+  savingShape,
+  shapeFormRef,
+  shapeFormData,
+  showShareCollectionDialog,
+  sharedCollectionInfo,
+  importingSharedCollection,
+  sharedCollectionPreview,
+  onPreviewSharedCollection,
+  onImportSharedCollection,
+  onCancelShareDialog,
+  exitSharedPreview,
+  onMapCreated,
+  onHandleUrlParams,
+  onLoadUserCollections,
+  loadCollectionPoints,
+  loadCollectionShapes,
+  onStartDraw,
+  onShapeFormChange,
+  onSaveShape,
+  onCancelShapeDialog,
+  openShapeEdit,
+  beginShapeVertexEdit,
+  cancelShapeVertexEdit,
+  saveShapeVertexEdit,
+  deleteShape,
+  closeShapeCard,
+  onAddPersonalMarkersToMap,
+  createPersonalFeature,
+  onRemovePersonalMarkersFromMap,
+  onCreateNewMarker,
+  onResetNewMarkerData,
+  onCancelCreateMarker,
+  onTogglePersonalLayer,
+  onCreatePersonalMarkerStyle,
+  getPersonalMarkerIcon,
+  onSearchNearbyPoints,
+  getCategoryCount,
+  getCategoryIcon,
+  handleSearch,
+  onToggleLayer,
+  onToggleGroupLayer,
+  onToggleAllLayers,
+  onInitVisibility,
+  onUpdateAllLayersVisibleState,
+  initializeLayerVisibility,
+  getLocationDisplayName,
+  onCreateMarkerStyle,
+  onCreateFeaturesFromLocations,
+  onCreateFeatureFromLocation,
+  _onZoomIn,
+  _onZoomOut,
+  _onResetView,
+  contextMenuState,
+  contextMenuItems,
+  isEditingBounds,
+  isMarkerDraggingEnabled,
+  showEditMarkerDialog,
+  editingMarkerData,
+  openEditMarker,
+  saveEditMarker,
+  onCancelEditMarker,
+  cloneMarker,
+  copyMarkerJson,
+  copyMarkerCoordinates,
+  closeContextMenu,
+  openLocationDetail,
+  onConfigChanged,
+  showPointEditDialog,
+  savingPointEdit,
+  pointEditFormRef,
+  pointEditForm,
+  confirmState,
+  marqueeMode,
+  marqueeSelection,
+  marqueeCount,
+  onPointEditFormChange,
+  onSavePointEdit,
+  onCancelPointEdit,
+  onConfirmDialog,
+  onCancelConfirmDialog,
+  onToggleMarqueeMode,
+  clearMarqueeSelection,
+  onDeleteMarqueeSelection,
+  onDeletePointFromMenu,
+} = use_map_controller();
+
+const {t} = useI18n();
+
+// 控制地图左下角缩放工具栏是否可见
+const showZoomControls = ref<boolean>(
+    storage_account.getConfigurationItem('map', 'showZoomControls', {defaultValue: true})
+);
+
+/**
+ * 同步地图常规设置中的缩放工具显示状态并刷新图层配置
+ */
+const onMapConfigChanged = () => {
+  showZoomControls.value = storage_account.getConfigurationItem('map', 'showZoomControls', {defaultValue: true});
+  onConfigChanged();
+};
+
+onMounted(() => {
+  showZoomControls.value = storage_account.getConfigurationItem('map', 'showZoomControls', {defaultValue: true});
+});
+
+/**
+ * 删除当前选中的地图要素，优先处理框选结果，其次为单个图形或个人标记
+ */
+const onHotkeyDeleteSelected = () => {
+  if (marqueeCount.value > 0) {
+    onDeleteMarqueeSelection();
+    return;
+  }
+  if (selectedShapeUuid.value) {
+    void deleteShape(selectedShapeUuid.value);
+    return;
+  }
+  if (model.value && selectedLocationData.value?.category === 'shareLocation' && selectedLocationData.value.uuid) {
+    const uuid = selectedLocationData.value.uuid;
+    const feature = vectorLayerRef.value?.getSource()?.getFeatures()
+        .find((item: Feature<Geometry>) => item.get('originalData')?.uuid === uuid);
+    if (feature) onDeletePointFromMenu(feature);
+  }
+};
+
+/**
+ * 绑定地图页面快捷键
+ */
+usePageHotkeys({
+  mapDeleteSelected: onHotkeyDeleteSelected,
+});
+</script>
+
 <template>
   <div class="map" :class="{'position-relative': !isFull}">
     <MapView
@@ -56,7 +264,7 @@
         :get-category-icon="getCategoryIcon"
         :available-categories="availableCategories"
         :grouped-categories="groupedCategories"
-        @config-changed="handleMapConfigChanged" />
+        @config-changed="onMapConfigChanged" />
 
     <MapLocationCard
         v-model="model"
@@ -217,213 +425,6 @@
     />
   </div>
 </template>
-
-<script setup lang="ts">
-import {onMounted, ref} from 'vue';
-import {useI18n} from 'vue-i18n';
-import type Feature from 'ol/Feature';
-import type Geometry from 'ol/geom/Geometry';
-import {storage_account} from '@/assets/sripts/index';
-import {use_map_controller} from '@/assets/sripts/use_map_controller';
-import {usePageHotkeys} from '@/assets/sripts/page_hotkeys';
-
-import MapView from '@/components/map/MapView.vue';
-import MapToolbar from '@/components/map/MapToolbar.vue';
-import MapLayerControl from '@/components/map/MapLayerControl.vue';
-import MapSetting from '@/components/map/MapSetting.vue';
-import MapLocationCard from '@/components/map/MapLocationCard.vue';
-import MapDebugEditMarkerDialog from '@/components/map/MapDebugEditMarkerDialog.vue';
-import MapEditMarkerDialog from '@/components/map/MapEditMarkerDialog.vue';
-import MapCreateMarkerDialog from '@/components/map/MapCreateMarkerDialog.vue';
-import MapShapeEditDialog from '@/components/map/MapShapeEditDialog.vue';
-import MapShapeInfoCard from '@/components/map/MapShapeInfoCard.vue';
-import MapCollectionShareDialog from '@/components/map/MapCollectionShareDialog.vue';
-import MapZoomControls from '@/components/map/MapZoomControls.vue';
-import MapFooter from '@/components/map/MapFooter.vue';
-import MapContextMenu from '@/components/map/MapContextMenu.vue';
-
-const {
-  authStore,
-  mobile,
-  mapInstance,
-  vectorLayerRef,
-  mapCenterLocation,
-  mapBounds,
-  locations,
-  icons,
-  isFull,
-  model,
-  selectedLocationData,
-  showCoordinateInfo,
-  clickedCoordinate,
-  hoveedCoordinate,
-  targetLongitude,
-  targetLatitude,
-  targetZoom,
-  targetLocationId,
-  searchQuery,
-  searchInput,
-  searchSuggestions,
-  isShowMarkModel,
-  isShowSettings,
-  layerVisibility,
-  groupVisibility,
-  allLayersVisible,
-  userCollections,
-  selectedCollectionUuid,
-  selectedLocationNearbyPoints,
-  personalMarkers,
-  selectedShape,
-  selectedShapeUuid,
-  showCreateMarkerDialog,
-  creatingMarker,
-  selectedPoint,
-  markerFormRef,
-  newMarkerData,
-  editingMarker,
-  availableCategories,
-  groupedCategories,
-  personalMarkersCount,
-  pathShapesCount,
-  regionShapesCount,
-  userCollectionsSelect,
-  isDebug,
-  shapeVertexEditingUuid,
-  showShapeDialog,
-  shapeDialogMode,
-  shapeDialogType,
-  savingShape,
-  shapeFormRef,
-  shapeFormData,
-  showShareCollectionDialog,
-  sharedCollectionInfo,
-  importingSharedCollection,
-  sharedCollectionPreview,
-  onPreviewSharedCollection,
-  onImportSharedCollection,
-  onCancelShareDialog,
-  exitSharedPreview,
-  onMapCreated,
-  onHandleUrlParams,
-  onLoadUserCollections,
-  loadCollectionPoints,
-  loadCollectionShapes,
-  onStartDraw,
-  onShapeFormChange,
-  onSaveShape,
-  onCancelShapeDialog,
-  openShapeEdit,
-  beginShapeVertexEdit,
-  cancelShapeVertexEdit,
-  saveShapeVertexEdit,
-  deleteShape,
-  closeShapeCard,
-  onAddPersonalMarkersToMap,
-  createPersonalFeature,
-  onRemovePersonalMarkersFromMap,
-  onCreateNewMarker,
-  onResetNewMarkerData,
-  onCancelCreateMarker,
-  onTogglePersonalLayer,
-  onCreatePersonalMarkerStyle,
-  getPersonalMarkerIcon,
-  onSearchNearbyPoints,
-  getCategoryCount,
-  getCategoryIcon,
-  handleSearch,
-  onToggleLayer,
-  onToggleGroupLayer,
-  onToggleAllLayers,
-  onInitVisibility,
-  onUpdateAllLayersVisibleState,
-  initializeLayerVisibility,
-  getLocationDisplayName,
-  onCreateMarkerStyle,
-  onCreateFeaturesFromLocations,
-  onCreateFeatureFromLocation,
-  _onZoomIn,
-  _onZoomOut,
-  _onResetView,
-  contextMenuState,
-  contextMenuItems,
-  isEditingBounds,
-  isMarkerDraggingEnabled,
-  showEditMarkerDialog,
-  editingMarkerData,
-  openEditMarker,
-  saveEditMarker,
-  onCancelEditMarker,
-  cloneMarker,
-  copyMarkerJson,
-  copyMarkerCoordinates,
-  closeContextMenu,
-  openLocationDetail,
-  onConfigChanged,
-  showPointEditDialog,
-  savingPointEdit,
-  pointEditFormRef,
-  pointEditForm,
-  confirmState,
-  marqueeMode,
-  marqueeSelection,
-  marqueeCount,
-  onPointEditFormChange,
-  onSavePointEdit,
-  onCancelPointEdit,
-  onConfirmDialog,
-  onCancelConfirmDialog,
-  onToggleMarqueeMode,
-  clearMarqueeSelection,
-  onDeleteMarqueeSelection,
-  onDeletePointFromMenu,
-} = use_map_controller();
-
-const {t} = useI18n();
-
-// 控制地图左下角缩放工具栏是否可见
-const showZoomControls = ref<boolean>(
-    storage_account.getConfigurationItem('map', 'showZoomControls', {defaultValue: true})
-);
-
-/**
- * 同步地图常规设置中的缩放工具显示状态并刷新图层配置
- */
-const handleMapConfigChanged = () => {
-  showZoomControls.value = storage_account.getConfigurationItem('map', 'showZoomControls', {defaultValue: true});
-  onConfigChanged();
-};
-
-onMounted(() => {
-  showZoomControls.value = storage_account.getConfigurationItem('map', 'showZoomControls', {defaultValue: true});
-});
-
-/**
- * 删除当前选中的地图要素，优先处理框选结果，其次为单个图形或个人标记
- */
-const onHotkeyDeleteSelected = () => {
-  if (marqueeCount.value > 0) {
-    onDeleteMarqueeSelection();
-    return;
-  }
-  if (selectedShapeUuid.value) {
-    void deleteShape(selectedShapeUuid.value);
-    return;
-  }
-  if (model.value && selectedLocationData.value?.category === 'shareLocation' && selectedLocationData.value.uuid) {
-    const uuid = selectedLocationData.value.uuid;
-    const feature = vectorLayerRef.value?.getSource()?.getFeatures()
-        .find((item: Feature<Geometry>) => item.get('originalData')?.uuid === uuid);
-    if (feature) onDeletePointFromMenu(feature);
-  }
-};
-
-/**
- * 绑定地图页面快捷键
- */
-usePageHotkeys({
-  mapDeleteSelected: onHotkeyDeleteSelected,
-});
-</script>
 
 <style scoped lang="less">
 @import "@/assets/styles/page-layout";

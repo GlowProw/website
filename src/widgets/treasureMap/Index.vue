@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {useRoute} from "vue-router";
+
 import TreasureMapCardDetail from "@/components/snbWidget/treasureMapCardDetail.vue";
 
 const route = useRoute();
@@ -7,7 +8,7 @@ const id = (route.params.id as string) || '';
 </script>
 
 <template>
-  <div class="treasureMap-widget d-flex justify-center">
+  <div class="treasure-map-widget d-flex justify-center">
     <TreasureMapCardDetail
         :id="id"
         :is-widget="true"
@@ -16,12 +17,12 @@ const id = (route.params.id as string) || '';
   </div>
 </template>
 
-<style scoped>
-.treasureMap-widget {
+<style scoped lang="less">
+.treasure-map-widget {
   background-color: transparent;
   width: 100%;
 }
-.treasureMap-widget > :first-child {
+.treasure-map-widget > :first-child {
   min-width: 600px;
   max-width: none;
   width: 100%;

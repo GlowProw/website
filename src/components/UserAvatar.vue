@@ -1,30 +1,9 @@
-<template>
-  <!-- 头像展示容器 S -->
-  <v-avatar
-      icon="ios-person"
-      class="user-avatar d-flex justify-center align-center bg-black img img-wrap"
-      :class="{'cursor-pointer': canPreview}"
-      :shape="shape"
-      :rounded="tile ? 0 : ''"
-      :size="size"
-      :image="newSrc">
-    <img
-        :src="newSrc"
-        width="100%"
-        height="100%"
-        v-show="imageStatus === 1"
-        class="ivu-avatar-square"
-        @load="imageStatus = 1"
-        @error="loadImageError"/>
-    <v-icon :size="Number(size) / 2.4" class="opacity-60" v-show="imageStatus === 0">mdi-account</v-icon>
-  </v-avatar>
-  <!-- 头像展示容器 E -->
-</template>
-
 <script setup lang="ts">
 import {computed, ref, watch} from 'vue';
-import {normalizeAvatarUrl} from "@/assets/sripts/avatar";
+
 import {useMediaViewerStore} from "~/stores/mediaViewerStore";
+
+import {normalizeAvatarUrl} from "@/assets/sripts/avatar";
 
 const props = withDefaults(defineProps<{
   size?: number | string;
@@ -80,6 +59,29 @@ const loadImageError = () => {
   }
 };
 </script>
+
+<template>
+  <!-- 头像展示容器 S -->
+  <v-avatar
+      icon="ios-person"
+      class="user-avatar d-flex justify-center align-center bg-black img img-wrap"
+      :class="{'cursor-pointer': canPreview}"
+      :shape="shape"
+      :rounded="tile ? 0 : ''"
+      :size="size"
+      :image="newSrc">
+    <img
+        :src="newSrc"
+        width="100%"
+        height="100%"
+        v-show="imageStatus === 1"
+        class="ivu-avatar-square"
+        @load="imageStatus = 1"
+        @error="loadImageError"/>
+    <v-icon :size="Number(size) / 2.4" class="opacity-60" v-show="imageStatus === 0">mdi-account</v-icon>
+  </v-avatar>
+  <!-- 头像展示容器 E -->
+</template>
 
 <style scoped lang="less">
 @import "@/assets/styles/img";

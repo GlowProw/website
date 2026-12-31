@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {computed} from "vue";
+
 import {useI18nUtils} from "@/assets/sripts/i18n_util";
 
 const props = withDefaults(defineProps<{

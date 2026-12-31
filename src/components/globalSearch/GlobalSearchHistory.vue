@@ -18,7 +18,7 @@ const {t} = useI18n()
 
 <template>
   <div>
-    <div class="globalSearchHistory-header">
+    <div class="global-search-history-header">
       <span class="text-caption text-medium-emphasis">
         {{ t('search.recentSearches') }}
       </span>
@@ -30,7 +30,7 @@ const {t} = useI18n()
       </v-btn>
     </div>
 
-    <div class="globalSearchHistory-list">
+    <div class="global-search-history-list">
       <v-chip
           v-for="(historyItem, index) in history"
           :key="index"
@@ -44,7 +44,7 @@ const {t} = useI18n()
 </template>
 
 <style scoped lang="less">
-.globalSearchHistory {
+.global-search-history {
   &-header {
     display: flex;
     justify-content: space-between;

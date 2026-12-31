@@ -1,3 +1,19 @@
+<script setup lang="ts">
+import { useI18n } from 'vue-i18n';
+
+import type { SharedCollectionInfo } from '@/assets/types/Map';
+
+defineProps<{
+  modelValue: boolean;
+  info: SharedCollectionInfo | null;
+  importing?: boolean;
+}>();
+
+const emit = defineEmits(['cancel', 'import', 'preview']);
+
+const { t } = useI18n();
+</script>
+
 <template>
   <v-dialog :model-value="modelValue" persistent max-width="460">
     <v-card rounded="lg">
@@ -45,18 +61,3 @@
     </v-card>
   </v-dialog>
 </template>
-
-<script setup lang="ts">
-import { useI18n } from 'vue-i18n';
-import type { SharedCollectionInfo } from '@/assets/types/Map';
-
-defineProps<{
-  modelValue: boolean;
-  info: SharedCollectionInfo | null;
-  importing?: boolean;
-}>();
-
-const emit = defineEmits(['cancel', 'import', 'preview']);
-
-const { t } = useI18n();
-</script>

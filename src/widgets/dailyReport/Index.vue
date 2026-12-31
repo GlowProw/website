@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {useRoute} from "vue-router";
+
 import DailyReportWidget from "@/components/DailyReportWidget.vue";
 
 const route = useRoute();

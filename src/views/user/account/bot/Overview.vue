@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import {computed, onMounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
-import {apis} from "@/assets/sripts";
+import {VSparkline} from "vuetify/components/VSparkline";
+
 import {useNoticeStore} from "~/stores/noticeStore";
+
+import {apis} from "@/assets/sripts";
 import {handleApiError} from "@/assets/sripts/error_handler";
 import type {BotAccountOverview, BotOverviewChartPoint, BotOverviewDayPoint, BotOverviewSeries} from "@/assets/types/Bot";
+
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
 import Loading from "@/components/Loading.vue";
 import TimeView from "@/components/TimeView.vue";
-import {VSparkline} from "vuetify/components/VSparkline";
 
 const {t} = useI18n(),
     notice = useNoticeStore(),

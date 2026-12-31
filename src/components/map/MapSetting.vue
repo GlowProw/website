@@ -1,3 +1,212 @@
+<script setup lang="ts">
+import {onMounted, ref, watch} from 'vue';
+import {useI18n} from 'vue-i18n';
+import {useDisplay} from 'vuetify/framework';
+
+import {useNoticeStore} from '~/stores/noticeStore';
+
+import {storage_account} from '@/assets/sripts/index';
+import {DEFAULT_CATEGORY_ZOOM_CONFIG, getActiveCategoryZoomConfig} from '@/assets/sripts/map_zoom_config';
+import Storage from '@/assets/sripts/storage';
+import type {CategoryZoomRule} from '@/assets/types/Map';
+
+const storage = new Storage();
+const SAVED_CENTER_STORAGE_KEY = 'map.view.center';
+
+const props = defineProps<{
+  modelValue: boolean;
+  getCategoryIcon: (category: string) => string;
+  availableCategories?: any[];
+  groupedCategories?: Record<string, any[]>;
+}>();
+
+const emit = defineEmits(['update:modelValue', 'config-changed']);
+const {t} = useI18n();
+const {mobile} = useDisplay();
+const notice = useNoticeStore();
+const activeTab = ref('general');
+const openedPanels = ref<number[]>([0]);
+
+// 常规设置：缩放工具可见性开关
+const showZoomControls = ref(true);
+
+// 常规设置：图层记忆开关
+const rememberMarkerSelection = ref(true);
+
+// 常规设置：地图游览记忆开关
+const rememberMapCenter = ref(false);
+
+// 自定义分类缩放配置（本地草稿状态）
+const customConfig = ref<Record<string, CategoryZoomRule>>({});
+
+/**
+ * 加载当前已保存的地图常规设置与缩放规则
+ */
+const loadCurrentSettings = () => {
+  showZoomControls.value = storage_account.getConfigurationItem('map', 'showZoomControls', {defaultValue: true});
+  rememberMarkerSelection.value = storage_account.getConfigurationItem('map', 'rememberMarkerSelection', {defaultValue: true});
+  rememberMapCenter.value = storage_account.getConfigurationItem('map', 'rememberMapCenter', {defaultValue: false});
+  const active = getActiveCategoryZoomConfig();
+
+  // 深拷贝分类配置草稿
+  customConfig.value = structuredClone(active);
+};
+
+watch(() => props.modelValue, (val) => {
+  if (val) {
+    loadCurrentSettings();
+  }
+});
+
+onMounted(() => {
+  loadCurrentSettings();
+});
+
+/**
+ * 切换地图缩放工具显示状态
+ *
+ * @param val 是否显示缩放工具
+ */
+const onToggleShowZoomControls = (val: boolean) => {
+  storage_account.updateConfiguration('map', 'showZoomControls', Boolean(val));
+  emit('config-changed');
+};
+
+/**
+ * 切换图层记忆配置项
+ *
+ * @param val 开关布尔值
+ */
+const onToggleRememberSelection = (val: boolean) => {
+  storage_account.updateConfiguration('map', 'rememberMarkerSelection', Boolean(val));
+
+  if (!val) {
+    storage_account.updateConfiguration('map', 'marker.select', null);
+  }
+};
+
+/**
+ * 切换地图游览记忆配置项
+ *
+ * @param val 开关布尔值
+ */
+const onToggleRememberMapCenter = (val: boolean) => {
+  storage_account.updateConfiguration('map', 'rememberMapCenter', Boolean(val));
+
+  if (!val) {
+    storage.local.rem(SAVED_CENTER_STORAGE_KEY);
+  }
+};
+
+/**
+ * 获取指定分类的缩放规则草稿，缺失时用默认规则初始化
+ *
+ * @param category 标记分类键名
+ */
+const getCategoryRule = (category: string): CategoryZoomRule => {
+  if (!customConfig.value[category]) {
+    const fallback = DEFAULT_CATEGORY_ZOOM_CONFIG[category] || DEFAULT_CATEGORY_ZOOM_CONFIG.default;
+    customConfig.value[category] = structuredClone(fallback);
+  }
+
+  return customConfig.value[category];
+};
+
+/**
+ * 获取指定分类在给定缩放层级下的缩放比例
+ *
+ * @param category 标记分类键名
+ * @param zoom 地图缩放层级
+ */
+const getCategoryScaleAtZoom = (category: string, zoom: number): number => {
+  const rule = getCategoryRule(category);
+
+  if (rule.scales && rule.scales[zoom] !== undefined) {
+    return rule.scales[zoom];
+  }
+
+  return rule.baseScale || 0.12;
+};
+
+/**
+ * 更新指定分类的最小与最大可见缩放范围
+ *
+ * @param category 标记分类键名
+ * @param range 缩放范围元组
+ */
+const onUpdateCategoryZoomRange = (category: string, range: [number, number]) => {
+  const rule = getCategoryRule(category);
+
+  rule.minZoom = Math.min(range[0], range[1]);
+  rule.maxZoom = Math.max(range[0], range[1]);
+};
+
+/**
+ * 更新指定分类在特定缩放层级下的图标比例
+ *
+ * @param category 标记分类键名
+ * @param zoom 地图缩放层级
+ * @param scale 图标缩放比例
+ */
+const onUpdateCategoryScaleAtZoom = (category: string, zoom: number, scale: number) => {
+  const rule = getCategoryRule(category);
+
+  if (!rule.scales) {
+    rule.scales = {};
+  }
+
+  rule.scales[zoom] = Number(scale.toFixed(2));
+};
+
+/**
+ * 应用缩放配置预设方案
+ *
+ * @param type 预设类型
+ */
+const onApplyPreset = (type: 'default' | 'allVisible') => {
+  if (type === 'default') {
+    customConfig.value = structuredClone(DEFAULT_CATEGORY_ZOOM_CONFIG);
+
+    notice.success(t('map.resetSuccess'));
+  } else if (type === 'allVisible') {
+    Object.keys(customConfig.value).forEach(cat => {
+      customConfig.value[cat].minZoom = 12;
+      customConfig.value[cat].maxZoom = 15;
+    });
+
+    notice.success(t('map.presetAlwaysVisible'));
+  }
+};
+
+/**
+ * 将所有分类缩放规则恢复为默认配置并清除本地自定义存储
+ */
+const onResetAllToDefault = () => {
+  customConfig.value = structuredClone(DEFAULT_CATEGORY_ZOOM_CONFIG);
+  storage_account.updateConfiguration('map', 'categoryZoomConfig', null);
+
+  notice.success(t('map.resetSuccess'));
+
+  emit('config-changed');
+};
+
+const onSaveSettings = () => {
+  storage_account.updateConfiguration('map', 'showZoomControls', showZoomControls.value);
+  storage_account.updateConfiguration('map', 'rememberMarkerSelection', rememberMarkerSelection.value);
+  storage_account.updateConfiguration('map', 'rememberMapCenter', rememberMapCenter.value);
+  storage_account.updateConfiguration('map', 'categoryZoomConfig', customConfig.value);
+
+  if (!rememberMapCenter.value) {
+    storage.local.rem(SAVED_CENTER_STORAGE_KEY);
+  }
+
+  notice.success(t('map.settingsSaved'));
+
+  emit('config-changed');
+  emit('update:modelValue', false);
+};
+</script>
+
 <template>
   <v-dialog
       :model-value="modelValue"
@@ -258,214 +467,7 @@
   </v-dialog>
 </template>
 
-<script setup lang="ts">
-import {onMounted, ref, watch} from 'vue';
-import {useI18n} from 'vue-i18n';
-import {useDisplay} from 'vuetify/framework';
-import Storage from '@/assets/sripts/storage';
-import {storage_account} from '@/assets/sripts/index';
-import {useNoticeStore} from '~/stores/noticeStore';
-import {DEFAULT_CATEGORY_ZOOM_CONFIG, getActiveCategoryZoomConfig} from '@/assets/sripts/map_zoom_config';
-import type {CategoryZoomRule} from '@/assets/types/Map';
-
-const storage = new Storage();
-const SAVED_CENTER_STORAGE_KEY = 'map.view.center';
-
-const props = defineProps<{
-  modelValue: boolean;
-  getCategoryIcon: (category: string) => string;
-  availableCategories?: any[];
-  groupedCategories?: Record<string, any[]>;
-}>();
-
-const emit = defineEmits(['update:modelValue', 'config-changed']);
-const {t} = useI18n();
-const {mobile} = useDisplay();
-const notice = useNoticeStore();
-const activeTab = ref('general');
-const openedPanels = ref<number[]>([0]);
-
-// 常规设置：缩放工具可见性开关
-const showZoomControls = ref(true);
-
-// 常规设置：图层记忆开关
-const rememberMarkerSelection = ref(true);
-
-// 常规设置：地图游览记忆开关
-const rememberMapCenter = ref(false);
-
-// 自定义分类缩放配置（本地草稿状态）
-const customConfig = ref<Record<string, CategoryZoomRule>>({});
-
-/**
- * 加载当前已保存的地图常规设置与缩放规则
- */
-const loadCurrentSettings = () => {
-  showZoomControls.value = storage_account.getConfigurationItem('map', 'showZoomControls', {defaultValue: true});
-  rememberMarkerSelection.value = storage_account.getConfigurationItem('map', 'rememberMarkerSelection', {defaultValue: true});
-  rememberMapCenter.value = storage_account.getConfigurationItem('map', 'rememberMapCenter', {defaultValue: false});
-  const active = getActiveCategoryZoomConfig();
-
-  // 深拷贝分类配置草稿
-  customConfig.value = structuredClone(active);
-};
-
-watch(() => props.modelValue, (val) => {
-  if (val) {
-    loadCurrentSettings();
-  }
-});
-
-onMounted(() => {
-  loadCurrentSettings();
-});
-
-/**
- * 切换地图缩放工具显示状态
- *
- * @param val 是否显示缩放工具
- */
-const onToggleShowZoomControls = (val: boolean) => {
-  storage_account.updateConfiguration('map', 'showZoomControls', Boolean(val));
-  emit('config-changed');
-};
-
-/**
- * 切换图层记忆配置项
- *
- * @param val 开关布尔值
- */
-const onToggleRememberSelection = (val: boolean) => {
-  storage_account.updateConfiguration('map', 'rememberMarkerSelection', Boolean(val));
-
-  if (!val) {
-    storage_account.updateConfiguration('map', 'marker.select', null);
-  }
-};
-
-/**
- * 切换地图游览记忆配置项
- *
- * @param val 开关布尔值
- */
-const onToggleRememberMapCenter = (val: boolean) => {
-  storage_account.updateConfiguration('map', 'rememberMapCenter', Boolean(val));
-
-  if (!val) {
-    storage.local.rem(SAVED_CENTER_STORAGE_KEY);
-  }
-};
-
-/**
- * 获取指定分类的缩放规则草稿，缺失时用默认规则初始化
- *
- * @param category 标记分类键名
- */
-const getCategoryRule = (category: string): CategoryZoomRule => {
-  if (!customConfig.value[category]) {
-    const fallback = DEFAULT_CATEGORY_ZOOM_CONFIG[category] || DEFAULT_CATEGORY_ZOOM_CONFIG.default;
-    customConfig.value[category] = structuredClone(fallback);
-  }
-
-  return customConfig.value[category];
-};
-
-/**
- * 获取指定分类在给定缩放层级下的缩放比例
- *
- * @param category 标记分类键名
- * @param zoom 地图缩放层级
- */
-const getCategoryScaleAtZoom = (category: string, zoom: number): number => {
-  const rule = getCategoryRule(category);
-
-  if (rule.scales && rule.scales[zoom] !== undefined) {
-    return rule.scales[zoom];
-  }
-
-  return rule.baseScale || 0.12;
-};
-
-/**
- * 更新指定分类的最小与最大可见缩放范围
- *
- * @param category 标记分类键名
- * @param range 缩放范围元组
- */
-const onUpdateCategoryZoomRange = (category: string, range: [number, number]) => {
-  const rule = getCategoryRule(category);
-
-  rule.minZoom = Math.min(range[0], range[1]);
-  rule.maxZoom = Math.max(range[0], range[1]);
-};
-
-/**
- * 更新指定分类在特定缩放层级下的图标比例
- *
- * @param category 标记分类键名
- * @param zoom 地图缩放层级
- * @param scale 图标缩放比例
- */
-const onUpdateCategoryScaleAtZoom = (category: string, zoom: number, scale: number) => {
-  const rule = getCategoryRule(category);
-
-  if (!rule.scales) {
-    rule.scales = {};
-  }
-
-  rule.scales[zoom] = Number(scale.toFixed(2));
-};
-
-/**
- * 应用缩放配置预设方案
- *
- * @param type 预设类型
- */
-const onApplyPreset = (type: 'default' | 'allVisible') => {
-  if (type === 'default') {
-    customConfig.value = structuredClone(DEFAULT_CATEGORY_ZOOM_CONFIG);
-
-    notice.success(t('map.resetSuccess'));
-  } else if (type === 'allVisible') {
-    Object.keys(customConfig.value).forEach(cat => {
-      customConfig.value[cat].minZoom = 12;
-      customConfig.value[cat].maxZoom = 15;
-    });
-
-    notice.success(t('map.presetAlwaysVisible'));
-  }
-};
-
-/**
- * 将所有分类缩放规则恢复为默认配置并清除本地自定义存储
- */
-const onResetAllToDefault = () => {
-  customConfig.value = structuredClone(DEFAULT_CATEGORY_ZOOM_CONFIG);
-  storage_account.updateConfiguration('map', 'categoryZoomConfig', null);
-
-  notice.success(t('map.resetSuccess'));
-
-  emit('config-changed');
-};
-
-const onSaveSettings = () => {
-  storage_account.updateConfiguration('map', 'showZoomControls', showZoomControls.value);
-  storage_account.updateConfiguration('map', 'rememberMarkerSelection', rememberMarkerSelection.value);
-  storage_account.updateConfiguration('map', 'rememberMapCenter', rememberMapCenter.value);
-  storage_account.updateConfiguration('map', 'categoryZoomConfig', customConfig.value);
-
-  if (!rememberMapCenter.value) {
-    storage.local.rem(SAVED_CENTER_STORAGE_KEY);
-  }
-
-  notice.success(t('map.settingsSaved'));
-
-  emit('config-changed');
-  emit('update:modelValue', false);
-};
-</script>
-
-<style scoped>
+<style scoped lang="less">
 .map-setting-card {
   border-radius: 12px;
 }

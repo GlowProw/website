@@ -1,12 +1,15 @@
 <script setup lang="ts">
-import {useIconGlobalStyle} from "@/assets/sripts/use_icon_global_style";
 import {EmpireSkills} from "glow-prow-data";
-import {rarity} from "@/assets/sripts/index";
 import {computed} from "vue";
+
 import {useAppStore} from "~/stores/appStore";
+
+import {rarity} from "@/assets/sripts/index";
+import {useIconGlobalStyle} from "@/assets/sripts/use_icon_global_style";
+
 import EmpireSkillCardDetail from "@/components/snbWidget/empireSkillCardDetail.vue";
-import ItemCardTooltip from "@/components/snbWidget/itemCardTooltip.vue";
 import FactionIconWidget from "@/components/snbWidget/factionIconWidget.vue";
+import ItemCardTooltip from "@/components/snbWidget/itemCardTooltip.vue";
 
 const props = withDefaults(defineProps<{
       id: string,

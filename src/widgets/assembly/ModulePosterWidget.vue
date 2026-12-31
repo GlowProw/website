@@ -1,16 +1,19 @@
 <script setup lang="ts">
 import {computed, nextTick, onMounted, ref} from "vue";
-import {useRoute} from "vue-router";
 import {useI18n} from "vue-i18n";
-import {apis, getAppHost} from "@/assets/sripts/index";
-import {notifyWidgetReady} from "@/widgets/widgetNotifier";
-import {createAssemblyPosterDefaults, normalizePosterQueryConfig} from "@/assets/sripts/poster_config";
-import AssemblyModulePoster from "@/components/AssemblyModulePoster.vue";
+import {useRoute} from "vue-router";
+
 import {
   hasAssemblyInfoData,
   hasAssemblyWarehouseData,
   hasAssemblyWheelData
 } from "@/assets/sripts/assembly_poster_modules";
+import {apis, getAppHost} from "@/assets/sripts/index";
+import {createAssemblyPosterDefaults, normalizePosterQueryConfig} from "@/assets/sripts/poster_config";
+
+import AssemblyModulePoster from "@/components/AssemblyModulePoster.vue";
+
+import {notifyWidgetReady} from "@/widgets/widgetNotifier";
 
 const props = defineProps({
   module: {
@@ -102,7 +105,7 @@ const getAssemblyDetail = async () => {
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 .module-poster-widget {
   display: flex;
   align-items: flex-start;

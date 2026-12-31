@@ -1,3 +1,146 @@
+<script setup lang="ts">
+import {computed, onMounted, provide, ref, watch} from 'vue';
+import {useI18n} from 'vue-i18n';
+import {useRoute, useRouter} from 'vue-router';
+import {useDisplay} from 'vuetify/framework';
+
+import {useNoticeStore} from '~/stores/noticeStore';
+import {useAuthStore} from '~/stores/userAccountStore';
+
+import {apis} from '@/assets/sripts';
+import {handleApiError} from '@/assets/sripts/error_handler';
+import {primaryNavItems} from '@/assets/sripts/nav_menu';
+import {useTooltipFollow} from '@/assets/sripts/use_tooltip_follow';
+import {ApiError} from '@/assets/types/Api';
+import {SpaceUserResult} from '@/assets/types/User';
+
+import AffixContainerView from '@/components/AffixContainerView.vue';
+import EmptyView from '@/components/EmptyView.vue';
+import RolesTagWidget from '@/components/RolesTagWidget.vue';
+import Silk from '@/components/Silk.vue';
+import Time from '@/components/Time.vue';
+import VerticalScrollList from '@/components/VerticalScrollList.vue';
+
+const route = useRoute();
+const router = useRouter();
+const notice = useNoticeStore();
+const authStore = useAuthStore();
+const {mobile} = useDisplay();
+const {t} = useI18n();
+const {tooltipPos, onMouseMove, onMouseEnter} = useTooltipFollow();
+
+const spaceBlocked = ref(false);
+const loadingUser = ref(true);
+const userData = ref<Partial<SpaceUserResult>>({});
+
+// 目标用户 ID：优先 route.params.id，缺省时使用当前登录用户 ID
+const targetUserId = computed(() => {
+  return (route.params.id as string) || (authStore.user?.userId ? String(authStore.user.userId) : '');
+});
+
+// 是否为登录用户自己的空间
+const isSelf = computed(() => {
+  if (!authStore.isLogin) return false;
+  const currentUid = authStore.user?.userId;
+  return !!currentUid && String(currentUid) === String(targetUserId.value);
+});
+
+// 一级导航菜单固定激活为空间
+const primaryNavMenu = computed<string>(() => 'MeSpace');
+
+// 子 Tab 路由基础路径
+const basePath = computed(() => {
+  return route.params.id ? `/space/${route.params.id}` : '/space';
+});
+
+const assemblysRoute = computed(() => `${basePath.value}/assemblys`);
+const teamupsRoute = computed(() => `${basePath.value}/teamups`);
+const rankingsRoute = computed(() => `${basePath.value}/rankings`);
+
+const currentSubTab = computed(() => {
+  if (route.name === 'SpaceRankings' || route.name === 'SpaceUserRankings' || route.path.endsWith('/rankings')) {
+    return 'ranking';
+  }
+  if (route.name === 'SpaceTeamups' || route.name === 'SpaceUserTeamups' || route.path.endsWith('/teamups')) {
+    return 'teamUp';
+  }
+  if (route.name === 'SpaceAssemblys' || route.name === 'SpaceUserAssemblys' || route.path.endsWith('/assemblys')) {
+    return 'assembly';
+  }
+  return 'overview';
+});
+
+const spaceSubTabs = computed(() => [
+  {
+    name: 'space.overview.title',
+    value: 'overview',
+    icon: 'mdi-view-dashboard-outline',
+    to: basePath.value,
+  },
+  {
+    name: 'assembly.title',
+    value: 'assembly',
+    icon: 'mdi-palette-outline',
+    to: assemblysRoute.value,
+  },
+  {
+    name: 'rankingDesignedItems.title',
+    value: 'ranking',
+    icon: 'mdi-format-list-numbered',
+    to: rankingsRoute.value,
+  },
+  {
+    name: 'teamUp.title',
+    value: 'teamUp',
+    icon: 'mdi-bullhorn-outline',
+    to: teamupsRoute.value,
+  },
+]);
+
+const getUserInfo = async () => {
+  const uid = targetUserId.value;
+  if (!uid) return;
+
+  try {
+    loadingUser.value = true;
+    spaceBlocked.value = false;
+
+    const result = await apis.userApi().getSpaceUserInfo(uid);
+    userData.value = result.data?.data || {};
+  } catch (e) {
+    if (e instanceof ApiError && (e.code === 'user.spaceDisabled' || e.code === 'user.notFound')) {
+      spaceBlocked.value = true;
+      userData.value = {};
+    } else {
+      handleApiError(e, notice, t, {component: 'UserSpace'});
+    }
+  } finally {
+    loadingUser.value = false;
+  }
+};
+
+watch(() => route.params.id, () => {
+  getUserInfo();
+});
+
+onMounted(() => {
+  getUserInfo();
+});
+
+provide('spaceContext', {
+  targetUserId,
+  isSelf,
+  userData,
+  loadingUser,
+  spaceBlocked,
+  basePath,
+});
+
+defineOptions({
+  name: 'SpaceIndex',
+});
+</script>
+
 <template>
   <div class="space-page-root">
     <!-- 空间未公开 S -->
@@ -182,147 +325,6 @@
     </template>
   </div>
 </template>
-
-<script setup lang="ts">
-import {computed, onMounted, provide, ref, watch} from 'vue';
-import {useRoute, useRouter} from 'vue-router';
-import {useDisplay} from 'vuetify/framework';
-import {useI18n} from 'vue-i18n';
-import {apis} from '@/assets/sripts';
-import {ApiError} from '@/assets/types/Api';
-import {useNoticeStore} from '~/stores/noticeStore';
-import {useAuthStore} from '~/stores/userAccountStore';
-import {handleApiError} from '@/assets/sripts/error_handler';
-import {useTooltipFollow} from '@/assets/sripts/use_tooltip_follow';
-import {primaryNavItems} from '@/assets/sripts/nav_menu';
-import {SpaceUserResult} from '@/assets/types/User';
-
-import Silk from '@/components/Silk.vue';
-import EmptyView from '@/components/EmptyView.vue';
-import RolesTagWidget from '@/components/RolesTagWidget.vue';
-import Time from '@/components/Time.vue';
-import AffixContainerView from '@/components/AffixContainerView.vue';
-import VerticalScrollList from '@/components/VerticalScrollList.vue';
-
-const route = useRoute();
-const router = useRouter();
-const notice = useNoticeStore();
-const authStore = useAuthStore();
-const {mobile} = useDisplay();
-const {t} = useI18n();
-const {tooltipPos, onMouseMove, onMouseEnter} = useTooltipFollow();
-
-const spaceBlocked = ref(false);
-const loadingUser = ref(true);
-const userData = ref<Partial<SpaceUserResult>>({});
-
-// 目标用户 ID：优先 route.params.id，缺省时使用当前登录用户 ID
-const targetUserId = computed(() => {
-  return (route.params.id as string) || (authStore.user?.userId ? String(authStore.user.userId) : '');
-});
-
-// 是否为登录用户自己的空间
-const isSelf = computed(() => {
-  if (!authStore.isLogin) return false;
-  const currentUid = authStore.user?.userId;
-  return !!currentUid && String(currentUid) === String(targetUserId.value);
-});
-
-// 一级导航菜单固定激活为空间
-const primaryNavMenu = computed<string>(() => 'MeSpace');
-
-// 子 Tab 路由基础路径
-const basePath = computed(() => {
-  return route.params.id ? `/space/${route.params.id}` : '/space';
-});
-
-const assemblysRoute = computed(() => `${basePath.value}/assemblys`);
-const teamupsRoute = computed(() => `${basePath.value}/teamups`);
-const rankingsRoute = computed(() => `${basePath.value}/rankings`);
-
-const currentSubTab = computed(() => {
-  if (route.name === 'SpaceRankings' || route.name === 'SpaceUserRankings' || route.path.endsWith('/rankings')) {
-    return 'ranking';
-  }
-  if (route.name === 'SpaceTeamups' || route.name === 'SpaceUserTeamups' || route.path.endsWith('/teamups')) {
-    return 'teamUp';
-  }
-  if (route.name === 'SpaceAssemblys' || route.name === 'SpaceUserAssemblys' || route.path.endsWith('/assemblys')) {
-    return 'assembly';
-  }
-  return 'overview';
-});
-
-const spaceSubTabs = computed(() => [
-  {
-    name: 'space.overview.title',
-    value: 'overview',
-    icon: 'mdi-view-dashboard-outline',
-    to: basePath.value,
-  },
-  {
-    name: 'assembly.title',
-    value: 'assembly',
-    icon: 'mdi-palette-outline',
-    to: assemblysRoute.value,
-  },
-  {
-    name: 'rankingDesignedItems.title',
-    value: 'ranking',
-    icon: 'mdi-format-list-numbered',
-    to: rankingsRoute.value,
-  },
-  {
-    name: 'teamUp.title',
-    value: 'teamUp',
-    icon: 'mdi-bullhorn-outline',
-    to: teamupsRoute.value,
-  },
-]);
-
-const getUserInfo = async () => {
-  const uid = targetUserId.value;
-  if (!uid) return;
-
-  try {
-    loadingUser.value = true;
-    spaceBlocked.value = false;
-
-    const result = await apis.userApi().getSpaceUserInfo(uid);
-    userData.value = result.data?.data || {};
-  } catch (e) {
-    if (e instanceof ApiError && (e.code === 'user.spaceDisabled' || e.code === 'user.notFound')) {
-      spaceBlocked.value = true;
-      userData.value = {};
-    } else {
-      handleApiError(e, notice, t, {component: 'UserSpace'});
-    }
-  } finally {
-    loadingUser.value = false;
-  }
-};
-
-watch(() => route.params.id, () => {
-  getUserInfo();
-});
-
-onMounted(() => {
-  getUserInfo();
-});
-
-provide('spaceContext', {
-  targetUserId,
-  isSelf,
-  userData,
-  loadingUser,
-  spaceBlocked,
-  basePath,
-});
-
-defineOptions({
-  name: 'SpaceIndex',
-});
-</script>
 
 <style scoped lang="less">
 @import "@/assets/styles/tabs-nav";

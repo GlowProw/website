@@ -1,11 +1,13 @@
 <script setup lang="ts">
+import type {Mastery} from 'glow-prow-data';
 import {computed} from 'vue';
 import {useI18n} from 'vue-i18n';
-import type {Mastery} from 'glow-prow-data';
+
 import type {NodeRequirementItem} from '@/assets/types/Mastery';
-import RhombusWidget from '@/components/snbWidget/rhombusWidget.vue';
-import MaterialName from "@/components/snbWidget/materialName.vue";
+
 import MasteryDescription from "@/components/snbWidget/masteryDescription.vue";
+import MaterialName from "@/components/snbWidget/materialName.vue";
+import RhombusWidget from '@/components/snbWidget/rhombusWidget.vue';
 
 const {t} = useI18n();
 
@@ -52,8 +54,8 @@ const requirementItems = computed<NodeRequirementItem[]>(() => {
       v-if="node"
       border
       elevation="12"
-      class="skill-tree-container-cardInfo"
-      :class="{'skill-tree-container-cardInfo--mobile': mobile}">
+      class="skill-tree-container-card-info"
+      :class="{'skill-tree-container-card-info--mobile': mobile}">
     <template v-slot:title>
       <span class="text-amber text-h5">{{ getSkillName(node.id, node.key) }}</span>
       <div
@@ -76,7 +78,7 @@ const requirementItems = computed<NodeRequirementItem[]>(() => {
     </template>
 
     <!-- 卡片内容 S -->
-    <div class="skill-tree-container-cardBody">
+    <div class="skill-tree-container-card-body">
       <!-- 效果说明 -->
       <div class="skill-tree-title px-10 mx-n6 py-2 text-amber-lighten-4">{{ t('mastery.card.effects') }}</div>
       <div class="py-2 px-5 mb-5 text-pre-line text-body-2">
@@ -267,7 +269,7 @@ const requirementItems = computed<NodeRequirementItem[]>(() => {
 <style scoped lang="less">
 @import "@/assets/styles/page-layout";
 
-.skill-tree-container-cardInfo {
+.skill-tree-container-card-info {
   .page-layout-card();
   display: flex;
   flex-direction: column;
@@ -285,7 +287,7 @@ const requirementItems = computed<NodeRequirementItem[]>(() => {
   }
 }
 
-.skill-tree-container-cardBody {
+.skill-tree-container-card-body {
   flex: 1 1 auto;
   min-height: 0;
   overflow-x: hidden;

@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import {computed} from "vue";
+import {useI18n} from "vue-i18n";
+
 import type {MaterialTreeNode} from "@/assets/types/Calculator";
+
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import MaterialIconWidget from "@/components/snbWidget/materialIconWidget.vue";
 import MaterialName from "@/components/snbWidget/materialName.vue";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import {useI18n} from "vue-i18n";
 
 const {t} = useI18n()
 
@@ -22,17 +24,30 @@ const emit = defineEmits<{
 
 const isExpanded = computed(() => props.expandedNodes.has(props.nodeKey))
 
-function onToggle() {
+/**
+ * 处理节点展开收起
+ */
+const onToggle = () => {
   emit('toggle', props.nodeKey)
-}
+};
 
-function onChildToggle(key: string) {
+/**
+ * 处理子节点展开收起
+ *
+ * @param {string} key 节点标识
+ */
+const onChildToggle = (key: string) => {
   emit('toggle', key)
-}
+};
 
-function onAddExcluded(key: string) {
+/**
+ * 处理添加排除节点
+ *
+ * @param {string} key 节点标识
+ */
+const onAddExcluded = (key: string) => {
   emit('excluded', key);
-}
+};
 </script>
 
 <template>

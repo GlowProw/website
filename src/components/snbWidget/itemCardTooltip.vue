@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import {computed, inject, onBeforeUnmount, provide, ref, useAttrs, watch} from "vue";
-import {useTooltipFollow} from "@/assets/sripts/use_tooltip_follow";
+
 import {item_card_tooltip_manager} from "@/assets/sripts/item_card_tooltip_manager";
+import {useTooltipFollow} from "@/assets/sripts/use_tooltip_follow";
 
 /**
  * 图标提示卡片容器

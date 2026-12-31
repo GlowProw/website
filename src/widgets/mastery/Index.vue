@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import {ref, computed, onMounted, nextTick} from "vue";
-import {useRoute} from "vue-router";
 import {useI18n} from "vue-i18n";
+import {useRoute} from "vue-router";
+
 import {apis, getAppHost} from "@/assets/sripts/index";
-import {notifyWidgetReady} from "@/widgets/widgetNotifier";
-import {createMasteryPosterDefaults, normalizePosterQueryConfig} from "@/assets/sripts/poster_config";
-import MasteryPoster from "@/components/mastery/MasteryPoster.vue";
-import {useMasteryController} from "@/assets/sripts/use_mastery_controller";
 import MasteryDataProcessing from "@/assets/sripts/mastery_data_processing";
+import {createMasteryPosterDefaults, normalizePosterQueryConfig} from "@/assets/sripts/poster_config";
+import {useMasteryController} from "@/assets/sripts/use_mastery_controller";
+
+import MasteryPoster from "@/components/mastery/MasteryPoster.vue";
+
+import {notifyWidgetReady} from "@/widgets/widgetNotifier";
 
 const route = useRoute();
 const {t, locale} = useI18n();
@@ -174,7 +177,7 @@ const initMasteryData = async () => {
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 .mastery-widget {
   display: flex;
   align-items: flex-start;

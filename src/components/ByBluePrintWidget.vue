@@ -1,11 +1,13 @@
 <script setup lang="ts">
 
-import {computed} from "vue";
 import {Commodity, Cosmetic, Item, Material, Npc} from "glow-prow-data";
-import {useI18n} from "vue-i18n";
-import EmptyView from "@/components/EmptyView.vue";
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
 import {Ship} from "glow-prow-data/src/entity/Ships";
+import {computed} from "vue";
+import {useI18n} from "vue-i18n";
+
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
+
+import EmptyView from "@/components/EmptyView.vue";
 import BlueprintTypeIcon from "@/components/snbWidget/blueprintTypeIcon.vue";
 
 const props = defineProps<{ data: Item | Ship | Material | Commodity | Cosmetic }>(),

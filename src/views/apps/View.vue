@@ -2,12 +2,13 @@
 import {computed, onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRoute, useRouter} from "vue-router";
-import {appApps, isImeComposing} from "@/assets/sripts/index";
 
-import Silk from "@/components/Silk.vue";
-import EmptyView from "@/components/EmptyView.vue";
-import StandardDialog from "@/components/StandardDialog.vue";
+import {appApps, isImeComposing} from "@/assets/sripts/index";
 import type {SortField, SortOrder} from "@/assets/types/views";
+
+import EmptyView from "@/components/EmptyView.vue";
+import Silk from "@/components/Silk.vue";
+import StandardDialog from "@/components/StandardDialog.vue";
 
 const {t} = useI18n()
 const route = useRoute()

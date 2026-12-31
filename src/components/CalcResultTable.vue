@@ -1,19 +1,21 @@
 <script setup lang="ts">
+import {type Ship, Ships} from "glow-prow-data";
 import {computed, ref} from "vue";
 import {useI18n} from "vue-i18n";
+
 import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
-import {formatNumber} from "@/assets/sripts/number";
 import type {ItemCalcResult} from "@/assets/sripts/item_carc";
-import PerksName from "@/components/snbWidget/perksName.vue";
-import PerkDescription from "@/components/snbWidget/perksDescription.vue";
+import {formatNumber} from "@/assets/sripts/number";
+import type {CalcResultTableProps} from "@/assets/types/Calculator";
+
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import DamageIconWidget from "@/components/snbWidget/damageIconWidget.vue";
 import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
 import ItemName from "@/components/snbWidget/itemName.vue";
-import DamageIconWidget from "@/components/snbWidget/damageIconWidget.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import PerkDescription from "@/components/snbWidget/perksDescription.vue";
+import PerksName from "@/components/snbWidget/perksName.vue";
 import ShipSailSpeedWidget from "@/components/snbWidget/shipSailSpeedWidget.vue";
-import {type Ship, Ships} from "glow-prow-data";
-import type {CalcResultTableProps} from "@/assets/types/Calculator";
 
 const {t} = useI18n();
 const {perk} = useI18nReadName();
@@ -135,12 +137,14 @@ const targetTotalMitigation = computed(() => {
  * 计算数值差异
  * 比目标值高：绿色向上三角 ▲ + diff
  * 比目标值低：深红色向下三角 ▼ - diff
+ *
+ * @param {number | undefined | null} current current
+ * @param {number | undefined | null} target target
+ * @param {{ isPercent?: boolean; isTime?: boolean }} options options
  */
-function getDiff(
-    current: number | undefined | null,
+const getDiff = (current: number | undefined | null,
     target: number | undefined | null,
-    options?: { isPercent?: boolean; isTime?: boolean }
-) {
+    options?: { isPercent?: boolean; isTime?: boolean }) => {
   if (!props.targetResult || current == null || target == null) return null;
   const c = Number(current);
   const t = Number(target);
@@ -166,53 +170,78 @@ function getDiff(
     icon: isHigher ? 'mdi-triangle' : 'mdi-triangle-down',
     text: `${isHigher ? '+' : '-'}${formattedDiff}`
   };
-}
+};
 
 /**
  * 获取对应武器方向的 target stats
+ *
+ * @param {string} direction 目标方向
  */
-function getTargetDirectionStats(direction: string) {
+const getTargetDirectionStats = (direction: string) => {
   if (!props.targetResult?.weaponStats) return null;
   return props.targetResult.weaponStats.find(w => w.direction === direction) || null;
-}
+};
 
-function getTargetWeapon(direction: string, idx: number) {
+/**
+ * 获取目标武器配置
+ *
+ * @param {string} direction 目标方向
+ * @param {number} idx 索引
+ */
+const getTargetWeapon = (direction: string, idx: number) => {
   const dir = getTargetDirectionStats(direction);
   return dir?.weapons?.[idx] || null;
-}
+};
 
-function getTargetAuxWeapon(idx: number) {
+/**
+ * 获取目标辅助武器配置
+ *
+ * @param {number} idx 索引
+ */
+const getTargetAuxWeapon = (idx: number) => {
   if (!props.targetResult?.auxiliaryWeaponStats) return null;
   return props.targetResult.auxiliaryWeaponStats[idx] || null;
-}
+};
 
-function getTargetAuxTotalDPS() {
+/**
+ * 计算目标辅助武器总 DPS
+ */
+const getTargetAuxTotalDPS = () => {
   if (!props.targetResult?.auxiliaryWeaponStats) return null;
   return props.targetResult.auxiliaryWeaponStats.reduce((s, w) => s + (w.dpsWithPerks || w.totalDPS), 0);
-}
+};
 
 /**
  * 格式化百分比
+ *
+ * @param {number} val 数值
+ * @returns {string} 返回结果
  */
-function fmtPct(val: number): string {
+const fmtPct = (val: number): string => {
   if (val === 0) return '0%';
   return `${(val * 100).toFixed(0)}%`;
-}
+};
 
 /**
  * 格式化 DPS 数字
+ *
+ * @param {number} val 数值
+ * @returns {string} 返回结果
  */
-function fmtDps(val: number): string {
+const fmtDps = (val: number): string => {
   if (val === 0) return '0';
   return val >= 1000 ? formatNumber(Math.round(val)) : val.toFixed(2);
-}
+};
 
 /**
  * 格式化速度 (ms → s)
+ *
+ * @param {number} ms ms
+ * @returns {string} 返回结果
  */
-function fmtReload(ms: number): string {
+const fmtReload = (ms: number): string => {
   return `${(ms / 1000).toFixed(2)}s`;
-}
+};
 
 defineOptions({
   name: 'CalcResultTable'

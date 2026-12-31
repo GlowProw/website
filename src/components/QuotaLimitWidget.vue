@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import {computed, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
+
+import {useAuthStore} from '~/stores/userAccountStore'
+
 import {useQuotaApi,} from '@/assets/sripts/api/quota_service'
 import type {QuotaBucket, QuotaResourceKey, QuotaStatus, QuotaStatusItem,} from '@/assets/types/Quota'
-import {useAuthStore} from '~/stores/userAccountStore'
 
 const props = withDefaults(defineProps<{
   /**
@@ -338,7 +340,7 @@ const onMenuToggle = (open: boolean): void => {
   </v-menu>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 .quota-desc {
   line-height: 1.5;
 }

@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import {computed, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
+
 import StandardDialog from '@/components/StandardDialog.vue'
+
 import {TYPE_TO_I18N_KEY} from './searchMeta'
 import type {SearchConfig} from './useGlobalSearch'
 

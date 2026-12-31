@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import {computed, ref} from 'vue';
 import {useI18n} from 'vue-i18n';
-import type {ReminderTask} from '@/assets/types/Reminder';
-import {calculateBaseEventTime, getLocalizedText, getTzParts, parseDateTime} from '@/assets/sripts/reminder_calc';
+
 import {activeTimezone, formatDateInUserTimezone, getUserTimezone} from '@/assets/sripts/date';
-import Textarea from '@/components/textarea/index.vue';
+import {calculateBaseEventTime, getLocalizedText, getTzParts, parseDateTime} from '@/assets/sripts/reminder_calc';
+import type {ReminderTask} from '@/assets/types/Reminder';
+
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
+import Textarea from '@/components/textarea/index.vue';
 
 interface EventOccurrence {
   task: ReminderTask;
@@ -371,14 +373,14 @@ const displayedGroups = computed(() => {
     </template>
 
     <!-- 事件排期 S -->
-    <div id="event-content" class="reminderScheduleTimeline">
+    <div id="event-content" class="reminder-schedule-timeline">
       <!-- 顶部栏 S -->
-      <v-card class="reminderScheduleTimeline-heading d-flex align-center justify-space-between flex-wrap ga-2 py-3 px-3">
+      <v-card class="reminder-schedule-timeline-heading d-flex align-center justify-space-between flex-wrap ga-2 py-3 px-3">
         <div class="d-flex align-center flex-wrap ga-2">
           <v-col class="d-flex align-center flex-wrap ga-2">
-            <span class="reminderScheduleTimeline-countBadge" :title="t('reminder.schedule.totalSlotsTooltip')">{{ scheduleStats.totalCount }}</span>
+            <span class="reminder-schedule-timeline-count-badge" :title="t('reminder.schedule.totalSlotsTooltip')">{{ scheduleStats.totalCount }}</span>
 
-            <p class="reminderScheduleTimeline-headingSub text-subtitle-1">
+            <p class="reminder-schedule-timeline-heading-sub text-subtitle-1">
               {{ t('reminder.schedule.subTitle') }}
             </p>
           </v-col>
@@ -418,12 +420,12 @@ const displayedGroups = computed(() => {
       <!-- 顶部栏 E -->
 
       <!-- 排期时间轴 S -->
-      <div v-if="timelineGroups.length > 0" class="reminderScheduleTimeline-timeline">
+      <div v-if="timelineGroups.length > 0" class="reminder-schedule-timeline-timeline">
         <div v-for="group in displayedGroups"
              :key="group.key"
-             class="reminderScheduleTimeline-timeGroup"
-             :class="{'reminderScheduleTimeline-timeGroup--tomorrow': group.isTomorrow}">
-          <div class="reminderScheduleTimeline-timeLabel">
+             class="reminder-schedule-timeline-time-group"
+             :class="{'reminder-schedule-timeline-time-group--tomorrow': group.isTomorrow}">
+          <div class="reminder-schedule-timeline-time-label">
             <strong>{{ group.timeLabel }}</strong>
             <span :class="{'text-amber': group.isToday, 'text-cyan-lighten-2': group.isTomorrow}">
               {{ group.dateLabel }}
@@ -431,19 +433,19 @@ const displayedGroups = computed(() => {
             <i></i>
           </div>
 
-          <div class="reminderScheduleTimeline-scheduleTable">
+          <div class="reminder-schedule-timeline-schedule-table">
             <div
                 v-for="occ in group.occurrences"
                 :key="`${occ.task.id}-${occ.triggerTime}`"
-                class="reminderScheduleTimeline-scheduleRow"
-                :class="{'reminderScheduleTimeline-scheduleRow--paused': !occ.task.enabled}">
-              <button class="reminderScheduleTimeline-rowMain" @click="openViewDetails(occ)" :title="t('reminder.schedule.clickToView')">
-                <span class="reminderScheduleTimeline-rowIcon">
+                class="reminder-schedule-timeline-schedule-row"
+                :class="{'reminder-schedule-timeline-schedule-row--paused': !occ.task.enabled}">
+              <button class="reminder-schedule-timeline-row-main" @click="openViewDetails(occ)" :title="t('reminder.schedule.clickToView')">
+                <span class="reminder-schedule-timeline-row-icon">
                   <v-icon :icon="getCategoryIcon(occ.task)" size="18" :color="occ.task.enabled ? 'white' : 'grey'"></v-icon>
                 </span>
 
-                <div class="reminderScheduleTimeline-rowIdentity d-flex align-center ga-2">
-                  <span class="reminderScheduleTimeline-rowName singe-line" :class="{'text-decoration-line-through text-grey': !occ.task.enabled}">
+                <div class="reminder-schedule-timeline-row-identity d-flex align-center ga-2">
+                  <span class="reminder-schedule-timeline-row-name singe-line" :class="{'text-decoration-line-through text-grey': !occ.task.enabled}">
                     {{ getTaskTitle(occ.task) }}
                   </span>
 
@@ -454,15 +456,15 @@ const displayedGroups = computed(() => {
 
                 <v-spacer></v-spacer>
 
-                <div class="reminderScheduleTimeline-rowPeriod">
-                  <span class="reminderScheduleTimeline-periodText">
+                <div class="reminder-schedule-timeline-row-period">
+                  <span class="reminder-schedule-timeline-period-text">
                     {{ getScheduleTypeLabel(occ.task) }}
                   </span>
                 </div>
 
-                <div class="reminderScheduleTimeline-rowStatus" :class="{active: occ.isImminent}">
+                <div class="reminder-schedule-timeline-row-status" :class="{active: occ.isImminent}">
                   <template v-if="occ.task.enabled">
-                    <span class="reminderScheduleTimeline-statusLabel">{{ t('reminder.schedule.remaining') }}</span>
+                    <span class="reminder-schedule-timeline-status-label">{{ t('reminder.schedule.remaining') }}</span>
                     <span class="font-mono">
                       {{ occ.countdownFormatted }}
                     </span>
@@ -472,9 +474,9 @@ const displayedGroups = computed(() => {
                   </template>
                 </div>
 
-                <div class="reminderScheduleTimeline-rowViewHint">
-                  <span class="reminderScheduleTimeline-viewText">{{ t('reminder.schedule.viewAction') }}</span>
-                  <v-icon size="16" class="reminderScheduleTimeline-viewIcon">mdi-chevron-right</v-icon>
+                <div class="reminder-schedule-timeline-row-view-hint">
+                  <span class="reminder-schedule-timeline-view-text">{{ t('reminder.schedule.viewAction') }}</span>
+                  <v-icon size="16" class="reminder-schedule-timeline-view-icon">mdi-chevron-right</v-icon>
                 </div>
               </button>
             </div>
@@ -483,9 +485,9 @@ const displayedGroups = computed(() => {
 
         <!-- 展开排期 S -->
         <div v-if="timelineGroups.length > 6" class="mt-4">
-          <v-btn block height="48" class="reminderScheduleTimeline-expandBtn" @click="isExpanded = !isExpanded">
+          <v-btn block height="48" class="reminder-schedule-timeline-expand-btn" @click="isExpanded = !isExpanded">
             <span>{{ isExpanded ? t('reminder.schedule.collapse') : t('reminder.schedule.expand', {count: timelineGroups.length - 6}) }}</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="reminderScheduleTimeline-expandArrow" :class="{rotated: isExpanded}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="reminder-schedule-timeline-expand-arrow" :class="{rotated: isExpanded}">
               <path d="m6 9 6 6 6-6"></path>
             </svg>
           </v-btn>
@@ -507,7 +509,7 @@ const displayedGroups = computed(() => {
 
       <!-- 事件详情弹窗 S -->
       <v-dialog v-model="detailDialogVisible" max-width="1024" scrollable>
-        <v-card v-if="selectedOccurrence" border class="reminderScheduleTimeline-detailDialogCard bg-grey-darken-4 pa-2">
+        <v-card v-if="selectedOccurrence" border class="reminder-schedule-timeline-detail-dialog-card bg-grey-darken-4 pa-2">
           <v-card-title class="py-10 border rounded-lg text-center bg-black mb-4 position-relative">
             <v-btn
                 icon="mdi-close"
@@ -530,13 +532,13 @@ const displayedGroups = computed(() => {
 
           <v-card-text class="px-0">
             <div class="px-5">
-              <div class="reminderScheduleTimeline-detailFormRow mb-4">
-                <div class="reminderScheduleTimeline-detailFormLabelCol">
+              <div class="reminder-schedule-timeline-detail-form-row mb-4">
+                <div class="reminder-schedule-timeline-detail-form-label-col">
                   <label class="text-caption font-weight-bold">
                     {{ t('reminder.schedule.currentTrigger') }}
                   </label>
                 </div>
-                <div class="reminderScheduleTimeline-detailFormControlCol">
+                <div class="reminder-schedule-timeline-detail-form-control-col">
                   <div class="d-flex align-center flex-wrap ga-3">
                     <span class="font-mono text-subtitle-1 font-weight-bold text-amber">
                       {{ formatFullDateTime(selectedOccurrence.triggerTime) }}
@@ -548,13 +550,13 @@ const displayedGroups = computed(() => {
                 </div>
               </div>
 
-              <div class="reminderScheduleTimeline-detailFormRow mb-4">
-                <div class="reminderScheduleTimeline-detailFormLabelCol">
+              <div class="reminder-schedule-timeline-detail-form-row mb-4">
+                <div class="reminder-schedule-timeline-detail-form-label-col">
                   <label class="text-caption font-weight-bold">
                     {{ t('reminder.categories.title') }}
                   </label>
                 </div>
-                <div class="reminderScheduleTimeline-detailFormControlCol d-flex flex-wrap align-center ga-2" style="min-height: 40px;">
+                <div class="reminder-schedule-timeline-detail-form-control-col d-flex flex-wrap align-center ga-2" style="min-height: 40px;">
                   <v-chip
                       size="small"
                       variant="flat"
@@ -566,13 +568,13 @@ const displayedGroups = computed(() => {
                 </div>
               </div>
 
-              <div class="reminderScheduleTimeline-detailFormRow mb-4">
-                <div class="reminderScheduleTimeline-detailFormLabelCol">
+              <div class="reminder-schedule-timeline-detail-form-row mb-4">
+                <div class="reminder-schedule-timeline-detail-form-label-col">
                   <label class="text-caption font-weight-bold">
                     {{ t('reminder.fields.type') }}
                   </label>
                 </div>
-                <div class="reminderScheduleTimeline-detailFormControlCol">
+                <div class="reminder-schedule-timeline-detail-form-control-col">
                   <div class="d-flex align-center flex-wrap ga-2">
                     <v-chip size="small" variant="tonal" :color="selectedOccurrence.task.scheduleType === 'repeat' ? 'amber' : 'info'">
                       {{ selectedOccurrence.task.scheduleType === 'repeat' ? t('reminder.fields.typeRepeat') : t('reminder.fields.typeOnce') }}
@@ -584,52 +586,52 @@ const displayedGroups = computed(() => {
                 </div>
               </div>
 
-              <div class="reminderScheduleTimeline-detailFormRow mb-4">
-                <div class="reminderScheduleTimeline-detailFormLabelCol">
+              <div class="reminder-schedule-timeline-detail-form-row mb-4">
+                <div class="reminder-schedule-timeline-detail-form-label-col">
                   <label class="text-caption font-weight-bold">
                     {{ t('reminder.fields.advanceNotice') }}
                   </label>
                 </div>
-                <div class="reminderScheduleTimeline-detailFormControlCol">
+                <div class="reminder-schedule-timeline-detail-form-control-col">
                   <span class="text-body-2">
                     {{ selectedOccurrence.task.advanceNoticeEnabled ? formatAdvanceNotice(selectedOccurrence.task) : t('reminder.schedule.notEnabled') }}
                   </span>
                 </div>
               </div>
 
-              <div class="reminderScheduleTimeline-detailFormRow mb-4">
-                <div class="reminderScheduleTimeline-detailFormLabelCol">
+              <div class="reminder-schedule-timeline-detail-form-row mb-4">
+                <div class="reminder-schedule-timeline-detail-form-label-col">
                   <label class="text-caption font-weight-bold">
                     {{ t('reminder.fields.validity') }}
                   </label>
                 </div>
-                <div class="reminderScheduleTimeline-detailFormControlCol">
+                <div class="reminder-schedule-timeline-detail-form-control-col">
                   <span class="text-body-2">
                     {{ selectedOccurrence.task.validityType === 'range' ? `${selectedOccurrence.task.validFrom || t('reminder.dialog.effectiveImmediately')} ~ ${selectedOccurrence.task.validTo}` : t('reminder.fields.validityPermanent') }}
                   </span>
                 </div>
               </div>
 
-              <div class="reminderScheduleTimeline-detailFormRow mb-4">
-                <div class="reminderScheduleTimeline-detailFormLabelCol">
+              <div class="reminder-schedule-timeline-detail-form-row mb-4">
+                <div class="reminder-schedule-timeline-detail-form-label-col">
                   <label class="text-caption font-weight-bold">
                     {{ t('reminder.fields.enabled') }}
                   </label>
                 </div>
-                <div class="reminderScheduleTimeline-detailFormControlCol">
+                <div class="reminder-schedule-timeline-detail-form-control-col">
                   <v-chip size="x-small" :color="selectedOccurrence.task.enabled ? 'green' : 'grey'" variant="tonal">
                     {{ selectedOccurrence.task.enabled ? t('reminder.status.active') : t('reminder.status.paused') }}
                   </v-chip>
                 </div>
               </div>
 
-              <div class="reminderScheduleTimeline-detailFormRow mb-4">
-                <div class="reminderScheduleTimeline-detailFormLabelCol">
+              <div class="reminder-schedule-timeline-detail-form-row mb-4">
+                <div class="reminder-schedule-timeline-detail-form-label-col">
                   <label class="text-caption font-weight-bold">
                     {{ t('reminder.fields.note') }}
                   </label>
                 </div>
-                <div class="reminderScheduleTimeline-detailFormControlCol">
+                <div class="reminder-schedule-timeline-detail-form-control-col">
                   <Textarea readonly :value="getTaskNote(selectedOccurrence.task) || t('reminder.noNote')"></Textarea>
                 </div>
               </div>
@@ -653,14 +655,14 @@ const displayedGroups = computed(() => {
 </template>
 
 <style scoped lang="less">
-.reminderScheduleTimeline {
+.reminder-schedule-timeline {
   position: relative;
 
   &-heading {
     border-radius: 8px;
   }
 
-  &-countBadge {
+  &-count-badge {
     background: rgba(255, 193, 7, 0.15);
     color: #ffc107;
     font-family: 'Roboto Mono', monospace, sans-serif;
@@ -672,7 +674,7 @@ const displayedGroups = computed(() => {
     margin-left: 2px;
   }
 
-  &-headingSub {
+  &-heading-sub {
     font-size: 12px;
     color: rgba(255, 255, 255, 0.5);
   }
@@ -681,7 +683,7 @@ const displayedGroups = computed(() => {
     position: relative;
   }
 
-  &-timeGroup {
+  &-time-group {
     display: grid;
     grid-template-columns: 87px minmax(0, 1fr);
     gap: 15px;
@@ -694,18 +696,18 @@ const displayedGroups = computed(() => {
     }
 
     &--tomorrow {
-      .reminderScheduleTimeline-timeLabel strong {
+      .reminder-schedule-timeline-time-label strong {
         color: #ffd54f;
       }
 
-      .reminderScheduleTimeline-timeLabel i:before {
+      .reminder-schedule-timeline-time-label i:before {
         background: #4dd0e1;
         border-color: rgba(77, 208, 225, 0.8);
       }
     }
   }
 
-  &-timeLabel {
+  &-time-label {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -771,14 +773,14 @@ const displayedGroups = computed(() => {
     }
   }
 
-  &-scheduleTable {
+  &-schedule-table {
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 8px;
     background: #000;
     overflow: hidden;
   }
 
-  &-scheduleRow {
+  &-schedule-row {
     display: flex;
     align-items: center;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -798,7 +800,7 @@ const displayedGroups = computed(() => {
     }
   }
 
-  &-rowMain {
+  &-row-main {
     display: flex;
     align-items: center;
     gap: 15px;
@@ -812,11 +814,11 @@ const displayedGroups = computed(() => {
     cursor: pointer;
 
     &:hover {
-      .reminderScheduleTimeline-rowViewHint {
+      .reminder-schedule-timeline-row-view-hint {
         color: #ffc107;
       }
 
-      .reminderScheduleTimeline-viewIcon {
+      .reminder-schedule-timeline-view-icon {
         transform: translateX(3px);
       }
     }
@@ -833,7 +835,7 @@ const displayedGroups = computed(() => {
     }
   }
 
-  &-rowViewHint {
+  &-row-view-hint {
     display: flex;
     align-items: center;
     gap: 2px;
@@ -852,11 +854,11 @@ const displayedGroups = computed(() => {
     }
   }
 
-  &-viewIcon {
+  &-view-icon {
     transition: transform 0.2s ease;
   }
 
-  &-rowIcon {
+  &-row-icon {
     height: 38px;
     width: 38px;
     border-radius: 50%;
@@ -874,7 +876,7 @@ const displayedGroups = computed(() => {
     }
   }
 
-  &-rowIdentity {
+  &-row-identity {
     min-width: 140px;
     max-width: 240px;
     flex-shrink: 0;
@@ -885,13 +887,13 @@ const displayedGroups = computed(() => {
     }
   }
 
-  &-rowName {
+  &-row-name {
     font-size: 14px;
     font-weight: 600;
     color: #fff;
   }
 
-  &-rowPeriod {
+  &-row-period {
     font-family: 'Roboto Mono', monospace, sans-serif;
     font-size: 13px;
     letter-spacing: 0.3px;
@@ -909,7 +911,7 @@ const displayedGroups = computed(() => {
     }
   }
 
-  &-rowStatus {
+  &-row-status {
     font-size: 12px;
     color: rgba(255, 255, 255, 0.5);
     min-width: 110px;
@@ -935,11 +937,11 @@ const displayedGroups = computed(() => {
     }
   }
 
-  &-statusLabel {
+  &-status-label {
     margin-right: 4px;
   }
 
-  &-expandBtn {
+  &-expand-btn {
     border: 1px dashed rgba(255, 255, 255, 0.16);
     background: rgba(255, 255, 255, 0.02);
     border-radius: 8px;
@@ -958,7 +960,7 @@ const displayedGroups = computed(() => {
     }
   }
 
-  &-expandArrow {
+  &-expand-arrow {
     width: 16px;
     height: 16px;
     transition: transform 0.25s ease;
@@ -968,11 +970,11 @@ const displayedGroups = computed(() => {
     }
   }
 
-  &-detailDialogCard {
+  &-detail-dialog-card {
     border-radius: 12px;
   }
 
-  &-detailFormRow {
+  &-detail-form-row {
     display: flex;
     gap: 16px;
     align-items: flex-start;
@@ -983,7 +985,7 @@ const displayedGroups = computed(() => {
     }
   }
 
-  &-detailFormLabelCol {
+  &-detail-form-label-col {
     width: 190px;
     min-width: 90px;
     flex-shrink: 0;
@@ -991,7 +993,7 @@ const displayedGroups = computed(() => {
     line-height: 1.2;
   }
 
-  &-detailFormControlCol {
+  &-detail-form-control-col {
     flex: 1 1 auto;
     min-width: 0;
     width: 100%;

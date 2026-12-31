@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import ModName from "@/components/snbWidget/modName.vue";
-import ModDescription from "@/components/snbWidget/modDescription.vue";
-import {onMounted, ref} from "vue";
 import {Item} from "glow-prow-data";
-import ModIconWidget from "@/components/snbWidget/modIconWidget.vue";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import RhombusWidget from "@/components/snbWidget/rhombusWidget.vue";
+import {onMounted, ref} from "vue";
+
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
+
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import ModDescription from "@/components/snbWidget/modDescription.vue";
+import ModIconWidget from "@/components/snbWidget/modIconWidget.vue";
+import ModName from "@/components/snbWidget/modName.vue";
+import RhombusWidget from "@/components/snbWidget/rhombusWidget.vue";
 
 // 模组品质图标统一走 CDN，本地不再打包这些图片
 const MOD_TYPE_ICON_CATEGORY = 'modifications/slotTypeIcons'

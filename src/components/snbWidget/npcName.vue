@@ -1,9 +1,11 @@
 <script setup lang="ts">
 
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
 import {MapLocation, MapLocations, Npc} from "glow-prow-data";
 import {computed} from "vue";
+
 import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
+
 import ItemCardTooltip from "@/components/snbWidget/itemCardTooltip.vue";
 import NpcCardDetail from "@/components/snbWidget/npcCardDetail.vue";
 

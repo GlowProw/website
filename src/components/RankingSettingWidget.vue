@@ -2,10 +2,6 @@
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
-import { useRankingDesignedApi } from "@/assets/sripts/api/ranking_designed_service";
-import { useNoticeStore } from "~/stores/noticeStore";
-import { handleApiError } from "@/assets/sripts/error_handler";
-import RankingDesignedItemsDataProcessing from "@/assets/sripts/ranking_designed_items_data_processing";
 
 const { t, messages } = useI18n();
 const router = useRouter();
@@ -27,8 +23,12 @@ const tabValue = ref("common");
 // 删除状态与弹窗
 const delRankingLoading = ref(false);
 const deleteDialog = ref(false);
-
 import languagesConfig from "@/config/languages";
+import { useNoticeStore } from "~/stores/noticeStore";
+
+import { useRankingDesignedApi } from "@/assets/sripts/api/ranking_designed_service";
+import { handleApiError } from "@/assets/sripts/error_handler";
+import RankingDesignedItemsDataProcessing from "@/assets/sripts/ranking_designed_items_data_processing";
 
 // 可用语言集合
 const languages = computed(() => {

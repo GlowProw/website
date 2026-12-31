@@ -1,95 +1,11 @@
-<template>
-  <v-dialog
-      :model-value="modelValue"
-      @update:model-value="emit('update:modelValue', $event)"
-      max-width="850"
-      scrollable
-      :fullscreen="mobile">
-    <v-card border class="skill-tree-setting-card pa-2">
-      <v-card-title class="py-10 text-center rounded-lg bg-black">
-        <v-icon size="80">mdi-cog</v-icon>
-      </v-card-title>
-
-      <v-card-item class="border-b pa-0 px-2 mx-n2">
-        <v-tabs v-model="activeTab" color="amber" density="comfortable">
-          <v-tab value="general">
-            {{ t('skillTreeSetting.generalSettings') }}
-          </v-tab>
-        </v-tabs>
-      </v-card-item>
-
-      <v-card-text class="px-2 py-5" style="max-height: 65vh">
-        <!-- 常规设置 S -->
-        <div v-show="activeTab === 'general'">
-          <v-card border elevation="0">
-            <v-list class="bg-transparent" lines="two">
-              <v-list-item>
-                <v-list-item-title class="font-weight-medium">
-                  {{ t('skillTreeSetting.rememberSelectedNode') }}
-                </v-list-item-title>
-                <v-list-item-subtitle class="text-caption opacity-70">
-                  {{ t('skillTreeSetting.rememberSelectedNodeDesc') }}
-                </v-list-item-subtitle>
-                <template v-slot:append>
-                  <v-switch
-                      v-model="rememberSelectedNode"
-                      color="amber"
-                      hide-details
-                      inset
-                      @update:model-value="onToggleRememberSelectedNode">
-                  </v-switch>
-                </template>
-              </v-list-item>
-
-              <v-divider></v-divider>
-
-              <v-list-item>
-                <v-list-item-title class="font-weight-medium">
-                  {{ t('skillTreeSetting.rememberViewTransform') }}
-                </v-list-item-title>
-                <v-list-item-subtitle class="text-caption opacity-70">
-                  {{ t('skillTreeSetting.rememberViewTransformDesc') }}
-                </v-list-item-subtitle>
-                <template v-slot:append>
-                  <v-switch
-                      v-model="rememberViewTransform"
-                      color="amber"
-                      hide-details
-                      inset
-                      @update:model-value="onToggleRememberViewTransform">
-                  </v-switch>
-                </template>
-              </v-list-item>
-            </v-list>
-          </v-card>
-        </div>
-        <!-- 常规设置 E -->
-      </v-card-text>
-
-      <v-card-actions class="py-3 px-6 mx-n2 mb-n2 border-t bg-surface">
-        <v-spacer></v-spacer>
-        <v-btn
-            variant="text"
-            @click="emit('update:modelValue', false)">
-          {{ t('basic.button.cancel') }}
-        </v-btn>
-        <v-btn
-            variant="flat"
-            color="amber"
-            @click="onSaveSettings">
-          {{ t('basic.button.save') }}
-        </v-btn>
-      </v-card-actions>
-    </v-card>
-  </v-dialog>
-</template>
-
 <script setup lang="ts">
 import {ref, watch} from 'vue';
 import {useI18n} from 'vue-i18n';
 import {useDisplay} from 'vuetify/framework';
-import {storage_account} from '@/assets/sripts/index';
+
 import {useNoticeStore} from '~/stores/noticeStore';
+
+import {storage_account} from '@/assets/sripts/index';
 import {
   clearSkillTreeMemory,
   getSkillTreeMemoryConfig,
@@ -185,7 +101,93 @@ const onSaveSettings = () => {
 defineOptions({name: 'SkillTreeSetting'});
 </script>
 
-<style scoped>
+<template>
+  <v-dialog
+      :model-value="modelValue"
+      @update:model-value="emit('update:modelValue', $event)"
+      max-width="850"
+      scrollable
+      :fullscreen="mobile">
+    <v-card border class="skill-tree-setting-card pa-2">
+      <v-card-title class="py-10 text-center rounded-lg bg-black">
+        <v-icon size="80">mdi-cog</v-icon>
+      </v-card-title>
+
+      <v-card-item class="border-b pa-0 px-2 mx-n2">
+        <v-tabs v-model="activeTab" color="amber" density="comfortable">
+          <v-tab value="general">
+            {{ t('skillTreeSetting.generalSettings') }}
+          </v-tab>
+        </v-tabs>
+      </v-card-item>
+
+      <v-card-text class="px-2 py-5" style="max-height: 65vh">
+        <!-- 常规设置 S -->
+        <div v-show="activeTab === 'general'">
+          <v-card border elevation="0">
+            <v-list class="bg-transparent" lines="two">
+              <v-list-item>
+                <v-list-item-title class="font-weight-medium">
+                  {{ t('skillTreeSetting.rememberSelectedNode') }}
+                </v-list-item-title>
+                <v-list-item-subtitle class="text-caption opacity-70">
+                  {{ t('skillTreeSetting.rememberSelectedNodeDesc') }}
+                </v-list-item-subtitle>
+                <template v-slot:append>
+                  <v-switch
+                      v-model="rememberSelectedNode"
+                      color="amber"
+                      hide-details
+                      inset
+                      @update:model-value="onToggleRememberSelectedNode">
+                  </v-switch>
+                </template>
+              </v-list-item>
+
+              <v-divider></v-divider>
+
+              <v-list-item>
+                <v-list-item-title class="font-weight-medium">
+                  {{ t('skillTreeSetting.rememberViewTransform') }}
+                </v-list-item-title>
+                <v-list-item-subtitle class="text-caption opacity-70">
+                  {{ t('skillTreeSetting.rememberViewTransformDesc') }}
+                </v-list-item-subtitle>
+                <template v-slot:append>
+                  <v-switch
+                      v-model="rememberViewTransform"
+                      color="amber"
+                      hide-details
+                      inset
+                      @update:model-value="onToggleRememberViewTransform">
+                  </v-switch>
+                </template>
+              </v-list-item>
+            </v-list>
+          </v-card>
+        </div>
+        <!-- 常规设置 E -->
+      </v-card-text>
+
+      <v-card-actions class="py-3 px-6 mx-n2 mb-n2 border-t bg-surface">
+        <v-spacer></v-spacer>
+        <v-btn
+            variant="text"
+            @click="emit('update:modelValue', false)">
+          {{ t('basic.button.cancel') }}
+        </v-btn>
+        <v-btn
+            variant="flat"
+            color="amber"
+            @click="onSaveSettings">
+          {{ t('basic.button.save') }}
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+</template>
+
+<style scoped lang="less">
 .skill-tree-setting-card {
   border-radius: 12px;
 }

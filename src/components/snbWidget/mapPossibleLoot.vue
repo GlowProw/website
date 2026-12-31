@@ -1,20 +1,19 @@
 <script setup lang="ts">
 
-import MaterialIconWidget from "@/components/snbWidget/materialIconWidget.vue";
-import MaterialName from "@/components/snbWidget/materialName.vue";
-import ItemName from "@/components/snbWidget/itemName.vue";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import CommoditieName from "@/components/snbWidget/commoditieName.vue";
-import ItemNameRarity from "@/components/snbWidget/itemNameRarity.vue";
-import CommoditieIconWidget from "@/components/snbWidget/commoditieIconWidget.vue";
-import MaterialNameRarity from "@/components/snbWidget/materialNameRarity.vue";
-import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
-
 defineOptions({ name: 'MapPossibleLoot' });
 
 const props = defineProps<{possibleLoot: any}>()
-
 import {computed} from "vue";
+
+import CommoditieIconWidget from "@/components/snbWidget/commoditieIconWidget.vue";
+import CommoditieName from "@/components/snbWidget/commoditieName.vue";
+import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
+import ItemName from "@/components/snbWidget/itemName.vue";
+import ItemNameRarity from "@/components/snbWidget/itemNameRarity.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import MaterialIconWidget from "@/components/snbWidget/materialIconWidget.vue";
+import MaterialName from "@/components/snbWidget/materialName.vue";
+import MaterialNameRarity from "@/components/snbWidget/materialNameRarity.vue";
 const lootEntries = computed(() => Object.entries(props.possibleLoot) as any[])
 </script>
 

@@ -4,16 +4,16 @@
  * 采用一级分类选项卡与二级垂直选项卡联动的层级布局（对齐设置页设计规范）
  */
 import {computed} from "vue";
+import {useI18n} from "vue-i18n";
 import {useRoute, useRouter} from "vue-router";
 import {useDisplay} from "vuetify/framework";
-import {useI18n} from "vue-i18n";
+
 import {useTooltipFollow} from "@/assets/sripts/use_tooltip_follow";
-
-import Silk from "@/components/Silk.vue";
-import AffixContainerView from "@/components/AffixContainerView.vue";
-import VerticalScrollList from "@/components/VerticalScrollList.vue";
-
 import type {StatisticsTabItem} from "@/assets/types/Statistics";
+
+import AffixContainerView from "@/components/AffixContainerView.vue";
+import Silk from "@/components/Silk.vue";
+import VerticalScrollList from "@/components/VerticalScrollList.vue";
 
 const route = useRoute(),
     router = useRouter(),

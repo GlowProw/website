@@ -1,27 +1,29 @@
 <script setup lang="ts">
-import {useRoute, useRouter} from "vue-router";
+import {useHead} from "@unhead/vue";
 import {computed, onMounted, ref, Ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
-import {useAuthStore} from "~/stores/userAccountStore";
+import {useRoute, useRouter} from "vue-router";
+
+import {useLikeStore} from "~/stores/likeStore";
 import {useNoticeStore} from "~/stores/noticeStore";
-import {useHead} from "@unhead/vue";
+import {useAuthStore} from "~/stores/userAccountStore";
+
+import {useBrowseApi} from "@/assets/sripts/api/browse_service";
 import {useRankingDesignedApi} from "@/assets/sripts/api/ranking_designed_service";
 import {handleApiError} from "@/assets/sripts/error_handler";
 import {getAppUrl} from "@/assets/sripts/index";
-import {useBrowseApi} from "@/assets/sripts/api/browse_service";
-import {useLikeStore} from "~/stores/likeStore";
 
-import LikeWidget from "@/components/LikeWidget.vue";
-import Textarea from "@/components/textarea/index.vue";
-import Loading from "@/components/Loading.vue";
-import Silk from "@/components/Silk.vue";
+import AccountCardWidget from "@/components/AccountCardWidget.vue";
 import AssemblyTagChip from "@/components/AssemblyTagChip.vue";
 import CommentWidget from "@/components/CommentWidget.vue";
+import LikeWidget from "@/components/LikeWidget.vue";
+import Loading from "@/components/Loading.vue";
+import RankingDesignedMainSubjectView from "@/components/RankingDesignedMainSubjectView.vue";
 import RankingSettingPanel from "@/components/RankingSettingPanel.vue";
+import Silk from "@/components/Silk.vue";
+import Textarea from "@/components/textarea/index.vue";
 import TimeView from "@/components/TimeView.vue";
 import UserAvatar from "@/components/UserAvatar.vue";
-import AccountCardWidget from "@/components/AccountCardWidget.vue";
-import RankingDesignedMainSubjectView from "@/components/RankingDesignedMainSubjectView.vue";
 
 const route = useRoute();
 const router = useRouter();

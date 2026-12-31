@@ -1,3 +1,415 @@
+<script setup lang="ts">
+import {computed, onMounted, ref, Ref} from "vue";
+import {useI18n} from "vue-i18n";
+
+import {appFuns, storage_account, storage_capacity_monitor} from "@/assets/sripts/index";
+
+import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
+import HtmlLink from "@/components/HtmlLink.vue";
+import I18nWidget from "@/components/i18nWidget.vue";
+import ItemIconCdnAssets from "@/components/ItemIconCdnAssets.vue";
+import ItemIconManager from "@/components/ItemIconManager.vue";
+import ItemLangCdnAssets from "@/components/ItemLangCdnAssets.vue";
+import ItemModelCdnAssets from "@/components/ItemModelCdnAssets.vue";
+
+const {t} = useI18n()
+
+let estimateCapacity: Ref<any> = ref({}),
+    appFunConfig = ref<any[]>([]),
+
+    // 管理功能弹窗展开状态
+    isManageFunctionsOpen = ref(false),
+
+    // 当前正在拖拽的激活项索引
+    draggedActiveIndex = ref<number | null>(null),
+
+    // 当前正在拖拽的未激活项标识
+    draggedInactiveKey = ref<string | null>(null),
+
+    // 激活区域拖拽悬浮状态
+    isDraggingOverActive = ref(false),
+
+    // 未激活区域拖拽悬浮状态
+    isDraggingOverInactive = ref(false),
+
+    // 激活列表中当前悬浮插入目标的索引
+    dragOverActiveIndex = ref<number | null>(null),
+
+    // 下拉框选中的待激活功能
+    selectedToActivate = ref<string[]>([]),
+
+    clearLoading = ref(false),
+    headerSearchSwitch = ref(true),
+
+    searchIsLogs = ref(true),
+    searchHotkey = ref(true),
+    searchHint = ref(true),
+    searchOpenNewWindow = ref(true),
+
+    commentGlobalSwitch = ref(true),
+    commentCodexSwitch = ref(true),
+    commentAssemblySwitch = ref(true),
+    posterSwitch = ref(false),
+
+    assemblyViewModel = ref('lock-window')
+
+/**
+ * 配装视图模式选项列表
+ */
+const assemblyViewModelItems = computed(() => [
+  {
+    title: t('setting.routine.assemblyViewModelOptions.full-extension.name'),
+    value: 'full-extension',
+  },
+  {
+    title: t('setting.routine.assemblyViewModelOptions.lock-window.name'),
+    value: 'lock-window',
+  },
+])
+
+// 计算属性：已激活的功能列表 (value === true)
+const activeFunctions = computed(() => {
+  return appFunConfig.value.filter(item => item.value === true)
+})
+
+// 计算属性：未激活的功能列表 (value === false)
+const inactiveFunctions = computed(() => {
+  return appFunConfig.value.filter(item => item.value === false)
+})
+
+// 激活功能：从下拉框选择后，将选中的功能设置为激活状态
+const onActivateFunctions = (selectedKeys: string[]) => {
+  if (!selectedKeys || selectedKeys.length === 0) return
+
+  appFunConfig.value.forEach(item => {
+    if (selectedKeys.includes(item.key) && !item.value) {
+      item.value = true
+    }
+  })
+
+  // 保存配置
+  onUpdateAppFunConfig()
+
+  // 清空下拉框选中状态
+  selectedToActivate.value = []
+}
+
+/**
+ * 反激活功能：将指定功能设置为未激活
+ *
+ * @param key 功能唯一标识
+ */
+const deactivateFunction = (key: string) => {
+  const target = appFunConfig.value.find(item => item.key === key)
+  if (target && target.value) {
+    target.value = false
+    onUpdateAppFunConfig()
+  }
+}
+
+/**
+ * 激活功能：将指定功能设置为激活
+ *
+ * @param key 功能唯一标识
+ */
+const activateFunction = (key: string) => {
+  const target = appFunConfig.value.find(item => item.key === key)
+  if (target && !target.value) {
+    target.value = true
+    onUpdateAppFunConfig()
+  }
+}
+
+/**
+ * 移动已激活项顺序
+ *
+ * @param index 当前激活项索引
+ * @param delta 偏移量（-1 上移，1 下移）
+ */
+const moveActiveItem = (index: number, delta: number) => {
+  const targetIndex = index + delta
+  const actives = [...activeFunctions.value]
+  if (targetIndex < 0 || targetIndex >= actives.length) return
+
+  const itemToMove = actives[index]
+  actives.splice(index, 1)
+  actives.splice(targetIndex, 0, itemToMove)
+
+  const inactives = appFunConfig.value.filter(item => !item.value)
+  appFunConfig.value = [...actives, ...inactives]
+  onUpdateAppFunConfig()
+}
+
+/**
+ * 激活项开始拖拽
+ *
+ * @param e 拖拽事件
+ * @param index 激活项索引
+ */
+const onActiveDragStart = (e: DragEvent, index: number) => {
+  draggedActiveIndex.value = index
+  draggedInactiveKey.value = null
+  if (e.dataTransfer) {
+    e.dataTransfer.effectAllowed = 'move'
+    e.dataTransfer.setData('text/plain', String(index))
+  }
+}
+
+/**
+ * 未激活项开始拖拽
+ *
+ * @param e 拖拽事件
+ * @param func 功能对象
+ */
+const onInactiveDragStart = (e: DragEvent, func: any) => {
+  draggedInactiveKey.value = func.key
+  draggedActiveIndex.value = null
+  if (e.dataTransfer) {
+    e.dataTransfer.effectAllowed = 'move'
+    e.dataTransfer.setData('text/plain', func.key)
+  }
+}
+
+/**
+ * 拖拽悬浮于特定激活项上方
+ *
+ * @param e 拖拽事件
+ * @param index 目标激活项索引
+ */
+const onActiveDragOverItem = (e: DragEvent, index: number) => {
+  e.preventDefault()
+  dragOverActiveIndex.value = index
+}
+
+/**
+ * 拖拽离开激活项
+ */
+const onActiveDragLeaveItem = () => {
+  dragOverActiveIndex.value = null
+}
+
+/**
+ * 放置到特定激活项位置
+ *
+ * @param e 拖拽事件
+ * @param dropIndex 放置目标索引
+ */
+const onActiveDropItem = (e: DragEvent, dropIndex: number) => {
+  e.preventDefault()
+  dragOverActiveIndex.value = null
+  isDraggingOverActive.value = false
+
+  const actives = [...activeFunctions.value]
+  const inactives = appFunConfig.value.filter(item => !item.value)
+
+  if (draggedActiveIndex.value !== null) {
+    const fromIdx = draggedActiveIndex.value
+    if (fromIdx !== dropIndex) {
+      const moved = actives.splice(fromIdx, 1)[0]
+      actives.splice(dropIndex, 0, moved)
+      appFunConfig.value = [...actives, ...inactives]
+      onUpdateAppFunConfig()
+    }
+  } else if (draggedInactiveKey.value !== null) {
+    const key = draggedInactiveKey.value
+    const target = appFunConfig.value.find(item => item.key === key)
+    if (target) {
+      target.value = true
+      const remainingActives = actives.filter(item => item.key !== key)
+      remainingActives.splice(dropIndex, 0, target)
+      const remainingInactives = inactives.filter(item => item.key !== key)
+      appFunConfig.value = [...remainingActives, ...remainingInactives]
+      onUpdateAppFunConfig()
+    }
+  }
+
+  draggedActiveIndex.value = null
+  draggedInactiveKey.value = null
+}
+
+/**
+ * 拖拽悬浮于激活主区域
+ *
+ * @param e 拖拽事件
+ */
+const onDragOverActiveZone = (e: DragEvent) => {
+  e.preventDefault()
+  isDraggingOverActive.value = true
+}
+
+/**
+ * 拖拽离开激活主区域
+ */
+const onDragLeaveActiveZone = () => {
+  isDraggingOverActive.value = false
+}
+
+/**
+ * 放置到激活主区域末尾
+ *
+ * @param e 拖拽事件
+ */
+const onDropToActiveZone = (e: DragEvent) => {
+  e.preventDefault()
+  isDraggingOverActive.value = false
+  if (draggedInactiveKey.value !== null) {
+    activateFunction(draggedInactiveKey.value)
+  }
+  draggedActiveIndex.value = null
+  draggedInactiveKey.value = null
+}
+
+/**
+ * 拖拽悬浮于未激活主区域
+ *
+ * @param e 拖拽事件
+ */
+const onDragOverInactiveZone = (e: DragEvent) => {
+  e.preventDefault()
+  isDraggingOverInactive.value = true
+}
+
+/**
+ * 拖拽离开未激活主区域
+ */
+const onDragLeaveInactiveZone = () => {
+  isDraggingOverInactive.value = false
+}
+
+/**
+ * 放置到未激活区域（将激活项取消激活）
+ *
+ * @param e 拖拽事件
+ */
+const onDropToInactiveZone = (e: DragEvent) => {
+  e.preventDefault()
+  isDraggingOverInactive.value = false
+  if (draggedActiveIndex.value !== null) {
+    const item = activeFunctions.value[draggedActiveIndex.value]
+    if (item) {
+      deactivateFunction(item.key)
+    }
+  }
+  draggedActiveIndex.value = null
+  draggedInactiveKey.value = null
+}
+
+/**
+ * 拖拽操作结束重置临时状态
+ */
+const onDragEnd = () => {
+  draggedActiveIndex.value = null
+  draggedInactiveKey.value = null
+  dragOverActiveIndex.value = null
+  isDraggingOverActive.value = false
+  isDraggingOverInactive.value = false
+}
+
+onMounted(() => {
+  getConfig()
+})
+
+/**
+ * 格式化应用列表
+ */
+const appFunFormatting = () => {
+  return appFuns.original.map(i => ({
+    key: i.title,
+    description: i.title,
+    value: true
+  }))
+}
+
+const getConfig = () => {
+  estimateCapacity.value = storage_capacity_monitor.estimateCapacity()
+
+  appFunConfig.value = storage_account.getConfigurationItem('appFun', 'config', {defaultValue: appFunFormatting()})
+  headerSearchSwitch.value = storage_account.getConfigurationItem('search', 'header.switch', {defaultValue: true})
+
+  searchIsLogs.value = storage_account.getConfigurationItem('search', 'log.switch', {defaultValue: true})
+  searchHotkey.value = storage_account.getConfigurationItem('search', 'hotkey.switch', {defaultValue: true})
+  searchHint.value = storage_account.getConfigurationItem('search', 'hint.switch', {defaultValue: true})
+  searchOpenNewWindow.value = storage_account.getConfigurationItem('search', 'open.newWindow', {defaultValue: true})
+
+  commentGlobalSwitch.value = storage_account.getConfigurationItem('comment', 'global.switch', {defaultValue: true})
+  commentCodexSwitch.value = storage_account.getConfigurationItem('comment', 'codex.switch', {defaultValue: true})
+  commentAssemblySwitch.value = storage_account.getConfigurationItem('comment', 'assembly.switch', {defaultValue: true})
+
+  posterSwitch.value = storage_account.getConfigurationItem('poster', 'poster.switch')
+
+  assemblyViewModel.value = storage_account.getConfigurationItem('assembly', 'viewModel', {defaultValue: assemblyViewModel.value})
+}
+
+const onUpdateAppFunConfig = () => {
+  storage_account.updateConfiguration('appFun', 'config', appFunConfig.value)
+}
+
+/**
+ * 还原功能为默认配置
+ */
+const onResetAppFunConfig = () => {
+  appFunConfig.value = appFunFormatting()
+  onUpdateAppFunConfig()
+}
+
+/**
+ * 处理搜索设置
+ */
+const onHeaderSearchSwitch = async () => {
+  storage_account.updateConfiguration('search', 'header.switch', headerSearchSwitch.value)
+}
+
+const onSearchIsLogs = () => {
+  storage_account.updateConfiguration('search', 'log.switch', searchIsLogs.value)
+}
+
+const onSearchHotkey = () => {
+  storage_account.updateConfiguration('search', 'hotkey.switch', searchHotkey.value)
+}
+
+const onSearchHint = () => {
+  storage_account.updateConfiguration('search', 'hint.switch', searchHint.value)
+}
+
+const onSearchOpenNewWindow = () => {
+  storage_account.updateConfiguration('search', 'open.newWindow', searchOpenNewWindow.value)
+}
+
+const onCommentGlobalSwitch = () => {
+  storage_account.updateConfiguration('comment', 'global.switch', commentGlobalSwitch.value)
+}
+
+const onCommentCodexSwitch = () => {
+  storage_account.updateConfiguration('comment', 'codex.switch', commentCodexSwitch.value)
+}
+
+const onCommentAssemblySwitch = () => {
+  storage_account.updateConfiguration('comment', 'assembly.switch', commentAssemblySwitch.value)
+}
+
+const onPosterSwitch = () => {
+  storage_account.updateConfiguration('poster', 'poster.switch', posterSwitch.value)
+}
+
+const onAssemblyViewModel = () => {
+  storage_account.updateConfiguration('assembly', 'viewModel', assemblyViewModel.value)
+}
+
+/**
+ * 擦除数据
+ */
+const clearStorage = () => {
+  clearLoading.value = true
+
+  storage_capacity_monitor.clearStorage(localStorage)
+  storage_capacity_monitor.clearStorage(sessionStorage)
+
+  getConfig()
+
+  clearLoading.value = false
+}
+</script>
+
 <template>
   <v-row>
     <v-col cols="12" lg="4">
@@ -411,416 +823,6 @@
   </v-dialog>
   <!-- 功能管理弹窗 E -->
 </template>
-
-<script setup lang="ts">
-import I18nWidget from "@/components/i18nWidget.vue";
-import ItemIconManager from "@/components/ItemIconManager.vue";
-import HtmlLink from "@/components/HtmlLink.vue";
-import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
-import {appFuns, storage_account, storage_capacity_monitor} from "@/assets/sripts/index";
-import {computed, onMounted, ref, Ref} from "vue";
-import {useI18n} from "vue-i18n";
-import ItemIconCdnAssets from "@/components/ItemIconCdnAssets.vue";
-import ItemModelCdnAssets from "@/components/ItemModelCdnAssets.vue";
-import ItemLangCdnAssets from "@/components/ItemLangCdnAssets.vue";
-
-const {t} = useI18n()
-
-let estimateCapacity: Ref<any> = ref({}),
-    appFunConfig = ref<any[]>([]),
-
-    // 管理功能弹窗展开状态
-    isManageFunctionsOpen = ref(false),
-
-    // 当前正在拖拽的激活项索引
-    draggedActiveIndex = ref<number | null>(null),
-
-    // 当前正在拖拽的未激活项标识
-    draggedInactiveKey = ref<string | null>(null),
-
-    // 激活区域拖拽悬浮状态
-    isDraggingOverActive = ref(false),
-
-    // 未激活区域拖拽悬浮状态
-    isDraggingOverInactive = ref(false),
-
-    // 激活列表中当前悬浮插入目标的索引
-    dragOverActiveIndex = ref<number | null>(null),
-
-    // 下拉框选中的待激活功能
-    selectedToActivate = ref<string[]>([]),
-
-    clearLoading = ref(false),
-    headerSearchSwitch = ref(true),
-
-    searchIsLogs = ref(true),
-    searchHotkey = ref(true),
-    searchHint = ref(true),
-    searchOpenNewWindow = ref(true),
-
-    commentGlobalSwitch = ref(true),
-    commentCodexSwitch = ref(true),
-    commentAssemblySwitch = ref(true),
-    posterSwitch = ref(false),
-
-    assemblyViewModel = ref('lock-window')
-
-/**
- * 配装视图模式选项列表
- */
-const assemblyViewModelItems = computed(() => [
-  {
-    title: t('setting.routine.assemblyViewModelOptions.full-extension.name'),
-    value: 'full-extension',
-  },
-  {
-    title: t('setting.routine.assemblyViewModelOptions.lock-window.name'),
-    value: 'lock-window',
-  },
-])
-
-// 计算属性：已激活的功能列表 (value === true)
-const activeFunctions = computed(() => {
-  return appFunConfig.value.filter(item => item.value === true)
-})
-
-// 计算属性：未激活的功能列表 (value === false)
-const inactiveFunctions = computed(() => {
-  return appFunConfig.value.filter(item => item.value === false)
-})
-
-// 激活功能：从下拉框选择后，将选中的功能设置为激活状态
-const onActivateFunctions = (selectedKeys: string[]) => {
-  if (!selectedKeys || selectedKeys.length === 0) return
-
-  appFunConfig.value.forEach(item => {
-    if (selectedKeys.includes(item.key) && !item.value) {
-      item.value = true
-    }
-  })
-
-  // 保存配置
-  onUpdateAppFunConfig()
-
-  // 清空下拉框选中状态
-  selectedToActivate.value = []
-}
-
-/**
- * 反激活功能：将指定功能设置为未激活
- *
- * @param key 功能唯一标识
- */
-const deactivateFunction = (key: string) => {
-  const target = appFunConfig.value.find(item => item.key === key)
-  if (target && target.value) {
-    target.value = false
-    onUpdateAppFunConfig()
-  }
-}
-
-/**
- * 激活功能：将指定功能设置为激活
- *
- * @param key 功能唯一标识
- */
-const activateFunction = (key: string) => {
-  const target = appFunConfig.value.find(item => item.key === key)
-  if (target && !target.value) {
-    target.value = true
-    onUpdateAppFunConfig()
-  }
-}
-
-/**
- * 移动已激活项顺序
- *
- * @param index 当前激活项索引
- * @param delta 偏移量（-1 上移，1 下移）
- */
-const moveActiveItem = (index: number, delta: number) => {
-  const targetIndex = index + delta
-  const actives = [...activeFunctions.value]
-  if (targetIndex < 0 || targetIndex >= actives.length) return
-
-  const itemToMove = actives[index]
-  actives.splice(index, 1)
-  actives.splice(targetIndex, 0, itemToMove)
-
-  const inactives = appFunConfig.value.filter(item => !item.value)
-  appFunConfig.value = [...actives, ...inactives]
-  onUpdateAppFunConfig()
-}
-
-/**
- * 激活项开始拖拽
- *
- * @param e 拖拽事件
- * @param index 激活项索引
- */
-const onActiveDragStart = (e: DragEvent, index: number) => {
-  draggedActiveIndex.value = index
-  draggedInactiveKey.value = null
-  if (e.dataTransfer) {
-    e.dataTransfer.effectAllowed = 'move'
-    e.dataTransfer.setData('text/plain', String(index))
-  }
-}
-
-/**
- * 未激活项开始拖拽
- *
- * @param e 拖拽事件
- * @param func 功能对象
- */
-const onInactiveDragStart = (e: DragEvent, func: any) => {
-  draggedInactiveKey.value = func.key
-  draggedActiveIndex.value = null
-  if (e.dataTransfer) {
-    e.dataTransfer.effectAllowed = 'move'
-    e.dataTransfer.setData('text/plain', func.key)
-  }
-}
-
-/**
- * 拖拽悬浮于特定激活项上方
- *
- * @param e 拖拽事件
- * @param index 目标激活项索引
- */
-const onActiveDragOverItem = (e: DragEvent, index: number) => {
-  e.preventDefault()
-  dragOverActiveIndex.value = index
-}
-
-/**
- * 拖拽离开激活项
- */
-const onActiveDragLeaveItem = () => {
-  dragOverActiveIndex.value = null
-}
-
-/**
- * 放置到特定激活项位置
- *
- * @param e 拖拽事件
- * @param dropIndex 放置目标索引
- */
-const onActiveDropItem = (e: DragEvent, dropIndex: number) => {
-  e.preventDefault()
-  dragOverActiveIndex.value = null
-  isDraggingOverActive.value = false
-
-  const actives = [...activeFunctions.value]
-  const inactives = appFunConfig.value.filter(item => !item.value)
-
-  if (draggedActiveIndex.value !== null) {
-    const fromIdx = draggedActiveIndex.value
-    if (fromIdx !== dropIndex) {
-      const moved = actives.splice(fromIdx, 1)[0]
-      actives.splice(dropIndex, 0, moved)
-      appFunConfig.value = [...actives, ...inactives]
-      onUpdateAppFunConfig()
-    }
-  } else if (draggedInactiveKey.value !== null) {
-    const key = draggedInactiveKey.value
-    const target = appFunConfig.value.find(item => item.key === key)
-    if (target) {
-      target.value = true
-      const remainingActives = actives.filter(item => item.key !== key)
-      remainingActives.splice(dropIndex, 0, target)
-      const remainingInactives = inactives.filter(item => item.key !== key)
-      appFunConfig.value = [...remainingActives, ...remainingInactives]
-      onUpdateAppFunConfig()
-    }
-  }
-
-  draggedActiveIndex.value = null
-  draggedInactiveKey.value = null
-}
-
-/**
- * 拖拽悬浮于激活主区域
- *
- * @param e 拖拽事件
- */
-const onDragOverActiveZone = (e: DragEvent) => {
-  e.preventDefault()
-  isDraggingOverActive.value = true
-}
-
-/**
- * 拖拽离开激活主区域
- */
-const onDragLeaveActiveZone = () => {
-  isDraggingOverActive.value = false
-}
-
-/**
- * 放置到激活主区域末尾
- *
- * @param e 拖拽事件
- */
-const onDropToActiveZone = (e: DragEvent) => {
-  e.preventDefault()
-  isDraggingOverActive.value = false
-  if (draggedInactiveKey.value !== null) {
-    activateFunction(draggedInactiveKey.value)
-  }
-  draggedActiveIndex.value = null
-  draggedInactiveKey.value = null
-}
-
-/**
- * 拖拽悬浮于未激活主区域
- *
- * @param e 拖拽事件
- */
-const onDragOverInactiveZone = (e: DragEvent) => {
-  e.preventDefault()
-  isDraggingOverInactive.value = true
-}
-
-/**
- * 拖拽离开未激活主区域
- */
-const onDragLeaveInactiveZone = () => {
-  isDraggingOverInactive.value = false
-}
-
-/**
- * 放置到未激活区域（将激活项取消激活）
- *
- * @param e 拖拽事件
- */
-const onDropToInactiveZone = (e: DragEvent) => {
-  e.preventDefault()
-  isDraggingOverInactive.value = false
-  if (draggedActiveIndex.value !== null) {
-    const item = activeFunctions.value[draggedActiveIndex.value]
-    if (item) {
-      deactivateFunction(item.key)
-    }
-  }
-  draggedActiveIndex.value = null
-  draggedInactiveKey.value = null
-}
-
-/**
- * 拖拽操作结束重置临时状态
- */
-const onDragEnd = () => {
-  draggedActiveIndex.value = null
-  draggedInactiveKey.value = null
-  dragOverActiveIndex.value = null
-  isDraggingOverActive.value = false
-  isDraggingOverInactive.value = false
-}
-
-onMounted(() => {
-  getConfig()
-})
-
-/**
- * 格式化应用列表
- */
-const appFunFormatting = () => {
-  return appFuns.original.map(i => ({
-    key: i.title,
-    description: i.title,
-    value: true
-  }))
-}
-
-const getConfig = () => {
-  estimateCapacity.value = storage_capacity_monitor.estimateCapacity()
-
-  appFunConfig.value = storage_account.getConfigurationItem('appFun', 'config', {defaultValue: appFunFormatting()})
-  headerSearchSwitch.value = storage_account.getConfigurationItem('search', 'header.switch', {defaultValue: true})
-
-  searchIsLogs.value = storage_account.getConfigurationItem('search', 'log.switch', {defaultValue: true})
-  searchHotkey.value = storage_account.getConfigurationItem('search', 'hotkey.switch', {defaultValue: true})
-  searchHint.value = storage_account.getConfigurationItem('search', 'hint.switch', {defaultValue: true})
-  searchOpenNewWindow.value = storage_account.getConfigurationItem('search', 'open.newWindow', {defaultValue: true})
-
-  commentGlobalSwitch.value = storage_account.getConfigurationItem('comment', 'global.switch', {defaultValue: true})
-  commentCodexSwitch.value = storage_account.getConfigurationItem('comment', 'codex.switch', {defaultValue: true})
-  commentAssemblySwitch.value = storage_account.getConfigurationItem('comment', 'assembly.switch', {defaultValue: true})
-
-  posterSwitch.value = storage_account.getConfigurationItem('poster', 'poster.switch')
-
-  assemblyViewModel.value = storage_account.getConfigurationItem('assembly', 'viewModel', {defaultValue: assemblyViewModel.value})
-}
-
-const onUpdateAppFunConfig = () => {
-  storage_account.updateConfiguration('appFun', 'config', appFunConfig.value)
-}
-
-/**
- * 还原功能为默认配置
- */
-const onResetAppFunConfig = () => {
-  appFunConfig.value = appFunFormatting()
-  onUpdateAppFunConfig()
-}
-
-/**
- * 处理搜索设置
- */
-const onHeaderSearchSwitch = async () => {
-  storage_account.updateConfiguration('search', 'header.switch', headerSearchSwitch.value)
-}
-
-const onSearchIsLogs = () => {
-  storage_account.updateConfiguration('search', 'log.switch', searchIsLogs.value)
-}
-
-const onSearchHotkey = () => {
-  storage_account.updateConfiguration('search', 'hotkey.switch', searchHotkey.value)
-}
-
-const onSearchHint = () => {
-  storage_account.updateConfiguration('search', 'hint.switch', searchHint.value)
-}
-
-const onSearchOpenNewWindow = () => {
-  storage_account.updateConfiguration('search', 'open.newWindow', searchOpenNewWindow.value)
-}
-
-const onCommentGlobalSwitch = () => {
-  storage_account.updateConfiguration('comment', 'global.switch', commentGlobalSwitch.value)
-}
-
-const onCommentCodexSwitch = () => {
-  storage_account.updateConfiguration('comment', 'codex.switch', commentCodexSwitch.value)
-}
-
-const onCommentAssemblySwitch = () => {
-  storage_account.updateConfiguration('comment', 'assembly.switch', commentAssemblySwitch.value)
-}
-
-const onPosterSwitch = () => {
-  storage_account.updateConfiguration('poster', 'poster.switch', posterSwitch.value)
-}
-
-const onAssemblyViewModel = () => {
-  storage_account.updateConfiguration('assembly', 'viewModel', assemblyViewModel.value)
-}
-
-/**
- * 擦除数据
- */
-const clearStorage = () => {
-  clearLoading.value = true
-
-  storage_capacity_monitor.clearStorage(localStorage)
-  storage_capacity_monitor.clearStorage(sessionStorage)
-
-  getConfig()
-
-  clearLoading.value = false
-}
-</script>
 
 <style scoped lang="less">
 .active-drop-zone,

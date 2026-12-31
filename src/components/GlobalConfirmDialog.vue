@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+
 import { confirmDialogState, resolveConfirmDialog } from '@/assets/sripts/confirm_dialog';
 
 const { t } = useI18n();
@@ -61,8 +62,8 @@ defineOptions({
       class="global-confirm-dialog"
       :aria-labelledby="titleId"
       @close="onNativeClose">
-    <v-card v-if="confirmDialogState.open" border class="globalConfirmDialog-card bg-grey-darken-4 pa-2">
-      <div class="globalConfirmDialog-header py-6 px-4 border rounded-lg text-center bg-black mb-3">
+    <v-card v-if="confirmDialogState.open" border class="global-confirm-dialog-card bg-grey-darken-4 pa-2">
+      <div class="global-confirm-dialog-header py-6 px-4 border rounded-lg text-center bg-black mb-3">
         <v-icon
             size="48"
             :color="confirmDialogState.destructive ? 'amber' : 'info'"

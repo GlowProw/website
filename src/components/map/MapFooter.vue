@@ -1,3 +1,15 @@
+<script setup lang="ts">
+import HtmlLink from "@/components/HtmlLink.vue";
+
+defineProps<{
+  hoveedCoordinate: { longitude: number; latitude: number };
+  clickedCoordinate: { longitude: number; latitude: number };
+  isDebug: boolean;
+}>();
+
+defineOptions({name: 'MapFooter'});
+</script>
+
 <template>
   <div class="map-footer d-flex align-center">
     <div class="map-footer-source text-caption d-flex align-center">
@@ -22,18 +34,6 @@
     </div>
   </div>
 </template>
-
-<script setup lang="ts">
-import HtmlLink from "@/components/HtmlLink.vue";
-
-defineProps<{
-  hoveedCoordinate: { longitude: number; latitude: number };
-  clickedCoordinate: { longitude: number; latitude: number };
-  isDebug: boolean;
-}>();
-
-defineOptions({name: 'MapFooter'});
-</script>
 
 <style scoped lang="less">
 @import "@/assets/styles/page-layout";

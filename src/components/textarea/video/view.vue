@@ -1,12 +1,15 @@
 <script setup lang="ts">
-import {computed, inject, onBeforeUnmount, ref, watch, type Ref} from "vue";
 import {nodeViewProps, NodeViewWrapper} from "@tiptap/vue-3";
+import {computed, inject, onBeforeUnmount, ref, watch, type Ref} from "vue";
 import {useI18n} from "vue-i18n";
-import {normalizeVideoUrl} from "./index";
+
 import {useMediaViewerStore} from "~/stores/mediaViewerStore";
+
 import MediaHoverOverlay from "../MediaHoverOverlay.vue";
+
 import {collectEditorMedia} from "../media";
 import {runMediaNodeAction, type MediaNodeAction} from "../mediaCommands";
+import {normalizeVideoUrl} from "./index";
 
 const props = defineProps(nodeViewProps)
 

@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import {ref} from "vue";
 import {Cosmetic, Item, MapLocation, Material, Ship, TreasureMap, Ultimate} from "glow-prow-data";
+import {ref} from "vue";
 import {useI18n} from "vue-i18n";
-import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 import {useDisplay} from "vuetify/framework";
-import SeasonViewWidget from "@/components/SeasonViewWidget.vue";
+
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
+
 import TimeView from "./TimeView.vue";
+import SeasonViewWidget from "@/components/SeasonViewWidget.vue";
 
 const {t} = useI18n(),
     {mobile} = useDisplay(),

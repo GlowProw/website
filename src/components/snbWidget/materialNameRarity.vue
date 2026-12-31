@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {Materials} from "glow-prow-data";
+
 import {rarity} from "@/assets/sripts/index";
 
 const props = withDefaults(

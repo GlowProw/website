@@ -1,10 +1,11 @@
 <script setup lang="ts">
 
+import {useI18n} from "vue-i18n";
+
 import Footer from "@/components/Footer.vue";
+import Header from "@/components/Header.vue";
 import Noise from "@/components/Noise.vue";
 import ShinyText from "@/components/ShinyText.vue";
-import Header from "@/components/Header.vue";
-import {useI18n} from "vue-i18n";
 
 let {t} = useI18n()
 </script>
@@ -40,7 +41,7 @@ let {t} = useI18n()
   </v-app>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 .empty-page-text {
   margin-top: -120px;
 }

@@ -1,13 +1,16 @@
 <script setup lang="ts">
-import {computed, onMounted, type Ref, ref, watch} from "vue";
 import {Enemy, Enemies} from "glow-prow-data";
+import {computed, onMounted, type Ref, ref, watch} from "vue";
+
+import {useAppStore} from "~/stores/appStore";
+import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
+
 import {rarity} from "@/assets/sripts/index";
 import {useIconGlobalStyle} from "@/assets/sripts/use_icon_global_style";
-import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
-import {useAppStore} from "~/stores/appStore";
+
 import Loading from "@/components/Loading.vue";
-import ItemCardTooltip from "@/components/snbWidget/itemCardTooltip.vue";
 import EnemiesCardDetail from "@/components/snbWidget/enemiesCardDetail.vue";
+import ItemCardTooltip from "@/components/snbWidget/itemCardTooltip.vue";
 
 const appStore = useAppStore(),
     cdnStore = useCDNAssetsServiceStore(),

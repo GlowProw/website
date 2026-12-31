@@ -1,36 +1,38 @@
 <script setup lang="ts">
+import {type Season, Seasons} from "glow-prow-data";
+import {storeToRefs} from "pinia";
 import {computed, nextTick, onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRouter} from "vue-router";
-import {storeToRefs} from "pinia";
-import {type Season, Seasons} from "glow-prow-data";
-import {apis, formatRemainingTime, time} from "@/assets/sripts";
-import {getCurrentSeason, getCurrentSeasonId} from "@/assets/sripts/season";
+
 import {useStateOfWarStore} from "~/stores/stateOfWarStore";
-import {notifyWidgetReady} from "@/widgets/widgetNotifier";
-import type {CalendarData, CalendarEvent, DailyCalendarEventItem} from "@/assets/types/Calendar";
+
+import {apis, formatRemainingTime, time} from "@/assets/sripts";
 import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
-
 import {formatCompactNumber} from "@/assets/sripts/number";
+import {getCurrentSeason, getCurrentSeasonId} from "@/assets/sripts/season";
+import type {CalendarData, CalendarEvent, DailyCalendarEventItem} from "@/assets/types/Calendar";
 
-import FactionIconWidget from "@/components/snbWidget/factionIconWidget.vue";
-import FactionNameWidget from "@/components/snbWidget/factionNameWidget.vue";
-import ZoneName from "@/components/snbWidget/zoneName.vue";
-import RegionName from "@/components/snbWidget/regionName.vue";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
-import MaterialIconWidget from "@/components/snbWidget/materialIconWidget.vue";
-import CosmeticIconWidget from "@/components/snbWidget/cosmeticIconWidget.vue";
-import Loading from "@/components/Loading.vue";
-import SeasonViewWidget from "@/components/SeasonViewWidget.vue";
+import AccountCardWidget from "@/components/AccountCardWidget.vue";
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
 import DropWidget from "@/components/DropWidget.vue";
+import EmptyView from "@/components/EmptyView.vue";
+import Loading from "@/components/Loading.vue";
+import SeasonViewWidget from "@/components/SeasonViewWidget.vue";
 import SmugglersReportShowItemWidget from "@/components/SmugglersReportShowItemWidget.vue";
-import AccountCardWidget from "@/components/AccountCardWidget.vue";
-import UserAvatar from "@/components/UserAvatar.vue";
+import CosmeticIconWidget from "@/components/snbWidget/cosmeticIconWidget.vue";
+import FactionIconWidget from "@/components/snbWidget/factionIconWidget.vue";
+import FactionNameWidget from "@/components/snbWidget/factionNameWidget.vue";
+import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import MaterialIconWidget from "@/components/snbWidget/materialIconWidget.vue";
+import RegionName from "@/components/snbWidget/regionName.vue";
+import ZoneName from "@/components/snbWidget/zoneName.vue";
 import Textarea from "@/components/textarea/index.vue";
 import TimeView from "@/components/TimeView.vue";
-import EmptyView from "@/components/EmptyView.vue";
+import UserAvatar from "@/components/UserAvatar.vue";
+
+import {notifyWidgetReady} from "@/widgets/widgetNotifier";
 
 const props = withDefaults(
     defineProps<{

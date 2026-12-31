@@ -1,3 +1,38 @@
+<script setup lang="ts">
+import { useI18n } from 'vue-i18n';
+import { useDisplay } from 'vuetify/framework';
+
+import { isImeComposing } from '@/assets/sripts';
+
+import FullscreenBtn from "@/components/FullscreenBtn.vue";
+import MapLocationName from "@/components/snbWidget/mapLocationName.vue";
+
+const model = defineModel<any | null>({ required: true });
+const search = defineModel<string>('search', { required: true });
+
+withDefaults(defineProps<{
+  searchSuggestions: any[];
+  isLayerPanelVisible: boolean;
+  isSettingsOpen?: boolean;
+  isLogin?: boolean;
+  marqueeMode?: boolean;
+  getCategoryIcon: (category: string) => string;
+}>(), {
+  isSettingsOpen: false,
+  isLogin: false,
+  marqueeMode: false,
+});
+
+const emit = defineEmits(['search', 'toggle-layers', 'toggle-settings', 'update:fullscreen', 'toggle-marquee']);
+
+const { t } = useI18n();
+const { mobile } = useDisplay();
+
+defineOptions({
+  name: 'MapToolbar'
+});
+</script>
+
 <template>
   <v-card border class="d-flex map-search-bar"
           :class="{'map-search-bar--mobile': mobile}">
@@ -47,39 +82,6 @@
     <FullscreenBtn @update:isFull="emit('update:fullscreen', $event)"></FullscreenBtn>
   </v-card>
 </template>
-
-<script setup lang="ts">
-import { useI18n } from 'vue-i18n';
-import { useDisplay } from 'vuetify/framework';
-import { isImeComposing } from '@/assets/sripts';
-import MapLocationName from "@/components/snbWidget/mapLocationName.vue";
-import FullscreenBtn from "@/components/FullscreenBtn.vue";
-
-const model = defineModel<any | null>({ required: true });
-const search = defineModel<string>('search', { required: true });
-
-withDefaults(defineProps<{
-  searchSuggestions: any[];
-  isLayerPanelVisible: boolean;
-  isSettingsOpen?: boolean;
-  isLogin?: boolean;
-  marqueeMode?: boolean;
-  getCategoryIcon: (category: string) => string;
-}>(), {
-  isSettingsOpen: false,
-  isLogin: false,
-  marqueeMode: false,
-});
-
-const emit = defineEmits(['search', 'toggle-layers', 'toggle-settings', 'update:fullscreen', 'toggle-marquee']);
-
-const { t } = useI18n();
-const { mobile } = useDisplay();
-
-defineOptions({
-  name: 'MapToolbar'
-});
-</script>
 
 <style scoped lang="less">
 @import "@/assets/styles/page-layout";

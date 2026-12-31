@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import {computed, onMounted, onUnmounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
-import {apis} from "@/assets/sripts";
+
 import {useNoticeStore} from "~/stores/noticeStore";
+
+import {apis} from "@/assets/sripts";
 import {handleApiError} from "@/assets/sripts/error_handler";
-import AffixContainerView from "@/components/AffixContainerView.vue";
 import type {
   BotBlocklistItem,
   BotGroupDetail,
@@ -14,6 +15,8 @@ import type {
   BotGroupSettings,
   BotJoinRequest
 } from "@/assets/types/Bot";
+
+import AffixContainerView from "@/components/AffixContainerView.vue";
 import TimeView from "@/components/TimeView.vue";
 
 const {t} = useI18n(),

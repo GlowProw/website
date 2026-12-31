@@ -60,7 +60,7 @@ const checkScrollPosition = () => {
 /**
  * 滚动事件处理函数，采用 requestAnimationFrame 进行节流降频
  */
-const handleScroll = () => {
+const onScroll = () => {
   if (rafId !== null) return;
   rafId = window.requestAnimationFrame(() => {
     checkScrollPosition();
@@ -81,12 +81,12 @@ const scrollToTop = () => {
 
 onMounted(() => {
   checkScrollPosition();
-  window.addEventListener('scroll', handleScroll, { passive: true });
+  window.addEventListener('scroll', onScroll, { passive: true });
 });
 
 onUnmounted(() => {
   if (typeof window !== 'undefined') {
-    window.removeEventListener('scroll', handleScroll);
+    window.removeEventListener('scroll', onScroll);
     if (rafId !== null) {
       window.cancelAnimationFrame(rafId);
       rafId = null;

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import {nextTick, onBeforeUnmount, onMounted, ref} from "vue";
 import {useDisplay} from "vuetify/framework";
-import ZoomableTool from "@/components/ZoomableTool.vue";
+
 import StylizedLineBackground from "@/components/StylizedLineBackground.vue";
+import ZoomableTool from "@/components/ZoomableTool.vue";
 
 const {mobile} = useDisplay();
 
@@ -118,7 +119,7 @@ const startTouchDrag = (e: TouchEvent) => {
 /**
  * 处理触摸拖拽与捏合缩放
  */
-const handleTouchDrag = (e: TouchEvent) => {
+const onTouchDrag = (e: TouchEvent) => {
   if (!isTouching) return;
 
   if (e.touches.length === 1) {
@@ -248,7 +249,7 @@ const startDrag = (e: MouseEvent) => {
 /**
  * 鼠标移动处理拖拽
  */
-const handleDrag = (e: MouseEvent) => {
+const onDrag = (e: MouseEvent) => {
   if (!isMouseDown) return;
 
   const dx = e.clientX - dragStartMousePos.x;
@@ -285,7 +286,7 @@ const stopDrag = () => {
 /**
  * 拖拽发生时拦截内部子元素的点击事件，避免拖拽触发跳转
  */
-const handleWindowClickCapture = (e: MouseEvent) => {
+const onWindowClickCapture = (e: MouseEvent) => {
   if (hasDragged) {
     e.preventDefault();
     e.stopPropagation();
@@ -296,7 +297,7 @@ const handleWindowClickCapture = (e: MouseEvent) => {
 /**
  * 鼠标滚轮缩放
  */
-const handleWheel = (e: WheelEvent) => {
+const onWheel = (e: WheelEvent) => {
   if (props.disabled || !container.value) return;
 
   const delta = -e.deltaY;
@@ -342,15 +343,15 @@ const initCanvas = () => {
 onMounted(() => {
   initCanvas();
 
-  window.addEventListener('mousemove', handleDrag);
+  window.addEventListener('mousemove', onDrag);
   window.addEventListener('mouseup', stopDrag);
-  window.addEventListener('click', handleWindowClickCapture, true);
+  window.addEventListener('click', onWindowClickCapture, true);
 });
 
 onBeforeUnmount(() => {
-  window.removeEventListener('mousemove', handleDrag);
+  window.removeEventListener('mousemove', onDrag);
   window.removeEventListener('mouseup', stopDrag);
-  window.removeEventListener('click', handleWindowClickCapture, true);
+  window.removeEventListener('click', onWindowClickCapture, true);
 
   if (resizeObserver.value) {
     resizeObserver.value.disconnect();
@@ -371,10 +372,10 @@ defineExpose({
   <div
       class="canvas-viewport"
       ref="container"
-      @wheel.passive="handleWheel"
+      @wheel.passive="onWheel"
       @mousedown="startDrag"
       @touchstart.passive="startTouchDrag"
-      @touchmove.passive="handleTouchDrag"
+      @touchmove.passive="onTouchDrag"
       @touchend.passive="stopTouchDrag"
       @touchcancel.passive="stopTouchDrag">
     <StylizedLineBackground

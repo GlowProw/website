@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {useI18n} from 'vue-i18n';
 import {useDisplay} from 'vuetify/framework';
+
 import FullscreenBtn from '@/components/FullscreenBtn.vue';
 import MasteryIconWidget from '@/components/snbWidget/masteryIconWidget.vue';
 
@@ -33,8 +34,13 @@ defineOptions({name: 'MasteryToolbar'});
  * 搜索过滤：默认仅按标题匹配，这里扩展为同时支持
  * 节点 id / key / skill / 分类（category）检索
  * Vuetify customFilter 签名: (value, query, item)，item.raw 为原始条目
+ *
+ * @param {any} value 字段值
+ * @param {string} queryText queryText
+ * @param {any} item 条目数据
+ * @returns {boolean} 返回结果
  */
-function filterSearchItem(value: any, queryText: string, item: any): boolean {
+const filterSearchItem = (value: any, queryText: string, item: any): boolean => {
   const query = (queryText || '').trim().toLowerCase();
   if (!query) return true;
   const raw = item?.raw || {};
@@ -50,7 +56,7 @@ function filterSearchItem(value: any, queryText: string, item: any): boolean {
       .join(' ')
       .toLowerCase();
   return haystack.includes(query);
-}
+};
 </script>
 
 <template>

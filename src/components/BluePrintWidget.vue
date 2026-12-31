@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import {useI18n} from "vue-i18n";
-import {computed} from "vue";
 import {Item} from "glow-prow-data";
+import {computed} from "vue";
+import {useI18n} from "vue-i18n";
+
 import {useI18nUtils} from "@/assets/sripts/i18n_util";
+
 import BlueprintTypeIcon from "@/components/snbWidget/blueprintTypeIcon.vue";
 
 const props = defineProps<{ data: Item }>(),

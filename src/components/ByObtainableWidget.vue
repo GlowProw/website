@@ -1,13 +1,15 @@
 <script setup lang="ts">
 
-import ItemName from "@/components/snbWidget/itemName.vue";
-import {computed, useSlots} from "vue";
-import {useRoute} from "vue-router";
 import {Commodity, Cosmetic, Cosmetics, Item, Items, MapLocation, MapLocations, Material, Npc, TreasureMap} from "glow-prow-data";
+import {computed, useSlots} from "vue";
 import {useI18n} from "vue-i18n";
-import EmptyView from "@/components/EmptyView.vue";
+import {useRoute} from "vue-router";
+
 import {useI18nUtils} from "@/assets/sripts/i18n_util";
+
+import EmptyView from "@/components/EmptyView.vue";
 import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
+import ItemName from "@/components/snbWidget/itemName.vue";
 import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import MapLocationNameWidget from "@/components/snbWidget/mapLocationName.vue";
 

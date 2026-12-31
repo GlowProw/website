@@ -1,24 +1,26 @@
 <script setup lang="ts">
 import {Ref, ref, computed} from "vue";
-import {useAuthStore} from '~/stores/userAccountStore'
-import {useRoute, useRouter} from "vue-router";
 import {useI18n} from "vue-i18n";
-import {useNoticeStore} from "~/stores/noticeStore";
+import {useRoute, useRouter} from "vue-router";
+import {useDisplay} from "vuetify/framework";
 
-import Captcha from "@/components/captcha/index.vue";
-import {useRules} from "@/assets/sripts/rules_user"
-import {SigninParams} from "@/assets/types/User.Login";
+import {useNoticeStore} from "~/stores/noticeStore";
+import {useAuthStore} from '~/stores/userAccountStore'
+
 import {apis, goBackUrl} from "@/assets/sripts";
+import {handleApiError} from "@/assets/sripts/error_handler";
+import {useRules} from "@/assets/sripts/rules_user"
+import {setTrustToken} from "@/assets/sripts/two_fa_trust";
 import {ApiError} from "@/assets/types/Api";
 import {CaptchaParams} from "@/assets/types/Captcha";
-import {handleApiError} from "@/assets/sripts/error_handler";
-import {useDisplay} from "vuetify/framework";
-import Silk from "@/components/Silk.vue";
+import {SigninParams} from "@/assets/types/User.Login";
+
 import AffixContainerView from "@/components/AffixContainerView.vue";
+import Captcha from "@/components/captcha/index.vue";
 import HalfScreenBannerText from "@/components/HalfScreenBannerText.vue";
+import Silk from "@/components/Silk.vue";
 import ThirdPartyLoginWidget from "@/components/ThirdPartyLoginWidget.vue";
 import TwoFactorSetupWidget from "@/components/TwoFactorSetupWidget.vue";
-import {setTrustToken} from "@/assets/sripts/two_fa_trust";
 
 const authStore = useAuthStore(),
     router = useRouter(),

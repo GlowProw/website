@@ -1,24 +1,26 @@
 <script setup lang="ts">
-import {computed, nextTick, onMounted, Ref, ref, watch} from "vue";
-import {apis, isImeComposing} from "@/assets/sripts";
-import {useI18n} from "vue-i18n";
-import {AssemblyListResult, ResultData} from "@/assets/types";
-import {type LocationQueryRaw, useRoute, useRouter} from "vue-router";
-import {ApiError} from "@/assets/types/Api";
-import {useNoticeStore} from "~/stores/noticeStore";
 import {Seasons} from "glow-prow-data";
+import {computed, nextTick, onMounted, Ref, ref, watch} from "vue";
+import {useI18n} from "vue-i18n";
+import {type LocationQueryRaw, useRoute, useRouter} from "vue-router";
+
+import {useNoticeStore} from "~/stores/noticeStore";
+
+import {apis, isImeComposing} from "@/assets/sripts";
 import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
-import {ASSEMBLY_TAG_GROUPS} from "@/components/AssemblyTagsWidget.vue";
-import AssemblyTempCard from "@/components/AssemblyTempCard.vue";
-import EmptyView from "@/components/EmptyView.vue";
-import TimeFrame from "@/components/TimeFrame.vue";
-import Loading from "@/components/Loading.vue";
-import Silk from "@/components/Silk.vue";
+import {AssemblyListResult, ResultData} from "@/assets/types";
+import {ApiError} from "@/assets/types/Api";
 
 import AdsWidget from "@/components/ads/google/index.vue";
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
-import PaginationBar from "@/components/PaginationBar.vue";
 import AffixContainerView from "@/components/AffixContainerView.vue";
+import {ASSEMBLY_TAG_GROUPS} from "@/components/AssemblyTagsWidget.vue";
+import AssemblyTempCard from "@/components/AssemblyTempCard.vue";
+import EmptyView from "@/components/EmptyView.vue";
+import Loading from "@/components/Loading.vue";
+import PaginationBar from "@/components/PaginationBar.vue";
+import Silk from "@/components/Silk.vue";
+import TimeFrame from "@/components/TimeFrame.vue";
 
 const {t} = useI18n(),
     {season: readSeason} = useI18nReadName(),

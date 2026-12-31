@@ -1,23 +1,25 @@
 <script setup lang="ts">
-import {useI18n} from "vue-i18n";
+import {Items, Materials, Ships} from 'glow-prow-data';
 import {ref} from "vue";
-import {useCalculatorStore} from "~/stores/calculatorStore";
-import Header from "@/components/Header.vue";
-import Footer from "@/components/Footer.vue";
+import {useI18n} from "vue-i18n";
 
-import TargetPanel from "./TargetPanel.vue";
+import {useCalculatorStore} from "~/stores/calculatorStore";
+import {useNoticeStore} from "~/stores/noticeStore";
+
+import {storageIntermediateTransfer, apis} from "@/assets/sripts";
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
+import {usePageHotkeys} from "@/assets/sripts/page_hotkeys";
+
 import ExcludeMaterialPanel from "./ExcludeMaterialPanel.vue";
+import ImportAssemblyDialog from "./ImportAssemblyDialog.vue";
 import ResultListView from "./ResultListView.vue";
 import ResultSankeyView from "./ResultSankeyView.vue";
 import SaveConfigDialog from "./SaveConfigDialog.vue";
-import Silk from "@/components/Silk.vue";
-import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
-import {Items, Materials, Ships} from 'glow-prow-data';
-import {storageIntermediateTransfer, apis} from "@/assets/sripts";
-import {useNoticeStore} from "~/stores/noticeStore";
+import TargetPanel from "./TargetPanel.vue";
 import EmptyView from "@/components/EmptyView.vue";
-import ImportAssemblyDialog from "./ImportAssemblyDialog.vue";
-import {usePageHotkeys} from "@/assets/sripts/page_hotkeys";
+import Footer from "@/components/Footer.vue";
+import Header from "@/components/Header.vue";
+import Silk from "@/components/Silk.vue";
 
 const {t} = useI18n()
 const store = useCalculatorStore()
@@ -33,9 +35,11 @@ const importAssemblyDialog = ref(false)
 
 /**
  * 获取物品、材料或船只的显示名称
- * @param id 标识符
+ * @param {string} id 标识符
+ *
+ * @returns {string} 返回结果
  */
-function getDisplayName(id: string): string {
+const getDisplayName = (id: string): string => {
   try {
     let nameData: any = null
     if (Materials[id]) nameData = i18nReadName.material(id)
@@ -48,66 +52,66 @@ function getDisplayName(id: string): string {
   } catch (e) {
   }
   return id
-}
+};
 
 /**
  * 导出 CSV 材料清单
  */
-function onExportCSV() {
+const onExportCSV = () => {
   store.exportCSV(
       getDisplayName,
   )
-}
+};
 
 /**
  * 打开配置存档管理对话框
  */
-function onOpenConfigDialog() {
+const onOpenConfigDialog = () => {
   if (configDialog.value) {
     configDialog.value.dialog = true
   }
-}
+};
 
 /**
  * 触发文件导入流程
- * @param type 导入文件类型 ('json' | 'csv')
+ * @param {'json' | 'csv'} type 导入文件类型 ('json' | 'csv')
  */
-function onImportTrigger(type: 'json' | 'csv') {
+const onImportTrigger = (type: 'json' | 'csv') => {
   importType.value = type
   if (fileInput.value) {
     fileInput.value.value = ''
     fileInput.value.accept = type === 'json' ? '.json' : '.csv'
     fileInput.value.click()
   }
-}
+};
 
 /**
  * 当选择文件后执行导入
- * @param e 事件对象
+ * @param {Event} e 事件对象
  */
-function onFileImport(e: Event) {
+const onFileImport = (e: Event) => {
   const target = e.target as HTMLInputElement
   if (!target.files || target.files.length === 0) return
   const file = target.files[0]
   store.importFile(file, importType.value)
-}
+};
 
 /**
  * 触发一次现有响应式量化计算
  */
-function onCalculate() {
+const onCalculate = () => {
   if (store.targets.length <= 0) {
     noticeStore.warning(t('calculator.targets.noTargets'))
     return
   }
   // 材料结果由 store 的计算属性即时产出，读取即可复用既有计算逻辑
   void store.flatMaterials
-}
+};
 
 /**
  * 复制当前量化计算结果
  */
-async function onCopyResult() {
+const onCopyResult = async () => {
   const materials = store.flatMaterials
   if (materials.length <= 0) {
     noticeStore.warning(t('calculator.ui.emptyFlatMaterials'))
@@ -124,14 +128,14 @@ async function onCopyResult() {
   } catch (e) {
     noticeStore.error(t('basic.tips.copyFailed'))
   }
-}
+};
 
 /**
  * 重置量化计算，清空全部目标
  */
-function onResetCalculator() {
+const onResetCalculator = () => {
   store.clearTargets()
-}
+};
 
 /**
  * 绑定计算器页面快捷键

@@ -1,36 +1,39 @@
 <script setup lang="ts">
 
-import {useI18n} from "vue-i18n";
-import {computed, onMounted} from "vue";
+import {useHead} from "@unhead/vue";
 import {MapLocations} from "glow-prow-data";
+import {computed, onMounted} from "vue";
+import {useI18n} from "vue-i18n";
 import {useRoute, useRouter} from "vue-router";
+
+import {useAppStore} from "~/stores/appStore";
 import {useAuthStore} from "~/stores/userAccountStore";
-import TimeView from "@/components/TimeView.vue";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import CommentWidget from "@/components/CommentWidget.vue";
-import BySeasonWidget from "@/components/BySeasonCardWidget.vue";
-import LikeWidget from "@/components/LikeWidget.vue";
+
+import {useCodexDetailHotkeys} from "@/assets/sripts/codex_detail_hotkeys";
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 import {getAppUrl, storage} from "@/assets/sripts/index";
-import MapLocationName from "@/components/snbWidget/mapLocationName.vue";
-import MapLocationIconWidget from "@/components/snbWidget/mapLocationIconWidget.vue";
-import MapLocationAvailableTreasureMapWidget from "@/components/snbWidget/mapLocationAvailableTreasureMapWidget.vue";
+
 import AffixContainerView from "@/components/AffixContainerView.vue";
-import MapLocationAvailableNpcWidget from "@/components/snbWidget/mapLocationAvailableNpcWidget.vue";
-import ByMapWidget from "@/components/ByMapWidget.vue";
-import ByWorldEventWidget from "@/components/ByWorldEventWidget.vue";
+import Banner from "@/components/Banner.vue";
 import ByBluePrintWidget from "@/components/ByBluePrintWidget.vue";
 import ByEventWidget from "@/components/ByEventWidget.vue";
+import ByMapWidget from "@/components/ByMapWidget.vue";
 import ByObtainableWidget from "@/components/ByObtainableWidget.vue";
-import FactionIconWidget from "@/components/snbWidget/factionIconWidget.vue";
-import {useHead} from "@unhead/vue";
-import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
-import ShareWidget from "@/components/ShareWidget.vue";
-import CollectionToggle from "@/components/CollectionToggle.vue";
-import {useCodexDetailHotkeys} from "@/assets/sripts/codex_detail_hotkeys";
+import BySeasonWidget from "@/components/BySeasonCardWidget.vue";
+import ByWorldEventWidget from "@/components/ByWorldEventWidget.vue";
 import CodexItemStatsCard from "@/components/CodexItemStatsCard.vue";
+import CollectionToggle from "@/components/CollectionToggle.vue";
+import CommentWidget from "@/components/CommentWidget.vue";
+import LikeWidget from "@/components/LikeWidget.vue";
+import ShareWidget from "@/components/ShareWidget.vue";
+import FactionIconWidget from "@/components/snbWidget/factionIconWidget.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import MapLocationAvailableNpcWidget from "@/components/snbWidget/mapLocationAvailableNpcWidget.vue";
+import MapLocationAvailableTreasureMapWidget from "@/components/snbWidget/mapLocationAvailableTreasureMapWidget.vue";
+import MapLocationIconWidget from "@/components/snbWidget/mapLocationIconWidget.vue";
+import MapLocationName from "@/components/snbWidget/mapLocationName.vue";
+import TimeView from "@/components/TimeView.vue";
 import VerticalScrollList from "@/components/VerticalScrollList.vue";
-import {useAppStore} from "~/stores/appStore";
-import Banner from "@/components/Banner.vue";
 
 const {t, te, messages} = useI18n(),
     router = useRouter(),

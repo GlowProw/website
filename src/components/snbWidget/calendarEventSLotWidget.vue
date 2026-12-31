@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import {useI18n} from "vue-i18n";
 import {Season} from "glow-prow-data";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
 import {computed} from "vue";
-import MaterialIconWidget from "@/components/snbWidget/materialIconWidget.vue";
+import {useI18n} from "vue-i18n";
+
 import CosmeticIconWidget from "@/components/snbWidget/cosmeticIconWidget.vue";
+import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import MaterialIconWidget from "@/components/snbWidget/materialIconWidget.vue";
 
 const props = withDefaults(
         defineProps<{ data: any, currentlySeason: Season, showDropped?: boolean }>(),

@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import {computed, nextTick, provide, ref} from "vue";
 
-import AssemblyWidget from "@/components/AssemblyWidget.vue";
-import Textarea from "@/components/textarea/index.vue";
-import AssemblyTagChip from "@/components/AssemblyTagChip.vue";
-import PosterLayout from "@/components/poster/PosterLayout.vue";
 import {createAssemblyPosterDefaults} from "@/assets/sripts/poster_config";
+
+import AssemblyTagChip from "@/components/AssemblyTagChip.vue";
+import AssemblyWidget from "@/components/AssemblyWidget.vue";
+import PosterLayout from "@/components/poster/PosterLayout.vue";
+import Textarea from "@/components/textarea/index.vue";
 
 const props = defineProps({
   assemblyDetailData: {

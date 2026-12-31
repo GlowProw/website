@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import {MasteryCategories, MasteryRoles, type Mastery, type MasteryCategory, type MasteryRole} from 'glow-prow-data';
 import {computed, ref, watch} from 'vue';
 import {useI18n} from 'vue-i18n';
-import {MasteryCategories, MasteryRoles, type Mastery, type MasteryCategory, type MasteryRole} from 'glow-prow-data';
 
 const {t} = useI18n();
 
@@ -62,40 +62,72 @@ const availableParentItems = computed(() => {
       }));
 });
 
-function resolveReqName(reqKey: string): string {
+/**
+ * 解析前置节点显示名称
+ *
+ * @param {string} reqKey 前置节点标识
+ * @returns {string} 返回结果
+ */
+const resolveReqName = (reqKey: string): string => {
   const n = props.nodes[reqKey] || Object.values(props.nodes).find(x => x.key === reqKey || x.id === reqKey);
   if (!n) return reqKey;
   return props.getSkillName(n.id, n.key);
-}
+};
 
-// 字段提交──
-function setField(field: string, value: any) {
+/**
+ * 字段提交──
+ *
+ * @param {string} field 字段名
+ * @param {any} value 字段值
+ */
+const setField = (field: string, value: any) => {
   if (!props.node) return;
   (props.node as any)[field] = value;
   emit('changed');
-}
+};
 
-function setPosition(axis: 'x' | 'y', value: string | number) {
+/**
+ * 设置节点坐标轴数值
+ *
+ * @param {'x' | 'y'} axis 坐标轴
+ * @param {string | number} value 字段值
+ */
+const setPosition = (axis: 'x' | 'y', value: string | number) => {
   if (!props.node) return;
   const num = Number(value);
   if (Number.isNaN(num)) return;
   (props.node as any).position = {...(props.node as any).position, [axis]: num};
   emit('changed');
-}
+};
 
-function toDateInput(d: any): string {
+/**
+ * 将日期值转换为输入框格式
+ *
+ * @param {any} d 原始日期值
+ * @returns {string} 返回结果
+ */
+const toDateInput = (d: any): string => {
   if (!d) return '';
   const dt = d instanceof Date ? d : new Date(d);
   return isNaN(dt.getTime()) ? '' : dt.toISOString().slice(0, 10);
-}
+};
 
-function setDateField(field: 'dateAdded' | 'lastUpdated', value: string) {
+/**
+ * 设置日期字段值
+ *
+ * @param {'dateAdded' | 'lastUpdated'} field 字段名
+ * @param {string} value 字段值
+ */
+const setDateField = (field: 'dateAdded' | 'lastUpdated', value: string) => {
   if (!props.node || !value) return;
   (props.node as any)[field] = new Date(`${value}T00:00:00`);
   emit('changed');
-}
+};
 
-function commitRename() {
+/**
+ * 提交节点标识重命名
+ */
+const commitRename = () => {
   if (!props.node) return;
   const newKey = keyDraft.value.trim();
   if (!newKey || newKey === props.node.key) {
@@ -103,20 +135,31 @@ function commitRename() {
     return;
   }
   emit('rename-key', {oldKey: props.node.key, newKey});
-}
+};
 
-function onAddRequisite() {
+/**
+ * 添加前置节点
+ */
+const onAddRequisite = () => {
   if (!props.node || !addReqValue.value) return;
   emit('add-requisite', {nodeKey: props.node.key, requisiteKey: addReqValue.value});
   addReqValue.value = null;
-}
+};
 
-function onRemoveRequisite(reqKey: string) {
+/**
+ * 移除前置节点
+ *
+ * @param {string} reqKey 前置节点标识
+ */
+const onRemoveRequisite = (reqKey: string) => {
   if (!props.node) return;
   emit('remove-requisite', {nodeKey: props.node.key, requisiteKey: reqKey});
-}
+};
 
-function applyEffects() {
+/**
+ * 应用效果 JSON 修改
+ */
+const applyEffects = () => {
   if (!props.node) return;
   try {
     const parsed = JSON.parse(effectsText.value);
@@ -130,20 +173,33 @@ function applyEffects() {
   } catch (e: any) {
     effectsError.value = e?.message || t('mastery.debugCard.effectsInvalid');
   }
-}
+};
 
-function onDeleteNode() {
+/**
+ * 处理删除节点
+ */
+const onDeleteNode = () => {
   if (!props.node) return;
   emit('delete-node', props.node.key);
-}
+};
 
-function onCategoryUpdate(value: any) {
+/**
+ * 处理分类变更
+ *
+ * @param {any} value 字段值
+ */
+const onCategoryUpdate = (value: any) => {
   setField('category', value as MasteryCategory);
-}
+};
 
-function onRoleUpdate(value: any) {
+/**
+ * 处理定位变更
+ *
+ * @param {any} value 字段值
+ */
+const onRoleUpdate = (value: any) => {
   setField('role', value as MasteryRole);
-}
+};
 </script>
 
 <template>
@@ -151,8 +207,8 @@ function onRoleUpdate(value: any) {
       v-if="node"
       border
       elevation="12"
-      class="mastery-debug-node-card skill-tree-container-cardInfo"
-      :class="{'skill-tree-container-cardInfo--mobile': mobile}">
+      class="mastery-debug-node-card skill-tree-container-card-info"
+      :class="{'skill-tree-container-card-info--mobile': mobile}">
     <template v-slot:title>
       <div class="d-flex align-center ga-2">
         <v-icon color="error" size="20">mdi-bug-check-outline</v-icon>
@@ -167,7 +223,7 @@ function onRoleUpdate(value: any) {
     </template>
 
     <!-- 卡片内容 S -->
-    <div class="skill-tree-container-cardBody">
+    <div class="skill-tree-container-card-body">
     <!-- 基础信息 -->
     <div class="skill-tree-title px-10 mx-n6 py-2 text-amber-lighten-4">{{ t('mastery.debugCard.sectionBasic') }}</div>
     <div class="py-3 px-5 mb-3">
@@ -404,7 +460,7 @@ function onRoleUpdate(value: any) {
 <style scoped lang="less">
 @import "@/assets/styles/page-layout";
 
-.mastery-debug-node-card.skill-tree-container-cardInfo {
+.mastery-debug-node-card.skill-tree-container-card-info {
   .page-layout-card();
   display: flex;
   flex-direction: column;
@@ -412,7 +468,7 @@ function onRoleUpdate(value: any) {
   background-color: hsl(from rgb(var(--v-theme-background)) h s l / .8);
   backdrop-filter: blur(20px);
 
-  &.skill-tree-container-cardInfo--mobile {
+  &.skill-tree-container-card-info--mobile {
     .page-layout-card-mobile();
   }
 
@@ -422,7 +478,7 @@ function onRoleUpdate(value: any) {
   }
 }
 
-.skill-tree-container-cardBody {
+.skill-tree-container-card-body {
   flex: 1 1 auto;
   min-height: 0;
   overflow-x: hidden;

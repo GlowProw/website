@@ -1,23 +1,26 @@
 <script setup lang="ts">
-import {computed, nextTick, onMounted, Ref, ref, watch} from "vue";
-import {storage_account, getAppHost, getAppOrigin} from "@/assets/sripts/index";
 import {snapdom} from '@zumer/snapdom';
-import {useRoute, useRouter} from "vue-router";
+import {computed, nextTick, onMounted, Ref, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
-import {useDisplay} from "vuetify/framework";
-import {useNoticeStore} from "~/stores/noticeStore";
+import {useRoute, useRouter} from "vue-router";
 import {useGoTo} from "vuetify";
-import {useEmpireController} from "@/assets/sripts/use_empire_controller";
-import EmpirePoster from "@/components/empireSkillSimulation/EmpirePoster.vue";
-import Silk from "@/components/Silk.vue";
-import {handleApiError} from "@/assets/sripts/error_handler";
-import {createEmpirePosterDefaults, normalizePosterQueryConfig} from "@/assets/sripts/poster_config";
+import {useDisplay} from "vuetify/framework";
+
 import languagesConfig from "@/config/languages";
-import Loading from "@/components/Loading.vue";
+import {useNoticeStore} from "~/stores/noticeStore";
+
+import {handleApiError} from "@/assets/sripts/error_handler";
+import {storage_account, getAppHost, getAppOrigin} from "@/assets/sripts/index";
+import {createEmpirePosterDefaults, normalizePosterQueryConfig} from "@/assets/sripts/poster_config";
+import type {SharePosterPanelTab} from "@/assets/sripts/share_poster_tabs";
+import {useEmpireController} from "@/assets/sripts/use_empire_controller";
+
+import EmpirePoster from "@/components/empireSkillSimulation/EmpirePoster.vue";
 import HorizontalScrollList from "@/components/HorizontalScrollList.vue";
+import Loading from "@/components/Loading.vue";
 import SharePosterSettingPanel from "@/components/SharePosterSettingPanel.vue";
 import SharePosterSettingTabs from "@/components/SharePosterSettingTabs.vue";
-import type {SharePosterPanelTab} from "@/assets/sripts/share_poster_tabs";
+import Silk from "@/components/Silk.vue";
 import StandardDialog from "@/components/StandardDialog.vue";
 
 const route = useRoute(),
@@ -94,11 +97,11 @@ watch(() => skillPointsInput.value, () => {
 /**
  * 根据当前帝国技能加点状态生成分享 URL
  */
-function updateSharePath() {
+const updateSharePath = () => {
   const code = generateShareCode();
   const origin = getAppOrigin();
   path.value = `${origin}/empire-skill-simulation?share=${code}`;
-}
+};
 
 /**
  * 装载帝国技能加点方案数据

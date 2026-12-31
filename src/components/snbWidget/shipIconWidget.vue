@@ -1,17 +1,18 @@
 <script setup lang="ts">
-import { useIconGlobalStyle } from "@/assets/sripts/use_icon_global_style";
-
-import {computed, onMounted, type Ref, ref, watch} from "vue";
 import {Ship, Ships} from "glow-prow-data";
-import {rarity} from "@/assets/sripts/index";
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
+import {computed, onMounted, type Ref, ref, watch} from "vue";
 import {useRouter} from "vue-router";
 
+import {useAppStore} from "~/stores/appStore";
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
-import ShipCardDetail from "@/components/snbWidget/shipCardDetail.vue";
+
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
+import {rarity} from "@/assets/sripts/index";
+import { useIconGlobalStyle } from "@/assets/sripts/use_icon_global_style";
+
 import ItemCardTooltip from "@/components/snbWidget/itemCardTooltip.vue";
 import ItemSlotCard from "@/components/snbWidget/ItemSlotCard.vue";
-import {useAppStore} from "~/stores/appStore";
+import ShipCardDetail from "@/components/snbWidget/shipCardDetail.vue";
 
 const props = withDefaults(defineProps<{
       id: string,

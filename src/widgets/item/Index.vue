@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {useRoute} from "vue-router";
+
 import ItemCardDetail from "@/components/snbWidget/itemCardDetail.vue";
 
 const route = useRoute();

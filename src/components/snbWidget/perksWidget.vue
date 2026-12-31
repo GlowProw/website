@@ -1,14 +1,17 @@
 <script setup lang="ts">
-import EmptyView from "../EmptyView.vue";
-import {useI18n} from "vue-i18n";
 import {onUnmounted, ref, watch} from "vue";
+import {useI18n} from "vue-i18n";
 import {useRoute} from "vue-router";
-import PerksName from "./perksName.vue";
-import PerkDescription from "@/components/snbWidget/perksDescription.vue";
-import PerkIcon from "@/components/snbWidget/perkIcon.vue";
-import {resolvePerkKeys} from "@/assets/sripts/perk_resolver";
+
 import {useAppStore} from "~/stores/appStore";
+
 import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
+import {resolvePerkKeys} from "@/assets/sripts/perk_resolver";
+
+import EmptyView from "../EmptyView.vue";
+import PerksName from "./perksName.vue";
+import PerkIcon from "@/components/snbWidget/perkIcon.vue";
+import PerkDescription from "@/components/snbWidget/perksDescription.vue";
 
 const {locale} = useI18n(),
     appStore = useAppStore(),

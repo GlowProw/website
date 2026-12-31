@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import {Item, Items, Material} from "glow-prow-data";
 import {computed} from "vue";
-import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import ItemName from "@/components/snbWidget/itemName.vue";
-import ItemMaterials from "@/components/snbWidget/itemMaterials.vue";
-import EmptyView from "@/components/EmptyView.vue";
-import {useNoticeStore} from "~/stores/noticeStore";
 import {useI18n} from "vue-i18n";
-import HorizontalScrollList from "@/components/HorizontalScrollList.vue";
 import {useDisplay} from "vuetify/framework";
+
+import {useNoticeStore} from "~/stores/noticeStore";
+
+import EmptyView from "@/components/EmptyView.vue";
+import HorizontalScrollList from "@/components/HorizontalScrollList.vue";
+import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
+import ItemMaterials from "@/components/snbWidget/itemMaterials.vue";
+import ItemName from "@/components/snbWidget/itemName.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 
 const props = defineProps<{ id: string }>(),
     notice = useNoticeStore(),

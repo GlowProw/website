@@ -1,44 +1,6 @@
-<template>
-  <!-- 固钉基础部件容器 S -->
-  <div class="nail-widget" :class="[directionClass]" ref="widgetRef">
-    <!-- 主内容区域 S -->
-    <div class="main-content pl-5">
-      <slot
-          :prop="props"
-          :props="props"
-          :isAffix="isAffix"></slot>
-    </div>
-    <!-- 主内容区域 E -->
-
-    <!-- 侧边固钉区域 S -->
-    <div class="nail-area" :class="[`nail-${props.direction}`, props?.affixBgClass || '']">
-      <div
-          class="nail-container"
-          :style="nailStyle">
-        <div class="nail-content">
-          <slot
-              name="nail"
-              :prop="props"
-              :props="props"
-              :isAffix="isAffix"></slot>
-        </div>
-      </div>
-
-      <div class="nail-footer" v-if="slots['nail-footer']">
-        <slot
-            name="nail-footer"
-            :prop="props"
-            :props="props"
-            :isAffix="isAffix"></slot>
-      </div>
-    </div>
-    <!-- 侧边固钉区域 E -->
-  </div>
-  <!-- 固钉基础部件容器 E -->
-</template>
-
 <script setup lang="ts">
 import { computed, ref, onMounted, onUnmounted, watch } from 'vue';
+
 import type { AffixViewProps } from '@/assets/types/Ui';
 
 export type AffixViewSlotProps = {
@@ -230,7 +192,7 @@ const updateAffixStatus = () => {
 /**
  * 节流调度吸附状态检测
  */
-const handleScrollOrResize = () => {
+const onScrollOrResize = () => {
   if (rafId !== null) return;
   rafId = requestAnimationFrame(() => {
     rafId = null;
@@ -244,11 +206,11 @@ const handleScrollOrResize = () => {
 const bindScrollListener = () => {
   const container = getScrollContainer(widgetRef.value);
   if (currentScrollParent && currentScrollParent !== container) {
-    currentScrollParent.removeEventListener('scroll', handleScrollOrResize as EventListener);
+    currentScrollParent.removeEventListener('scroll', onScrollOrResize as EventListener);
   }
   currentScrollParent = container;
   if (container) {
-    container.addEventListener('scroll', handleScrollOrResize as EventListener, { passive: true });
+    container.addEventListener('scroll', onScrollOrResize as EventListener, { passive: true });
   }
 };
 
@@ -257,7 +219,7 @@ const bindScrollListener = () => {
  */
 const unbindScrollListener = () => {
   if (currentScrollParent) {
-    currentScrollParent.removeEventListener('scroll', handleScrollOrResize as EventListener);
+    currentScrollParent.removeEventListener('scroll', onScrollOrResize as EventListener);
     currentScrollParent = null;
   }
 };
@@ -274,14 +236,14 @@ onMounted(() => {
   bindScrollListener();
 
   if (typeof window !== 'undefined') {
-    window.addEventListener('scroll', handleScrollOrResize, { passive: true });
-    window.addEventListener('resize', handleScrollOrResize, { passive: true });
-    document.addEventListener('scroll', handleScrollOrResize, { passive: true, capture: true });
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
+    document.addEventListener('scroll', onScrollOrResize, { passive: true, capture: true });
   }
 
   if (typeof ResizeObserver !== 'undefined' && widgetRef.value) {
     resizeObserver = new ResizeObserver(() => {
-      handleScrollOrResize();
+      onScrollOrResize();
     });
     resizeObserver.observe(widgetRef.value);
   }
@@ -296,9 +258,9 @@ onUnmounted(() => {
   unbindScrollListener();
 
   if (typeof window !== 'undefined') {
-    window.removeEventListener('scroll', handleScrollOrResize);
-    window.removeEventListener('resize', handleScrollOrResize);
-    document.removeEventListener('scroll', handleScrollOrResize, { capture: true });
+    window.removeEventListener('scroll', onScrollOrResize);
+    window.removeEventListener('resize', onScrollOrResize);
+    document.removeEventListener('scroll', onScrollOrResize, { capture: true });
   }
 
   if (resizeObserver) {
@@ -310,7 +272,46 @@ onUnmounted(() => {
 defineOptions({ name: 'AffixView' });
 </script>
 
-<style scoped>
+<template>
+  <!-- 固钉基础部件容器 S -->
+  <div class="nail-widget" :class="[directionClass]" ref="widgetRef">
+    <!-- 主内容区域 S -->
+    <div class="main-content pl-5">
+      <slot
+          :prop="props"
+          :props="props"
+          :isAffix="isAffix"></slot>
+    </div>
+    <!-- 主内容区域 E -->
+
+    <!-- 侧边固钉区域 S -->
+    <div class="nail-area" :class="[`nail-${props.direction}`, props?.affixBgClass || '']">
+      <div
+          class="nail-container"
+          :style="nailStyle">
+        <div class="nail-content">
+          <slot
+              name="nail"
+              :prop="props"
+              :props="props"
+              :isAffix="isAffix"></slot>
+        </div>
+      </div>
+
+      <div class="nail-footer" v-if="slots['nail-footer']">
+        <slot
+            name="nail-footer"
+            :prop="props"
+            :props="props"
+            :isAffix="isAffix"></slot>
+      </div>
+    </div>
+    <!-- 侧边固钉区域 E -->
+  </div>
+  <!-- 固钉基础部件容器 E -->
+</template>
+
+<style scoped lang="less">
 .nail-widget {
   position: relative;
   display: flex;

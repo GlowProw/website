@@ -1,25 +1,28 @@
 <script setup lang="ts">
-import {computed, inject, onMounted, type Ref, ref, watch} from "vue";
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
-import {useRouter} from "vue-router";
 import {Material, Materials} from "glow-prow-data";
-import {rarity} from "@/assets/sripts/index";
+import {computed, inject, onMounted, type Ref, ref, watch} from "vue";
+import {useRouter} from "vue-router";
+
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
 import {useWishlistStore} from "~/stores/wishlistStore";
-import {notifyWidgetReady} from "@/widgets/widgetNotifier";
 
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import Loading from "@/components/Loading.vue";
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
+import {rarity} from "@/assets/sripts/index";
+
 import Banner from "@/components/Banner.vue";
-import FactionIconWidget from "@/components/snbWidget/factionIconWidget.vue";
+import ByObtainableWidget from "@/components/ByObtainableWidget.vue";
 import LightRays from "@/components/LightRays.vue";
+import Loading from "@/components/Loading.vue";
 import BtnWidget from "@/components/snbWidget/btnWidget.vue";
+import FactionIconWidget from "@/components/snbWidget/factionIconWidget.vue";
+import ItemMaterials from "@/components/snbWidget/itemMaterials.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import MaterialDescription from "@/components/snbWidget/materialDescription.vue";
 import MaterialName from "@/components/snbWidget/materialName.vue";
 import MaterialNameRarity from "@/components/snbWidget/materialNameRarity.vue";
-import MaterialDescription from "@/components/snbWidget/materialDescription.vue";
-import ItemMaterials from "@/components/snbWidget/itemMaterials.vue";
-import ByObtainableWidget from "@/components/ByObtainableWidget.vue";
 import WishlistMatchWidget from "@/components/snbWidget/wishlistMatchWidget.vue";
+
+import {notifyWidgetReady} from "@/widgets/widgetNotifier";
 
 const props = withDefaults(defineProps<{
   id: string,

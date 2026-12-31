@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import {computed} from "vue";
+
 import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 import {use_local_locale} from "@/assets/sripts/use_local_locale";
+
 import ItemCardTooltip from "@/components/snbWidget/itemCardTooltip.vue";
 import UltimateCardDetail from "@/components/snbWidget/ultimateCardDetail.vue";
 

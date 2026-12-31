@@ -1,17 +1,19 @@
 <script setup lang="ts">
-import {computed, inject, onMounted, ref, type Ref, watch} from "vue";
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
-import {useRouter} from "vue-router";
 import {EmpireSkills} from "glow-prow-data";
-import {notifyWidgetReady} from "@/widgets/widgetNotifier";
+import {computed, inject, onMounted, ref, type Ref, watch} from "vue";
+import {useRouter} from "vue-router";
 
-import EmpireSkillName from "@/components/snbWidget/empireSkillName.vue";
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
+
+import Banner from "@/components/Banner.vue";
+import BtnWidget from "@/components/snbWidget/btnWidget.vue";
 import EmpireSkillDescription from "@/components/snbWidget/empireSkillDescription.vue";
 import EmpireSkillIconWidget from "@/components/snbWidget/empireSkillIconWidget.vue";
+import EmpireSkillName from "@/components/snbWidget/empireSkillName.vue";
 import FactionIconWidget from "@/components/snbWidget/factionIconWidget.vue";
 import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import BtnWidget from "@/components/snbWidget/btnWidget.vue";
-import Banner from "@/components/Banner.vue";
+
+import {notifyWidgetReady} from "@/widgets/widgetNotifier";
 
 const props = withDefaults(defineProps<{
   id: string,

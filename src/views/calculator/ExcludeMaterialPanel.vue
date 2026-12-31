@@ -1,15 +1,18 @@
 <script setup lang="ts">
-import {useI18n} from "vue-i18n";
-import {computed, ref} from "vue";
 import {Materials} from "glow-prow-data";
+import {computed, ref} from "vue";
+import {useI18n} from "vue-i18n";
+
 import {useCalculatorStore} from "~/stores/calculatorStore";
+
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
+
+import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
+import EmptyView from "@/components/EmptyView.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import MaterialIconWidget from "@/components/snbWidget/materialIconWidget.vue";
 import MaterialName from "@/components/snbWidget/materialName.vue";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
 import StandardDialog from "@/components/StandardDialog.vue";
-import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
-import EmptyView from "@/components/EmptyView.vue";
 
 const {t} = useI18n()
 const store = useCalculatorStore()
@@ -52,22 +55,35 @@ const searchResults = computed(() => {
   return results
 })
 
-function onAddExclude(id: string) {
+/**
+ * 处理添加排除项
+ *
+ * @param {string} id 目标标识
+ */
+const onAddExclude = (id: string) => {
   store.addExcludedMaterial(id)
   searchQuery.value = ''
-}
+};
 
-function onConfirmAddExclude() {
+/**
+ * 确认添加排除项
+ */
+const onConfirmAddExclude = () => {
   if (selectedExcludeObj.value) {
     onAddExclude(selectedExcludeObj.value.id || selectedExcludeObj.value.raw?.id)
     selectedExcludeObj.value = null
     isSearchDialogOpen.value = false
   }
-}
+};
 
-function onRemoveExclude(id: string) {
+/**
+ * 处理移除排除项
+ *
+ * @param {string} id 目标标识
+ */
+const onRemoveExclude = (id: string) => {
   store.removeExcludedMaterial(id)
-}
+};
 </script>
 
 <template>

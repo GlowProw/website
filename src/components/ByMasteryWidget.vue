@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { computed } from "vue";
-import { useRoute, useRouter } from "vue-router";
-import { useI18n } from "vue-i18n";
 import type { Mastery } from "glow-prow-data";
+import { computed } from "vue";
+import { useI18n } from "vue-i18n";
+import { useRoute, useRouter } from "vue-router";
+
 import type { ByMasteryWidgetProps } from "@/assets/types/Mastery";
+
 import MasteryView from "@/components/mastery/MasteryView.vue";
 import StylizedLineBackground from "@/components/StylizedLineBackground.vue";
 

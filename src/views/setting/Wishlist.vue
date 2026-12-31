@@ -1,3 +1,225 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+import { useNoticeStore } from '~/stores/noticeStore'
+import { useWishlistStore } from '~/stores/wishlistStore'
+
+import { formatDateInUserTimezone } from '@/assets/sripts'
+import { parseWishlistText, validateWishlist } from '@/assets/sripts/wishlist_data_processing'
+import type { WishlistFile } from '@/assets/types/Wishlist'
+
+import AffixBoxHasTitleView from '@/components/AffixBoxHasTitleView.vue'
+import EmptyView from '@/components/EmptyView.vue'
+
+const { t, locale } = useI18n()
+const wishlistStore = useWishlistStore()
+
+const importUrl = ref('')
+const importLoading = ref(false)
+const pasteDialog = ref(false)
+const pasteText = ref('')
+const deleteDialog = ref(false)
+const deleteTargetId = ref('')
+const clearAllDialog = ref(false)
+const fileInputRef = ref<HTMLInputElement | null>(null)
+const not = useNoticeStore()
+
+/**
+ * 粘贴文本实时预览验证
+ */
+const pastePreviewError = computed(() => {
+  if (!pasteText.value) return ''
+  const parsed = parseWishlistText(pasteText.value, 'preview')
+  const validation = validateWishlist(parsed)
+  if (!validation.valid) {
+    const missing = validation.errors.map(e => t(`setting.wishlist.field_${e}`)).join(', ')
+    return t('setting.wishlist.requiredFieldsMissing', { fields: missing })
+  }
+  return ''
+})
+
+/**
+ * 处理导入结果
+ *
+ * @param {{ success: boolean; wishlist?: any; errors?: string[] }} result result
+ * @param {string} source source
+ */
+const onImportResult = (result: { success: boolean; wishlist?: any; errors?: string[] }, source: string) => {
+  if (result.success) {
+    const wl = result.wishlist
+    const dupMsg = wl?.duplicatesRemoved && wl.duplicatesRemoved > 0
+        ? ` (${t('setting.wishlist.duplicatesRemoved', { count: wl.duplicatesRemoved })})`
+        : ''
+    not.success(t('setting.wishlist.importSuccess') + dupMsg)
+  } else {
+    if (result.errors?.includes('max_limit')) {
+      not.error(t('setting.wishlist.field_max_limit'))
+    } else {
+      const missing = result.errors?.map(e => t(`setting.wishlist.field_${e}`)).join(', ') || ''
+      not.error(t('setting.wishlist.requiredFieldsMissing', { fields: missing }))
+    }
+  }
+};
+
+/**
+ * 从 URL 导入
+ */
+const onImportFromUrl = async () => {
+  if (!importUrl.value) return
+  importLoading.value = true
+  try {
+    const result = await wishlistStore.importFromUrl(importUrl.value)
+    onImportResult(result, importUrl.value)
+    if (result.success) importUrl.value = ''
+  } catch (e: any) {
+    not.error(t('setting.wishlist.importError') + ': ' + (e.message || e))
+  } finally {
+    importLoading.value = false
+  }
+}
+
+/**
+ * 触发文件选择
+ */
+const onTriggerFileUpload = () => {
+  fileInputRef.value?.click()
+}
+
+/**
+ * 文件上传处理
+ */
+const onFileUpload = (event: Event) => {
+  const target = event.target as HTMLInputElement
+  const file = target.files?.[0]
+  if (!file) return
+
+  const reader = new FileReader()
+  reader.onload = (e) => {
+    const text = e.target?.result as string
+    if (text) {
+      const result = wishlistStore.importFromText(text, file.name)
+      onImportResult(result, file.name)
+    }
+  }
+  reader.readAsText(file)
+
+  target.value = ''
+}
+
+/**
+ * 从粘贴文本导入
+ */
+const onImportFromPaste = () => {
+  if (!pasteText.value) return
+  const result = wishlistStore.importFromText(pasteText.value, 'paste')
+  onImportResult(result, 'paste')
+  if (result.success) {
+    pasteText.value = ''
+    pasteDialog.value = false
+  }
+}
+
+/**
+ * 更新愿望清单
+ */
+const onUpdate = async (id: string) => {
+  const result = await wishlistStore.updateFromUrls(id)
+  if (result.success) {
+    not.success(t('setting.wishlist.importSuccess'))
+  } else {
+    not.error(t('setting.wishlist.updateError') + (result.error ? ': ' + result.error : ''))
+  }
+}
+
+/**
+ * 导出愿望清单
+ */
+const onExport = (id: string) => {
+  const text = wishlistStore.exportAsText(id)
+  if (!text) return
+
+  const wl = wishlistStore.wishlists.find(w => w.id === id)
+  const filename = `${wl?.title || 'wishlist'}.txt`
+
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+/**
+ * 确认删除
+ */
+const confirmDelete = (id: string) => {
+  deleteTargetId.value = id
+  deleteDialog.value = true
+}
+
+const onConfirmDelete = () => {
+  wishlistStore.removeWishlist(deleteTargetId.value)
+  deleteDialog.value = false
+  deleteTargetId.value = ''
+}
+
+/**
+ * 确认清空
+ */
+const onConfirmClearAll = () => {
+  wishlistStore.removeAll()
+  clearAllDialog.value = false
+}
+
+/**
+ * 截断来源 URL 显示
+ */
+const truncateSource = (source: string): string => {
+  if (source.length <= 50) return source
+  return source.slice(0, 20) + '...' + source.slice(-25)
+}
+
+/**
+ * 复制订阅链接到剪贴板
+ */
+const onCopyWishlistUrl = async (wl: WishlistFile) => {
+  const url = wl.updateUrls?.[0] || wl.source
+  if (!url) return
+  try {
+    await navigator.clipboard.writeText(url)
+    not.success(t('setting.wishlist.linkCopied'))
+  } catch {
+    not.info(url)
+  }
+}
+
+/**
+ * 在新窗口打开订阅链接
+ */
+const onOpenWishlistUrl = (wl: WishlistFile) => {
+  const url = wl.updateUrls?.[0] || wl.source
+  if (url) window.open(url, '_blank')
+}
+
+/**
+ * 组件挂载后，若尚无预设愿望清单则触发静默同步
+ */
+onMounted(() => {
+  if (wishlistStore.presetMetas.length === 0) {
+    wishlistStore.syncPresetWishlists(locale.value)
+  }
+})
+
+/**
+ * 格式化时间戳
+ */
+const formatTime = (ts: number): string => {
+  return formatDateInUserTimezone(ts)
+}
+</script>
+
 <template>
   <v-row>
     <!-- 导入与新建区域 S -->
@@ -315,222 +537,6 @@
   </v-dialog>
   <!-- 清空确认对话框 E -->
 </template>
-
-<script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useWishlistStore } from '~/stores/wishlistStore'
-import { parseWishlistText, validateWishlist } from '@/assets/sripts/wishlist_data_processing'
-import AffixBoxHasTitleView from '@/components/AffixBoxHasTitleView.vue'
-import EmptyView from '@/components/EmptyView.vue'
-import { useNoticeStore } from '~/stores/noticeStore'
-import { formatDateInUserTimezone } from '@/assets/sripts'
-import type { WishlistFile } from '@/assets/types/Wishlist'
-
-const { t, locale } = useI18n()
-const wishlistStore = useWishlistStore()
-
-const importUrl = ref('')
-const importLoading = ref(false)
-const pasteDialog = ref(false)
-const pasteText = ref('')
-const deleteDialog = ref(false)
-const deleteTargetId = ref('')
-const clearAllDialog = ref(false)
-const fileInputRef = ref<HTMLInputElement | null>(null)
-const not = useNoticeStore()
-
-/**
- * 粘贴文本实时预览验证
- */
-const pastePreviewError = computed(() => {
-  if (!pasteText.value) return ''
-  const parsed = parseWishlistText(pasteText.value, 'preview')
-  const validation = validateWishlist(parsed)
-  if (!validation.valid) {
-    const missing = validation.errors.map(e => t(`setting.wishlist.field_${e}`)).join(', ')
-    return t('setting.wishlist.requiredFieldsMissing', { fields: missing })
-  }
-  return ''
-})
-
-/**
- * 处理导入结果
- */
-function handleImportResult(result: { success: boolean; wishlist?: any; errors?: string[] }, source: string) {
-  if (result.success) {
-    const wl = result.wishlist
-    const dupMsg = wl?.duplicatesRemoved && wl.duplicatesRemoved > 0
-        ? ` (${t('setting.wishlist.duplicatesRemoved', { count: wl.duplicatesRemoved })})`
-        : ''
-    not.success(t('setting.wishlist.importSuccess') + dupMsg)
-  } else {
-    if (result.errors?.includes('max_limit')) {
-      not.error(t('setting.wishlist.field_max_limit'))
-    } else {
-      const missing = result.errors?.map(e => t(`setting.wishlist.field_${e}`)).join(', ') || ''
-      not.error(t('setting.wishlist.requiredFieldsMissing', { fields: missing }))
-    }
-  }
-}
-
-/**
- * 从 URL 导入
- */
-const onImportFromUrl = async () => {
-  if (!importUrl.value) return
-  importLoading.value = true
-  try {
-    const result = await wishlistStore.importFromUrl(importUrl.value)
-    handleImportResult(result, importUrl.value)
-    if (result.success) importUrl.value = ''
-  } catch (e: any) {
-    not.error(t('setting.wishlist.importError') + ': ' + (e.message || e))
-  } finally {
-    importLoading.value = false
-  }
-}
-
-/**
- * 触发文件选择
- */
-const onTriggerFileUpload = () => {
-  fileInputRef.value?.click()
-}
-
-/**
- * 文件上传处理
- */
-const onFileUpload = (event: Event) => {
-  const target = event.target as HTMLInputElement
-  const file = target.files?.[0]
-  if (!file) return
-
-  const reader = new FileReader()
-  reader.onload = (e) => {
-    const text = e.target?.result as string
-    if (text) {
-      const result = wishlistStore.importFromText(text, file.name)
-      handleImportResult(result, file.name)
-    }
-  }
-  reader.readAsText(file)
-
-  target.value = ''
-}
-
-/**
- * 从粘贴文本导入
- */
-const onImportFromPaste = () => {
-  if (!pasteText.value) return
-  const result = wishlistStore.importFromText(pasteText.value, 'paste')
-  handleImportResult(result, 'paste')
-  if (result.success) {
-    pasteText.value = ''
-    pasteDialog.value = false
-  }
-}
-
-/**
- * 更新愿望清单
- */
-const onUpdate = async (id: string) => {
-  const result = await wishlistStore.updateFromUrls(id)
-  if (result.success) {
-    not.success(t('setting.wishlist.importSuccess'))
-  } else {
-    not.error(t('setting.wishlist.updateError') + (result.error ? ': ' + result.error : ''))
-  }
-}
-
-/**
- * 导出愿望清单
- */
-const onExport = (id: string) => {
-  const text = wishlistStore.exportAsText(id)
-  if (!text) return
-
-  const wl = wishlistStore.wishlists.find(w => w.id === id)
-  const filename = `${wl?.title || 'wishlist'}.txt`
-
-  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  a.click()
-  URL.revokeObjectURL(url)
-}
-
-/**
- * 确认删除
- */
-const confirmDelete = (id: string) => {
-  deleteTargetId.value = id
-  deleteDialog.value = true
-}
-
-const onConfirmDelete = () => {
-  wishlistStore.removeWishlist(deleteTargetId.value)
-  deleteDialog.value = false
-  deleteTargetId.value = ''
-}
-
-/**
- * 确认清空
- */
-const onConfirmClearAll = () => {
-  wishlistStore.removeAll()
-  clearAllDialog.value = false
-}
-
-/**
- * 截断来源 URL 显示
- */
-const truncateSource = (source: string): string => {
-  if (source.length <= 50) return source
-  return source.slice(0, 20) + '...' + source.slice(-25)
-}
-
-/**
- * 复制订阅链接到剪贴板
- */
-const onCopyWishlistUrl = async (wl: WishlistFile) => {
-  const url = wl.updateUrls?.[0] || wl.source
-  if (!url) return
-  try {
-    await navigator.clipboard.writeText(url)
-    not.success(t('setting.wishlist.linkCopied'))
-  } catch {
-    not.info(url)
-  }
-}
-
-/**
- * 在新窗口打开订阅链接
- */
-const onOpenWishlistUrl = (wl: WishlistFile) => {
-  const url = wl.updateUrls?.[0] || wl.source
-  if (url) window.open(url, '_blank')
-}
-
-/**
- * 组件挂载后，若尚无预设愿望清单则触发静默同步
- */
-onMounted(() => {
-  if (wishlistStore.presetMetas.length === 0) {
-    wishlistStore.syncPresetWishlists(locale.value)
-  }
-})
-
-/**
- * 格式化时间戳
- */
-const formatTime = (ts: number): string => {
-  return formatDateInUserTimezone(ts)
-}
-</script>
 
 <style scoped lang="less">
 .wishlist-card {

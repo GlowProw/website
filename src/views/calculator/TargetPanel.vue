@@ -1,21 +1,24 @@
 <script setup lang="ts">
-import {useI18n} from "vue-i18n";
-import {computed, ref} from "vue";
 import {Items, Materials, Ships} from "glow-prow-data";
+import {computed, ref} from "vue";
+import {useI18n} from "vue-i18n";
+
 import {useCalculatorStore} from "~/stores/calculatorStore";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import {useNoticeStore} from "~/stores/noticeStore";
+
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
+
+import ImportAssemblyDialog from "./ImportAssemblyDialog.vue";
+import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
+import EmptyView from "@/components/EmptyView.vue";
 import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
 import ItemName from "@/components/snbWidget/itemName.vue";
-import ShipIconWidget from "@/components/snbWidget/shipIconWidget.vue";
-import ShipName from "@/components/snbWidget/shipName.vue";
-import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
-import StandardDialog from "@/components/StandardDialog.vue";
-import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
-import EmptyView from "@/components/EmptyView.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import MaterialIconWidget from "@/components/snbWidget/materialIconWidget.vue";
 import MaterialName from "@/components/snbWidget/materialName.vue";
-import {useNoticeStore} from "~/stores/noticeStore";
-import ImportAssemblyDialog from "./ImportAssemblyDialog.vue";
+import ShipIconWidget from "@/components/snbWidget/shipIconWidget.vue";
+import ShipName from "@/components/snbWidget/shipName.vue";
+import StandardDialog from "@/components/StandardDialog.vue";
 
 const {t} = useI18n()
 const store = useCalculatorStore()
@@ -112,43 +115,73 @@ const shipUpgradeHintName = computed(() => {
   }
 })
 
-function onAddTarget(id: string, type: 'item' | 'ship' | 'material') {
+/**
+ * 处理添加计算目标
+ *
+ * @param {string} id 目标标识
+ * @param {'item' | 'ship' | 'material'} type 类型
+ */
+const onAddTarget = (id: string, type: 'item' | 'ship' | 'material') => {
   store.addTarget(id, type, addQuantity.value)
   searchQuery.value = ''
-}
+};
 
-function onConfirmAddTarget() {
+/**
+ * 确认添加计算目标
+ */
+const onConfirmAddTarget = () => {
   if (selectedTargetObj.value) {
     onAddTarget(selectedTargetObj.value.id, selectedTargetObj.value.type || selectedTargetObj.value.raw?.type)
     selectedTargetObj.value = null
     isSearchDialogOpen.value = false
   }
-}
+};
 
-function onRemoveTarget(uid: string) {
+/**
+ * 处理移除计算目标
+ *
+ * @param {string} uid 唯一标识
+ */
+const onRemoveTarget = (uid: string) => {
   store.removeTarget(uid)
-}
+};
 
-function onQuantityChange(uid: string, val: number) {
+/**
+ * 处理目标数量变更
+ *
+ * @param {string} uid 唯一标识
+ * @param {number} val 数值
+ */
+const onQuantityChange = (uid: string, val: number) => {
   store.updateTargetQuantity(uid, val)
-}
+};
 
-function triggerImport(type: 'json' | 'csv') {
+/**
+ * 触发导入文件选择
+ *
+ * @param {'json' | 'csv'} type 类型
+ */
+const triggerImport = (type: 'json' | 'csv') => {
   importType.value = type
   if (fileInput.value) {
     fileInput.value.value = ''
     fileInput.value.accept = type === 'json' ? '.json' : '.csv'
     fileInput.value.click()
   }
-}
+};
 
-function onFileImport(e: Event) {
+/**
+ * 处理导入文件解析
+ *
+ * @param {Event} e 事件对象
+ */
+const onFileImport = (e: Event) => {
   const target = e.target as HTMLInputElement
   if (!target.files || target.files.length === 0) return
   const file = target.files[0]
   store.importFile(file, importType.value)
   isSearchDialogOpen.value = false
-}
+};
 </script>
 
 <template>

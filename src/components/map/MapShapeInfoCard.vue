@@ -1,3 +1,45 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useDisplay } from 'vuetify/framework';
+
+import { useAuthStore } from '~/stores/userAccountStore';
+
+import type { MapShape } from '@/assets/types/Map';
+
+import MapLocationName from "@/components/snbWidget/mapLocationName.vue";
+import ShieldWidget from "@/components/snbWidget/shieldWidget.vue";
+import Textarea from "@/components/textarea/index.vue";
+import TimeView from "@/components/TimeView.vue";
+
+const props = defineProps<{
+  shape: MapShape | null;
+  vertexEditing?: boolean;
+}>();
+
+const emit = defineEmits(['close', 'edit-attrs', 'edit-vertices', 'cancel-vertices', 'save-vertices', 'delete']);
+
+const { t } = useI18n();
+const { mobile } = useDisplay();
+const authStore = useAuthStore();
+
+// 分享/公开场景下只展示信息，编辑与删除仅属主可见
+const canManage = computed(() => !!props.shape && props.shape.userId === authStore.user?.userId);
+
+const confirming = ref(false);
+
+watch(() => props.shape?.uuid, () => {
+  confirming.value = false;
+});
+
+const onConfirmDelete = () => {
+  confirming.value = false;
+  if (props.shape) emit('delete', props.shape.uuid);
+};
+
+defineOptions({ name: 'MapShapeInfoCard' });
+</script>
+
 <template>
   <v-card
       v-if="shape"
@@ -140,45 +182,6 @@
     </v-dialog>
   </v-card>
 </template>
-
-<script setup lang="ts">
-import { computed, ref, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
-import { useDisplay } from 'vuetify/framework';
-import { useAuthStore } from '~/stores/userAccountStore';
-import type { MapShape } from '@/assets/types/Map';
-import ShieldWidget from "@/components/snbWidget/shieldWidget.vue";
-import MapLocationName from "@/components/snbWidget/mapLocationName.vue";
-import Textarea from "@/components/textarea/index.vue";
-import TimeView from "@/components/TimeView.vue";
-
-const props = defineProps<{
-  shape: MapShape | null;
-  vertexEditing?: boolean;
-}>();
-
-const emit = defineEmits(['close', 'edit-attrs', 'edit-vertices', 'cancel-vertices', 'save-vertices', 'delete']);
-
-const { t } = useI18n();
-const { mobile } = useDisplay();
-const authStore = useAuthStore();
-
-// 分享/公开场景下只展示信息，编辑与删除仅属主可见
-const canManage = computed(() => !!props.shape && props.shape.userId === authStore.user?.userId);
-
-const confirming = ref(false);
-
-watch(() => props.shape?.uuid, () => {
-  confirming.value = false;
-});
-
-const onConfirmDelete = () => {
-  confirming.value = false;
-  if (props.shape) emit('delete', props.shape.uuid);
-};
-
-defineOptions({ name: 'MapShapeInfoCard' });
-</script>
 
 <style scoped lang="less">
 @import "@/assets/styles/page-layout";

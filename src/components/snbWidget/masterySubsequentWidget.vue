@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import {Mastery, Masterys} from "glow-prow-data";
 import {computed} from "vue";
+
 import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import MasteryIconWidget from "@/components/snbWidget/masteryIconWidget.vue";
 import MasteryName from "@/components/snbWidget/masteryName.vue";
-import {Mastery, Masterys} from "glow-prow-data";
 
 const props = withDefaults(defineProps<{
   id?: string;

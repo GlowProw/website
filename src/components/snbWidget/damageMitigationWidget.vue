@@ -1,9 +1,10 @@
 <script setup lang="ts">
 
-import DamageIconWidget from "@/components/snbWidget/damageIconWidget.vue";
 import {Item} from "glow-prow-data";
-import {useI18n} from "vue-i18n";
 import {computed} from "vue";
+import {useI18n} from "vue-i18n";
+
+import DamageIconWidget from "@/components/snbWidget/damageIconWidget.vue";
 
 const props = withDefaults(
         defineProps<{ data: Item, direction?: 'vertical' | 'horizontal', type: 'armor' | 'aggressivity', isForciblyIcon?: boolean }>(),

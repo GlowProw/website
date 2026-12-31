@@ -1,58 +1,13 @@
-<template>
-  <div>
-    <v-text-field
-        v-model="inputValue"
-        variant="solo-filled"
-        maxlength="4"
-        hide-details
-        @change="onChangeValue"
-        :rules="(rules as any)"
-        :placeholder="t('captcha.title')">
-      <template v-slot:append-inner>
-        <div
-            class="captcha-input-append captcha-svg"
-            @click="refreshCaptcha"
-            :style="`cursor: ${captchaTime.count <= 0 ? 'pointer' : 'not-allowed'};height: ${height}`">
-          <span v-if="!content" class="tip">
-            <template v-if="!disable">
-              <span v-if="loading">
-                <v-icon class="spin-icon-load" icon="mdi-refresh" size="20"/>
-              </span>
-              <span v-else>
-                {{ t('captcha.get') }}
-              </span>
-            </template>
-            <span v-else style="min-width: 80px">
-              <v-icon class="spin-icon-load" icon="mdi-refresh" size="20"/>
-            </span>
-          </span>
-          <div
-              v-else
-              v-html="content"
-              class="captcha-flavor"
-              :class="`${captchaTime.count <= 0 ? 'disable': ''}`"
-          ></div>
-          <transition name="fade">
-            <div v-show="content && captchaTime.count <= 0" class="captcha-svg-icon">
-              <v-icon v-if="disable" icon="mdi-close" size="20"/>
-              <v-icon v-else icon="mdi-refresh" size="20" :class="[loading ? 'spin-icon-load' : '']"/>
-            </div>
-          </transition>
-          <div class="count" v-show="captchaTime.count > 0">{{ captchaTime.count }}s</div>
-        </div>
-      </template>
-    </v-text-field>
-  </div>
-</template>
-
 <script setup lang="ts">
 import {computed, onMounted, onUnmounted, Ref, ref} from 'vue'
-import {useRoute} from 'vue-router'
-import {storage, apis} from '@/assets/sripts'
 import {useI18n} from "vue-i18n";
-import {ApiError} from "@/assets/types/Api";
+import {useRoute} from 'vue-router'
+
 import {useNoticeStore} from "~/stores/noticeStore";
+
+import {storage, apis} from '@/assets/sripts'
 import {handleApiError} from "@/assets/sripts/error_handler";
+import {ApiError} from "@/assets/types/Api";
 
 const props = defineProps({
       rules: {
@@ -214,6 +169,53 @@ defineExpose({
   isCaptcha,
 })
 </script>
+
+<template>
+  <div>
+    <v-text-field
+        v-model="inputValue"
+        variant="solo-filled"
+        maxlength="4"
+        hide-details
+        @change="onChangeValue"
+        :rules="(rules as any)"
+        :placeholder="t('captcha.title')">
+      <template v-slot:append-inner>
+        <div
+            class="captcha-input-append captcha-svg"
+            @click="refreshCaptcha"
+            :style="`cursor: ${captchaTime.count <= 0 ? 'pointer' : 'not-allowed'};height: ${height}`">
+          <span v-if="!content" class="tip">
+            <template v-if="!disable">
+              <span v-if="loading">
+                <v-icon class="spin-icon-load" icon="mdi-refresh" size="20"/>
+              </span>
+              <span v-else>
+                {{ t('captcha.get') }}
+              </span>
+            </template>
+            <span v-else style="min-width: 80px">
+              <v-icon class="spin-icon-load" icon="mdi-refresh" size="20"/>
+            </span>
+          </span>
+          <div
+              v-else
+              v-html="content"
+              class="captcha-flavor"
+              :class="`${captchaTime.count <= 0 ? 'disable': ''}`"
+          ></div>
+          <transition name="fade">
+            <div v-show="content && captchaTime.count <= 0" class="captcha-svg-icon">
+              <v-icon v-if="disable" icon="mdi-close" size="20"/>
+              <v-icon v-else icon="mdi-refresh" size="20" :class="[loading ? 'spin-icon-load' : '']"/>
+            </div>
+          </transition>
+          <div class="count" v-show="captchaTime.count > 0">{{ captchaTime.count }}s</div>
+        </div>
+      </template>
+    </v-text-field>
+  </div>
+</template>
 
 <style lang="less">
 @import "@/assets/styles/captcha";

@@ -1,37 +1,38 @@
 <script setup lang="ts">
 
-import {useI18n} from "vue-i18n";
-import {computed, onMounted, Ref, ref} from "vue";
+import {useHead} from "@unhead/vue";
 import {Modifications} from "glow-prow-data";
+import {computed, onMounted, Ref, ref} from "vue";
+import {useI18n} from "vue-i18n";
 import {useRoute} from "vue-router";
-import {useAuthStore} from "~/stores/userAccountStore";
 
+import {useAppStore} from "~/stores/appStore";
+import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
+import {useAuthStore} from "~/stores/userAccountStore";
+import {useWishlistStore} from "~/stores/wishlistStore";
+
+import {useCodexDetailHotkeys} from "@/assets/sripts/codex_detail_hotkeys";
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
+import {number, storage, getAppUrl} from "@/assets/sripts/index";
+
+import AffixContainerView from "@/components/AffixContainerView.vue";
+import Banner from "@/components/Banner.vue";
+import BySeasonWidget from "@/components/BySeasonCardWidget.vue";
+import CodexItemStatsCard from "@/components/CodexItemStatsCard.vue";
+import CollectionToggle from "@/components/CollectionToggle.vue";
+import CommentWidget from "@/components/CommentWidget.vue";
+import HorizontalScrollList from "@/components/HorizontalScrollList.vue";
+import LikeWidget from "@/components/LikeWidget.vue";
+import ShareWidget from "@/components/ShareWidget.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import ModDescription from "@/components/snbWidget/modDescription.vue";
+import ModIconWidget from "@/components/snbWidget/modIconWidget.vue";
 import ModName from "@/components/snbWidget/modName.vue";
+import WeaponModificationWidget from "@/components/snbWidget/weaponModificationWidget.vue";
+import WishlistMatchWidget from "@/components/snbWidget/wishlistMatchWidget.vue";
 import Time from "@/components/Time.vue";
 import TimeView from "@/components/TimeView.vue";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import CommentWidget from "@/components/CommentWidget.vue";
-import BySeasonWidget from "@/components/BySeasonCardWidget.vue";
-import WeaponModificationWidget from "@/components/snbWidget/weaponModificationWidget.vue";
-import AffixContainerView from "@/components/AffixContainerView.vue";
-import ModIconWidget from "@/components/snbWidget/modIconWidget.vue";
-import ModDescription from "@/components/snbWidget/modDescription.vue";
-import LikeWidget from "@/components/LikeWidget.vue";
-import {number, storage, getAppUrl} from "@/assets/sripts/index";
-import {useHead} from "@unhead/vue";
-import ShareWidget from "@/components/ShareWidget.vue";
-import CollectionToggle from "@/components/CollectionToggle.vue";
-import {useCodexDetailHotkeys} from "@/assets/sripts/codex_detail_hotkeys";
-import CodexItemStatsCard from "@/components/CodexItemStatsCard.vue";
-import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
-
-import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
 import VerticalScrollList from "@/components/VerticalScrollList.vue";
-import HorizontalScrollList from "@/components/HorizontalScrollList.vue";
-import {useAppStore} from "~/stores/appStore";
-import {useWishlistStore} from "~/stores/wishlistStore";
-import WishlistMatchWidget from "@/components/snbWidget/wishlistMatchWidget.vue";
-import Banner from "@/components/Banner.vue";
 
 const {t, messages} = useI18n(),
     route = useRoute(),

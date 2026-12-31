@@ -1,11 +1,13 @@
 <script setup lang="ts">
+import {Ships} from "glow-prow-data";
+import {Ship} from "glow-prow-data/src/entity/Ships";
 import {computed} from "vue";
+
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
+
 import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import ShipIconWidget from "@/components/snbWidget/shipIconWidget.vue";
 import ShipName from "@/components/snbWidget/shipName.vue";
-import {Ships} from "glow-prow-data";
-import {Ship} from "glow-prow-data/src/entity/Ships";
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
 
 const props = defineProps<{ id: string }>(),
     {sanitizeString} = useI18nUtils(),

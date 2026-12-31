@@ -1,14 +1,9 @@
 <script setup lang="ts">
+import "vue-json-pretty/lib/styles.css";
 import { computed, ref, watch, Ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { useRouter } from "vue-router";
-import { useNoticeStore } from "~/stores/noticeStore";
-import { handleApiError } from "@/assets/sripts/error_handler";
-import { useRankingDesignedApi } from "@/assets/sripts/api/ranking_designed_service";
-import RankingDesignedItemsDataProcessing from "@/assets/sripts/ranking_designed_items_data_processing";
-import Loading from "@/components/Loading.vue";
 import VueJsonPretty from "vue-json-pretty";
-import "vue-json-pretty/lib/styles.css";
+import { useRouter } from "vue-router";
 
 const { t, messages, locale } = useI18n();
 const router = useRouter();
@@ -25,8 +20,14 @@ const setSettingLoading = ref(false);
 const delLoading = ref(false);
 const deleteDialog = ref(false);
 const tabValue = ref("conventional");
-
 import languagesConfig from "@/config/languages";
+import { useNoticeStore } from "~/stores/noticeStore";
+
+import { useRankingDesignedApi } from "@/assets/sripts/api/ranking_designed_service";
+import { handleApiError } from "@/assets/sripts/error_handler";
+import RankingDesignedItemsDataProcessing from "@/assets/sripts/ranking_designed_items_data_processing";
+
+import Loading from "@/components/Loading.vue";
 
 // 可用语言列表
 const languages = computed(() => {

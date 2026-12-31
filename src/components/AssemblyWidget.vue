@@ -1,33 +1,34 @@
 <script setup lang="ts">
-import {computed, nextTick, provide, reactive, Ref, ref, toRaw, useAttrs, useSlots, watch} from "vue";
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
-import {useRoute} from "vue-router";
-import {AssemblyAttr, AssemblyWidgetProps, AssemblyWorkshopData} from "@/assets/types";
-import {number} from "@/assets/sripts/index"
 import {Ships, Ultimates} from "glow-prow-data";
 import {Item, Items} from "glow-prow-data/src/entity/Items";
 import {Ship} from "glow-prow-data/src/entity/Ships";
+import {computed, nextTick, provide, reactive, Ref, ref, toRaw, useAttrs, useSlots, watch} from "vue";
+import {useRoute} from "vue-router";
+import {useDisplay} from "vuetify/framework";
 
 import shipSlotMapping from "@/config/shipsConfig.json";
+import {useAppStore} from "~/stores/appStore";
+import {useNoticeStore} from "~/stores/noticeStore";
 
-import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import AssemblyDataProcessing from "@/assets/sripts/assembly_data_processing";
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
+import {number} from "@/assets/sripts/index"
+import {AssemblyAttr, AssemblyWidgetProps, AssemblyWorkshopData} from "@/assets/types";
+
 import EmptyView from "./EmptyView.vue";
 import ShipIconWidget from "./snbWidget/shipIconWidget.vue";
 import ShipTopDownPerspectiveWidget from "./snbWidget/shipTopDownPerspectiveWidget.vue";
-import UltimateIconWidget from "@/components/snbWidget/ultimateIconWidget.vue";
-import WeaponModificationWidget from "@/components/snbWidget/weaponModificationWidget.vue";
 import AssemblyClassificationShowList from "@/components/AssemblyClassificationShowList.vue";
-import AssemblyDataProcessing from "@/assets/sripts/assembly_data_processing";
-import ShipName from "@/components/snbWidget/shipName.vue";
-import ItemName from "@/components/snbWidget/itemName.vue";
-import UltimateName from "@/components/snbWidget/ultimateName.vue";
-import WeaponModificationOnlyShowWidget from "@/components/snbWidget/weaponModificationOnlyShowWidget.vue";
 import AssemblySvgIcon from "@/components/AssemblySvgIcon.vue";
 import ItemView from "@/components/ItemView.vue";
-import {useDisplay} from "vuetify/framework";
-import {useAppStore} from "~/stores/appStore";
-import {useNoticeStore} from "~/stores/noticeStore";
+import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
+import ItemName from "@/components/snbWidget/itemName.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import ShipName from "@/components/snbWidget/shipName.vue";
+import UltimateIconWidget from "@/components/snbWidget/ultimateIconWidget.vue";
+import UltimateName from "@/components/snbWidget/ultimateName.vue";
+import WeaponModificationOnlyShowWidget from "@/components/snbWidget/weaponModificationOnlyShowWidget.vue";
+import WeaponModificationWidget from "@/components/snbWidget/weaponModificationWidget.vue";
 
 const poops = withDefaults(defineProps<AssemblyWidgetProps>(), {
       readonly: false,

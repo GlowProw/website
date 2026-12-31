@@ -1,26 +1,28 @@
 <script setup lang="ts">
+import {useHead} from "@unhead/vue";
+import {Enemies, Enemy, MapLocations} from "glow-prow-data";
 import {computed, onMounted} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRoute, useRouter} from "vue-router";
-import {useHead} from "@unhead/vue";
-import {Enemies, Enemy, MapLocations} from "glow-prow-data";
 
-import Banner from "@/components/Banner.vue";
-import CommentWidget from "@/components/CommentWidget.vue";
-import LikeWidget from "@/components/LikeWidget.vue";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import EnemiesIconWidget from "@/components/snbWidget/enemiesIconWidget.vue";
-import EnemiesName from "@/components/snbWidget/enemiesName.vue";
-import EnemiesDescriptions from "@/components/snbWidget/enemiesDescriptions.vue";
-import LootEntriesWidget from "@/components/snbWidget/lootEntriesWidget.vue";
-import BySeasonWidget from "@/components/BySeasonCardWidget.vue";
-import ByMapWidget from "@/components/ByMapWidget.vue";
-import TimeView from "@/components/TimeView.vue";
-import AffixContainerView from "@/components/AffixContainerView.vue";
-import VerticalScrollList from "@/components/VerticalScrollList.vue";
 import {useAuthStore} from "~/stores/userAccountStore";
+
 import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 import {getAppUrl, storage} from "@/assets/sripts/index";
+
+import AffixContainerView from "@/components/AffixContainerView.vue";
+import Banner from "@/components/Banner.vue";
+import ByMapWidget from "@/components/ByMapWidget.vue";
+import BySeasonWidget from "@/components/BySeasonCardWidget.vue";
+import CommentWidget from "@/components/CommentWidget.vue";
+import LikeWidget from "@/components/LikeWidget.vue";
+import EnemiesDescriptions from "@/components/snbWidget/enemiesDescriptions.vue";
+import EnemiesIconWidget from "@/components/snbWidget/enemiesIconWidget.vue";
+import EnemiesName from "@/components/snbWidget/enemiesName.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import LootEntriesWidget from "@/components/snbWidget/lootEntriesWidget.vue";
+import TimeView from "@/components/TimeView.vue";
+import VerticalScrollList from "@/components/VerticalScrollList.vue";
 
 const {t} = useI18n(),
     router = useRouter(),

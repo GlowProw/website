@@ -5,11 +5,14 @@
  */
 import {computed, onBeforeUnmount, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
+import {VHotkey} from 'vuetify/components/VHotkey'
+
 import {useHotkeysStore} from '~/stores/hotkeysStore'
 import {useNoticeStore} from '~/stores/noticeStore'
-import type {HotkeyItem, HotkeyLocation, HotkeyMode} from '@/assets/types/Hotkeys'
+
 import {useOS} from '@/assets/sripts/os'
-import {VHotkey} from 'vuetify/components/VHotkey'
+import type {HotkeyItem, HotkeyLocation, HotkeyMode} from '@/assets/types/Hotkeys'
+
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
 import AffixContainerView from "@/components/AffixContainerView.vue";
 import EmptyView from "@/components/EmptyView.vue";

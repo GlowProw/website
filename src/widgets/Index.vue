@@ -1,14 +1,7 @@
-<template>
-  <div class="glow-prow-widget-root" id="glow-prow-widget-root">
-    <router-view v-slot="{ Component }">
-      <component :is="Component" @vue:mounted="handleComponentMounted" />
-    </router-view>
-  </div>
-</template>
-
 <script setup lang="ts">
 import { nextTick, onMounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
+
 import { notifyWidgetReady } from '@/widgets/widgetNotifier';
 
 const route = useRoute();
@@ -62,7 +55,7 @@ const triggerReadyNotification = () => {
   });
 };
 
-const handleComponentMounted = () => {
+const onComponentMounted = () => {
   triggerReadyNotification();
 };
 
@@ -78,7 +71,15 @@ watch(
 );
 </script>
 
-<style scoped>
+<template>
+  <div class="glow-prow-widget-root" id="glow-prow-widget-root">
+    <router-view v-slot="{ Component }">
+      <component :is="Component" @vue:mounted="onComponentMounted" />
+    </router-view>
+  </div>
+</template>
+
+<style scoped lang="less">
 .glow-prow-widget-root {
   width: 100%;
   min-height: 100vh;

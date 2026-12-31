@@ -1,17 +1,19 @@
 <script setup lang="ts">
 
-import MaterialName from "@/components/snbWidget/materialName.vue";
-import FactionIconWidget from "@/components/snbWidget/factionIconWidget.vue";
-import MaterialIconWidget from "@/components/snbWidget/materialIconWidget.vue";
-import EmptyView from "@/components/EmptyView.vue";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import {Item, Materials, Ship} from "glow-prow-data";
-import {useI18n} from "vue-i18n";
 import {nextTick, onMounted, type Ref, ref, UnwrapRef, useSlots, watch} from "vue";
+import {useI18n} from "vue-i18n";
 import {useRoute, useRouter} from "vue-router";
-import HtmlLink from "@/components/HtmlLink.vue";
-import MaterialNameRarity from "@/components/snbWidget/materialNameRarity.vue";
+
 import {useAppStore} from "~/stores/appStore";
+
+import EmptyView from "@/components/EmptyView.vue";
+import HtmlLink from "@/components/HtmlLink.vue";
+import FactionIconWidget from "@/components/snbWidget/factionIconWidget.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import MaterialIconWidget from "@/components/snbWidget/materialIconWidget.vue";
+import MaterialName from "@/components/snbWidget/materialName.vue";
+import MaterialNameRarity from "@/components/snbWidget/materialNameRarity.vue";
 
 const props = withDefaults(
         defineProps<{ data: Item | Ship, isTitle?: boolean, isRawMaterials?: boolean }>(),

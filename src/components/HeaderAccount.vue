@@ -1,16 +1,19 @@
 <script setup lang="ts">
-import {computed} from "vue";
 import {storeToRefs} from "pinia";
-import {useAuthStore} from "~/stores/userAccountStore";
+import {computed} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRoute, useRouter} from "vue-router";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import {useMessagesUnreadStore} from "~/stores/messagesUnreadStore";
-import {useMessagesDrawerStore} from "~/stores/messagesDrawerStore";
-import {useAppStore} from "~/stores/appStore";
-import {apis, storage} from "@/assets/sripts";
+
 import languagesConfig, {DEFAULT_LANG, setCurrentLang, SUPPORTED_LANGS} from "@/config/languages";
+import {useAppStore} from "~/stores/appStore";
+import {useMessagesDrawerStore} from "~/stores/messagesDrawerStore";
+import {useMessagesUnreadStore} from "~/stores/messagesUnreadStore";
+import {useAuthStore} from "~/stores/userAccountStore";
+
+import {apis, storage} from "@/assets/sripts";
 import type {HeaderAccountType} from "@/assets/types/User";
+
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import UserAvatar from "@/components/UserAvatar.vue";
 
 const authStore = useAuthStore(),
@@ -229,7 +232,7 @@ const userSpaceRoute = computed(() => {
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 .unread-badge {
   min-width: 18px;
   height: 18px;

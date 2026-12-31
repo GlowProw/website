@@ -1,14 +1,16 @@
 <script setup lang="ts">
+import {storeToRefs} from "pinia";
 import {computed, onMounted, type Ref, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
 import {useRoute} from "vue-router";
+
+import {useAppStore} from "~/stores/appStore";
+
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
 import {storage_account} from "@/assets/sripts/index";
 
 import GlobalSearchCoreView from "@/components/GlobalSearchCoreView.vue";
 import SwipeDrawer from "@/components/SwipeDrawer.vue";
-import {useAppStore} from "~/stores/appStore";
-import {storeToRefs} from "pinia";
 
 const {t} = useI18n(),
     route = useRoute(),
@@ -72,9 +74,9 @@ defineOptions({
   </div>
 
   <SwipeDrawer v-model="model" side="right" width="90vw" max-width="1024px">
-    <v-card tile variant="text" class="globalSearchDrawer-card d-flex flex-column border-l">
+    <v-card tile variant="text" class="global-search-drawer-card d-flex flex-column border-l">
       <!-- 内容主体 S -->
-      <div class="globalSearchDrawer-body flex-grow-1 px-4 px-lg-8 pt-2">
+      <div class="global-search-drawer-body flex-grow-1 px-4 px-lg-8 pt-2">
         <GlobalSearchCoreView embedded :active="model" @close="model = false">
           <template #close>
             <v-btn
@@ -91,7 +93,7 @@ defineOptions({
 </template>
 
 <style scoped lang="less">
-.globalSearchDrawer {
+.global-search-drawer {
   &-card {
     flex: 1 1 0;
     min-height: 0;

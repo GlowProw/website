@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {useRoute} from "vue-router";
+
 import SetCardDetail from "@/components/snbWidget/setCardDetail.vue";
 
 const route = useRoute();
@@ -16,7 +17,7 @@ const id = (route.params.id as string) || '';
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 .set-widget {
   background-color: transparent;
   width: 100%;

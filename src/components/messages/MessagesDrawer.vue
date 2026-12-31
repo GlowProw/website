@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import {storeToRefs} from "pinia";
 import {useI18n} from "vue-i18n";
-import SwipeDrawer from "@/components/SwipeDrawer.vue";
-import MessagesPanel from "@/components/messages/MessagesPanel.vue";
+
 import {useMessagesDrawerStore} from "~/stores/messagesDrawerStore";
+
+import MessagesPanel from "@/components/messages/MessagesPanel.vue";
+import SwipeDrawer from "@/components/SwipeDrawer.vue";
 
 const {t} = useI18n();
 const drawerStore = useMessagesDrawerStore();
@@ -34,7 +36,7 @@ defineOptions({name: 'MessagesDrawer'});
   </SwipeDrawer>
 </template>
 
-<style scoped>
+<style scoped lang="less">
 .messages-drawer__body {
   min-height: 0;
   overflow-y: auto;

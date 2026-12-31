@@ -1,221 +1,24 @@
-<template>
-  <div>
-    <v-row align="center" class="mb-2">
-      <v-col>
-        <v-text-field
-            variant="plain"
-            v-model="spaceFilter.data.keyword"
-            clearable
-            @keydown.enter="(e: KeyboardEvent) => !isImeComposing(e) && onFilterSubmit()"
-            @click:prepend="onFilterSubmit"
-            @click:clear="onClearSearch"
-            :placeholder="t('assembly.browse.search')">
-          <template v-slot:prepend>
-            <v-icon icon="mdi-magnify"></v-icon>
-          </template>
-        </v-text-field>
-      </v-col>
-      <v-col cols="auto">
-        <v-btn @click="getUserAssemblysData">
-          <v-icon icon="mdi-refresh" :class="[loading ? 'spin-icon-load' : '']"></v-icon>
-        </v-btn>
-      </v-col>
-    </v-row>
-
-    <v-row>
-      <v-col cols="12" lg="3">
-        <!-- 配装筛选 S -->
-        <AffixContainerView>
-          <AffixBoxHasTitleView :disabled-title="true">
-            <v-row no-gutters>
-              <v-col cols="12">
-                <v-select
-                    tile
-                    :label="t('assembly.browse.sort')"
-                    v-model="spaceFilter.data.sortField"
-                    item-title="label"
-                    item-value="value"
-                    :items="spaceFilter.assumption.timeRanges"></v-select>
-              </v-col>
-              <v-col cols="12">
-                <v-select
-                    tile
-                    v-model="spaceFilter.data.sortOrder"
-                    item-title="label"
-                    item-value="value"
-                    :items="spaceFilter.assumption.slotOrders"></v-select>
-              </v-col>
-              <div class="w-100 v-col-12">
-                <v-expand-transition>
-                  <div v-show="isShowMoreFilters">
-                    <v-row no-gutters>
-                      <v-col cols="12">
-                        <v-select
-                            tile
-                            multiple
-                            chips
-                            closable-chips
-                            clearable
-                            :label="t('assembly.browse.filter.season')"
-                            v-model="spaceFilter.data.seasons"
-                            :items="seasonOptions"
-                            item-title="label"
-                            item-value="value"></v-select>
-                      </v-col>
-                      <v-col cols="12">
-                        <v-select
-                            tile
-                            multiple
-                            chips
-                            closable-chips
-                            clearable
-                            :label="t('assembly.browse.filter.tags')"
-                            v-model="spaceFilter.data.tags"
-                            :items="groupedTagSelectItems"
-                            item-title="label"
-                            item-value="value">
-                          <template v-slot:item="{ item }">
-                            <v-divider v-if="unwrapTagSelectItem(item).kind === 'divider'" class="my-1" />
-                            <v-list-item
-                                v-else-if="unwrapTagSelectItem(item).kind === 'group'"
-                                density="compact"
-                                class="font-weight-bold"
-                                @click.stop="toggleTagGroup(unwrapTagSelectItem(item).childValues)">
-                              <template v-slot:prepend>
-                                <v-checkbox-btn
-                                    :model-value="isTagGroupAllSelected(unwrapTagSelectItem(item).childValues)"
-                                    :indeterminate="isTagGroupIndeterminate(unwrapTagSelectItem(item).childValues)"
-                                    color="amber"
-                                    @click.stop="toggleTagGroup(unwrapTagSelectItem(item).childValues)" />
-                              </template>
-                              <v-list-item-title class="font-weight-bold text-amber">
-                                {{ unwrapTagSelectItem(item).label }}
-                              </v-list-item-title>
-                            </v-list-item>
-                            <v-list-item
-                                v-else
-                                density="compact"
-                                class="pl-8"
-                                @click.stop="toggleSingleTag(unwrapTagSelectItem(item).value)">
-                              <template v-slot:prepend>
-                                <v-checkbox-btn
-                                    :model-value="spaceFilter.data.tags.includes(unwrapTagSelectItem(item).value)"
-                                    color="amber"
-                                    @click.stop="toggleSingleTag(unwrapTagSelectItem(item).value)" />
-                              </template>
-                              <v-list-item-title>
-                                {{ unwrapTagSelectItem(item).label }}
-                              </v-list-item-title>
-                            </v-list-item>
-                          </template>
-                        </v-select>
-                      </v-col>
-                      <v-col cols="12">
-                        <v-select
-                            tile
-                            :label="t('assembly.browse.filter.pageSize')"
-                            v-model="spacePagination.pageSize"
-                            :items="PAGE_SIZE_OPTIONS"></v-select>
-                      </v-col>
-                    </v-row>
-                  </div>
-                </v-expand-transition>
-              </div>
-              <v-col cols="12">
-                <div class="mb-4">
-                  <p class="mb-2 ">{{ t('assembly.browse.createdTimeRange') }}</p>
-                  <TimeFrame v-model="spaceFilter.data.createdStartAndEnd" :allow-future="false" :allow-mode-switch="false"></TimeFrame>
-                </div>
-              </v-col>
-              <v-col cols="12">
-                <div class="mb-4">
-                  <p class="mb-2 ">{{ t('assembly.browse.updatedTimeRange') }}</p>
-                  <TimeFrame v-model="spaceFilter.data.updatedStartAndEnd" :allow-future="false"></TimeFrame>
-                </div>
-              </v-col>
-            </v-row>
-
-            <div class="d-flex align-center ga-2 mt-2">
-              <v-btn class="flex-grow-1" @click="onFilterSubmit">
-                {{ t('basic.button.submit') }}
-              </v-btn>
-              <v-btn
-                  variant="tonal"
-                  min-width="36"
-                  width="60"
-                  class="px-0"
-                  :color="activeMoreFiltersCount > 0 ? 'amber' : undefined"
-                  @click="isShowMoreFilters = !isShowMoreFilters">
-                <v-badge
-                    v-if="activeMoreFiltersCount > 0"
-                    :content="activeMoreFiltersCount"
-                    color="amber"
-                    inline
-                    floating>
-                  <v-icon :icon="isShowMoreFilters ? 'mdi-chevron-up' : 'mdi-chevron-down'"></v-icon>
-                </v-badge>
-                <v-icon v-else :icon="isShowMoreFilters ? 'mdi-chevron-up' : 'mdi-chevron-down'"></v-icon>
-              </v-btn>
-            </div>
-
-            <template v-slot:title>
-              <v-icon icon="mdi-filter"></v-icon>
-              {{ t('assembly.browse.filterTitle') }}
-            </template>
-          </AffixBoxHasTitleView>
-        </AffixContainerView>
-        <!-- 配装筛选 E -->
-      </v-col>
-
-      <v-col cols="12" lg="9">
-        <div class="position-relative" style="min-height: 320px;">
-          <v-row v-if="userAssemblysData.data && userAssemblysData.data.length > 0" class="">
-            <v-col cols="12" md="6" lg="6" v-for="(i, index) in userAssemblysData.data" :key="i.uuid || index">
-              <AssemblyTempCard :item="i" />
-            </v-col>
-          </v-row>
-
-          <div class="text-center py-10" v-else-if="!loading">
-            <EmptyView></EmptyView>
-          </div>
-
-          <!-- 分页 S -->
-          <PaginationBar
-              v-if="userAssemblysData.pagination"
-              v-model:page="spacePagination.page"
-              :pagination="userAssemblysData.pagination"
-              class="mt-8"
-              @change="onPageChange" />
-          <!-- 分页 E -->
-
-          <div v-if="loading" class="d-flex justify-center align-center py-10">
-            <Loading size="50"></Loading>
-          </div>
-        </div>
-      </v-col>
-    </v-row>
-  </div>
-</template>
-
 <script setup lang="ts">
+import {Seasons} from 'glow-prow-data';
 import {computed, inject, onMounted, ref, watch, Ref} from 'vue';
 import {useI18n} from 'vue-i18n';
 import {useRoute, useRouter, type LocationQueryRaw} from 'vue-router';
-import {Seasons} from 'glow-prow-data';
-import {apis, isImeComposing} from '@/assets/sripts';
-import {useI18nReadName} from '@/assets/sripts/i18n_read_name';
-import {useNoticeStore} from '~/stores/noticeStore';
-import {handleApiError} from '@/assets/sripts/error_handler';
-import {AssemblyListResult} from '@/assets/types';
-import {ASSEMBLY_TAG_GROUPS} from '@/components/AssemblyTagsWidget.vue';
 
+import {useNoticeStore} from '~/stores/noticeStore';
+
+import {apis, isImeComposing} from '@/assets/sripts';
+import {handleApiError} from '@/assets/sripts/error_handler';
+import {useI18nReadName} from '@/assets/sripts/i18n_read_name';
+import {AssemblyListResult} from '@/assets/types';
+
+import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
+import AffixContainerView from "@/components/AffixContainerView.vue";
+import {ASSEMBLY_TAG_GROUPS} from '@/components/AssemblyTagsWidget.vue';
 import AssemblyTempCard from '@/components/AssemblyTempCard.vue';
 import EmptyView from '@/components/EmptyView.vue';
 import Loading from '@/components/Loading.vue';
 import PaginationBar from '@/components/PaginationBar.vue';
 import TimeFrame from '@/components/TimeFrame.vue';
-import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
-import AffixContainerView from "@/components/AffixContainerView.vue";
 
 const {t} = useI18n();
 const {season: readSeason} = useI18nReadName();
@@ -575,3 +378,202 @@ defineOptions({
   name: 'SpaceAssemblys',
 });
 </script>
+
+<template>
+  <div>
+    <v-row align="center" class="mb-2">
+      <v-col>
+        <v-text-field
+            variant="plain"
+            v-model="spaceFilter.data.keyword"
+            clearable
+            @keydown.enter="(e: KeyboardEvent) => !isImeComposing(e) && onFilterSubmit()"
+            @click:prepend="onFilterSubmit"
+            @click:clear="onClearSearch"
+            :placeholder="t('assembly.browse.search')">
+          <template v-slot:prepend>
+            <v-icon icon="mdi-magnify"></v-icon>
+          </template>
+        </v-text-field>
+      </v-col>
+      <v-col cols="auto">
+        <v-btn @click="getUserAssemblysData">
+          <v-icon icon="mdi-refresh" :class="[loading ? 'spin-icon-load' : '']"></v-icon>
+        </v-btn>
+      </v-col>
+    </v-row>
+
+    <v-row>
+      <v-col cols="12" lg="3">
+        <!-- 配装筛选 S -->
+        <AffixContainerView>
+          <AffixBoxHasTitleView :disabled-title="true">
+            <v-row no-gutters>
+              <v-col cols="12">
+                <v-select
+                    tile
+                    :label="t('assembly.browse.sort')"
+                    v-model="spaceFilter.data.sortField"
+                    item-title="label"
+                    item-value="value"
+                    :items="spaceFilter.assumption.timeRanges"></v-select>
+              </v-col>
+              <v-col cols="12">
+                <v-select
+                    tile
+                    v-model="spaceFilter.data.sortOrder"
+                    item-title="label"
+                    item-value="value"
+                    :items="spaceFilter.assumption.slotOrders"></v-select>
+              </v-col>
+              <div class="w-100 v-col-12">
+                <v-expand-transition>
+                  <div v-show="isShowMoreFilters">
+                    <v-row no-gutters>
+                      <v-col cols="12">
+                        <v-select
+                            tile
+                            multiple
+                            chips
+                            closable-chips
+                            clearable
+                            :label="t('assembly.browse.filter.season')"
+                            v-model="spaceFilter.data.seasons"
+                            :items="seasonOptions"
+                            item-title="label"
+                            item-value="value"></v-select>
+                      </v-col>
+                      <v-col cols="12">
+                        <v-select
+                            tile
+                            multiple
+                            chips
+                            closable-chips
+                            clearable
+                            :label="t('assembly.browse.filter.tags')"
+                            v-model="spaceFilter.data.tags"
+                            :items="groupedTagSelectItems"
+                            item-title="label"
+                            item-value="value">
+                          <template v-slot:item="{ item }">
+                            <v-divider v-if="unwrapTagSelectItem(item).kind === 'divider'" class="my-1" />
+                            <v-list-item
+                                v-else-if="unwrapTagSelectItem(item).kind === 'group'"
+                                density="compact"
+                                class="font-weight-bold"
+                                @click.stop="toggleTagGroup(unwrapTagSelectItem(item).childValues)">
+                              <template v-slot:prepend>
+                                <v-checkbox-btn
+                                    :model-value="isTagGroupAllSelected(unwrapTagSelectItem(item).childValues)"
+                                    :indeterminate="isTagGroupIndeterminate(unwrapTagSelectItem(item).childValues)"
+                                    color="amber"
+                                    @click.stop="toggleTagGroup(unwrapTagSelectItem(item).childValues)" />
+                              </template>
+                              <v-list-item-title class="font-weight-bold text-amber">
+                                {{ unwrapTagSelectItem(item).label }}
+                              </v-list-item-title>
+                            </v-list-item>
+                            <v-list-item
+                                v-else
+                                density="compact"
+                                class="pl-8"
+                                @click.stop="toggleSingleTag(unwrapTagSelectItem(item).value)">
+                              <template v-slot:prepend>
+                                <v-checkbox-btn
+                                    :model-value="spaceFilter.data.tags.includes(unwrapTagSelectItem(item).value)"
+                                    color="amber"
+                                    @click.stop="toggleSingleTag(unwrapTagSelectItem(item).value)" />
+                              </template>
+                              <v-list-item-title>
+                                {{ unwrapTagSelectItem(item).label }}
+                              </v-list-item-title>
+                            </v-list-item>
+                          </template>
+                        </v-select>
+                      </v-col>
+                      <v-col cols="12">
+                        <v-select
+                            tile
+                            :label="t('assembly.browse.filter.pageSize')"
+                            v-model="spacePagination.pageSize"
+                            :items="PAGE_SIZE_OPTIONS"></v-select>
+                      </v-col>
+                    </v-row>
+                  </div>
+                </v-expand-transition>
+              </div>
+              <v-col cols="12">
+                <div class="mb-4">
+                  <p class="mb-2 ">{{ t('assembly.browse.createdTimeRange') }}</p>
+                  <TimeFrame v-model="spaceFilter.data.createdStartAndEnd" :allow-future="false" :allow-mode-switch="false"></TimeFrame>
+                </div>
+              </v-col>
+              <v-col cols="12">
+                <div class="mb-4">
+                  <p class="mb-2 ">{{ t('assembly.browse.updatedTimeRange') }}</p>
+                  <TimeFrame v-model="spaceFilter.data.updatedStartAndEnd" :allow-future="false"></TimeFrame>
+                </div>
+              </v-col>
+            </v-row>
+
+            <div class="d-flex align-center ga-2 mt-2">
+              <v-btn class="flex-grow-1" @click="onFilterSubmit">
+                {{ t('basic.button.submit') }}
+              </v-btn>
+              <v-btn
+                  variant="tonal"
+                  min-width="36"
+                  width="60"
+                  class="px-0"
+                  :color="activeMoreFiltersCount > 0 ? 'amber' : undefined"
+                  @click="isShowMoreFilters = !isShowMoreFilters">
+                <v-badge
+                    v-if="activeMoreFiltersCount > 0"
+                    :content="activeMoreFiltersCount"
+                    color="amber"
+                    inline
+                    floating>
+                  <v-icon :icon="isShowMoreFilters ? 'mdi-chevron-up' : 'mdi-chevron-down'"></v-icon>
+                </v-badge>
+                <v-icon v-else :icon="isShowMoreFilters ? 'mdi-chevron-up' : 'mdi-chevron-down'"></v-icon>
+              </v-btn>
+            </div>
+
+            <template v-slot:title>
+              <v-icon icon="mdi-filter"></v-icon>
+              {{ t('assembly.browse.filterTitle') }}
+            </template>
+          </AffixBoxHasTitleView>
+        </AffixContainerView>
+        <!-- 配装筛选 E -->
+      </v-col>
+
+      <v-col cols="12" lg="9">
+        <div class="position-relative" style="min-height: 320px;">
+          <v-row v-if="userAssemblysData.data && userAssemblysData.data.length > 0" class="">
+            <v-col cols="12" md="6" lg="6" v-for="(i, index) in userAssemblysData.data" :key="i.uuid || index">
+              <AssemblyTempCard :item="i" />
+            </v-col>
+          </v-row>
+
+          <div class="text-center py-10" v-else-if="!loading">
+            <EmptyView></EmptyView>
+          </div>
+
+          <!-- 分页 S -->
+          <PaginationBar
+              v-if="userAssemblysData.pagination"
+              v-model:page="spacePagination.page"
+              :pagination="userAssemblysData.pagination"
+              class="mt-8"
+              @change="onPageChange" />
+          <!-- 分页 E -->
+
+          <div v-if="loading" class="d-flex justify-center align-center py-10">
+            <Loading size="50"></Loading>
+          </div>
+        </div>
+      </v-col>
+    </v-row>
+  </div>
+</template>

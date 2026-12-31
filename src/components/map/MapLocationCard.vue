@@ -1,3 +1,143 @@
+<script setup lang="ts">
+import { Enemies } from 'glow-prow-data';
+import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useDisplay } from 'vuetify/framework';
+
+import { useI18nReadName } from "@/assets/sripts/i18n_read_name";
+
+import ShinyText from "@/components/ShinyText.vue";
+import EnemiesDescriptions from "@/components/snbWidget/enemiesDescriptions.vue";
+import EnemiesName from "@/components/snbWidget/enemiesName.vue";
+import FactionIconWidget from "@/components/snbWidget/factionIconWidget.vue";
+import FactionNameWidget from "@/components/snbWidget/factionNameWidget.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import MapLocationAvailableNpcWidget from "@/components/snbWidget/mapLocationAvailableNpcWidget.vue";
+import MapLocationAvailableTreasureMapWidget from "@/components/snbWidget/mapLocationAvailableTreasureMapWidget.vue";
+import MapLocationName from "@/components/snbWidget/mapLocationName.vue";
+import MapPossibleLoot from "@/components/snbWidget/mapPossibleLoot.vue";
+import ShieldWidget from "@/components/snbWidget/shieldWidget.vue";
+import Textarea from "@/components/textarea/index.vue";
+import Time from "@/components/Time.vue";
+import TimeView from "@/components/TimeView.vue";
+
+const props = withDefaults(defineProps<{
+  modelValue: boolean;
+  selectedLocation: any;
+  getCategoryIcon: (category: string) => string;
+  getPersonalMarkerIcon: () => string;
+  nearbyPoints: any[];
+  isDebug?: boolean;
+}>(), {
+  isDebug: false,
+});
+
+const emit = defineEmits<{
+  (e: 'update:modelValue', value: boolean): void;
+  (e: 'edit-marker', location: any): void;
+  (e: 'clone-marker', location: any): void;
+  (e: 'copy-marker-json', location: any): void;
+  (e: 'copy-marker-coords', location: any): void;
+}>();
+
+const { t, te } = useI18n();
+const { mobile } = useDisplay();
+const { enemy } = useI18nReadName();
+
+const codexCategories = ['den', 'outpost', 'capitalSettlement', 'settlement', 'foundry', 'lumberyard', 'weaver', 'militaryBase', 'megafort'];
+
+const isCodexLocation = computed(() => {
+  if (!props.selectedLocation) return false;
+  return codexCategories.includes(props.selectedLocation.category);
+});
+
+/**
+ * 敌人坐标：名称与描述统一走 enemiesName / enemiesDescriptions 组件的数据来源
+ */
+const isEnemyLocation = computed(() => !!props.selectedLocation?.enemyId);
+
+const hasEnemyDescription = computed(() => {
+  if (!isEnemyLocation.value) return false
+  const enemyId = props.selectedLocation.enemyId
+  if (((Enemies as any)[enemyId]?.routes || []).length) return true
+  return !!enemy(enemyId).description()
+});
+
+/**
+ * 世界等级：key 为世界编号，value 为该世界下的敌人等级
+ */
+const worldTiers = computed<Record<string, number>>(() => props.selectedLocation?.worldTiers || {});
+const worldTierKeys = computed(() => Object.keys(worldTiers.value).sort((a, b) => Number(a) - Number(b)));
+
+/**
+ * 卡片头部盾牌显示最高世界下的等级，没有世界等级时回退到基础等级
+ */
+const activeRank = computed(() => {
+  const topTier = worldTierKeys.value[worldTierKeys.value.length - 1];
+  const tierRank = topTier ? worldTiers.value[topTier] : undefined;
+  return tierRank || props.selectedLocation?.baseRank;
+});
+
+const getLocationTitle = computed(() => {
+  const loc = props.selectedLocation;
+  if (!loc) return '';
+  if (loc.enemyId) {
+    return enemy(loc.enemyId).name();
+  }
+  if (loc.id && te(`snb.locations.${loc.id}`)) {
+    return t(`snb.locations.${loc.id}`);
+  }
+  if (loc.id && te(`snb.mapLocations.${loc.id}.name`)) {
+    return t(`snb.mapLocations.${loc.id}.name`);
+  }
+  if (loc.category && te(`map.types.${loc.category}.name`)) {
+    return t(`map.types.${loc.category}.name`);
+  }
+  if (loc.id && te(`map.types.${loc.id}.name`)) {
+    return t(`map.types.${loc.id}.name`);
+  }
+  return loc.name || loc.id || '';
+});
+
+const getLocationDescription = computed(() => {
+  const loc = props.selectedLocation;
+  if (!loc) return '';
+  if (loc.category && te(`map.types.${loc.category}.description`)) {
+    return t(`map.types.${loc.category}.description`);
+  }
+  if (loc.id && te(`map.types.${loc.id}.description`)) {
+    return t(`map.types.${loc.id}.description`);
+  }
+  if (loc.id && te(`snb.mapLocations.${loc.id}.description`)) {
+    return t(`snb.mapLocations.${loc.id}.description`);
+  }
+  return '';
+});
+
+const closeCard = () => {
+  emit('update:modelValue', false);
+};
+
+const mapLocationAvailableTreasureMapWidget = ref(null);
+
+const treasureMapObtainables = computed(() => {
+  if (!props.selectedLocation.id || !mapLocationAvailableTreasureMapWidget.value)
+    return [].join(',');
+
+  return (mapLocationAvailableTreasureMapWidget.value as any)?.getObtainables().map(i => i.id).join(',') || [];
+});
+
+const hasPossibleLoot = computed(() => {
+  const loot = props.selectedLocation?.possibleLoot;
+  if (!loot) return false;
+  if (Array.isArray(loot)) return loot.length > 0;
+  if (typeof loot === 'object') return Object.keys(loot).length > 0;
+  return false;
+});
+
+defineOptions({ name: 'LocationCard' });
+</script>
+
 <template>
   <v-card
       v-show="modelValue"
@@ -297,144 +437,6 @@
     </template>
   </v-card>
 </template>
-
-<script setup lang="ts">
-import { computed, ref } from 'vue';
-import { useI18n } from 'vue-i18n';
-import { useDisplay } from 'vuetify/framework';
-import { Enemies } from 'glow-prow-data';
-import ShieldWidget from "@/components/snbWidget/shieldWidget.vue";
-import MapLocationName from "@/components/snbWidget/mapLocationName.vue";
-import EnemiesName from "@/components/snbWidget/enemiesName.vue";
-import EnemiesDescriptions from "@/components/snbWidget/enemiesDescriptions.vue";
-import FactionIconWidget from "@/components/snbWidget/factionIconWidget.vue";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import FactionNameWidget from "@/components/snbWidget/factionNameWidget.vue";
-import ShinyText from "@/components/ShinyText.vue";
-import Textarea from "@/components/textarea/index.vue";
-import MapLocationAvailableTreasureMapWidget from "@/components/snbWidget/mapLocationAvailableTreasureMapWidget.vue";
-import MapLocationAvailableNpcWidget from "@/components/snbWidget/mapLocationAvailableNpcWidget.vue";
-import MapPossibleLoot from "@/components/snbWidget/mapPossibleLoot.vue";
-import TimeView from "@/components/TimeView.vue";
-import Time from "@/components/Time.vue";
-import { useI18nReadName } from "@/assets/sripts/i18n_read_name";
-
-const props = withDefaults(defineProps<{
-  modelValue: boolean;
-  selectedLocation: any;
-  getCategoryIcon: (category: string) => string;
-  getPersonalMarkerIcon: () => string;
-  nearbyPoints: any[];
-  isDebug?: boolean;
-}>(), {
-  isDebug: false,
-});
-
-const emit = defineEmits<{
-  (e: 'update:modelValue', value: boolean): void;
-  (e: 'edit-marker', location: any): void;
-  (e: 'clone-marker', location: any): void;
-  (e: 'copy-marker-json', location: any): void;
-  (e: 'copy-marker-coords', location: any): void;
-}>();
-
-const { t, te } = useI18n();
-const { mobile } = useDisplay();
-const { enemy } = useI18nReadName();
-
-const codexCategories = ['den', 'outpost', 'capitalSettlement', 'settlement', 'foundry', 'lumberyard', 'weaver', 'militaryBase', 'megafort'];
-
-const isCodexLocation = computed(() => {
-  if (!props.selectedLocation) return false;
-  return codexCategories.includes(props.selectedLocation.category);
-});
-
-/**
- * 敌人坐标：名称与描述统一走 enemiesName / enemiesDescriptions 组件的数据来源
- */
-const isEnemyLocation = computed(() => !!props.selectedLocation?.enemyId);
-
-const hasEnemyDescription = computed(() => {
-  if (!isEnemyLocation.value) return false
-  const enemyId = props.selectedLocation.enemyId
-  if (((Enemies as any)[enemyId]?.routes || []).length) return true
-  return !!enemy(enemyId).description()
-});
-
-/**
- * 世界等级：key 为世界编号，value 为该世界下的敌人等级
- */
-const worldTiers = computed<Record<string, number>>(() => props.selectedLocation?.worldTiers || {});
-const worldTierKeys = computed(() => Object.keys(worldTiers.value).sort((a, b) => Number(a) - Number(b)));
-
-/**
- * 卡片头部盾牌显示最高世界下的等级，没有世界等级时回退到基础等级
- */
-const activeRank = computed(() => {
-  const topTier = worldTierKeys.value[worldTierKeys.value.length - 1];
-  const tierRank = topTier ? worldTiers.value[topTier] : undefined;
-  return tierRank || props.selectedLocation?.baseRank;
-});
-
-const getLocationTitle = computed(() => {
-  const loc = props.selectedLocation;
-  if (!loc) return '';
-  if (loc.enemyId) {
-    return enemy(loc.enemyId).name();
-  }
-  if (loc.id && te(`snb.locations.${loc.id}`)) {
-    return t(`snb.locations.${loc.id}`);
-  }
-  if (loc.id && te(`snb.mapLocations.${loc.id}.name`)) {
-    return t(`snb.mapLocations.${loc.id}.name`);
-  }
-  if (loc.category && te(`map.types.${loc.category}.name`)) {
-    return t(`map.types.${loc.category}.name`);
-  }
-  if (loc.id && te(`map.types.${loc.id}.name`)) {
-    return t(`map.types.${loc.id}.name`);
-  }
-  return loc.name || loc.id || '';
-});
-
-const getLocationDescription = computed(() => {
-  const loc = props.selectedLocation;
-  if (!loc) return '';
-  if (loc.category && te(`map.types.${loc.category}.description`)) {
-    return t(`map.types.${loc.category}.description`);
-  }
-  if (loc.id && te(`map.types.${loc.id}.description`)) {
-    return t(`map.types.${loc.id}.description`);
-  }
-  if (loc.id && te(`snb.mapLocations.${loc.id}.description`)) {
-    return t(`snb.mapLocations.${loc.id}.description`);
-  }
-  return '';
-});
-
-const closeCard = () => {
-  emit('update:modelValue', false);
-};
-
-const mapLocationAvailableTreasureMapWidget = ref(null);
-
-const treasureMapObtainables = computed(() => {
-  if (!props.selectedLocation.id || !mapLocationAvailableTreasureMapWidget.value)
-    return [].join(',');
-
-  return (mapLocationAvailableTreasureMapWidget.value as any)?.getObtainables().map(i => i.id).join(',') || [];
-});
-
-const hasPossibleLoot = computed(() => {
-  const loot = props.selectedLocation?.possibleLoot;
-  if (!loot) return false;
-  if (Array.isArray(loot)) return loot.length > 0;
-  if (typeof loot === 'object') return Object.keys(loot).length > 0;
-  return false;
-});
-
-defineOptions({ name: 'LocationCard' });
-</script>
 
 <style scoped lang="less">
 @import "@/assets/styles/page-layout";

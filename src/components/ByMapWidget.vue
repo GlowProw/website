@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed, watchEffect } from "vue";
 import { useRoute, useRouter } from "vue-router";
+
 import { use_map_controller } from "@/assets/sripts/use_map_controller";
-import MapView from "@/components/map/MapView.vue";
 import type {ByMapWidgetProps} from "@/assets/types/Map";
+
+import MapView from "@/components/map/MapView.vue";
 
 const props = withDefaults(defineProps<ByMapWidgetProps>(), {
   draggable: true,

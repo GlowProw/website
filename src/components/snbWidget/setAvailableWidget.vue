@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import {Cosmetic, Cosmetics} from "glow-prow-data";
 import {computed} from "vue";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+
 import CosmeticIconWidget from "@/components/snbWidget/cosmeticIconWidget.vue";
 import CosmeticName from "@/components/snbWidget/cosmeticName.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 
 const props = withDefaults(defineProps<{
   id: string;
@@ -25,7 +26,7 @@ defineOptions({
 </script>
 
 <template>
-  <div class="mb-10">
+  <div>
     <slot></slot>
   </div>
   <v-row class="ga-6 mb-2" justify="center">

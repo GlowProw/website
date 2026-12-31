@@ -291,20 +291,20 @@ defineOptions({
       @update:model-value="emit('update:modelValue', $event)">
     <v-card
         border
-        class="standardDialog-card bg-grey-darken-4 pa-2"
+        class="standard-dialog-card bg-grey-darken-4 pa-2"
         :class="{
-          'standardDialog-card--menu': useAnchoredMenu,
-          'standardDialog-card--scrollable': scrollable,
+          'standard-dialog-card--menu': useAnchoredMenu,
+          'standard-dialog-card--scrollable': scrollable,
         }"
         :style="menuCardStyle">
-      <v-card-title class="standardDialog-title py-10 border rounded-lg text-center bg-black position-relative"
+      <v-card-title class="standard-dialog-title py-10 border rounded-lg text-center bg-black position-relative"
       :class="{'mb-4': !$slots.item}">
         <v-btn
             v-if="showClose"
             icon="mdi-close"
             variant="text"
             size="small"
-            class="standardDialog-close position-absolute top-0 right-0 ma-2"
+            class="standard-dialog-close position-absolute top-0 right-0 ma-2"
             :aria-label="t('common.close')"
             @click="close"/>
         <slot name="title">
@@ -314,13 +314,13 @@ defineOptions({
       </v-card-title>
 
       <!-- 顶部卡槽 S -->
-      <v-card-item v-if="$slots.item" class="standardDialog-item pa-0 mx-n2">
+      <v-card-item v-if="$slots.item" class="standard-dialog-item pa-0 mx-n2">
         <slot name="item"></slot>
       </v-card-item>
       <!-- 顶部卡槽 E -->
 
       <v-card-text
-          class="standardDialog-content"
+          class="standard-dialog-content"
           :class="contentClass"
           :style="contentStyle">
         <VerticalScrollList
@@ -329,7 +329,7 @@ defineOptions({
             :is-mask="true"
             :show-controls="true"
             :btnSize="30"
-            class="standardDialog-scroll">
+            class="standard-dialog-scroll">
           <slot></slot>
         </VerticalScrollList>
         <slot v-else></slot>
@@ -343,7 +343,7 @@ defineOptions({
 </template>
 
 <style scoped lang="less">
-.standardDialog-card {
+.standard-dialog-card {
   &--menu {
     max-height: calc(100vh - 32px);
     overflow-y: auto;
@@ -357,12 +357,12 @@ defineOptions({
     max-height: calc(100dvh - 48px);
     overflow: hidden;
 
-    &.standardDialog-card--menu {
+    &.standard-dialog-card--menu {
       max-height: calc(100vh - 32px);
       max-height: calc(100dvh - 32px);
     }
 
-    .standardDialog-content {
+    .standard-dialog-content {
       flex: 1 1 auto;
       min-height: 0;
       overflow: hidden;
@@ -372,16 +372,16 @@ defineOptions({
   }
 }
 
-.standardDialog-title {
+.standard-dialog-title {
   color: inherit;
 }
 
-.standardDialog-item {
+.standard-dialog-item {
   flex: 0 0 auto;
   padding: 0;
 }
 
-.standardDialog-scroll {
+.standard-dialog-scroll {
   flex: 1 1 auto;
   min-height: 0;
 }

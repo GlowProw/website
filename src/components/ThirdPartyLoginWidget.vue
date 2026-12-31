@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { apis } from '@/assets/sripts';
+
 import { useNoticeStore } from '~/stores/noticeStore';
+
 import discordLogo from '@/assets/images/logos/discord.svg';
+import { apis } from '@/assets/sripts';
 
 const props = withDefaults(defineProps<{
   mode?: 'signin' | 'signup' | 'bind';

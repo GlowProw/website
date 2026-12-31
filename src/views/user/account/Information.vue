@@ -1,22 +1,23 @@
 <script setup lang="ts">
-import {useAuthStore} from "~/stores/userAccountStore";
 import {computed, onMounted, type Ref, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRoute, useRouter} from "vue-router";
-import {useNoticeStore} from "~/stores/noticeStore";
 
+import languages from "@/config/languages";
+import {useNoticeStore} from "~/stores/noticeStore";
+import {useAuthStore} from "~/stores/userAccountStore";
+
+import {apis} from "@/assets/sripts";
+import {handleApiError} from "@/assets/sripts/error_handler";
+import {usePageHotkeys} from "@/assets/sripts/page_hotkeys";
+import {notifyReviewResult} from "@/assets/sripts/review";
+import {useRules} from "@/assets/sripts/rules_user";
+
+import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
+import PasswordStrength from "@/components/PasswordStrength.vue";
 import RolesTagWidget from "@/components/RolesTagWidget.vue";
 import Textarea from "@/components/textarea/index.vue";
 import UserAvatar from "@/components/UserAvatar.vue";
-import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
-
-import languages from "@/config/languages";
-import {apis} from "@/assets/sripts";
-import {useRules} from "@/assets/sripts/rules_user";
-import {handleApiError} from "@/assets/sripts/error_handler";
-import {notifyReviewResult} from "@/assets/sripts/review";
-import {usePageHotkeys} from "@/assets/sripts/page_hotkeys";
-import PasswordStrength from "@/components/PasswordStrength.vue";
 
 const authStore = useAuthStore(),
     notice = useNoticeStore(),

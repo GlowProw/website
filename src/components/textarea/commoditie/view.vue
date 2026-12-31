@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import {nodeViewProps, NodeViewWrapper} from "@tiptap/vue-3";
 
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import CommoditieIconWidget from "@/components/snbWidget/commoditieIconWidget.vue";
-import CommoditieNameRarity from "@/components/snbWidget/commoditieNameRarity.vue";
 import CommoditieName from "@/components/snbWidget/commoditieName.vue";
+import CommoditieNameRarity from "@/components/snbWidget/commoditieNameRarity.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import {useTextareaLangContext} from "@/components/textarea/lang/useTextareaLangContext";
 
 const props = defineProps(nodeViewProps)

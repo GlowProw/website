@@ -1,15 +1,17 @@
 <script setup lang="ts">
-import {useIconGlobalStyle} from "@/assets/sripts/use_icon_global_style";
-import {useRoute, useRouter} from "vue-router";
+import {MapLocation, MapLocations} from "glow-prow-data";
 import {computed, defineAsyncComponent, onMounted, type Ref, ref, watch} from "vue";
-import {useI18nUtils} from "@/assets/sripts/i18n_util";
-import {useIntersectionObserver} from "@/assets/sripts/intersection_observer";
-import {rarity} from "@/assets/sripts/index";
+import {useRoute, useRouter} from "vue-router";
+
+import {useAppStore} from "~/stores/appStore";
 import {useAssetsStore} from "~/stores/assetsStore";
 
+import {useI18nUtils} from "@/assets/sripts/i18n_util";
+import {rarity} from "@/assets/sripts/index";
+import {useIntersectionObserver} from "@/assets/sripts/intersection_observer";
+import {useIconGlobalStyle} from "@/assets/sripts/use_icon_global_style";
+
 import Loading from "../Loading.vue";
-import {MapLocation, MapLocations} from "glow-prow-data";
-import {useAppStore} from "~/stores/appStore";
 import ItemCardTooltip from "@/components/snbWidget/itemCardTooltip.vue";
 
 // 悬浮详情卡片采用异步按需加载，避免首屏同步打包大组件

@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import {computed, onMounted, ref} from "vue";
-import {useRoute, useRouter} from "vue-router";
 import {useI18n} from "vue-i18n";
+import {useRoute, useRouter} from "vue-router";
 import {useDisplay} from "vuetify/framework";
-import {apis} from "@/assets/sripts";
+
 import {useNoticeStore} from "~/stores/noticeStore";
-import Silk from "@/components/Silk.vue";
+
+import {apis} from "@/assets/sripts";
+
 import AffixContainerView from "@/components/AffixContainerView.vue";
 import HalfScreenBannerText from "@/components/HalfScreenBannerText.vue";
+import Silk from "@/components/Silk.vue";
 
 const route = useRoute();
 const router = useRouter();

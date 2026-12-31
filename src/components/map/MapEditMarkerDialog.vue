@@ -1,219 +1,20 @@
-<template>
-  <!-- 编辑标记 -->
-  <v-dialog :model-value="modelValue" persistent max-width="1024" @update:model-value="emit('update:modelValue', $event)">
-    <v-card border elevation="12">
-      <v-card-title class="py-10 text-center bg-black mb-4 mx-n5 create-marker-card">
-        <v-img :src="getCategoryIcon(form.category || 'shareLocation')" width="64" height="64" class="mx-auto mb-2"></v-img>
-        <p>
-          {{ isEdit ? t('map.editMarkerTitle') : t('map.createMarker') }}
-        </p>
-      </v-card-title>
-      <template v-slot:append>
-        <v-btn variant="tonal" icon @click="emit('cancel')">
-          <v-icon>mdi-close</v-icon>
-        </v-btn>
-      </template>
-
-      <v-card-text>
-        <v-form ref="formRef">
-          <v-row>
-            <!-- 左侧：小型可交互地图 -->
-            <v-col cols="12" md="6">
-              <v-card variant="tonal" height="320" class="position-relative overflow-hidden rounded-lg border">
-                <MapView
-                    :draggable="true"
-                    :zoomable="true"
-                    :initialZoom="13"
-                    :latitude="initialLat"
-                    :longitude="initialLon"
-                    @map-created="onMiniMapCreated"
-                />
-
-                <!-- 地图控制小工具条 -->
-                <div class="position-absolute top-0 left-0 right-0 pa-2 d-flex align-center justify-space-between mini-map-toolbar">
-                  <span class="text-caption text-amber font-weight-medium">
-                    <v-icon size="16" class="mr-1">mdi-map-marker</v-icon>
-                    {{ t('map.clickToSetMarker') || '点击地图调整标记位置' }}
-                  </span>
-                  <v-btn
-                      v-if="hasValidCoords"
-                      size="x-small"
-                      variant="tonal"
-                      color="amber"
-                      prepend-icon="mdi-crosshairs-gps"
-                      @click="centerOnMarker">
-                    {{ t('map.centerOnMarker') || '定位标记' }}
-                  </v-btn>
-                </div>
-              </v-card>
-
-              <div class="text-caption text-medium-emphasis mt-2 text-center">
-                <v-icon size="small" class="mr-1">mdi-cursor-default-click</v-icon>
-                {{ t('map.clickMapTip') || '在地图上点击任意位置即可更新经纬度' }}
-              </div>
-
-              <v-row density="compact" class="mt-2">
-                <v-col cols="6">
-                  <v-text-field
-                      :model-value="form.longitude"
-                      @update:model-value="patch({ longitude: $event })"
-                      :label="t('map.longitude')"
-                      type="number"
-                      variant="outlined"
-                      density="compact"
-                      :rules="[v => v !== '' && v !== null && v !== undefined && !Number.isNaN(Number(v)) || t('map.invalidCoordinate')]"
-                      required></v-text-field>
-                </v-col>
-                <v-col cols="6">
-                  <v-text-field
-                      :model-value="form.latitude"
-                      @update:model-value="patch({ latitude: $event })"
-                      :label="t('map.latitude')"
-                      type="number"
-                      variant="outlined"
-                      density="compact"
-                      :rules="[v => v !== '' && v !== null && v !== undefined && !Number.isNaN(Number(v)) || t('map.invalidCoordinate')]"
-                      required></v-text-field>
-                </v-col>
-              </v-row>
-            </v-col>
-
-            <!-- 右侧：表单字段 -->
-            <v-col cols="12" md="6">
-              <v-row density="compact">
-                <v-col cols="12" sm="7">
-                  <v-text-field
-                      :model-value="form.title"
-                      @update:model-value="patch({ title: $event })"
-                      :label="t('map.markerName')"
-                      :rules="[v => !!v || t('map.titleRequired')]"
-                      variant="outlined"
-                      density="compact"
-                      maxlength="255"
-                      required></v-text-field>
-                </v-col>
-
-                <v-col cols="12" sm="5">
-                  <v-autocomplete
-                      :model-value="form.category || 'shareLocation'"
-                      @update:model-value="patch({ category: $event })"
-                      :items="categoryOptions"
-                      item-value="value"
-                      item-title="text"
-                      :label="t('map.icon')"
-                      variant="outlined"
-                      density="compact">
-                    <template v-slot:item="{ props, item }">
-                      <v-list-item v-bind="props">
-                        <template v-slot:prepend>
-                          <v-img
-                              v-if="getCategoryIcon(((item as any).raw ?? item).value)"
-                              :src="getCategoryIcon(((item as any).raw ?? item).value)"
-                              width="24"
-                              height="24"
-                              class="mr-2"
-                              contain
-                          />
-                        </template>
-                      </v-list-item>
-                    </template>
-                    <template v-slot:prepend-inner>
-                      <v-img
-                          v-if="getCategoryIcon(form.category || 'shareLocation')"
-                          :src="getCategoryIcon(form.category || 'shareLocation')"
-                          width="20"
-                          height="20"
-                          class="mr-1"
-                          contain
-                      />
-                    </template>
-                  </v-autocomplete>
-                </v-col>
-
-                <v-col cols="12">
-                  <v-select
-                      :model-value="form.collectionUuid"
-                      @update:model-value="onCollectionChange"
-                      item-title="title"
-                      item-value="uuid"
-                      :items="collectionItems"
-                      :label="t('map.selectCollection')"
-                      :placeholder="t('map.noCollection')"
-                      variant="outlined"
-                      density="compact"
-                      clearable></v-select>
-                </v-col>
-
-                <v-col cols="12">
-                  <v-combobox
-                      :model-value="form.tags"
-                      @update:model-value="patch({ tags: $event })"
-                      :label="t('map.tags')"
-                      multiple
-                      chips
-                      variant="outlined"
-                      density="compact"></v-combobox>
-                </v-col>
-
-                <v-col cols="12">
-                  <v-card border class="pa-2 my-1">
-                    <Textarea
-                        :model-value="form.description"
-                        @update:model-value="patch({ description: $event })"
-                        :maxlength="2000"
-                        :label="t('map.markerDescription')"
-                        variant="outlined"
-                        density="compact"
-                        :toolbar="['emote', 'item', 'ship', 'mod', 'ultimate', 'mastery']"></Textarea>
-                  </v-card>
-                </v-col>
-
-                <v-col cols="12">
-                  <v-select
-                      :model-value="publicSelectValue"
-                      @update:model-value="patch({ public: $event })"
-                      item-title="label"
-                      item-value="value"
-                      :items="visibilityItems"
-                      :label="t('map.visibility')"
-                      variant="outlined"
-                      density="compact"
-                      :disabled="!!selectedCollection"
-                      :hint="selectedCollection ? t('map.publicFollowCollection') : undefined"
-                      persistent-hint></v-select>
-                </v-col>
-              </v-row>
-            </v-col>
-          </v-row>
-        </v-form>
-      </v-card-text>
-
-      <v-card-actions class="px-6 py-4">
-        <v-spacer></v-spacer>
-        <v-btn variant="text" @click="emit('cancel')">{{ t('basic.button.cancel') }}</v-btn>
-        <v-btn color="amber" variant="tonal" :loading="saving" @click="onSubmit">
-          {{ isEdit ? t('basic.button.save') : t('basic.button.create') }}
-        </v-btn>
-      </v-card-actions>
-    </v-card>
-  </v-dialog>
-</template>
-
 <script setup lang="ts">
-import {computed, ref, watch} from 'vue';
-import {useI18n} from 'vue-i18n';
-import Map from 'ol/Map';
 import Feature from 'ol/Feature';
 import Point from 'ol/geom/Point';
-import VectorSource from 'ol/source/Vector';
 import VectorLayer from 'ol/layer/Vector';
-import {Icon, Style} from 'ol/style';
+import Map from 'ol/Map';
 import {fromLonLat, toLonLat} from 'ol/proj';
+import VectorSource from 'ol/source/Vector';
+import {Icon, Style} from 'ol/style';
+import {computed, ref, watch} from 'vue';
+import {useI18n} from 'vue-i18n';
+
+import {useAssetsStore} from "~/stores/assetsStore";
 
 import type {PointFormData} from '@/assets/types/Map';
-import Textarea from "@/components/textarea/index.vue";
+
 import MapView from "@/components/map/MapView.vue";
-import {useAssetsStore} from "~/stores/assetsStore";
+import Textarea from "@/components/textarea/index.vue";
 
 const props = defineProps<{
   modelValue: boolean;
@@ -475,6 +276,207 @@ defineOptions({
   name: 'MapEditMarkerDialog'
 });
 </script>
+
+<template>
+  <!-- 编辑标记 -->
+  <v-dialog :model-value="modelValue" persistent max-width="1024" @update:model-value="emit('update:modelValue', $event)">
+    <v-card border elevation="12">
+      <v-card-title class="py-10 text-center bg-black mb-4 mx-n5 create-marker-card">
+        <v-img :src="getCategoryIcon(form.category || 'shareLocation')" width="64" height="64" class="mx-auto mb-2"></v-img>
+        <p>
+          {{ isEdit ? t('map.editMarkerTitle') : t('map.createMarker') }}
+        </p>
+      </v-card-title>
+      <template v-slot:append>
+        <v-btn variant="tonal" icon @click="emit('cancel')">
+          <v-icon>mdi-close</v-icon>
+        </v-btn>
+      </template>
+
+      <v-card-text>
+        <v-form ref="formRef">
+          <v-row>
+            <!-- 左侧：小型可交互地图 -->
+            <v-col cols="12" md="6">
+              <v-card variant="tonal" height="320" class="position-relative overflow-hidden rounded-lg border">
+                <MapView
+                    :draggable="true"
+                    :zoomable="true"
+                    :initialZoom="13"
+                    :latitude="initialLat"
+                    :longitude="initialLon"
+                    @map-created="onMiniMapCreated"
+                />
+
+                <!-- 地图控制小工具条 -->
+                <div class="position-absolute top-0 left-0 right-0 pa-2 d-flex align-center justify-space-between mini-map-toolbar">
+                  <span class="text-caption text-amber font-weight-medium">
+                    <v-icon size="16" class="mr-1">mdi-map-marker</v-icon>
+                    {{ t('map.clickToSetMarker') || '点击地图调整标记位置' }}
+                  </span>
+                  <v-btn
+                      v-if="hasValidCoords"
+                      size="x-small"
+                      variant="tonal"
+                      color="amber"
+                      prepend-icon="mdi-crosshairs-gps"
+                      @click="centerOnMarker">
+                    {{ t('map.centerOnMarker') || '定位标记' }}
+                  </v-btn>
+                </div>
+              </v-card>
+
+              <div class="text-caption text-medium-emphasis mt-2 text-center">
+                <v-icon size="small" class="mr-1">mdi-cursor-default-click</v-icon>
+                {{ t('map.clickMapTip') || '在地图上点击任意位置即可更新经纬度' }}
+              </div>
+
+              <v-row density="compact" class="mt-2">
+                <v-col cols="6">
+                  <v-text-field
+                      :model-value="form.longitude"
+                      @update:model-value="patch({ longitude: $event })"
+                      :label="t('map.longitude')"
+                      type="number"
+                      variant="outlined"
+                      density="compact"
+                      :rules="[v => v !== '' && v !== null && v !== undefined && !Number.isNaN(Number(v)) || t('map.invalidCoordinate')]"
+                      required></v-text-field>
+                </v-col>
+                <v-col cols="6">
+                  <v-text-field
+                      :model-value="form.latitude"
+                      @update:model-value="patch({ latitude: $event })"
+                      :label="t('map.latitude')"
+                      type="number"
+                      variant="outlined"
+                      density="compact"
+                      :rules="[v => v !== '' && v !== null && v !== undefined && !Number.isNaN(Number(v)) || t('map.invalidCoordinate')]"
+                      required></v-text-field>
+                </v-col>
+              </v-row>
+            </v-col>
+
+            <!-- 右侧：表单字段 -->
+            <v-col cols="12" md="6">
+              <v-row density="compact">
+                <v-col cols="12" sm="7">
+                  <v-text-field
+                      :model-value="form.title"
+                      @update:model-value="patch({ title: $event })"
+                      :label="t('map.markerName')"
+                      :rules="[v => !!v || t('map.titleRequired')]"
+                      variant="outlined"
+                      density="compact"
+                      maxlength="255"
+                      required></v-text-field>
+                </v-col>
+
+                <v-col cols="12" sm="5">
+                  <v-autocomplete
+                      :model-value="form.category || 'shareLocation'"
+                      @update:model-value="patch({ category: $event })"
+                      :items="categoryOptions"
+                      item-value="value"
+                      item-title="text"
+                      :label="t('map.icon')"
+                      variant="outlined"
+                      density="compact">
+                    <template v-slot:item="{ props, item }">
+                      <v-list-item v-bind="props">
+                        <template v-slot:prepend>
+                          <v-img
+                              v-if="getCategoryIcon(((item as any).raw ?? item).value)"
+                              :src="getCategoryIcon(((item as any).raw ?? item).value)"
+                              width="24"
+                              height="24"
+                              class="mr-2"
+                              contain
+                          />
+                        </template>
+                      </v-list-item>
+                    </template>
+                    <template v-slot:prepend-inner>
+                      <v-img
+                          v-if="getCategoryIcon(form.category || 'shareLocation')"
+                          :src="getCategoryIcon(form.category || 'shareLocation')"
+                          width="20"
+                          height="20"
+                          class="mr-1"
+                          contain
+                      />
+                    </template>
+                  </v-autocomplete>
+                </v-col>
+
+                <v-col cols="12">
+                  <v-select
+                      :model-value="form.collectionUuid"
+                      @update:model-value="onCollectionChange"
+                      item-title="title"
+                      item-value="uuid"
+                      :items="collectionItems"
+                      :label="t('map.selectCollection')"
+                      :placeholder="t('map.noCollection')"
+                      variant="outlined"
+                      density="compact"
+                      clearable></v-select>
+                </v-col>
+
+                <v-col cols="12">
+                  <v-combobox
+                      :model-value="form.tags"
+                      @update:model-value="patch({ tags: $event })"
+                      :label="t('map.tags')"
+                      multiple
+                      chips
+                      variant="outlined"
+                      density="compact"></v-combobox>
+                </v-col>
+
+                <v-col cols="12">
+                  <v-card border class="pa-2 my-1">
+                    <Textarea
+                        :model-value="form.description"
+                        @update:model-value="patch({ description: $event })"
+                        :maxlength="2000"
+                        :label="t('map.markerDescription')"
+                        variant="outlined"
+                        density="compact"
+                        :toolbar="['emote', 'item', 'ship', 'mod', 'ultimate', 'mastery']"></Textarea>
+                  </v-card>
+                </v-col>
+
+                <v-col cols="12">
+                  <v-select
+                      :model-value="publicSelectValue"
+                      @update:model-value="patch({ public: $event })"
+                      item-title="label"
+                      item-value="value"
+                      :items="visibilityItems"
+                      :label="t('map.visibility')"
+                      variant="outlined"
+                      density="compact"
+                      :disabled="!!selectedCollection"
+                      :hint="selectedCollection ? t('map.publicFollowCollection') : undefined"
+                      persistent-hint></v-select>
+                </v-col>
+              </v-row>
+            </v-col>
+          </v-row>
+        </v-form>
+      </v-card-text>
+
+      <v-card-actions class="px-6 py-4">
+        <v-spacer></v-spacer>
+        <v-btn variant="text" @click="emit('cancel')">{{ t('basic.button.cancel') }}</v-btn>
+        <v-btn color="amber" variant="tonal" :loading="saving" @click="onSubmit">
+          {{ isEdit ? t('basic.button.save') : t('basic.button.create') }}
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+</template>
 
 <style scoped lang="less">
 .create-marker-card {

@@ -1,15 +1,17 @@
 <script setup lang="ts">
+import type {Mastery} from 'glow-prow-data';
 import {computed, nextTick} from 'vue';
 import {useI18n} from 'vue-i18n';
-import type {Mastery} from 'glow-prow-data';
-import type {AggregatedEffect} from '@/assets/types/Mastery';
-import ItemSlotBase from '@/components/snbWidget/ItemSlotBase.vue';
-import MasteryIconWidget from '@/components/snbWidget/masteryIconWidget.vue';
-import VerticalScrollList from "@/components/VerticalScrollList.vue";
+
 import {storage} from "@/assets/sripts";
+import type {AggregatedEffect} from '@/assets/types/Mastery';
+
+import ItemSlotBase from '@/components/snbWidget/ItemSlotBase.vue';
+import MasteryDescription from "@/components/snbWidget/masteryDescription.vue";
+import MasteryIconWidget from '@/components/snbWidget/masteryIconWidget.vue';
 import MasteryName from "@/components/snbWidget/masteryName.vue";
 import MasteryNameWidget from "@/components/snbWidget/masteryNameWidget.vue";
-import MasteryDescription from "@/components/snbWidget/masteryDescription.vue";
+import VerticalScrollList from "@/components/VerticalScrollList.vue";
 
 const {t} = useI18n();
 
@@ -66,7 +68,12 @@ const openModel = computed({
   }
 });
 
-function onSeasonChange(newSeason: string) {
+/**
+ * 处理赛季切换
+ *
+ * @param {string} newSeason 新赛季标识
+ */
+const onSeasonChange = (newSeason: string) => {
   if (!newSeason) return;
   emit('update:selectedSeasonId', newSeason);
   storage.local.set(OPEN_MODEL_STORAGE_KEY, true);
@@ -74,7 +81,7 @@ function onSeasonChange(newSeason: string) {
     emit('update:modelValue', true);
     emit('update:isOpen', true);
   });
-}
+};
 
 defineOptions({name: 'MasteryInfoPanel'});
 </script>

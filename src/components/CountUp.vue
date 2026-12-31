@@ -1,9 +1,6 @@
-<template>
-  <span ref="elementRef" :class="className"/>
-</template>
-
 <script setup lang="ts">
 import {computed, onMounted, onUnmounted, ref, useTemplateRef, watch} from 'vue';
+
 import type {CountUpProps} from '@/assets/types/Ui';
 
 const props = withDefaults(defineProps<CountUpProps>(), {
@@ -152,3 +149,7 @@ onUnmounted(() => {
   cleanup()
 })
 </script>
+
+<template>
+  <span ref="elementRef" :class="className"/>
+</template>

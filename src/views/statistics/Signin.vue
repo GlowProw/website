@@ -3,20 +3,23 @@
  * 签到统计
  * 展示全站签到量、签到人数与平台分布，并与上一等长区间对比
  */
+import {storeToRefs} from "pinia";
 import {computed, onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRoute} from "vue-router";
-import {storeToRefs} from "pinia";
-import {Apis} from "@/assets/sripts/api";
-import {formatDateInUserTimezone} from "@/assets/sripts";
+
 import {useAuthStore} from "~/stores/userAccountStore";
+
+import {formatDateInUserTimezone} from "@/assets/sripts";
+import {Apis} from "@/assets/sripts/api";
+import usePageHotkeys from "@/assets/sripts/page_hotkeys";
 import type {PublicSigninStats, PublicStatsCardItem, PublicStatsRange} from "@/assets/types/Statistics";
+
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
 import Loading from "@/components/Loading.vue";
 import PublicStatsBreakdownList from "@/components/PublicStatsBreakdownList.vue";
 import PublicStatsMetricCard from "@/components/PublicStatsMetricCard.vue";
 import PublicStatsTrendChart from "@/components/PublicStatsTrendChart.vue";
-import usePageHotkeys from "@/assets/sripts/page_hotkeys";
 
 const {t, te} = useI18n(),
     route = useRoute(),

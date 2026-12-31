@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {useI18n} from "vue-i18n";
+
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
 
 const {t} = useI18n()

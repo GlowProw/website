@@ -1,20 +1,20 @@
 <script setup lang="ts">
+import "cropperjs/dist/cropper.css";
+import Cropper from "cropperjs";
 import {computed, nextTick, onBeforeUnmount, onMounted, ref, watch} from "vue";
-import {useAuthStore} from "~/stores/userAccountStore";
 import {useI18n} from "vue-i18n";
+
 import {useNoticeStore} from "~/stores/noticeStore";
+import {useAuthStore} from "~/stores/userAccountStore";
 
 import {apis} from "@/assets/sripts";
+import type {AvatarPreset, AvatarQuota} from "@/assets/sripts/api/user_service";
+import {extractPresetId, normalizeAvatarUrl} from "@/assets/sripts/avatar";
 import {handleApiError} from "@/assets/sripts/error_handler";
 import {usePageHotkeys} from "@/assets/sripts/page_hotkeys";
-import type {AvatarPreset, AvatarQuota} from "@/assets/sripts/api/user_service";
-import Cropper from "cropperjs";
 
-import "cropperjs/dist/cropper.css";
-
-import UserAvatar from "@/components/UserAvatar.vue";
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
-import {extractPresetId, normalizeAvatarUrl} from "@/assets/sripts/avatar";
+import UserAvatar from "@/components/UserAvatar.vue";
 
 const authStore = useAuthStore(),
     notice = useNoticeStore(),
@@ -322,7 +322,7 @@ const hasCustomAvatar = computed(() => {
 /**
  * 删除头像（恢复为系统默认头像或 Gravatar）
  */
-const handleDeleteAvatar = async () => {
+const onDeleteAvatar = async () => {
   const {confirmDialog} = await import('@/assets/sripts/confirm_dialog')
   if (!(await confirmDialog(t('account.profile-picture.deleteConfirm')))) return
   avatarDeleting.value = true
@@ -439,7 +439,7 @@ defineOptions({
                       :title="t('account.profile-picture.deleteBtn')"
                       :disabled="!hasCustomAvatar || avatarDeleting"
                       :loading="avatarDeleting"
-                      @click="handleDeleteAvatar">
+                      @click="onDeleteAvatar">
                     <v-icon>mdi-delete</v-icon>
                   </v-btn>
                 </v-btn-group>

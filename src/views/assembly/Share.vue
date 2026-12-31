@@ -1,37 +1,40 @@
 <script setup lang="ts">
-import {computed, nextTick, onMounted, onUnmounted, reactive, Ref, ref, watch} from "vue";
-import {apis, storage_account, getAppHost, getAppOrigin} from "@/assets/sripts/index";
 import {snapdom} from '@zumer/snapdom';
-import {useRoute, useRouter} from "vue-router";
+import {computed, nextTick, onMounted, onUnmounted, reactive, Ref, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
-import {useDisplay} from "vuetify/framework";
-import {useNoticeStore} from "~/stores/noticeStore";
+import {useRoute, useRouter} from "vue-router";
 import {useGoTo} from "vuetify";
-import AssemblyPoster from "@/components/AssemblyPoster.vue";
-import AssemblyModulePoster from "@/components/AssemblyModulePoster.vue";
-import MasteryPoster from "@/components/mastery/MasteryPoster.vue";
+import {useDisplay} from "vuetify/framework";
+
+import languagesConfig from "@/config/languages";
+import {useNoticeStore} from "~/stores/noticeStore";
+
 import {
   hasAssemblyInfoData,
   hasAssemblyWarehouseData,
   hasAssemblyWheelData,
   isAssemblyVisible
 } from "@/assets/sripts/assembly_poster_modules";
-import {ApiError} from "@/assets/types/Api";
 import {handleApiError} from "@/assets/sripts/error_handler";
+import {apis, storage_account, getAppHost, getAppOrigin} from "@/assets/sripts/index";
+import MasteryDataProcessing from "@/assets/sripts/mastery_data_processing";
 import {createAssemblyPosterDefaults, normalizePosterQueryConfig} from "@/assets/sripts/poster_config";
+import type {SharePosterPanelTab} from "@/assets/sripts/share_poster_tabs";
+import {useMasteryController} from "@/assets/sripts/use_mastery_controller";
+import {ApiError} from "@/assets/types/Api";
+
 import AdsWidget from "@/components/ads/google/index.vue";
-import languagesConfig from "@/config/languages";
-import Loading from "@/components/Loading.vue";
+import AffixContainerView from "@/components/AffixContainerView.vue";
+import AssemblyModulePoster from "@/components/AssemblyModulePoster.vue";
+import AssemblyPoster from "@/components/AssemblyPoster.vue";
 import HorizontalScrollList from "@/components/HorizontalScrollList.vue";
+import Loading from "@/components/Loading.vue";
+import MasteryPoster from "@/components/mastery/MasteryPoster.vue";
 import SharePosterSettingPanel from "@/components/SharePosterSettingPanel.vue";
 import SharePosterSettingTabs from "@/components/SharePosterSettingTabs.vue";
-import type {SharePosterPanelTab} from "@/assets/sripts/share_poster_tabs";
-import StandardDialog from "@/components/StandardDialog.vue";
-import {useMasteryController} from "@/assets/sripts/use_mastery_controller";
-import MasteryDataProcessing from "@/assets/sripts/mastery_data_processing";
-import AffixContainerView from "@/components/AffixContainerView.vue";
-import VerticalScrollList from "@/components/VerticalScrollList.vue";
 import Silk from "@/components/Silk.vue";
+import StandardDialog from "@/components/StandardDialog.vue";
+import VerticalScrollList from "@/components/VerticalScrollList.vue";
 
 const route = useRoute(),
     router = useRouter(),
@@ -212,7 +215,7 @@ const updatePosterThumbnail = async (key: string) => {
 
     // 等待二维码画布绘制完成
     await waitForCondition(() => {
-      const canvas = node!.querySelector('canvas.posterLayout-qrCanvas') as HTMLCanvasElement | null;
+      const canvas = node!.querySelector('canvas.poster-layout-qr-canvas') as HTMLCanvasElement | null;
       return !canvas || canvas.width > 0;
     }, 3000, 50);
 

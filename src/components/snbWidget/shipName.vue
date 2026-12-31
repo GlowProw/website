@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import {Ship} from "glow-prow-data";
-import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 import {computed} from "vue";
+
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
+
 import ItemCardTooltip from "@/components/snbWidget/itemCardTooltip.vue";
 import ShipCardDetail from "@/components/snbWidget/shipCardDetail.vue";
 

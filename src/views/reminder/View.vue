@@ -1,23 +1,25 @@
 <script setup lang="ts">
+import LZString from 'lz-string';
 import {computed, onMounted, onUnmounted, ref} from 'vue';
 import {useI18n} from 'vue-i18n';
 import {useRoute, useRouter} from 'vue-router';
-import LZString from 'lz-string';
-import {useReminderStore} from '~/stores/reminderStore';
+
 import {useNoticeStore} from '~/stores/noticeStore';
+import {useReminderStore} from '~/stores/reminderStore';
+
+import {activeTimezone, formatDateInUserTimezone, getUserTimezone} from '@/assets/sripts/date';
+import {getLocalizedText} from '@/assets/sripts/reminder_calc';
 import type {ReminderTask} from '@/assets/types/Reminder';
 import type {TaskCategoryGroup} from '@/assets/types/views';
-import {getLocalizedText} from '@/assets/sripts/reminder_calc';
-import {activeTimezone, formatDateInUserTimezone, getUserTimezone} from '@/assets/sripts/date';
 
-import Silk from '@/components/Silk.vue';
-import EmptyView from '@/components/EmptyView.vue';
 import ReminderEditDialog from './ReminderEditDialog.vue';
 import ReminderScheduleTimeline from './ReminderScheduleTimeline.vue';
 import AffixContainerView from "@/components/AffixContainerView.vue";
+import EmptyView from '@/components/EmptyView.vue';
 import PaginationBar from "@/components/PaginationBar.vue";
-import Textarea from "@/components/textarea/index.vue";
+import Silk from '@/components/Silk.vue';
 import StandardDialog from "@/components/StandardDialog.vue";
+import Textarea from "@/components/textarea/index.vue";
 
 const {t, te} = useI18n();
 const route = useRoute();

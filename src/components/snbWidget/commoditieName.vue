@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import {computed} from "vue";
-import {useI18nReadName} from "@/assets/sripts/i18n_read_name"
 import {Commodity} from "glow-prow-data";
-import ItemCardTooltip from "@/components/snbWidget/itemCardTooltip.vue";
+import {computed} from "vue";
+
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name"
+
 import CommoditieCardDetail from "@/components/snbWidget/commoditieCardDetail.vue";
+import ItemCardTooltip from "@/components/snbWidget/itemCardTooltip.vue";
 
 const props = defineProps<{ data?: Commodity, id?: string, tier?: number, isShowTooltip?: boolean }>(),
     {commoditie} = useI18nReadName()

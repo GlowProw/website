@@ -1,25 +1,29 @@
 <script setup lang="ts">
-import {computed, nextTick, onMounted, ref, watch} from "vue";
 import {Items, Modifications} from "glow-prow-data";
+import {computed, nextTick, onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
-import ItemSlotBase from "./ItemSlotBase.vue";
-import router from "~/router";
 import {useRoute} from "vue-router";
-import ModName from "@/components/snbWidget/modName.vue";
-import ModDescription from "@/components/snbWidget/modDescription.vue";
-import ModIconWidget from "@/components/snbWidget/modIconWidget.vue";
-import HtmlLink from "@/components/HtmlLink.vue";
 import {useDisplay} from "vuetify/framework";
+
 import {useAppStore} from "~/stores/appStore";
-import {filterAvailableModifications, getWeaponExpectedSlotTypes} from "@/assets/sripts/modification_util";
-import AffixContainerView from "@/components/AffixContainerView.vue";
-import RhombusWidget from "@/components/snbWidget/rhombusWidget.vue";
-import DamageIconWidget from "@/components/snbWidget/damageIconWidget.vue";
-import type {ModRarity} from "@/assets/types/Codex";
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
 import {useNoticeStore} from "~/stores/noticeStore";
+
 import {copyTextToClipboard} from "@/assets/sripts";
+import {filterAvailableModifications, getWeaponExpectedSlotTypes} from "@/assets/sripts/modification_util";
 import {formatWishlistRuleLine} from "@/assets/sripts/wishlist_data_processing";
+import type {ModRarity} from "@/assets/types/Codex";
+
+import ItemSlotBase from "./ItemSlotBase.vue";
+import AffixContainerView from "@/components/AffixContainerView.vue";
+import HtmlLink from "@/components/HtmlLink.vue";
+import DamageIconWidget from "@/components/snbWidget/damageIconWidget.vue";
+import ModDescription from "@/components/snbWidget/modDescription.vue";
+import ModIconWidget from "@/components/snbWidget/modIconWidget.vue";
+import ModName from "@/components/snbWidget/modName.vue";
+import RhombusWidget from "@/components/snbWidget/rhombusWidget.vue";
+
+import router from "~/router";
 
 // 模组品质图标统一走 CDN，本地不再打包这些图片
 const MOD_TYPE_ICON_CATEGORY = 'modifications/slotTypeIcons'
@@ -419,7 +423,7 @@ defineOptions({
                           :type="filterGrades.includes(slot.grade) || installedMods[slot.index] ? 'normal' : 'none'"></RhombusWidget>
                       <div class="d-flex flex-column">
                         <span class="text-body-2 font-weight-bold">{{ slot.name }}</span>
-                        <div v-if="installedMods[slot.index]" class="d-flex align-center ga-1 itemModificationWidget-installedMod">
+                        <div v-if="installedMods[slot.index]" class="d-flex align-center ga-1 item-modification-widget-installed-mod">
                           <ModName
                               :id="installedMods[slot.index].id"
                               :grade="installedMods[slot.index].grade"
@@ -547,8 +551,8 @@ defineOptions({
                 <div class="mod-list d-flex flex-column align-center ga-2 mt-2 pb-5">
                   <div
                       v-for="(mod, modIdx) in mods"
-                      class="mod-item itemModificationWidget-modItem d-flex justify-center align-center"
-                      :class="[`grade-${getModGrade(mod)}`, {'itemModificationWidget-modItem--selected': isModInstalled(mod)}]"
+                      class="mod-item item-modification-widget-mod-item d-flex justify-center align-center"
+                      :class="[`grade-${getModGrade(mod)}`, {'item-modification-widget-mod-item--selected': isModInstalled(mod)}]"
                       :key="modIdx"
                       role="button"
                       tabindex="0"
@@ -658,16 +662,16 @@ defineOptions({
   }
 }
 
-.itemModificationWidget {
+.item-modification-widget {
   &-slot--filled {
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--main-color) 45%, transparent);
   }
 
-  &-installedMod {
+  &-installed-mod {
     max-width: 150px;
   }
 
-  &-modItem {
+  &-mod-item {
     cursor: pointer;
 
     &--selected {

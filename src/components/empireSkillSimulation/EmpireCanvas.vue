@@ -1,13 +1,16 @@
 <script setup lang="ts">
-import {computed, onMounted, onUnmounted, ref, watch} from 'vue';
 import * as d3 from 'd3';
+import {computed, onMounted, onUnmounted, ref, watch} from 'vue';
 import {useI18n} from 'vue-i18n';
+
 import {useAssetsStore} from '~/stores/assetsStore';
 import {useCDNAssetsServiceStore} from '~/stores/cdnAssetsStore';
-import StylizedLineBackground from '@/components/StylizedLineBackground.vue';
-import type {HierarchyNodeData} from '@/assets/types/Codex';
-import type {NodeGridSnapResult} from '@/assets/types/CanvasGrid';
+
 import {useNodeGrid} from '@/assets/sripts/use_node_grid';
+import type {NodeGridSnapResult} from '@/assets/types/CanvasGrid';
+import type {HierarchyNodeData} from '@/assets/types/Codex';
+
+import StylizedLineBackground from '@/components/StylizedLineBackground.vue';
 
 const props = withDefaults(defineProps<{
   skills: Record<string, any>;
@@ -78,7 +81,13 @@ const factionConvertDictionary: Record<string, string> = {
   "rogues": "pirates"
 };
 
-function getFactionImage(factionType: string): HTMLImageElement | null {
+/**
+ * 获取阵营图标缓存图片
+ *
+ * @param {string} factionType 阵营标识
+ * @returns {HTMLImageElement | null} 返回结果
+ */
+const getFactionImage = (factionType: string): HTMLImageElement | null => {
   if (!factionType || factionType === 'root') return null;
   const key = factionConvertDictionary[factionType] || factionType;
   if (factionImageCache.has(key)) {
@@ -100,7 +109,7 @@ function getFactionImage(factionType: string): HTMLImageElement | null {
   img.src = url;
   factionImageCache.set(key, img);
   return img.complete && img.naturalWidth !== 0 ? img : null;
-}
+};
 
 // 各阵营节点内部的竖向渐变，未登记的阵营走中性暗色
 const factionGradientStops: Record<string, [string, string, string]> = {
@@ -120,10 +129,12 @@ const factionGradientCache = new Map<string, CanvasGradient>();
 /**
  * 取阵营对应的节点内部渐变
  *
- * @param ctx 画布上下文
- * @param factionType 阵营 key
+ * @param {CanvasRenderingContext2D} ctx 画布上下文
+ * @param {string} factionType 阵营 key
+ *
+ * @returns {CanvasGradient} 返回结果
  */
-function getFactionGradient(ctx: CanvasRenderingContext2D, factionType: string): CanvasGradient {
+const getFactionGradient = (ctx: CanvasRenderingContext2D, factionType: string): CanvasGradient => {
   const cacheKey = factionType || 'default';
   const cached = factionGradientCache.get(cacheKey);
   if (cached) return cached;
@@ -135,7 +146,7 @@ function getFactionGradient(ctx: CanvasRenderingContext2D, factionType: string):
   grad.addColorStop(1, stops[2]);
   factionGradientCache.set(cacheKey, grad);
   return grad;
-}
+};
 
 // 中心枢纽节点半径，比普通节点略大以突出汇聚点
 const rootNodeRadius = 32;
@@ -143,9 +154,9 @@ const rootNodeRadius = 32;
 /**
  * 绘制中心枢纽节点
  *
- * @param ctx 画布上下文
+ * @param {CanvasRenderingContext2D} ctx 画布上下文
  */
-function drawRootNode(ctx: CanvasRenderingContext2D) {
+const drawRootNode = (ctx: CanvasRenderingContext2D) => {
   ctx.save();
 
   // 仅保留外圈描边，中间保持透明
@@ -158,7 +169,7 @@ function drawRootNode(ctx: CanvasRenderingContext2D) {
   ctx.stroke();
 
   ctx.restore();
-}
+};
 
 // 节点下方文字最大宽度，允许超出节点直径 30%
 const labelMaxWidth = nodeRadius * 2 * 1.3;
@@ -169,11 +180,13 @@ const labelLineHeight = 14;
  * 将技能名按最大宽度拆成多行
  * 英文按空格断词、中文按字断行，单个词超宽时独占一行不硬拆
  *
- * @param ctx 画布上下文（需已设置字体）
- * @param text 待拆分的技能名
- * @param maxWidth 单行允许的最大宽度
+ * @param {CanvasRenderingContext2D} ctx 画布上下文（需已设置字体）
+ * @param {string} text 待拆分的技能名
+ * @param {number} maxWidth 单行允许的最大宽度
+ *
+ * @returns {string[]} 返回结果
  */
-function wrapLabelText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
+const wrapLabelText = (ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] => {
   const lines: string[] = [];
   const tokens = text.match(/[\u2e80-\u9fff\uf900-\ufaff]|[^\s\u2e80-\u9fff\uf900-\ufaff]+|\s+/g) || [text];
   let current = '';
@@ -200,15 +213,15 @@ function wrapLabelText(ctx: CanvasRenderingContext2D, text: string, maxWidth: nu
   }
   if (current.trim()) lines.push(current.trimEnd());
   return lines.length > 0 ? lines : [''];
-}
+};
 
 /**
  * 绘制单个技能节点、阵营徽记与名称进度文字
  *
- * @param ctx 画布上下文
- * @param d 待绘制的技能节点
+ * @param {CanvasRenderingContext2D} ctx 画布上下文
+ * @param {d3.HierarchyPointNode<HierarchyNodeData>} d 待绘制的技能节点
  */
-function drawSkillNode(ctx: CanvasRenderingContext2D, d: d3.HierarchyPointNode<HierarchyNodeData>) {
+const drawSkillNode = (ctx: CanvasRenderingContext2D, d: d3.HierarchyPointNode<HierarchyNodeData>) => {
   const skillKey = d.data.data.key;
   const currentPoints = props.skillPointsInput[d.id] || 0;
   const maxStage = d.data.data.stage || 1;
@@ -303,14 +316,16 @@ function drawSkillNode(ctx: CanvasRenderingContext2D, d: d3.HierarchyPointNode<H
   ctx.strokeText(progressText, 0, progressY);
   ctx.fillText(progressText, 0, progressY);
   ctx.restore();
-}
+};
 
 /**
  * 把日期值格式化成数据文件使用的 YYYY-MM-DD
  *
- * @param value 日期对象或日期字符串
+ * @param {any} value 日期对象或日期字符串
+ *
+ * @returns {string} 返回结果
  */
-function formatDate(value: any): string {
+const formatDate = (value: any): string => {
   if (value instanceof Date) {
     return isNaN(value.getTime()) ? '' : value.toISOString().slice(0, 10);
   }
@@ -318,19 +333,28 @@ function formatDate(value: any): string {
     return value.slice(0, 10);
   }
   return '';
-}
+};
 
 let animFrameId: number | null = null;
 
-function requestRender() {
+/**
+ * 请求下一帧重绘画布
+ */
+const requestRender = () => {
   if (animFrameId) return;
   animFrameId = requestAnimationFrame(() => {
     animFrameId = null;
     renderCanvas();
   });
-}
+};
 
-function screenToWorld(clientX: number, clientY: number) {
+/**
+ * 将屏幕坐标转换为世界坐标
+ *
+ * @param {number} clientX 客户端 X 坐标
+ * @param {number} clientY 客户端 Y 坐标
+ */
+const screenToWorld = (clientX: number, clientY: number) => {
   const canvas = canvasRef.value;
   if (!canvas) return {wx: 0, wy: 0};
   const rect = canvas.getBoundingClientRect();
@@ -340,9 +364,16 @@ function screenToWorld(clientX: number, clientY: number) {
   const wx = (screenX - svgTransform.value.x) / k;
   const wy = (screenY - svgTransform.value.y) / k;
   return {wx, wy};
-}
+};
 
-function findNodeAtWorld(wx: number, wy: number): d3.HierarchyPointNode<HierarchyNodeData> | null {
+/**
+ * 查找世界坐标命中的技能节点
+ *
+ * @param {number} wx 世界坐标 X
+ * @param {number} wy 世界坐标 Y
+ * @returns {d3.HierarchyPointNode<HierarchyNodeData> | null} 返回结果
+ */
+const findNodeAtWorld = (wx: number, wy: number): d3.HierarchyPointNode<HierarchyNodeData> | null => {
   if (!root) return null;
   const descendants = root.descendants().filter(d => d.id !== 'root') as d3.HierarchyPointNode<HierarchyNodeData>[];
   for (let i = descendants.length - 1; i >= 0; i--) {
@@ -353,9 +384,14 @@ function findNodeAtWorld(wx: number, wy: number): d3.HierarchyPointNode<Hierarch
     }
   }
   return null;
-}
+};
 
-function onMouseDown(event: MouseEvent) {
+/**
+ * 处理画布鼠标按下事件
+ *
+ * @param {MouseEvent} event 事件对象
+ */
+const onMouseDown = (event: MouseEvent) => {
   if (props.readonly) return;
   mouseDownPos = {x: event.clientX, y: event.clientY};
   hasMovedSignificantly = false;
@@ -367,9 +403,14 @@ function onMouseDown(event: MouseEvent) {
     isDraggingNode.value = true;
     draggedNode = hit;
   }
-}
+};
 
-function onMouseMove(event: MouseEvent) {
+/**
+ * 处理画布鼠标移动事件
+ *
+ * @param {MouseEvent} event 事件对象
+ */
+const onMouseMove = (event: MouseEvent) => {
   if (props.readonly) return;
   if (Math.hypot(event.clientX - mouseDownPos.x, event.clientY - mouseDownPos.y) > 4) {
     hasMovedSignificantly = true;
@@ -399,18 +440,26 @@ function onMouseMove(event: MouseEvent) {
     }
     requestRender();
   }
-}
+};
 
-function onMouseUp() {
+/**
+ * 处理画布鼠标松开事件
+ */
+const onMouseUp = () => {
   if (isDraggingNode.value) {
     isDraggingNode.value = false;
     draggedNode = null;
     draggedGuides = null;
     requestRender();
   }
-}
+};
 
-function onClick(event: MouseEvent) {
+/**
+ * 处理画布点击事件
+ *
+ * @param {MouseEvent} event 事件对象
+ */
+const onClick = (event: MouseEvent) => {
   if (props.readonly || hasMovedSignificantly) return;
 
   const {wx, wy} = screenToWorld(event.clientX, event.clientY);
@@ -424,7 +473,7 @@ function onClick(event: MouseEvent) {
     emit('select-node', null);
   }
   requestRender();
-}
+};
 
 // 右键菜单状态，仅调试模式使用
 const contextMenu = ref<{ sx: number; sy: number; node: d3.HierarchyPointNode<HierarchyNodeData> | null } | null>(null);
@@ -468,8 +517,10 @@ const menuParentLabel = computed(() => {
 
 /**
  * 打开节点右键菜单
+ *
+ * @param {MouseEvent} event 事件对象
  */
-function onContextMenu(event: MouseEvent) {
+const onContextMenu = (event: MouseEvent) => {
   if (props.readonly || !props.isDebug) return;
   event.preventDefault();
 
@@ -477,61 +528,63 @@ function onContextMenu(event: MouseEvent) {
   const hit = findNodeAtWorld(wx, wy);
   // 右键不改变当前选中节点，保留「先选中 A，再右键 B」的连线入口
   contextMenu.value = {sx: event.clientX, sy: event.clientY, node: hit};
-}
+};
 
 /**
  * 关闭节点右键菜单
  */
-function closeContextMenu() {
+const closeContextMenu = () => {
   contextMenu.value = null;
-}
+};
 
 /**
  * 仅响应左键点击外部关闭，避免呼出菜单的右键手势立刻把菜单关掉
  *
- * @param event 鼠标事件
+ * @param {MouseEvent} event 鼠标事件
  */
-function onDocumentClickForMenu(event: MouseEvent) {
+const onDocumentClickForMenu = (event: MouseEvent) => {
   if (event.button === 0) closeContextMenu();
-}
+};
 
 /**
  * Esc 关闭右键菜单
  *
- * @param event 键盘事件
+ * @param {KeyboardEvent} event 键盘事件
  */
-function onDocumentKeydown(event: KeyboardEvent) {
+const onDocumentKeydown = (event: KeyboardEvent) => {
   if (event.key === 'Escape') closeContextMenu();
-}
+};
 
 /**
  * 选中右键节点并打开调试面板
  */
-function onMenuEditNode() {
+const onMenuEditNode = () => {
   const m = contextMenu.value;
   if (m?.node) emit('select-node', m.node.data.data.key || m.node.id);
   closeContextMenu();
-}
+};
 
 /**
  * 判断某个节点是否直接或间接依赖目标节点，用来阻止循环前置
  *
- * @param key 待检查的节点 key
- * @param targetKey 目标节点 key
- * @param visited 已访问节点，避免坏数据造成死循环
+ * @param {string} key 待检查的节点 key
+ * @param {string} targetKey 目标节点 key
+ * @param {Set<string>} visited 已访问节点，避免坏数据造成死循环
+ *
+ * @returns {boolean} 返回结果
  */
-function isRequisiteDependent(key: string, targetKey: string, visited = new Set<string>()): boolean {
+const isRequisiteDependent = (key: string, targetKey: string, visited = new Set<string>()): boolean => {
   if (key === targetKey) return true;
   if (visited.has(key)) return false;
   visited.add(key);
   const requisite: string[] = props.skills[key]?.requisite || [];
   return requisite.some(reqKey => isRequisiteDependent(reqKey, targetKey, visited));
-}
+};
 
 /**
  * 切换「当前选中节点」作为右键节点前置的关系，从而调整连线方向
  */
-function onMenuToggleRequisite() {
+const onMenuToggleRequisite = () => {
   const m = contextMenu.value;
   const parentKey = menuParentKey.value;
   if (!m?.node || !parentKey) return;
@@ -554,7 +607,7 @@ function onMenuToggleRequisite() {
   skill.requisite = requisite;
   closeContextMenu();
   drawTree();
-}
+};
 
 watch(contextMenu, (val) => {
   if (val) {
@@ -571,7 +624,10 @@ watch(svgTransform, () => {
   if (contextMenu.value) closeContextMenu();
 });
 
-function renderCanvas() {
+/**
+ * 渲染技能树画布
+ */
+const renderCanvas = () => {
   const canvas = canvasRef.value;
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
@@ -718,9 +774,14 @@ function renderCanvas() {
   }
 
   ctx.restore();
-}
+};
 
-function locateNode(node: d3.HierarchyNode<HierarchyNodeData>) {
+/**
+ * 定位并聚焦指定技能节点
+ *
+ * @param {d3.HierarchyNode<HierarchyNodeData>} node 节点数据
+ */
+const locateNode = (node: d3.HierarchyNode<HierarchyNodeData>) => {
   if (!canvasRef.value || node.x === undefined || node.y === undefined) return;
 
   const containerRect = canvasRef.value.getBoundingClientRect();
@@ -737,34 +798,52 @@ function locateNode(node: d3.HierarchyNode<HierarchyNodeData>) {
         .duration(450)
         .call(zoom.transform as any, d3.zoomIdentity.translate(newX, newY).scale(targetScale));
   }
-}
+};
 
-function locateNodeByKey(key: string) {
+/**
+ * 按节点标识定位技能节点
+ *
+ * @param {string} key 节点标识
+ */
+const locateNodeByKey = (key: string) => {
   if (!root || !key || key === 'root') return;
   const node = root.descendants().find(d => d.id === key);
   if (node) {
     locateNode(node);
   }
-}
+};
 
-function setSvgScale(scale: number) {
+/**
+ * 设置画布缩放比例
+ *
+ * @param {number} scale 缩放比例
+ */
+const setSvgScale = (scale: number) => {
   if (!canvasRef.value || !zoom) return;
   const targetScale = Math.max(props.scaleExtent[0], Math.min(props.scaleExtent[1], scale));
   d3.select(canvasRef.value)
       .transition()
       .duration(450)
       .call(zoom.scaleTo as any, targetScale);
-}
+};
 
-function zoomStep(delta: number) {
+/**
+ * 按步长缩放画布
+ *
+ * @param {number} delta 缩放步长
+ */
+const zoomStep = (delta: number) => {
   if (!canvasRef.value || !zoom) return;
   d3.select(canvasRef.value)
       .transition()
       .duration(300)
       .call(zoom.scaleBy as any, delta > 0 ? 1.25 : 0.8);
-}
+};
 
-function resizeCanvas() {
+/**
+ * 根据容器尺寸调整画布
+ */
+const resizeCanvas = () => {
   const container = canvasContainerRef.value;
   const canvas = canvasRef.value;
   if (!container || !canvas) return;
@@ -778,9 +857,12 @@ function resizeCanvas() {
   canvas.style.height = `${rect.height}px`;
 
   requestRender();
-}
+};
 
-function drawTree() {
+/**
+ * 绘制技能树节点与连线
+ */
+const drawTree = () => {
   if (!canvasRef.value || !props.skills) return;
 
   const containerRect = canvasRef.value.getBoundingClientRect();
@@ -915,21 +997,26 @@ function drawTree() {
   }
 
   requestRender();
-}
+};
 
-function getNodeCoords(key: string) {
+/**
+ * 获取节点世界坐标
+ *
+ * @param {string} key 节点标识
+ */
+const getNodeCoords = (key: string) => {
   if (!root) return null;
   return root.descendants().find(d => d.id === key) || null;
-}
+};
 
 /**
  * 直接改写节点在画布上的坐标
  *
- * @param key 节点 key
- * @param x 水平坐标
- * @param y 垂直坐标
+ * @param {string} key 节点 key
+ * @param {number} x 水平坐标
+ * @param {number} y 垂直坐标
  */
-function setNodePosition(key: string, x: number, y: number) {
+const setNodePosition = (key: string, x: number, y: number) => {
   if (!root) return;
   const node = root.descendants().find(d => d.id === key) as d3.HierarchyPointNode<HierarchyNodeData> | undefined;
   if (!node) return;
@@ -937,12 +1024,14 @@ function setNodePosition(key: string, x: number, y: number) {
   node.x = y;
   emit('update:node-position', {key, x, y});
   requestRender();
-}
+};
 
 /**
  * 导出全部节点的原始字段与当前坐标，直接覆盖数据文件里的节点数据即可生效
+ *
+ * @returns {Record<string, any> | null} 返回结果
  */
-function exportDebugConfig(): Record<string, any> | null {
+const exportDebugConfig = (): Record<string, any> | null => {
   if (!root) return null;
   const exported: Record<string, any> = {};
   for (const d of root.descendants() as d3.HierarchyPointNode<HierarchyNodeData>[]) {
@@ -966,12 +1055,15 @@ function exportDebugConfig(): Record<string, any> | null {
     exported[d.id] = entry;
   }
   return exported;
-}
+};
 
-function getAllDescendants() {
+/**
+ * 获取根节点下的全部后代节点
+ */
+const getAllDescendants = () => {
   if (!root) return [];
   return root.descendants().filter(d => d.id !== 'root');
-}
+};
 
 watch(locale, () => {
   drawTree();
@@ -980,9 +1072,9 @@ watch(locale, () => {
 /**
  * 远程语言包注入后重绘画布，让节点名称刷新成当前语言
  */
-function onI18nUpdated() {
+const onI18nUpdated = () => {
   requestRender();
-}
+};
 
 watch(() => props.skillPointsInput, () => {
   requestRender();
@@ -1070,7 +1162,7 @@ defineExpose({
     <Teleport to="body">
       <v-card
           v-if="contextMenu && isDebug"
-          class="empireCanvas-contextMenu"
+          class="empire-canvas-context-menu"
           :style="menuStyle"
           @click.stop
           @contextmenu.prevent.stop="closeContextMenu">
@@ -1108,7 +1200,7 @@ defineExpose({
   user-select: none;
 }
 
-.empireCanvas-contextMenu {
+.empire-canvas-context-menu {
   position: fixed;
   z-index: 2000;
   width: 220px;

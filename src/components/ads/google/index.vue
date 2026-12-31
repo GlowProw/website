@@ -1,36 +1,13 @@
-<template>
-  <v-card
-      v-if="adName && adIdSwitchStatus.value && isGlobalAdEnabled"
-      min-height="120"
-      class="bg-transparent"
-      elevation="0"
-      :tile="tile"
-      :min-width="120 * 2"
-      :class="`ad-container w-100 ${ads[adName]?.class} ${props?.class}`"
-      :style="[adName && ads[adName] ? ads[adName].style : {}, adContainerStyle]">
-    <v-btn icon class="ad-off bg-black" variant="elevated" @click="offAd">
-      <v-icon size="20" icon="mdi-close"/>
-    </v-btn>
-
-    <Adsense
-        v-if="ads[adName]?.slot && adName"
-        :clientId="adClient.toString()"
-        :slotId="ads[adName]?.slot.toString()"
-        :format="ads[adName]?.adFormat || 'autorelaxed'"
-        :adStyle="ads[adName]?.style || ''"
-        :fullWidthResponsive="ads[adName]?.fullWidthResponsive || ''">
-    </Adsense>
-  </v-card>
-</template>
-
 <script setup lang="ts">
 import {computed, onMounted, ref, watch} from 'vue';
-import {storage_account} from "@/assets/sripts/index";
-import {GoogleAdProps} from "@/assets/types";
 import {useI18n} from "vue-i18n";
 import Adsense from 'vue3-google-adsense/src/Adsense.vue'
+
 import {ads, adClient} from "@/config/ad";
 import {useAuthStore} from "~/stores/userAccountStore";
+
+import {storage_account} from "@/assets/sripts/index";
+import {GoogleAdProps} from "@/assets/types";
 
 const props = withDefaults(defineProps<GoogleAdProps>(), {
       class: '',
@@ -111,6 +88,31 @@ const offAd = () => {
 
 defineOptions({name: 'GoogleAd'})
 </script>
+
+<template>
+  <v-card
+      v-if="adName && adIdSwitchStatus.value && isGlobalAdEnabled"
+      min-height="120"
+      class="bg-transparent"
+      elevation="0"
+      :tile="tile"
+      :min-width="120 * 2"
+      :class="`ad-container w-100 ${ads[adName]?.class} ${props?.class}`"
+      :style="[adName && ads[adName] ? ads[adName].style : {}, adContainerStyle]">
+    <v-btn icon class="ad-off bg-black" variant="elevated" @click="offAd">
+      <v-icon size="20" icon="mdi-close"/>
+    </v-btn>
+
+    <Adsense
+        v-if="ads[adName]?.slot && adName"
+        :clientId="adClient.toString()"
+        :slotId="ads[adName]?.slot.toString()"
+        :format="ads[adName]?.adFormat || 'autorelaxed'"
+        :adStyle="ads[adName]?.style || ''"
+        :fullWidthResponsive="ads[adName]?.fullWidthResponsive || ''">
+    </Adsense>
+  </v-card>
+</template>
 
 <style lang="less">
 .ad-container:hover,

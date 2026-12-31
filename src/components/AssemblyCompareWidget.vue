@@ -1,17 +1,20 @@
 <script setup lang="ts">
+import {storeToRefs} from "pinia";
 import {onMounted, watch} from "vue";
 import {useI18n} from "vue-i18n";
-import {storeToRefs} from "pinia";
+
 import {useAssemblyCompareStore, MAX_COMPARE_COUNT} from "~/stores/assemblyCompareStore";
+
 import type {CompareEntry} from "@/assets/types/Assembly";
+
 import AssemblyDataInfoResultWidget from "@/components/AssemblyDataInfoResultWidget.vue";
 import EmptyView from "@/components/EmptyView.vue";
-import UserAvatar from "@/components/UserAvatar.vue";
-import ShipIconWidget from "@/components/snbWidget/shipIconWidget.vue";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import Time from "@/components/Time.vue";
-import Loading from "@/components/Loading.vue";
 import HorizontalScrollList from "@/components/HorizontalScrollList.vue";
+import Loading from "@/components/Loading.vue";
+import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
+import ShipIconWidget from "@/components/snbWidget/shipIconWidget.vue";
+import Time from "@/components/Time.vue";
+import UserAvatar from "@/components/UserAvatar.vue";
 
 const props = withDefaults(defineProps<{
   baseAssembly?: any,

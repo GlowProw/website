@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import {computed, nextTick, onMounted, ref, watch} from "vue";
 import QRCode from "qrcode";
+import {computed, nextTick, onMounted, ref, watch} from "vue";
+
 import {useI18nUtils} from "@/assets/sripts/i18n_util";
 import {POSTER_BASE_DEFAULTS} from "@/assets/sripts/poster_config";
 
@@ -122,20 +123,20 @@ defineExpose({
         :min-height="minHeight"
         variant="text"
         ref="captureRef"
-        class="posterLayout-card posterLayout-share mx-auto"
+        class="poster-layout-card poster-layout-share mx-auto"
         :class="cardClass"
         :style="`background: ${config.background}; width: ${config.width}px`">
       <!-- 头部标识 S -->
-      <v-row no-gutters class="posterLayout-header px-5" align="center" v-if="config.isShowHeader">
+      <v-row no-gutters class="poster-layout-header px-5" align="center" v-if="config.isShowHeader">
         <v-col cols="auto">
           <Logo></Logo>
         </v-col>
-        <v-col class="posterLayout-headerBrand d-flex">
+        <v-col class="poster-layout-header-brand d-flex">
           {{ t('name') }}
           <v-divider vertical inset class="mx-3" thickness="2" opacity=".3"></v-divider>
           {{ webPath }}
         </v-col>
-        <v-col cols="auto" class="posterLayout-headerRight">
+        <v-col cols="auto" class="poster-layout-header-right">
           <slot name="header-right">
             <span class="opacity-30">{{ rightText }}</span>
           </slot>
@@ -145,7 +146,7 @@ defineExpose({
 
       <!-- 方案标题 S -->
       <v-row
-          class="posterLayout-title px-6"
+          class="poster-layout-title px-6"
           gap="10"
           :class="{'pt-5': !config.isShowHeader}"
           v-if="title && showTitle && config.isShowTitle">
@@ -160,8 +161,8 @@ defineExpose({
       <!-- 底部授权与二维码 S -->
       <div :class="footerClass" v-show="showFooter">
         <v-row :class="footerRowClass" align="center" no-gutters>
-          <v-col class="posterLayout-footerInfo">
-            <div v-if="userAvatar || username" class="posterLayout-footerUser d-flex align-center mb-2">
+          <v-col class="poster-layout-footer-info">
+            <div v-if="userAvatar || username" class="poster-layout-footer-user d-flex align-center mb-2">
               <v-card
                   class="mr-2"
                   :rounded="avatarRounded ? 'circle' : undefined"
@@ -172,15 +173,15 @@ defineExpose({
                 {{ username || t('assembly.anonymous') }}
               </span>
             </div>
-            <div class="posterLayout-footerLink d-flex align-center text-caption opacity-60">
+            <div class="poster-layout-footer-link d-flex align-center text-caption opacity-60">
               <v-icon icon="mdi-link-variant" size="14" class="mr-1"></v-icon>
-              <span class="posterLayout-footerPath">{{ path }}</span>
+              <span class="poster-layout-footer-path">{{ path }}</span>
             </div>
           </v-col>
-          <v-col cols="auto" class="posterLayout-footerQr" v-if="showQrCode">
-            <div class="posterLayout-qrBox">
-              <canvas ref="qrCanvasRef" class="posterLayout-qrCanvas rounded-sm bg-white"></canvas>
-              <div v-if="showQrCaption" class="posterLayout-qrCaption text-caption opacity-40 mt-1">
+          <v-col cols="auto" class="poster-layout-footer-qr" v-if="showQrCode">
+            <div class="poster-layout-qr-box">
+              <canvas ref="qrCanvasRef" class="poster-layout-qr-canvas rounded-sm bg-white"></canvas>
+              <div v-if="showQrCaption" class="poster-layout-qr-caption text-caption opacity-40 mt-1">
                 {{ t('mastery.share.scanToView') }}
               </div>
             </div>
@@ -189,7 +190,7 @@ defineExpose({
 
         <div
             v-if="pageInfo && pageInfo.total > 1"
-            class="posterLayout-pageInfo text-center opacity-40 text-caption font-weight-bold"
+            class="poster-layout-page-info text-center opacity-40 text-caption font-weight-bold"
             :class="pageInfoClass">
           {{ pageInfo.current }} / {{ pageInfo.total }}
         </div>
@@ -211,11 +212,11 @@ defineExpose({
 <style scoped lang="less">
 @import "@/assets/styles/icon";
 
-.posterLayout-card {
+.poster-layout-card {
   position: relative;
 }
 
-.posterLayout-share {
+.poster-layout-share {
   pointer-events: none;
   user-select: none;
 
@@ -230,37 +231,37 @@ defineExpose({
   }
 }
 
-.posterLayout-headerRight {
+.poster-layout-header-right {
   flex-shrink: 0;
 }
 
-.posterLayout-footerInfo {
+.poster-layout-footer-info {
   min-width: 0;
 }
 
-.posterLayout-footerPath {
+.poster-layout-footer-path {
   display: block;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.posterLayout-footerQr {
+.poster-layout-footer-qr {
   flex: 0 0 auto;
   width: 100px;
   margin-left: auto;
 }
 
-.posterLayout-qrBox {
+.poster-layout-qr-box {
   width: 100px;
 }
 
-.posterLayout-qrCanvas {
+.poster-layout-qr-canvas {
   display: block;
   width: 100px !important;
   height: 100px !important;
 }
 
-.posterLayout-qrCaption {
+.poster-layout-qr-caption {
   font-size: 10px !important;
   text-align: center;
   white-space: nowrap;

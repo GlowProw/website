@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import {computed, onMounted, ref} from "vue";
-import {useRoute} from "vue-router";
 import {useI18n} from "vue-i18n";
+import {useRoute} from "vue-router";
+
 import {useServiceStatusApi} from "@/assets/sripts/api/service_status_service";
 import type {ServiceOverallStatus, ServiceStatusData} from "@/assets/types/ServiceStatus";
 
