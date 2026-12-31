@@ -3,7 +3,7 @@ import {Season} from "glow-prow-data/src/entity/Seasons";
 import {onMounted, onUnmounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
 
-import {appFuns, getCurrentSeason, time} from "@/assets/sripts";
+import {appFuns, getCurrentSeason} from "@/assets/sripts";
 import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
@@ -16,8 +16,7 @@ import DonorsWidget from "@/components/DonorsWidget.vue";
 import Loading from "@/components/Loading.vue";
 import NewsCarouselWidget from "@/components/NewsCarouselWidget.vue";
 import NewSeasonShowItem from "@/components/NewSeasonShowItem.vue";
-import QQBotBannerWidget from "@/components/QQBotBannerWidget.vue";
-import QQBotShowcaseWidget from "@/components/QQBotShowcaseWidget.vue";
+import PortalPromoCarousel from "@/components/PortalPromoCarousel.vue";
 
 const {t} = useI18n()
 const {season: readSeason} = useI18nReadName()
@@ -122,20 +121,7 @@ onUnmounted(() => {
     <!-- 捐助者 E -->
      
     <div class="portal-body bg-black mt-10 pl-3 pr-3 pt-10 pb-10">
-      <v-container>
-        <v-row align="stretch">
-          <v-col cols="12" md="4" lg="3">
-            <QQBotBannerWidget :is-show-detail="true" layout="vertical">
-              <template v-slot:description>
-                {{  t('apps.qqBot.description')  }}
-              </template>
-            </QQBotBannerWidget>
-          </v-col>
-          <v-col cols="12" md="8" lg="8" offset="0" offset-lg="1">
-            <QQBotShowcaseWidget :card-height="575 / 1.5" :card-width="300 / 1.5" />
-          </v-col>
-        </v-row>
-      </v-container>
+      <PortalPromoCarousel/>
     </div>
 
     <div class="portal-body pt-5 pb-5">

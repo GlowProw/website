@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import {Cosmetic, Item, MapLocation, Material, Ship, TreasureMap, Ultimate} from "glow-prow-data";
-import {ref} from "vue";
 import {useI18n} from "vue-i18n";
 import {useDisplay} from "vuetify/framework";
 

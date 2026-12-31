@@ -20,6 +20,7 @@ import EmptyView from "@/components/EmptyView.vue";
 import LightRays from "@/components/LightRays.vue";
 import Loading from "@/components/Loading.vue";
 import Silk from "@/components/Silk.vue";
+import StateHubTabs from "@/components/StateHubTabs.vue";
 import FactionIconWidget from "@/components/snbWidget/factionIconWidget.vue";
 import FactionNameWidget from "@/components/snbWidget/factionNameWidget.vue";
 import RegionName from "@/components/snbWidget/regionName.vue";
@@ -63,11 +64,9 @@ const head: Ref<any> = ref({
   title: t(route.meta?.title as string || 'stateOfWar.title'),
   titleTemplate: `%s | ${t('name')}`,
   meta: [
-    {name: 'description', content: t('stateOfWar.description')},
     {name: 'keywords', content: t(route.meta?.keywords as string || 'stateOfWar.meta.keywords')},
     {property: 'og:type', content: 'website'},
     {property: 'og:title', content: `${t(route.meta?.title as string || 'stateOfWar.title')} | ${t('name')}`},
-    {property: 'og:description', content: t('stateOfWar.description')},
     {property: 'og:site_name', content: t('name')},
     {property: 'og:url', content: typeof window !== 'undefined' ? window.location.href : getAppUrl(route.fullPath || route.path)},
   ]
@@ -327,10 +326,7 @@ const fetchHistoryData = async () => {
 
 const refreshData = async () => {
   try {
-    const payload = await warStore.refreshData(selectedSeasonId.value);
-    if (payload) {
-      notice.success(t('stateOfWar.refreshSuccess'));
-    }
+    await warStore.refreshData(selectedSeasonId.value);
   } catch (e) {
     handleApiError(e, notice, t, {component: 'StateOfWarView'});
   }
@@ -386,7 +382,7 @@ watch(
 </script>
 
 <template>
-  <v-card height="200px" v-if="!isWidgetMode">
+  <v-card min-height="200px" class="d-flex flex-column" v-if="!isWidgetMode">
     <template v-slot:image>
       <Silk
           :speed="3"
@@ -416,23 +412,17 @@ watch(
       </v-breadcrumbs>
       <v-divider opacity=".01"></v-divider>
 
-      <v-container class="position-relative">
-        <div class="ml-1">
-          <p class="text-subtitle-1 text-medium-emphasis">
-            {{ t('stateOfWar.description') }}
-          </p>
-
-          <div v-if="warData?.updateTime" class="d-flex align-center mt-2 ga-2 text-subtitle-1 text-medium-emphasis">
-            <TimeView :time="warData.updateTime">
-              {{ t('stateOfWar.lastUpdated') }}:
-            </TimeView>
-          </div>
-        </div>
-
+      <v-container class="py-0 px-2 position-relative">
         <div class="position-absolute top-0 right-0 opacity-10 d-flex ga-2">
-          <v-icon :icon="isSeasonEnded ? 'mdi-flag-checkered' : 'mdi-sword-cross'" size="120"></v-icon>
+          <v-icon :icon="isSeasonEnded ? 'mdi-flag-checkered' : 'mdi-sword-cross'" size="200"></v-icon>
         </div>
       </v-container>
+
+      <!-- 一级导航栏 S -->
+      <v-container class="pa-0 px-2 mt-auto d-flex align-end">
+        <StateHubTabs/>
+      </v-container>
+      <!-- 一级导航栏 E -->
     </template>
   </v-card>
   <v-divider opacity=".06"></v-divider>
@@ -688,6 +678,13 @@ watch(
         <v-col cols="12" lg="6">
           <AffixBoxHasTitleView>
             <v-row align="center" v-if="!isWidgetMode">
+              <v-col cols="auto">
+                 <div v-if="warData?.updateTime" class="d-flex align-center ga-2 text-subtitle-1 text-medium-emphasis">
+                  <TimeView :time="warData.updateTime">
+                    {{ t('stateOfWar.lastUpdated') }}:
+                  </TimeView>
+                </div>
+              </v-col>
               <v-col>
                 <v-divider thickness="2" opacity=".3"></v-divider>
               </v-col>

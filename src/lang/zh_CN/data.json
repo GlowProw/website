@@ -1140,6 +1140,8 @@
     "sortLatest": "最新",
     "sortHot": "热门",
     "like": "点赞",
+    "share": "分享",
+    "shareSuccess": "分享链接已复制到剪贴板",
     "liked": "已点赞",
     "placeholderFallbackName": "它",
     "placeholders": {
@@ -1182,7 +1184,38 @@
     "slogan": "无人独称霸海",
     "portraitDescription": "{name} 是一个由玩家粉丝自发建设的《碧海黑帆（Skull and Bones）》攻略 Wiki 与资料收集网站，所有内容免费开放、无需登录即可浏览。\n船只、武器、护甲、家具、材料、商品、外观、套装与藏品均可在这里查阅，掉落来源、制造配方与属性数据一应俱全。\n全收集交互地图收录了所有资源点、据点、宝箱与沉船位置，支持分类筛选与自定义标记，让探索不再迷路。\n你可以分享自己的船只配装，并通过材料计算器自动拆解制造需求、规划采集路线。\n任务线、帝国技能、大师专精、赛季活动与走私者报告等玩法内容，也会随版本持续跟进。\n愿这份航海图，助你称霸海域。",
     "seasonShowcaseDesc": "本板块为您集中展示该赛季新登场的装备、船只与战利品图鉴。点击下方按钮即可前往赛季统计面板，查阅完整赛季图鉴分布与全站收藏概况。",
-    "viewSeasonDetail": "查看赛季详细"
+    "viewSeasonDetail": "查看赛季详细",
+    "promo": {
+      "aiConnector": {
+        "title": "闪耀船首 MCP",
+        "description": "通过 74 项 MCP 工具将闪耀船首接入 Claude、ChatGPT、WorkBuddy、Grok 等 AI 助手，实时查询船只配装、图鉴物品、掉宝活动、赛季日历与战事态势，答案均来自站点真实数据。",
+        "demo": {
+          "ai": "AI 助手",
+          "you": "你",
+          "thinking": "思考中 · 调用 MCP 工具链",
+          "answering": "正在整理 MCP 返回数据",
+          "calledTools": "已调用 {count} 个 MCP 工具",
+          "replay": "重播",
+          "question1": "帮我查下本周的阵营战况，再推荐几套热门配装",
+          "answer1": "本周「深潮试炼」中，海盗阵营控制 3 个争夺地区，海军控制 2 个；社区热门配装第一是「雷霆炮艇 · 双联重炮」，已获 428 个赞。",
+          "question2": "最近的 Twitch 掉宝活动还有多久结束？",
+          "answer2": "当前有 2 个掉宝活动进行中，最近一项将在 3 天后结束：观看满 2 小时可领取「深海宝箱」。",
+          "steps": {
+            "get_state_of_war": "读取当前赛季战况",
+            "search_assemblies": "搜索社区热门配装",
+            "get_assembly": "获取配装详情",
+            "get_site_stats_overview": "汇总站点统计",
+            "list_drops": "查询掉宝活动列表",
+            "get_drop_detail": "获取活动详情"
+          }
+        }
+      },
+      "tutorial": "使用",
+      "docs": "文档",
+      "prev": "上一项",
+      "next": "下一项",
+      "goTo": "切换到第"
+    }
   },
   "videoEmbed": {
     "label": "视频链接",
@@ -5229,6 +5262,7 @@
     "limitPerType": "每类结果上限",
     "infinite": "无限",
     "all": "全部",
+    "routeType": "页面",
     "noResults": "未找到匹配的结果",
     "openMode": "结果链接打开方式",
     "openNewWindow": "新建窗口打开",
@@ -6154,7 +6188,6 @@
   },
   "stateOfWar": {
     "title": "阵营战争状态",
-    "description": "船长，战争已经来临时刻关注争夺区域资源分布，拿下地区！",
     "lastUpdated": "最后更新时间",
     "selectSeason": "选择赛季",
     "refreshBtn": "刷新数据",

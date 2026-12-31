@@ -2,7 +2,7 @@
 
 import {useHead} from "@unhead/vue";
 import {Cosmetics} from "glow-prow-data";
-import {computed, onMounted, Ref, ref, watch} from "vue";
+import {computed, onMounted} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRoute} from "vue-router";
 

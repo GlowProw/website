@@ -13,8 +13,6 @@ import {apis, copyTextToClipboard} from "@/assets/sripts/index";
 import MasteryDataProcessing from "@/assets/sripts/mastery_data_processing";
 import WarehouseDataProcessing from "@/assets/sripts/warehouse_data_processing";
 import WheelDataProcessing from "@/assets/sripts/wheel_data_processing";
-import {PublishAssemblyData} from "@/assets/types";
-import {ApiError} from "@/assets/types/Api";
 
 import AssemblySettingWidget from "@/components/AssmblySettingWidget.vue"
 import Loading from "@/components/Loading.vue";

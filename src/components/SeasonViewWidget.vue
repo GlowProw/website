@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import {Season} from "glow-prow-data/src/entity/Seasons";
 import {computed, nextTick, onMounted, ref, watch} from "vue";
-import {useI18n} from "vue-i18n";
-import {useDisplay} from "vuetify/framework";
 
 import {useAssetsStore} from "~/stores/assetsStore";
 

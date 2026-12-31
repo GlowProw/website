@@ -21,7 +21,6 @@ import MasteryDataProcessing from "@/assets/sripts/mastery_data_processing";
 import {createAssemblyPosterDefaults, normalizePosterQueryConfig} from "@/assets/sripts/poster_config";
 import type {SharePosterPanelTab} from "@/assets/sripts/share_poster_tabs";
 import {useMasteryController} from "@/assets/sripts/use_mastery_controller";
-import {ApiError} from "@/assets/types/Api";
 
 import AdsWidget from "@/components/ads/google/index.vue";
 import AffixContainerView from "@/components/AffixContainerView.vue";

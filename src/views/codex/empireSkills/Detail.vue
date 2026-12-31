@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {useHead} from "@unhead/vue";
 import {EmpireSkills} from "glow-prow-data";
-import {onMounted, type Ref, ref, computed} from "vue";
+import {onMounted, computed} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRoute, useRouter} from "vue-router";
 

@@ -7,8 +7,6 @@ import { useAuthStore } from '~/stores/userAccountStore';
 
 import type { MapShape } from '@/assets/types/Map';
 
-import MapLocationName from "@/components/snbWidget/mapLocationName.vue";
-import ShieldWidget from "@/components/snbWidget/shieldWidget.vue";
 import Textarea from "@/components/textarea/index.vue";
 import TimeView from "@/components/TimeView.vue";
 

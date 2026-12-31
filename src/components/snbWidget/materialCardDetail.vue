@@ -12,7 +12,6 @@ import {rarity} from "@/assets/sripts/index";
 import Banner from "@/components/Banner.vue";
 import ByObtainableWidget from "@/components/ByObtainableWidget.vue";
 import LightRays from "@/components/LightRays.vue";
-import Loading from "@/components/Loading.vue";
 import BtnWidget from "@/components/snbWidget/btnWidget.vue";
 import FactionIconWidget from "@/components/snbWidget/factionIconWidget.vue";
 import ItemMaterials from "@/components/snbWidget/itemMaterials.vue";

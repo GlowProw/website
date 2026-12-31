@@ -9,10 +9,10 @@ export default class StorageCapacityMonitor {
     }
 
     /**
-     * 获取存储使用情况
-     * @param {Storage} storage - localStorage 或 sessionStorage
+     * 根据条目列表计算存储使用情况
+     * @param entries 存储条目列表
      */
-    getStorageUsage(storage: Storage = localStorage) {
+    getStorageUsageFromEntries(entries: Array<{key: string; raw: string}>) {
         const usage: any = {
             keys: [],
             totalKeys: 0,
@@ -20,30 +20,42 @@ export default class StorageCapacityMonitor {
             details: []
         };
 
-        for (let i = 0; i < storage.length; i++) {
-            const key: any = storage.key(i)
-            const value: any = storage.getItem(key)
+        for (const entry of entries) {
+            const key = entry.key;
+            const value = entry.raw ?? '';
+            if (!key) continue;
+            const keySize = new Blob([key]).size;
+            const valueSize = new Blob([value]).size;
+            const entrySize = keySize + valueSize;
 
-            if (key) {
-                const keySize = new Blob([key]).size;
-                const valueSize = new Blob([value]).size;
-                const entrySize = keySize + valueSize;
-
-                usage.keys.push(key)
-                usage.totalSize += entrySize;
-                usage.details.push({
-                    key,
-                    valueLength: value ? value.length : 0,
-                    keySize,
-                    valueSize,
-                    totalSize: entrySize
-                })
-            }
+            usage.keys.push(key)
+            usage.totalSize += entrySize
+            usage.details.push({
+                key,
+                valueLength: value ? value.length : 0,
+                keySize,
+                valueSize,
+                totalSize: entrySize
+            })
         }
 
         usage.totalKeys = usage.keys.length;
 
         return usage;
+    }
+
+    /**
+     * 获取存储使用情况
+     * @param {Storage} storage - localStorage 或 sessionStorage
+     */
+    getStorageUsage(storage: Storage = localStorage) {
+        const entries: Array<{key: string; raw: string}> = [];
+        for (let i = 0; i < storage.length; i++) {
+            const key: any = storage.key(i)
+            const value: any = storage.getItem(key)
+            if (key) entries.push({key, raw: value ?? ''});
+        }
+        return this.getStorageUsageFromEntries(entries);
     }
 
     /**
@@ -62,13 +74,10 @@ export default class StorageCapacityMonitor {
     }
 
     /**
-     * 获取详细报告
-     * @param {Storage} storage - localStorage 或 sessionStorage
-     * @returns {Object} 详细报告
+     * 将使用情况格式化为详细报告
+     * @param usage 存储使用情况
      */
-    getDetailedReport(storage: Storage = localStorage): object {
-        const usage = this.getStorageUsage(storage)
-
+    private buildDetailedReport(usage: any): object {
         return {
             summary: {
                 totalKeys: usage.totalKeys,
@@ -84,6 +93,23 @@ export default class StorageCapacityMonitor {
                 totalSize: this.formatBytes(item.totalSize)
             }))
         };
+    }
+
+    /**
+     * 根据条目列表获取详细报告（兼容 IndexedDB 与旧存储）
+     * @param entries 存储条目列表
+     */
+    getDetailedReportFromEntries(entries: Array<{key: string; raw: string}>): object {
+        return this.buildDetailedReport(this.getStorageUsageFromEntries(entries));
+    }
+
+    /**
+     * 获取详细报告
+     * @param {Storage} storage - localStorage 或 sessionStorage
+     * @returns {Object} 详细报告
+     */
+    getDetailedReport(storage: Storage = localStorage): object {
+        return this.buildDetailedReport(this.getStorageUsage(storage));
     }
 
     /**
@@ -105,23 +131,20 @@ export default class StorageCapacityMonitor {
     }
 
     /**
-     * 估算最大容量
-     * @param {Storage} storage - 存储对象
-     * @returns {Object} 容量信息
+     * 根据已用字节数估算容量信息
+     * @param used 已用字节数
      */
-    estimateCapacity(storage: Storage = localStorage): object {
-        // 不同浏览器的典型容量
+    estimateCapacityByUsed(used: number): object {
         const browserCapacities: any = {
-            chrome: 10 * 1024 * 1024, // 10MB
-            firefox: 10 * 1024 * 1024, // 10MB
-            safari: 5 * 1024 * 1024,   // 5MB
-            edge: 10 * 1024 * 1024,    // 10MB
-            opera: 10 * 1024 * 1024,   // 10MB
-            ie: 10 * 1024 * 1024       // 10MB
+            chrome: 10 * 1024 * 1024,
+            firefox: 10 * 1024 * 1024,
+            safari: 5 * 1024 * 1024,
+            edge: 10 * 1024 * 1024,
+            opera: 10 * 1024 * 1024,
+            ie: 10 * 1024 * 1024
         };
 
-        // 获取浏览器类型
-        const userAgent = navigator.userAgent.toLowerCase()
+        const userAgent = typeof navigator !== 'undefined' ? navigator.userAgent.toLowerCase() : '';
         let browser = 'unknown';
 
         if (userAgent.includes('chrome')) browser = 'chrome';
@@ -132,7 +155,6 @@ export default class StorageCapacityMonitor {
         else if (userAgent.includes('trident') || userAgent.includes('msie')) browser = 'ie';
 
         const typicalCapacity = browserCapacities[browser] || 5 * 1024 * 1024;
-        const used = this.getStorageUsage(storage).totalSize;
 
         return {
             estimatedMax: typicalCapacity,
@@ -144,6 +166,15 @@ export default class StorageCapacityMonitor {
             percentage: ((used / typicalCapacity) * 100).toFixed(2) + '%',
             browser: browser
         };
+    }
+
+    /**
+     * 估算最大容量
+     * @param {Storage} storage - 存储对象
+     * @returns {Object} 容量信息
+     */
+    estimateCapacity(storage: Storage = localStorage): object {
+        return this.estimateCapacityByUsed(this.getStorageUsage(storage).totalSize);
     }
 
     /**

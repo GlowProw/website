@@ -366,3 +366,28 @@ export interface AccountNavGroup extends PrimaryNavItem {
   // 二级菜单列表
   children: AccountNavChildItem[]
 }
+
+// 全局搜索使用的网页路由索引项
+
+export interface SearchRouteEntry {
+  /**
+   * 路由名称
+   */
+  name: string
+  /**
+   * 去除语言前缀后的访问地址
+   */
+  path: string
+  /**
+   * 标题多语言键
+   */
+  titleKey: string
+  /**
+   * 关键词多语言键
+   */
+  keywordsKey: string
+  /**
+   * 描述多语言键
+   */
+  descriptionKey: string
+}

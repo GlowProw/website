@@ -9,7 +9,6 @@ import type {AggregatedEffect} from '@/assets/types/Mastery';
 import ItemSlotBase from '@/components/snbWidget/ItemSlotBase.vue';
 import MasteryDescription from "@/components/snbWidget/masteryDescription.vue";
 import MasteryIconWidget from '@/components/snbWidget/masteryIconWidget.vue';
-import MasteryName from "@/components/snbWidget/masteryName.vue";
 import MasteryNameWidget from "@/components/snbWidget/masteryNameWidget.vue";
 import VerticalScrollList from "@/components/VerticalScrollList.vue";
 

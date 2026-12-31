@@ -2,7 +2,7 @@
 
 import {useHead} from "@unhead/vue";
 import {Modifications} from "glow-prow-data";
-import {computed, onMounted, Ref, ref} from "vue";
+import {computed, onMounted} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRoute} from "vue-router";
 
@@ -21,7 +21,6 @@ import BySeasonWidget from "@/components/BySeasonCardWidget.vue";
 import CodexItemStatsCard from "@/components/CodexItemStatsCard.vue";
 import CollectionToggle from "@/components/CollectionToggle.vue";
 import CommentWidget from "@/components/CommentWidget.vue";
-import HorizontalScrollList from "@/components/HorizontalScrollList.vue";
 import LikeWidget from "@/components/LikeWidget.vue";
 import ShareWidget from "@/components/ShareWidget.vue";
 import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";

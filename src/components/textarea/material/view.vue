@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import {nodeViewProps, NodeViewWrapper} from "@tiptap/vue-3";
-import {Materials} from "glow-prow-data";
 
 import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import MaterialIconWidget from "@/components/snbWidget/materialIconWidget.vue";

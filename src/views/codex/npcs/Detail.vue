@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {useHead} from "@unhead/vue";
 import {Commodities, Cosmetics, Items, Materials, Npc, Npcs} from "glow-prow-data";
-import {computed, onMounted, ref, type Ref, watch} from "vue";
+import {computed, onMounted} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRoute, useRouter} from "vue-router";
 

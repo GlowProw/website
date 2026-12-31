@@ -157,6 +157,9 @@ const getMoreLink = (type: string) => ({
                 three-line>
               <template v-slot:prepend>
                 <ItemSlotBase size="50px" :padding="0" class="mr-2">
+                  <template v-if="String(type)=='route'">
+                    <v-icon icon="mdi-compass-outline" size="30"></v-icon>
+                  </template>
                   <template v-if="String(type)=='item'">
                     <ItemIconWidget :id="i.id"></ItemIconWidget>
                   </template>
@@ -193,6 +196,9 @@ const getMoreLink = (type: string) => ({
                 </ItemSlotBase>
               </template>
               <v-list-item-title class="font-weight-medium d-flex align-center">
+                <template v-if="String(type)=='route'">
+                  <span>{{ i.name }}</span>
+                </template>
                 <template v-if="String(type)=='item'">
                   <ItemName :id="i.id"></ItemName>
                 </template>
@@ -228,7 +234,7 @@ const getMoreLink = (type: string) => ({
                 </template>
               </v-list-item-title>
               <v-list-item-subtitle>
-                {{ i.key ? `${i.key} · ${i.id}` : i.id }}
+                {{ String(type) === 'route' ? i.path : (i.key ? `${i.key} · ${i.id}` : i.id) }}
               </v-list-item-subtitle>
 
               <template v-slot:append>
@@ -240,7 +246,7 @@ const getMoreLink = (type: string) => ({
           <template v-slot:title>
             {{ getTypeLabel(String(type)) }} ({{ items.length }})
             
-            <router-link class="mt-5 text-caption" :to="getMoreLink(String(type))" variant="text" @click="emit('close')">
+            <router-link v-if="String(type) !== 'route'" class="mt-5 text-caption" :to="getMoreLink(String(type))" variant="text" @click="emit('close')">
               {{ t('codex.more') }}
             </router-link>
           </template>

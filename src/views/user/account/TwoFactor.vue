@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import {computed, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
-import {VOtpInput} from 'vuetify/components/VOtpInput'
 
 import {useNoticeStore} from '~/stores/noticeStore'
 import {useAuthStore} from '~/stores/userAccountStore'

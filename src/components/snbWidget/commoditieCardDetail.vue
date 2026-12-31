@@ -17,7 +17,6 @@ import CommoditieDescription from "@/components/snbWidget/commoditieDescription.
 import CommoditieName from "@/components/snbWidget/commoditieName.vue";
 import FactionIconWidget from "@/components/snbWidget/factionIconWidget.vue";
 import ItemNameRarity from "@/components/snbWidget/itemNameRarity.vue";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import WishlistMatchWidget from "@/components/snbWidget/wishlistMatchWidget.vue";
 
 import {notifyWidgetReady} from "@/widgets/widgetNotifier";

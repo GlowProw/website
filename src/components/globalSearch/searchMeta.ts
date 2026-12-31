@@ -40,6 +40,7 @@ export const TYPE_TO_I18N_KEY: Record<string, string> = {
   masterys: 'codex.masterys.title',
   npc: 'codex.npcs.title',
   enemy: 'codex.enemies.title',
+  route: 'search.routeType',
 }
 
 /**
@@ -57,4 +58,5 @@ export const SEARCH_ALL_TYPES = [
   'set',
   'mastery',
   'enemy',
+  'route',
 ]

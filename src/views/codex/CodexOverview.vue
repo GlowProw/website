@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import {useHead} from "@unhead/vue";
-import {computed, onMounted, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRoute} from "vue-router";
 

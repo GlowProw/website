@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import {Item, Ship} from "glow-prow-data";
 
 import {useI18nUtils} from "@/assets/sripts/i18n_util";
 

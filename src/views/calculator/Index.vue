@@ -6,7 +6,6 @@ import {useI18n} from "vue-i18n";
 import {useCalculatorStore} from "~/stores/calculatorStore";
 import {useNoticeStore} from "~/stores/noticeStore";
 
-import {storageIntermediateTransfer, apis} from "@/assets/sripts";
 import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 import {usePageHotkeys} from "@/assets/sripts/page_hotkeys";
 
@@ -16,7 +15,6 @@ import ResultListView from "./ResultListView.vue";
 import ResultSankeyView from "./ResultSankeyView.vue";
 import SaveConfigDialog from "./SaveConfigDialog.vue";
 import TargetPanel from "./TargetPanel.vue";
-import EmptyView from "@/components/EmptyView.vue";
 import Footer from "@/components/Footer.vue";
 import Header from "@/components/Header.vue";
 import Silk from "@/components/Silk.vue";

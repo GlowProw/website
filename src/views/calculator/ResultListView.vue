@@ -9,7 +9,6 @@ import type {SortField, SortOrder} from "@/assets/types/views";
 
 import TreeNodeItem from "./TreeNodeItem.vue";
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
-import HtmlLink from "@/components/HtmlLink.vue";
 import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import MaterialIconWidget from "@/components/snbWidget/materialIconWidget.vue";
 import MaterialName from "@/components/snbWidget/materialName.vue";

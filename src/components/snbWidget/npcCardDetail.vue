@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {Npc, Npcs} from "glow-prow-data";
-import {computed, inject, onMounted, type Ref, ref, watch} from "vue";
+import {inject, onMounted, type Ref, ref, watch} from "vue";
 import {useRouter} from "vue-router";
 
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";

@@ -116,8 +116,6 @@ function getOrCreateSessionId(): string {
   return sessionId;
 }
 
-const CLIENT_ID = getOrCreateClientId();
-const SESSION_ID = getOrCreateSessionId();
 
 // 会话日志数组 (仅存当前会话)
 const sessionLogs = ref<LogEntry[]>([]);
@@ -260,8 +258,8 @@ export function exportLogsJSON() {
   const exportPayload = {
     metadata: {
       appName: 'Glow Prow',
-      clientId: CLIENT_ID,
-      sessionId: SESSION_ID,
+      clientId: getOrCreateClientId(),
+      sessionId: getOrCreateSessionId(),
       exportTimestamp: new Date().toISOString(),
       systemInfo: {
         userAgent: navigator.userAgent,
@@ -286,7 +284,7 @@ export function exportLogsJSON() {
 
   const link = document.createElement('a');
   link.href = url;
-  link.setAttribute('download', `glow_prow_logs_${CLIENT_ID.substring(0, 12)}_${Date.now()}.json`);
+  link.setAttribute('download', `glow_prow_logs_${getOrCreateClientId().substring(0, 12)}_${Date.now()}.json`);
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -302,8 +300,8 @@ export function clearSessionLogs() {
 
 export function useErrorLogger() {
   return {
-    CLIENT_ID,
-    SESSION_ID,
+    CLIENT_ID: getOrCreateClientId(),
+    SESSION_ID: getOrCreateSessionId(),
     sessionLogs: computed(() => sessionLogs.value),
     logError,
     exportLogsJSON,

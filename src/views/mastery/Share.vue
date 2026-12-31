@@ -21,7 +21,6 @@ import MasteryPoster from "@/components/mastery/MasteryPoster.vue";
 import SharePosterSettingPanel from "@/components/SharePosterSettingPanel.vue";
 import SharePosterSettingTabs from "@/components/SharePosterSettingTabs.vue";
 import Silk from "@/components/Silk.vue";
-import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import StandardDialog from "@/components/StandardDialog.vue";
 
 const route = useRoute(),

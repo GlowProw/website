@@ -2,7 +2,7 @@
 import {Ships, Ultimates} from "glow-prow-data";
 import {Item, Items} from "glow-prow-data/src/entity/Items";
 import {Ship} from "glow-prow-data/src/entity/Ships";
-import {computed, nextTick, provide, reactive, Ref, ref, toRaw, useAttrs, useSlots, watch} from "vue";
+import {computed, provide, reactive, Ref, ref, toRaw, useAttrs, useSlots, watch} from "vue";
 import {useRoute} from "vue-router";
 import {useDisplay} from "vuetify/framework";
 
@@ -18,7 +18,6 @@ import {AssemblyAttr, AssemblyWidgetProps, AssemblyWorkshopData} from "@/assets/
 import EmptyView from "./EmptyView.vue";
 import ShipIconWidget from "./snbWidget/shipIconWidget.vue";
 import ShipTopDownPerspectiveWidget from "./snbWidget/shipTopDownPerspectiveWidget.vue";
-import AssemblyClassificationShowList from "@/components/AssemblyClassificationShowList.vue";
 import AssemblySvgIcon from "@/components/AssemblySvgIcon.vue";
 import ItemView from "@/components/ItemView.vue";
 import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";

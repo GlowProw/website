@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import {Ships} from "glow-prow-data";
-import {computed, nextTick, onMounted, Ref, ref, toRaw, useAttrs, watch} from "vue";
+import {computed, onMounted, Ref, ref, toRaw, useAttrs, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRoute, useRouter} from "vue-router";
-import {useDisplay} from "vuetify/framework";
 
 import {hasMeaningfulModuleData} from "@/assets/sripts/assembly_poster_modules";
 import {assemblyViewConfig, storage_account} from "@/assets/sripts/index";

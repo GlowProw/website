@@ -7,7 +7,7 @@ import {useDisplay} from "vuetify/framework";
 
 import {useNoticeStore} from "~/stores/noticeStore";
 
-import {storage_capacity_monitor} from "@/assets/sripts/index";
+import {storage, storage_capacity_monitor} from "@/assets/sripts/index";
 
 import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
 import HtmlLink from "@/components/HtmlLink.vue";
@@ -37,14 +37,21 @@ onMounted(() => {
 })
 
 /**
- * 加载并统计本地存储使用指标
+ * 加载并统计本地存储使用指标（兼容 IndexedDB 与旧版 localStorage/sessionStorage）
  */
-const loadLocalReport = () => {
-  estimateCapacity.value = storage_capacity_monitor.estimateCapacity()
+const loadLocalReport = async () => {
+  await storage.ready()
+  const [localEntries, sessionEntries] = await Promise.all([
+    storage.getEntries('local'),
+    storage.getEntries('session')
+  ])
+  const localReport: any = storage_capacity_monitor.getDetailedReportFromEntries(localEntries)
+  const sessionReport: any = storage_capacity_monitor.getDetailedReportFromEntries(sessionEntries)
   detailedReport.value = {
-    local: storage_capacity_monitor.getDetailedReport(),
-    session: storage_capacity_monitor.getDetailedReport(sessionStorage)
+    local: localReport,
+    session: sessionReport
   }
+  estimateCapacity.value = storage_capacity_monitor.estimateCapacityByUsed(localReport?.summary?.totalSize || 0)
 }
 
 /**
@@ -55,14 +62,9 @@ const onDownloadBackup = async () => {
   try {
     exportLoading.value = true
     const localData: Record<string, string> = {}
-    for (let i = 0; i < window.localStorage.length; i++) {
-      const key = window.localStorage.key(i)
-      if (key) {
-        const val = window.localStorage.getItem(key)
-        if (val !== null) {
-          localData[key] = val
-        }
-      }
+    const entries = await storage.getEntries('local')
+    for (const entry of entries) {
+      if (entry.key) localData[entry.key] = entry.raw
     }
 
     const payload = {
@@ -153,15 +155,24 @@ const onRestoreFileChange = async (event: Event) => {
       return
     }
 
+    const storagePrefix = storage.local.name('')
     for (const [k, v] of Object.entries(storageMap)) {
-      if (typeof v === 'string') {
-        window.localStorage.setItem(k, v)
+      const raw = typeof v === 'string' ? v : JSON.stringify(v)
+      if (k.startsWith(storagePrefix)) {
+        let value: any = raw
+        try {
+          const parsed = JSON.parse(raw)
+          value = parsed && typeof parsed === 'object' && 'value' in parsed ? parsed.value : parsed
+        } catch {
+          value = raw
+        }
+        storage.local.set(k, value)
       } else {
-        window.localStorage.setItem(k, JSON.stringify(v))
+        window.localStorage.setItem(k, raw)
       }
     }
 
-    loadLocalReport()
+    await loadLocalReport()
     notice.success(t('setting.storage.restoreSuccess'))
   } catch (err: any) {
     notice.error(t('setting.storage.restoreFailed') + ': ' + (err?.message || err))

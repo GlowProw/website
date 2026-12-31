@@ -52,7 +52,7 @@ const bindWorkerMessage = (worker: Worker) => {
  * @param messages 当前语言的完整多语言消息
  * @param locale 当前语言标识
  */
-const runInit = (worker: Worker, messages: any, locale: string) => {
+const runInit = (worker: Worker, messages: any, locale: string, routes: any[] = []) => {
     const currentInitId = ++initSeq;
     latestInitId = currentInitId;
     isLoading.value = true;
@@ -69,6 +69,7 @@ const runInit = (worker: Worker, messages: any, locale: string) => {
         payload: {
             messages: JSON.parse(JSON.stringify(messages)),
             locale: locale,
+            routes: routes || [],
             initId: currentInitId
         }
     });
@@ -86,16 +87,16 @@ export const useSearchWorkerService = () => {
     /**
      * 初始化搜索 Worker（语言变化时复用现有 Worker 重新建立当前语言索引）
      */
-    const initWorker = (messages: any, locale: string, force = false) => {
+    const initWorker = (messages: any, locale: string, force = false, routes: any[] = []) => {
         if (searchWorker.value) {
             if (force) {
-                return runInit(searchWorker.value, messages, locale);
+                return runInit(searchWorker.value, messages, locale, routes);
             }
             // 语言未变化且已有初始化流程时直接复用
             if (initializedLocale === locale || initializationPromise) {
                 return initializationPromise || Promise.resolve();
             }
-            return runInit(searchWorker.value, messages, locale);
+            return runInit(searchWorker.value, messages, locale, routes);
         }
 
         // 避免重复初始化的竞态条件
@@ -104,7 +105,7 @@ export const useSearchWorkerService = () => {
         const worker = new SearchWorker();
         bindWorkerMessage(worker);
         searchWorker.value = worker;
-        return runInit(worker, messages, locale);
+        return runInit(worker, messages, locale, routes);
     };
 
     /**

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import * as d3 from 'd3';
-import {type Mastery, type SeasonMasteryTree, type MasteryEdge, Masterys} from 'glow-prow-data';
+import {type Mastery, type MasteryEdge, Masterys} from 'glow-prow-data';
 import {onMounted, onUnmounted, ref, watch, computed} from 'vue';
 import {useI18n} from 'vue-i18n';
 import {useRouter} from 'vue-router';

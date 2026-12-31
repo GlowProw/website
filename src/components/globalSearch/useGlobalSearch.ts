@@ -9,6 +9,7 @@ import {storage, storage_account} from '@/assets/sripts/index'
 import {usePageHotkeys} from '@/assets/sripts/page_hotkeys'
 import {ERROR_CODES, logError} from '@/assets/sripts/error_logger'
 import {SEARCH_ALL_TYPES} from './searchMeta'
+import type {SearchRouteEntry} from '@/assets/types/Ui'
 
 /**
  * 搜索范围与数量配置
@@ -54,6 +55,46 @@ export function useGlobalSearch(options: {
 
   const allTypes = [...SEARCH_ALL_TYPES]
   const selectedType = ref('all')
+
+  /**
+   * 构建全局搜索可检索的网页路由索引（地址、标题、keywords、description）
+   */
+  const getSearchRoutes = (): SearchRouteEntry[] => {
+    const entries: SearchRouteEntry[] = []
+    const seenPaths = new Set<string>()
+    for (const record of router.getRoutes()) {
+      if (!record.name) continue
+      // 跳过战况默认重定向子路由，避免与 /stateOfWar 重复展示
+      if (String(record.name) === 'StateOfWarDefaultView') continue
+      const rawPath = String(record.path || '')
+      const cleanPath = rawPath.replace(/^\/:lang\([^)]*\)/, '') || '/'
+      if (cleanPath.includes(':') || cleanPath.includes('*')) continue
+      if (cleanPath.startsWith('/widgets') || cleanPath === '/test' || cleanPath.startsWith('/oauth')) continue
+      if (seenPaths.has(cleanPath)) continue
+      let meta: any = record.meta || {}
+      try {
+        const resolved = router.resolve({ name: record.name as string, params: { lang: locale.value || 'zh-CN' } })
+        if (resolved?.meta) meta = { ...meta, ...resolved.meta }
+      } catch {
+        // 忽略无法解析的路由
+      }
+      const titleKey = String(meta.title || '')
+      const keywordsKey = String(meta.keywords || '')
+      const descriptionKey = String(meta.description || '')
+      if (!titleKey && !keywordsKey && !descriptionKey) continue
+      seenPaths.add(cleanPath)
+      entries.push({
+        name: String(record.name),
+        path: cleanPath,
+        titleKey,
+        keywordsKey,
+        descriptionKey,
+      })
+    }
+    return entries
+  }
+
+  const searchRoutes = getSearchRoutes()
 
   // 搜索配置项
   const searchConfig = ref<SearchConfig>({
@@ -242,6 +283,9 @@ export function useGlobalSearch(options: {
         if (!searchConfig.value.enabledTypes.includes('mastery')) {
           searchConfig.value.enabledTypes.push('mastery')
         }
+        if (!searchConfig.value.enabledTypes.includes('route')) {
+          searchConfig.value.enabledTypes.push('route')
+        }
       }
     }
 
@@ -344,6 +388,8 @@ export function useGlobalSearch(options: {
         return `/codex/mastery/${data.id}`
       case 'enemy':
         return `/codex/enemy/${data.id}`
+      case 'route':
+        return data.path || ''
       default:
         return ''
     }
@@ -358,7 +404,10 @@ export function useGlobalSearch(options: {
     const path = toPage(item, type)
     if (!path) return
     if (searchOpenNewWindow.value) {
-      window.open(path, '_blank')
+      const targetPath = type === 'route'
+          ? `/${locale.value}${path === '/' ? '' : path}`
+          : path
+      window.open(targetPath, '_blank')
     } else {
       router.push(path)
       onCloseModel()
@@ -474,7 +523,7 @@ export function useGlobalSearch(options: {
     getConfig()
 
     // 初始化 Worker 线程
-    initWorker(messages.value[locale.value], locale.value)?.then(() => {
+    initWorker(messages.value[locale.value], locale.value, false, searchRoutes)?.then(() => {
       // 若存在查询内容，则执行初始搜索
       if (searchQuery.value) {
         performSearch(searchQuery.value)
@@ -486,7 +535,7 @@ export function useGlobalSearch(options: {
   watch([() => locale.value, () => messages.value[locale.value]], ([newLocale]) => {
     if (reindexTimer) clearTimeout(reindexTimer)
     reindexTimer = setTimeout(() => {
-      initWorker(messages.value[newLocale], newLocale, true).then(() => {
+      initWorker(messages.value[newLocale], newLocale, true, searchRoutes).then(() => {
         if (searchQuery.value) {
           performSearch(searchQuery.value)
         }

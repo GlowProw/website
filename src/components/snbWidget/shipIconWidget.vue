@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import {Ship, Ships} from "glow-prow-data";
-import {computed, onMounted, type Ref, ref, watch} from "vue";
-import {useRouter} from "vue-router";
+import {computed, onMounted, ref, watch} from "vue";
 
 import {useAppStore} from "~/stores/appStore";
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";

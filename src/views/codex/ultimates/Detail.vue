@@ -2,7 +2,7 @@
 
 import {useHead} from "@unhead/vue";
 import {Ultimates} from "glow-prow-data";
-import {computed, onMounted, type Ref, ref} from "vue";
+import {computed, onMounted} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRoute, useRouter} from "vue-router";
 

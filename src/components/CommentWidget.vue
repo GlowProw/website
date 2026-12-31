@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, ref, watch} from "vue";
+import {computed, nextTick, onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRoute} from "vue-router";
 
@@ -10,7 +10,7 @@ import {useAuthStore} from "~/stores/userAccountStore";
 import {resolveCommentPolicy} from "@/assets/sripts/comment_policies";
 import {handleApiError} from "@/assets/sripts/error_handler";
 import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
-import {apis} from "@/assets/sripts/index";
+import {apis, copyTextToClipboard} from "@/assets/sripts/index";
 import {useIntersectionObserver} from "@/assets/sripts/intersection_observer";
 import {notifyReviewResult} from "@/assets/sripts/review";
 import type {
@@ -61,13 +61,160 @@ let content = ref(""),
     // 验证码组件引用
     captchaRef = ref<any>(null),
     // 标记当前目标评论是否已加载
-    hasLoaded = ref(false);
+    hasLoaded = ref(false),
+    // 主评论分页状态
+    commentPage = ref(1),
+    commentPageSize = 10,
+    commentTotal = ref(0),
+    commentTotalPages = ref(0),
+    // 分享定位高亮标识
+    highlightCommentId = ref(""),
+    highlightReplyId = ref("");
 
 // 按目标类型解析本地评论策略子类
 const localPolicy = computed(() => resolveCommentPolicy(props.type));
 
 // 当前激活的功能区间键名
 const activeScopeKey = computed(() => localPolicy.value.scopeKey);
+
+interface ShareTarget {
+  commentId: string;
+  commentPage: number;
+  commentSort: string;
+  replyId: string;
+  replyPage: number;
+  applied: boolean;
+}
+
+/**
+ * 读取地址栏中的评论分享定位参数
+ */
+const readShareTarget = (): ShareTarget => {
+  const query = route.query || {};
+  const getValue = (key: string): string => {
+    const value = query[key];
+    if (typeof value === "string") return value;
+    if (Array.isArray(value)) return String(value[0] || "");
+    return "";
+  };
+  const page = Number.parseInt(getValue("commentPage"), 10);
+  const replyPage = Number.parseInt(getValue("replyPage"), 10);
+  const sort = getValue("commentSort");
+  return {
+    commentId: getValue("commentId"),
+    commentPage: Number.isFinite(page) && page > 0 ? page : 1,
+    commentSort: ["latest", "composite", "hot"].includes(sort) ? sort : "",
+    replyId: getValue("replyId"),
+    replyPage: Number.isFinite(replyPage) && replyPage > 0 ? replyPage : 1,
+    applied: false,
+  };
+};
+
+let pendingShareTarget: ShareTarget = readShareTarget();
+let searchingSharePages = false;
+
+if (pendingShareTarget.commentSort) {
+  currentSort.value = pendingShareTarget.commentSort as CommentSortType;
+}
+if (pendingShareTarget.commentPage > 1) {
+  commentPage.value = pendingShareTarget.commentPage;
+}
+
+/**
+ * 高亮并滚动到指定评论或回复
+ */
+const focusSharedTarget = async (commentId: string, replyId?: string) => {
+  await nextTick();
+  requestAnimationFrame(() => {
+    const wrapper = commentWidgetWrapperRef.value as HTMLElement | null;
+    if (!wrapper) return;
+    const escapeValue = (value: string) => (typeof CSS !== "undefined" && CSS.escape)
+        ? CSS.escape(value)
+        : value.replace(/["\\]/g, "\\$&");
+    const commentEl = wrapper.querySelector(`[data-comment-id="${escapeValue(commentId)}"]`) as HTMLElement | null;
+    if (commentEl) {
+      highlightCommentId.value = commentId;
+      commentEl.scrollIntoView({behavior: "smooth", block: "center"});
+    }
+    if (replyId) {
+      const replyEl = wrapper.querySelector(`[data-reply-id="${escapeValue(replyId)}"]`) as HTMLElement | null;
+      if (replyEl) {
+        highlightReplyId.value = replyId;
+        replyEl.scrollIntoView({behavior: "smooth", block: "center"});
+      }
+    }
+    window.setTimeout(() => {
+      if (highlightCommentId.value === commentId) highlightCommentId.value = "";
+      if (replyId && highlightReplyId.value === replyId) highlightReplyId.value = "";
+    }, 3000);
+  });
+};
+
+/**
+ * 加载完成后根据分享参数自动展开回复分页并定位目标
+ */
+const applyShareTarget = async () => {
+  const target = pendingShareTarget;
+  if (!target || target.applied || !target.commentId) return;
+  const comment = commentListData.value.find((item) => String(item.id) === target.commentId);
+  if (!comment) return;
+  target.applied = true;
+
+  if (target.replyId) {
+    comment.isExpandedAll = true;
+    comment.replyPage = target.replyPage || 1;
+    await loadPaginatedReplies(comment);
+    let reply = (comment.paginatedReplies || []).find((item: any) => String(item.id) === target.replyId);
+    if (!reply && comment.replyTotalPages > 1) {
+      for (let page = 1; page <= comment.replyTotalPages; page++) {
+        if (page === comment.replyPage) continue;
+        comment.replyPage = page;
+        await loadPaginatedReplies(comment);
+        reply = (comment.paginatedReplies || []).find((item: any) => String(item.id) === target.replyId);
+        if (reply) break;
+      }
+    }
+  }
+
+  await focusSharedTarget(target.commentId, target.replyId || undefined);
+};
+
+/**
+ * 生成评论或回复分享链接
+ */
+const buildShareUrl = (comment: Comment, reply?: CommentReply): string => {
+  const url = new URL(window.location.href);
+  url.hash = "";
+  url.searchParams.set("commentId", String(comment.id));
+  url.searchParams.set("commentPage", String(commentPage.value || 1));
+  url.searchParams.set("commentSort", currentSort.value);
+  if (reply) {
+    url.searchParams.set("replyId", String(reply.id));
+    url.searchParams.set("replyPage", String(comment.replyPage || 1));
+  } else {
+    url.searchParams.delete("replyId");
+    url.searchParams.delete("replyPage");
+  }
+  return url.toString();
+};
+
+/**
+ * 复制评论或回复分享链接
+ */
+const onShareTarget = async (comment: Comment, reply?: CommentReply) => {
+  try {
+    const shareUrl = buildShareUrl(comment, reply);
+    const ok = await copyTextToClipboard(shareUrl);
+    if (ok) {
+      notice.success(t("comment.shareSuccess"));
+    }
+  } catch (e) {
+    handleApiError(e, notice, t, {component: "CommentWidget"});
+  }
+};
+
+const onShareComment = (comment: Comment) => onShareTarget(comment);
+const onShareReply = (comment: Comment, reply: CommentReply) => onShareTarget(comment, reply);
 
 const {
   item: readItem,
@@ -259,26 +406,40 @@ const isValidTarget = computed(() => {
 });
 
 /**
+ * 获取指定页的主评论数据
+ */
+const fetchCommentPage = async (page: number) => {
+  const result = await apis.commentApi().getComments({
+    targetId: props.id,
+    targetType: props.type,
+    scopeKey: activeScopeKey.value,
+    sort: currentSort.value,
+    page,
+    pageSize: commentPageSize,
+  });
+  const d = result.data;
+  const rawList = Array.isArray(d?.data?.data)
+      ? d.data.data
+      : (Array.isArray(d?.data) ? d.data : []);
+  const pagination = d?.data?.pagination || {};
+  const totalCount = Number(pagination.totalCount ?? rawList.length);
+  const totalPages = Number(pagination.totalPages ?? Math.ceil(totalCount / commentPageSize));
+  return {rawList, totalCount, totalPages};
+};
+
+/**
  * 获取评论列表数据并同步服务端区间策略
  */
-const getComment = async () => {
+const getComment = async (skipShareSearch = false) => {
   if (!isValidTarget.value) return;
   try {
     commentLoading.value = true;
 
-    const result = await apis.commentApi().getComments({
-          targetId: props.id,
-          targetType: props.type,
-          scopeKey: activeScopeKey.value,
-          sort: currentSort.value,
-        }),
-        d = result.data;
+    const pageData = await fetchCommentPage(commentPage.value || 1);
+    commentTotal.value = pageData.totalCount;
+    commentTotalPages.value = pageData.totalPages;
 
-    const rawList = Array.isArray(d?.data?.data)
-        ? d.data.data
-        : (Array.isArray(d?.data) ? d.data : []);
-
-    commentListData.value = rawList.map((c: any) => ({
+    commentListData.value = pageData.rawList.map((c: any) => ({
       ...c,
       isEdit: false,
       editContent: c.content,
@@ -295,6 +456,31 @@ const getComment = async () => {
       likeLoading: false,
       deleteLoading: false,
     }));
+
+    // 分享链接中的目标评论不在当前页时，自动查找所在分页并切换
+    const target = pendingShareTarget;
+    if (!skipShareSearch && !searchingSharePages && target?.commentId && !target.applied) {
+      const found = commentListData.value.some((item) => String(item.id) === target.commentId);
+      if (!found && commentTotalPages.value > 1) {
+        searchingSharePages = true;
+        try {
+          for (let page = 1; page <= commentTotalPages.value; page++) {
+            if (page === (commentPage.value || 1)) continue;
+            const candidate = await fetchCommentPage(page);
+            if (candidate.rawList.some((item: any) => String(item.id) === target.commentId)) {
+              commentPage.value = page;
+              commentLoading.value = false;
+              await getComment(true);
+              return;
+            }
+          }
+        } finally {
+          searchingSharePages = false;
+        }
+      }
+    }
+
+    await applyShareTarget();
   } catch (e) {
     handleApiError(e, notice, t, {component: "CommentWidget"});
   } finally {
@@ -303,10 +489,17 @@ const getComment = async () => {
 };
 
 /**
+ * 切换主评论分页
+ */
+const onCommentPageChange = async () => {
+  await getComment();
+};
+/**
  * 尝试按需加载评论数据
  */
 const tryLoadComment = () => {
-  if (!isValidTarget.value || hasLoaded.value || !isVisible.value) return;
+  if (!isValidTarget.value || hasLoaded.value) return;
+  if (!isVisible.value && !pendingShareTarget.commentId) return;
   hasLoaded.value = true;
   getComment();
 };
@@ -330,6 +523,12 @@ const onSortChange = (newSort: any) => {
   }
 };
 
+onMounted(() => {
+  if (pendingShareTarget.commentId) {
+    tryLoadComment();
+  }
+});
+
 // 监听元素可见状态，进入可视区域后触发评论加载
 watch(() => isVisible.value, (visible) => {
   if (visible) {
@@ -343,6 +542,25 @@ watch(() => [props.id, props.type], () => {
   commentListData.value = [];
   tryLoadComment();
 });
+
+// 地址栏分享参数变化时重新定位
+watch(
+    () => [route.query.commentId, route.query.replyId, route.query.commentPage, route.query.replyPage, route.query.commentSort],
+    () => {
+      pendingShareTarget = readShareTarget();
+      if (pendingShareTarget.commentSort) {
+        currentSort.value = pendingShareTarget.commentSort as CommentSortType;
+      }
+      if (pendingShareTarget.commentPage > 0) {
+        commentPage.value = pendingShareTarget.commentPage;
+      }
+      if (pendingShareTarget.commentId && hasLoaded.value) {
+        getComment();
+      } else if (pendingShareTarget.commentId) {
+        tryLoadComment();
+      }
+    }
+);
 
 // 输入字数达到阈值时刷新验证码
 watch(() => content.value, (value) => {
@@ -771,7 +989,7 @@ defineOptions({
       <v-card class="comment-header d-flex align-center justify-space-between px-3 py-2 flex-wrap ga-2">
         <div class="d-flex align-center ga-2">
           <span class="text-subtitle-1 font-weight-bold">{{ t('comment.title') }}</span>
-          <v-chip size="small" variant="tonal" color="amber">{{ commentListData.length }}</v-chip>
+          <v-chip size="small" variant="tonal" color="amber">{{ commentTotal || commentListData.length }}</v-chip>
         </div>
 
         <div style="min-width: 120px; max-width: 140px;">
@@ -810,7 +1028,7 @@ defineOptions({
           </template>
 
           <template v-slot:default>
-            <div class="comment-card-item">
+            <div class="comment-card-item" :data-comment-id="i.id" :class="{'comment-card-item--highlight': highlightCommentId === String(i.id)}">
               <v-row class="mb-2" no-gutters align="center">
                 <v-col>
                   <div class="text-h6 d-flex align-center ga-2">
@@ -882,6 +1100,15 @@ defineOptions({
                     {{ t('comment.reply') }}
                   </v-btn>
 
+                  <v-btn
+                      size="small"
+                      variant="text"
+                      color="medium-emphasis"
+                      prepend-icon="mdi-share-variant-outline"
+                      @click="onShareComment(i)">
+                    {{ t('comment.share') }}
+                  </v-btn>
+
                   <div
                       v-if="authStore.isLogin && authStore.user?.userId == i.userId && !i.isEdit"
                       class="comment-hover-actions d-flex align-center ga-1">
@@ -942,7 +1169,7 @@ defineOptions({
                 <v-progress-linear v-if="i.repliesLoading" indeterminate color="amber" height="2" class="mb-2"></v-progress-linear>
 
                 <template v-for="(reply, rIndex) in (i.isExpandedAll ? (i.paginatedReplies || []) : (i.previewReplies || []))" :key="reply.id || rIndex">
-                  <v-list-item class="reply-item py-3 px-2" :ripple="false">
+                  <v-list-item class="reply-item py-3 px-2" :ripple="false" :data-reply-id="reply.id" :class="{'reply-item--highlight': highlightReplyId === String(reply.id)}">
                     <template #prepend>
                       <UserAvatar :src="reply.userAvatar" :size="45" class="mt-1 mr-3 rounded-lg"></UserAvatar>
                     </template>
@@ -1003,6 +1230,15 @@ defineOptions({
                               :loading="reply.likeLoading"
                               @click="onToggleLike(reply, 'reply')">
                             {{ reply.likeCount || 0 }}
+                          </v-btn>
+
+                          <v-btn
+                              size="small"
+                              variant="text"
+                              color="medium-emphasis"
+                              prepend-icon="mdi-share-variant-outline"
+                              @click="onShareReply(i, reply)">
+                            {{ t('comment.share') }}
                           </v-btn>
 
                           <div
@@ -1078,6 +1314,15 @@ defineOptions({
           </template>
         </v-timeline-item>
       </v-timeline>
+      <div v-if="commentTotalPages > 1" class="d-flex justify-center mt-4 mb-4">
+        <v-pagination
+            v-model="commentPage"
+            :length="commentTotalPages"
+            density="compact"
+            size="small"
+            total-visible="5"
+            @update:model-value="onCommentPageChange"></v-pagination>
+      </div>
       <template v-else-if="!commentLoading">
         <div class="pt-10 pb-10">
           <EmptyView :title="t('comment.noComments')" :description="t('comment.beFirst')"></EmptyView>
@@ -1106,6 +1351,14 @@ defineOptions({
 .comment-card-item:hover .comment-hover-actions,
 .reply-item:hover .reply-hover-actions {
   opacity: 1;
+}
+
+.comment-card-item--highlight,
+.reply-item--highlight {
+  background: rgba(255, 193, 7, 0.08);
+  box-shadow: 0 0 0 1px rgba(255, 193, 7, 0.45);
+  border-radius: 8px;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 @media (hover: none), (pointer: coarse), (max-width: 768px) {

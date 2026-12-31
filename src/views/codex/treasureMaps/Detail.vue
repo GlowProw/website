@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {useHead} from "@unhead/vue";
-import {TreasureMap, TreasureMaps} from "glow-prow-data";
-import {computed, onMounted, Ref, ref, watch} from "vue";
+import {TreasureMaps} from "glow-prow-data";
+import {computed, onMounted} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRoute, useRouter} from "vue-router";
 
@@ -24,11 +24,6 @@ import CommentWidget from "@/components/CommentWidget.vue";
 import ImageMagnifyingGlass from "@/components/ImageMagnifyingGlass.vue";
 import LikeWidget from "@/components/LikeWidget.vue";
 import ShareWidget from "@/components/ShareWidget.vue";
-import CosmeticIconWidget from "@/components/snbWidget/cosmeticIconWidget.vue";
-import CosmeticName from "@/components/snbWidget/cosmeticName.vue";
-import ItemContentWidget from "@/components/snbWidget/itemContentWidget.vue";
-import ItemIconWidget from "@/components/snbWidget/itemIconWidget.vue";
-import ItemName from "@/components/snbWidget/itemName.vue";
 import ItemNameRarity from "@/components/snbWidget/itemNameRarity.vue";
 import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import TreasureMapIconWidget from "@/components/snbWidget/treasureMapIconWidget.vue";

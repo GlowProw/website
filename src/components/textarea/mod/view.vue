@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import {nodeViewProps, NodeViewWrapper} from "@tiptap/vue-3";
-import {useI18n} from "vue-i18n";
 
 import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import ModIconWidget from "@/components/snbWidget/modIconWidget.vue";

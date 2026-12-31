@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import {onMounted, type Ref, ref, watch} from "vue";
-import {useI18n} from "vue-i18n";
 
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
 

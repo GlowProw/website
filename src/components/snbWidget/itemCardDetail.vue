@@ -24,7 +24,6 @@ import ItemDescription from "@/components/snbWidget/itemDescription.vue";
 import ItemName from "@/components/snbWidget/itemName.vue";
 import ItemNameRarity from "@/components/snbWidget/itemNameRarity.vue";
 import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
-import PerksName from "@/components/snbWidget/perksName.vue";
 import PerksWidget from "@/components/snbWidget/perksWidget.vue";
 import ShipUpgradedDescription from "@/components/snbWidget/shipUpgradedDescription.vue";
 import WeaponModificationWidget from "@/components/snbWidget/weaponModificationWidget.vue";

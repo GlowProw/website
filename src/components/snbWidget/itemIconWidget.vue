@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {Item, Items} from "glow-prow-data/src/entity/Items";
-import {computed, ComputedRef, defineAsyncComponent, onMounted, type Ref, ref, watch} from "vue";
+import {computed, defineAsyncComponent, onMounted, type Ref, ref, watch} from "vue";
 
 import {useAppStore} from "~/stores/appStore";
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";

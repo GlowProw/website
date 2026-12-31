@@ -11,7 +11,7 @@ import {useNoticeStore} from "~/stores/noticeStore";
 
 import {useRankingDesignedApi} from "@/assets/sripts/api/ranking_designed_service";
 import {handleApiError} from "@/assets/sripts/error_handler";
-import {apis, getAppHost, getAppOrigin, storage_account} from "@/assets/sripts/index";
+import {getAppHost, getAppOrigin, storage_account} from "@/assets/sripts/index";
 
 import AdsWidget from "@/components/ads/google/index.vue";
 import AffixContainerView from "@/components/AffixContainerView.vue";

@@ -22,7 +22,6 @@ import {useAppStore} from "~/stores/appStore";
 
 import {getCurrentSeason, storage} from "@/assets/sripts";
 
-import AffixContainerView from "./AffixContainerView.vue";
 import HorizontalScrollList from "./HorizontalScrollList.vue";
 import CommoditieIconWidget from "@/components/snbWidget/commoditieIconWidget.vue";
 import CommoditieName from "@/components/snbWidget/commoditieName.vue";

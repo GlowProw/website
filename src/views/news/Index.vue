@@ -21,6 +21,7 @@ import Loading from '@/components/Loading.vue';
 import NewsDetailDialog from '@/components/NewsDetailDialog.vue';
 import PaginationBar from '@/components/PaginationBar.vue';
 import Silk from '@/components/Silk.vue';
+import StateHubTabs from '@/components/StateHubTabs.vue';
 import TimeView from "@/components/TimeView.vue";
 
 const {t, locale} = useI18n();
@@ -384,7 +385,7 @@ onMounted(() => {
 
     <v-main class="pb-16">
       <!-- 顶部 S -->
-      <v-card height="200px">
+      <v-card min-height="200px" class="d-flex flex-column">
         <template v-slot:image>
           <Silk
               :speed="3"
@@ -407,11 +408,17 @@ onMounted(() => {
           </v-breadcrumbs>
           <v-divider opacity=".01"></v-divider>
 
-          <v-container class="position-relative">
+          <v-container class="pa-2 position-relative">
             <div class="position-absolute top-0 right-0 opacity-10 d-flex ga-2">
-              <v-icon icon="mdi-newspaper-variant-outline" size="120"></v-icon>
+              <v-icon icon="mdi-newspaper-variant-outline" size="200"></v-icon>
             </div>
           </v-container>
+
+          <!-- 一级导航栏 S -->
+          <v-container class="pa-0 px-2 mt-auto d-flex align-end">
+            <StateHubTabs/>
+          </v-container>
+          <!-- 一级导航栏 E -->
         </template>
       </v-card>
       <v-divider opacity=".06"></v-divider>

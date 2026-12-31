@@ -18,6 +18,7 @@ const numberUtil = new NumberUtil();
 
 let allItems: any[] = [];
 let itemMap: Map<string, any> = new Map();
+let searchRoutes: any[] = [];
 let messages: any = {};
 let locale: string = "zh-CN";
 
@@ -197,6 +198,7 @@ self.onmessage = async (e: MessageEvent) => {
         try {
             messages = payload.messages;
             locale = payload.locale || "zh-CN";
+            searchRoutes = Array.isArray(payload.routes) ? payload.routes : [];
 
             allItems = [];
             itemMap = new Map();
@@ -236,6 +238,42 @@ self.onmessage = async (e: MessageEvent) => {
                 Object.keys(Sets).length +
                 Object.keys(Quests).length +
                 masteryList.length;
+
+            // 处理网页路由 (Routes)
+            searchRoutes.forEach((route: any) => {
+                const rawTitle = getTranslation(route.titleKey) || "";
+                const rawKeywords = getTranslation(route.keywordsKey) || "";
+                const rawDescription = getTranslation(route.descriptionKey) || "";
+                const path = String(route.path || "");
+                const routeName = String(route.name || path);
+                const name = rawTitle || path || routeName;
+                const metaText = cleanSearchText([
+                    rawTitle,
+                    rawKeywords,
+                    rawDescription,
+                    path,
+                    routeName,
+                    route.titleKey,
+                    route.keywordsKey,
+                    route.descriptionKey,
+                ].filter(Boolean).join(" "));
+                const itemData = {
+                    id: routeName,
+                    name,
+                    path,
+                    sourceType: "route",
+                    searchableFields: {
+                        name,
+                        id: routeName,
+                        path,
+                        description: metaText,
+                        keywords: rawKeywords,
+                        meta: metaText,
+                    },
+                };
+                allItems.push(itemData);
+                addToIndex(itemData);
+            });
 
             let processedCount = 0;
             const reportProgress = () => {
@@ -619,6 +657,7 @@ self.onmessage = async (e: MessageEvent) => {
                     grade: item.grade ?? item.searchableFields?.grade ?? "",
                     type: item.type || "",
                     tier: item.tier ?? "",
+                    path: item.path || "",
                     sourceType: item.sourceType,
                 }));
             }

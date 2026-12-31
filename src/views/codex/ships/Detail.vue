@@ -3,7 +3,7 @@
 import {useHead} from "@unhead/vue";
 import {Ships} from "glow-prow-data";
 import {Ship} from "glow-prow-data/src/entity/Ships";
-import {computed, onMounted, type Ref, ref} from "vue";
+import {computed, onMounted} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRoute, useRouter} from "vue-router";
 

@@ -6,7 +6,6 @@ import {useI18n} from 'vue-i18n';
 import type {NodeRequirementItem} from '@/assets/types/Mastery';
 
 import MasteryDescription from "@/components/snbWidget/masteryDescription.vue";
-import MaterialName from "@/components/snbWidget/materialName.vue";
 import RhombusWidget from '@/components/snbWidget/rhombusWidget.vue';
 
 const {t} = useI18n();

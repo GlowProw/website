@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {Item, Items, Material} from "glow-prow-data";
+import {Items, Material} from "glow-prow-data";
 import {computed} from "vue";
 import {useI18n} from "vue-i18n";
 import {useDisplay} from "vuetify/framework";

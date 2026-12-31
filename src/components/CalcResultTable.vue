@@ -4,7 +4,6 @@ import {computed, ref} from "vue";
 import {useI18n} from "vue-i18n";
 
 import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
-import type {ItemCalcResult} from "@/assets/sripts/item_carc";
 import {formatNumber} from "@/assets/sripts/number";
 import type {CalcResultTableProps} from "@/assets/types/Calculator";
 

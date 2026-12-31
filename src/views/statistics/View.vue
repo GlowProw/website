@@ -12,6 +12,7 @@ import {useTooltipFollow} from "@/assets/sripts/use_tooltip_follow";
 import type {StatisticsTabItem} from "@/assets/types/Statistics";
 
 import AffixContainerView from "@/components/AffixContainerView.vue";
+import StateHubTabs from "@/components/StateHubTabs.vue";
 import Silk from "@/components/Silk.vue";
 import VerticalScrollList from "@/components/VerticalScrollList.vue";
 
@@ -40,11 +41,6 @@ const statisticsTabs: StatisticsTabItem[] = [
 ]
 
 /**
- * 当前激活的一级分类，统计栏目下仅有一级「统计」
- */
-const primaryNavMenu = computed(() => 'StatisticsOverview')
-
-/**
  * 依据当前路由计算激活的二级 Tab
  */
 const tab = computed(() => {
@@ -69,7 +65,7 @@ defineOptions({
 </script>
 
 <template>
-  <v-card min-height="200px" class="d-flex flex-column justify-space-between">
+  <v-card min-height="200px" class="d-flex flex-column">
     <template v-slot:image>
       <Silk
           :speed="3"
@@ -98,24 +94,7 @@ defineOptions({
 
       <!-- 一级导航栏 S -->
       <v-container class="pa-0 px-2 mt-auto d-flex align-end">
-        <v-row density="compact" align="end">
-          <v-col cols="12">
-            <v-tabs
-                :model-value="primaryNavMenu"
-                color="amber"
-                stacked
-                align-tabs="start"
-                density="comfortable"
-                class="primary-tabs statistics-tabs-primary">
-              <v-tab value="StatisticsOverview"
-                     class="font-weight-bold text-subtitle-1 px-8"
-                     :class="{'v-tab--route-active': primaryNavMenu === 'StatisticsOverview'}"
-                     :to="{ name: statisticsTabs[0].value, params: { lang: route.params.lang } }">
-                {{ t('statistics.group') }}
-              </v-tab>
-            </v-tabs>
-          </v-col>
-        </v-row>
+        <StateHubTabs/>
       </v-container>
       <!-- 一级导航栏 E -->
     </template>

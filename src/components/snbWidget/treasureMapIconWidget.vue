@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {TreasureMap, TreasureMaps} from "glow-prow-data";
 import {computed, onMounted, type Ref, ref, watch} from "vue";
-import {useRoute, useRouter} from "vue-router";
+import {useRouter} from "vue-router";
 
 import {useAppStore} from "~/stores/appStore";
 import {useAssetsStore} from "~/stores/assetsStore";

@@ -16,9 +16,7 @@ import type {ModRarity} from "@/assets/types/Codex";
 
 import ItemSlotBase from "./ItemSlotBase.vue";
 import AffixContainerView from "@/components/AffixContainerView.vue";
-import HtmlLink from "@/components/HtmlLink.vue";
 import DamageIconWidget from "@/components/snbWidget/damageIconWidget.vue";
-import ModDescription from "@/components/snbWidget/modDescription.vue";
 import ModIconWidget from "@/components/snbWidget/modIconWidget.vue";
 import ModName from "@/components/snbWidget/modName.vue";
 import RhombusWidget from "@/components/snbWidget/rhombusWidget.vue";

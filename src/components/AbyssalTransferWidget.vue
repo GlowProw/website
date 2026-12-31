@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import ItemIconWidget from "./snbWidget/itemIconWidget.vue";
 import ItemSlotBase from "./snbWidget/ItemSlotBase.vue";
 import MaterialIconWidget from "./snbWidget/materialIconWidget.vue";
 import RhombusWidget from "@/components/snbWidget/rhombusWidget.vue";

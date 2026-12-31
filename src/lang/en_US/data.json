@@ -1141,6 +1141,8 @@
     "sortLatest": "Latest",
     "sortHot": "Hot",
     "like": "Like",
+    "share": "Share",
+    "shareSuccess": "Share link copied to clipboard",
     "liked": "Liked",
     "placeholderFallbackName": "it",
     "placeholders": {
@@ -1183,7 +1185,38 @@
     "slogan": "NO ONE RULES THE SEA",
     "portraitDescription": "{name} is a fan-made wiki, guide and data collection site for Skull and Bones, built by players for players — free to browse, no login required.\nHere you can look up ships, weapons, armor, furniture, materials, commodities, cosmetics, sets and collectibles, complete with loot sources, crafting recipes and stats.\nThe fully collected interactive map marks every resource node, settlement, chest and shipwreck, with category filters and custom markers to keep your exploration on course.\nYou can share your ship builds and use the material calculator to break down crafting costs and plan farming routes.\nQuestlines, empire skills, masteries, seasonal events and the Smuggler's Report are all kept up to date with every patch.\nMay these charts help you rule the seas.",
     "seasonShowcaseDesc": "This section showcases the new gear, ships, and loot introduced this season. Click below to view the full season codex statistics and collection analytics.",
-    "viewSeasonDetail": "View Season Details"
+    "viewSeasonDetail": "View Season Details",
+    "promo": {
+      "aiConnector": {
+        "title": "Glow Prow MCP",
+        "description": "Connect Glow Prow to Claude, ChatGPT, WorkBuddy, Grok and other AI assistants through 74 MCP tools to query ship builds, codex items, Twitch drops, season calendars and war status in real time with live site data.",
+        "demo": {
+          "ai": "AI Assistant",
+          "you": "You",
+          "thinking": "Thinking · calling MCP tool chain",
+          "answering": "Organizing MCP results",
+          "calledTools": "Called {count} MCP tools",
+          "replay": "Replay",
+          "question1": "Check this week's faction war status and recommend a few popular ship builds.",
+          "answer1": "In this week's Abyssal Trials, the Pirate faction controls 3 contested regions and the Navy controls 2. The top community build is \"Thunder Gunboat · Twin Heavy Cannons\" with 428 likes.",
+          "question2": "How long until the latest Twitch drop campaign ends?",
+          "answer2": "2 drop campaigns are active. The next one ends in 3 days: watch for 2 hours to claim the Deep Sea Chest.",
+          "steps": {
+            "get_state_of_war": "Read current season war status",
+            "search_assemblies": "Search popular community builds",
+            "get_assembly": "Fetch build details",
+            "get_site_stats_overview": "Summarize site statistics",
+            "list_drops": "List drop campaigns",
+            "get_drop_detail": "Fetch campaign details"
+          }
+        }
+      },
+      "tutorial": "Use",
+      "docs": "Docs",
+      "prev": "Previous",
+      "next": "Next",
+      "goTo": "Go to slide"
+    }
   },
   "videoEmbed": {
     "label": "Video link",
@@ -5232,6 +5265,7 @@
     "limitPerType": "Limit per type",
     "infinite": "Infinite",
     "all": "All",
+    "routeType": "Pages",
     "noResults": "No results found",
     "openMode": "Result Link Open Mode",
     "openNewWindow": "Open in new window",
@@ -6157,7 +6191,6 @@
   },
   "stateOfWar": {
     "title": "State of War",
-    "description": "Real-time tracking of Skull and Bones Season faction war assets across active zones",
     "lastUpdated": "Last Updated",
     "selectSeason": "Select Season",
     "refreshBtn": "Refresh Data",

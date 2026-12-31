@@ -1,7 +1,7 @@
 <script setup lang="ts">
 
 import {Item, Materials, Ship} from "glow-prow-data";
-import {nextTick, onMounted, type Ref, ref, UnwrapRef, useSlots, watch} from "vue";
+import {nextTick, onMounted, type Ref, ref, useSlots, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRoute, useRouter} from "vue-router";
 

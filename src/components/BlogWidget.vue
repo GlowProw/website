@@ -8,7 +8,6 @@ import {useBlogApi} from "@/assets/sripts/api/blog_service";
 import {BlogData} from "@/assets/types/Blog";
 
 import EmptyView from "@/components/EmptyView.vue";
-import HtmlLink from "@/components/HtmlLink.vue";
 import Loading from "@/components/Loading.vue";
 
 const md = new MarkdownIt({

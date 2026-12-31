@@ -1120,6 +1120,8 @@
     "sortLatest": "最新",
     "sortHot": "熱門",
     "like": "點贊",
+    "share": "分享",
+    "shareSuccess": "分享連結已複製到剪貼簿",
     "liked": "已點贊",
     "placeholderFallbackName": "它",
     "placeholders": {
@@ -1162,7 +1164,38 @@
     "slogan": "無人獨稱霸海",
     "portraitDescription": "{name} 是一個由玩家粉絲自發建設的《碧海黑帆（Skull and Bones）》攻略 Wiki 與資料收集網站，所有內容免費開放、無需登入即可瀏覽。\n船隻、武器、護甲、家具、材料、商品、外觀、套裝與藏品均可在這裡查閱，掉落來源、製造配方與屬性資料一應俱全。\n全收集互動地圖收錄了所有資源點、據點、寶箱與沉船位置，支援分類篩選與自訂標記，讓探索不再迷路。\n你可以分享自己的船隻配裝，並透過材料計算機自動拆解製造需求、規劃採集路線。\n任務線、帝國技能、大師專精、賽季活動與走私者報告等玩法內容，也會隨版本持續跟進。\n願這份航海圖，助你稱霸海域。",
     "seasonShowcaseDesc": "本板塊為您集中展示該賽季新登場的裝備、船隻與戰利品圖鑒。點擊下方按鈕即可前往賽季統計面板，查閱完整賽季圖鑒分佈與全站收藏概況。",
-    "viewSeasonDetail": "查看賽季詳細"
+    "viewSeasonDetail": "查看賽季詳細",
+    "promo": {
+      "aiConnector": {
+        "title": "閃耀船首 MCP",
+        "description": "透過 74 項 MCP 工具將閃耀船首接入 Claude、ChatGPT、WorkBuddy、Grok 等 AI 助手，即時查詢船隻配裝、圖鑑物品、掉寶活動、賽季日曆與戰事態勢，答案均來自站點真實資料。",
+        "demo": {
+          "ai": "AI 助手",
+          "you": "你",
+          "thinking": "思考中 · 呼叫 MCP 工具鏈",
+          "answering": "正在整理 MCP 回傳資料",
+          "calledTools": "已呼叫 {count} 個 MCP 工具",
+          "replay": "重播",
+          "question1": "幫我查一下本週的陣營戰況，再推薦幾套熱門配裝",
+          "answer1": "本週「深潮試煉」中，海盜陣營控制 3 個爭奪地區，海軍控制 2 個；社群熱門配裝第一是「雷霆砲艇 · 雙聯重砲」，已獲 428 個讚。",
+          "question2": "最近的 Twitch 掉寶活動還有多久結束？",
+          "answer2": "目前有 2 個掉寶活動進行中，最近一項將在 3 天後結束：觀看滿 2 小時可領取「深海寶箱」。",
+          "steps": {
+            "get_state_of_war": "讀取目前賽季戰況",
+            "search_assemblies": "搜尋社群熱門配裝",
+            "get_assembly": "取得配裝詳情",
+            "get_site_stats_overview": "彙整站點統計",
+            "list_drops": "查詢掉寶活動列表",
+            "get_drop_detail": "取得活動詳情"
+          }
+        }
+      },
+      "tutorial": "使用",
+      "docs": "文件",
+      "prev": "上一項",
+      "next": "下一項",
+      "goTo": "切換到第"
+    }
   },
   "videoEmbed": {
     "label": "影片連結",
@@ -5287,6 +5320,7 @@
     "limitPerType": "每類結果上限",
     "infinite": "無限",
     "all": "全部",
+    "routeType": "頁面",
     "noResults": "未找到匹配的結果",
     "openMode": "結果連結開啟方式",
     "openNewWindow": "新視窗開啟",
@@ -6220,7 +6254,6 @@
   },
   "stateOfWar": {
     "title": "戰事狀態",
-    "description": "實時追蹤碧海黑帆第10賽季各大區域陣營戰事資源分佈",
     "lastUpdated": "最後更新時間",
     "selectSeason": "選擇賽季",
     "refreshBtn": "刷新數據",

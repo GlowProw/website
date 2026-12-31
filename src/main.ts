@@ -69,6 +69,7 @@ import {createAppI18n} from './i18n'
 import {createAppVuetify} from './vuetify'
 import {routes, scrollBehavior, setupRouterGuards} from '~/router'
 import {initGlobalErrorCapture} from './assets/sripts/error_logger'
+import Storage from './assets/sripts/storage'
 import {initConsoleSecurityNotice, setupExternalLinkInterceptor} from './assets/sripts/external_link_interceptor'
 import {vHotkeys} from './directives/v-hotkeys'
 import {vSafeHtml} from './directives/v-safe-html'
@@ -81,7 +82,9 @@ export const createApp = ViteSSG(
         base: '/',
         scrollBehavior,
     },
-    ({app, router}) => {
+    async ({app, router}) => {
+        // 客户端优先初始化 IndexedDB 存储并完成旧数据迁移，再启动应用
+        await new Storage().ready();
         setupRouterGuards(router)
         const pinia = createPinia()
 

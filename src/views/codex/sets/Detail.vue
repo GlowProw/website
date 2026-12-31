@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {useHead} from "@unhead/vue";
 import {Sets} from "glow-prow-data";
-import {computed, onMounted, ref, type Ref, watch} from "vue";
+import {computed, onMounted} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRoute, useRouter} from "vue-router";
 
@@ -25,7 +25,6 @@ import CollectionToggle from "@/components/CollectionToggle.vue";
 import CommentWidget from "@/components/CommentWidget.vue";
 import LikeWidget from "@/components/LikeWidget.vue";
 import ShareWidget from "@/components/ShareWidget.vue";
-import CommoditieName from "@/components/snbWidget/commoditieName.vue";
 import FactionIconWidget from "@/components/snbWidget/factionIconWidget.vue";
 import ItemNameRarity from "@/components/snbWidget/itemNameRarity.vue";
 import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";

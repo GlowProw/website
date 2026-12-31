@@ -7,7 +7,6 @@ import {useNoticeStore} from "~/stores/noticeStore";
 
 import {storage, apis} from '@/assets/sripts'
 import {handleApiError} from "@/assets/sripts/error_handler";
-import {ApiError} from "@/assets/types/Api";
 
 const props = defineProps({
       rules: {

@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import Footer from "@/components/Footer.vue";
 import Header from "@/components/Header.vue";
+
+defineOptions({
+  name: "StateOfWarIndex"
+});
 </script>
 
 <template>
@@ -12,7 +16,3 @@ import Header from "@/components/Header.vue";
     <Footer></Footer>
   </v-app>
 </template>
-
-<style scoped lang="less">
-
-</style>

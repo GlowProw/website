@@ -5,7 +5,6 @@ import {useAuthStore} from "~/stores/userAccountStore";
 
 import {number} from "@/assets/sripts";
 import {useI18nUtils} from "@/assets/sripts/i18n_util";
-import {createEmpirePosterDefaults} from "@/assets/sripts/poster_config";
 
 import EmpireCanvas from "@/components/empireSkillSimulation/EmpireCanvas.vue";
 import Loading from "@/components/Loading.vue";

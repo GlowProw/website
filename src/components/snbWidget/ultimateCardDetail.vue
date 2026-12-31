@@ -12,8 +12,6 @@ import {rarity} from "@/assets/sripts/index";
 import LightRays from "../LightRays.vue"
 import Banner from "@/components/Banner.vue";
 import BtnWidget from "@/components/snbWidget/btnWidget.vue";
-import ItemDescription from "@/components/snbWidget/itemDescription.vue";
-import ShipUpgradedDescription from "@/components/snbWidget/shipUpgradedDescription.vue";
 import UltimateDescription from "@/components/snbWidget/ultimateDescription.vue";
 import UltimateName from "@/components/snbWidget/ultimateName.vue";
 import WishlistMatchWidget from "@/components/snbWidget/wishlistMatchWidget.vue";
