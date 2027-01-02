@@ -15,9 +15,10 @@ import UserAvatar from "@/components/UserAvatar.vue";
  */
 const {t} = useI18n()
 const api = useSubscriptionApi()
-
-const donors = ref<any[]>([])
 const TOTAL = 60
+
+// 先渲染固定数量的空槽位，待数据返回后直接填充
+const donors = ref<any[]>(Array.from({length: TOTAL}, (_, i) => placeholder(i)))
 
 /**
  * 空占位赞助者槽位对象

@@ -4114,6 +4114,24 @@
       "tierLabelTooLong": "阶梯标题最多 10 个字"
     }
   },
+  "timer": {
+    "title": "定时刷新设置",
+    "interval": "间隔时间",
+    "unit": "时间单位",
+    "second": "秒",
+    "minute": "分钟",
+    "executions": "执行次数",
+    "forever": "永久",
+    "once": "1次",
+    "times": "{count}次",
+    "custom": "自定义",
+    "customCount": "自定义次数",
+    "play": "开始定时刷新",
+    "stop": "停止定时刷新",
+    "settingsBtn": "定时刷新设置",
+    "invalidInterval": "间隔时间必须大于 0",
+    "invalidCount": "执行次数必须大于 0"
+  },
   "teamUp": {
     "title": "组队搜寻",
     "pushBtn": "发布组队",
@@ -6206,7 +6224,7 @@
     "dailyContribution": "日间贡献",
     "totalContribution": "全部",
     "warProgression": "战争进程",
-    "hour1": "1小时",
+    "hour3": "3小时",
     "day1": "1天",
     "week1": "1周",
     "leading": "领先",

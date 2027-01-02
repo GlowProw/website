@@ -4093,6 +4093,24 @@
       "tierLabelTooLong": "階梯標題最多 10 個字"
     }
   },
+  "timer": {
+    "title": "定時重新整理設定",
+    "interval": "間隔時間",
+    "unit": "時間單位",
+    "second": "秒",
+    "minute": "分鐘",
+    "executions": "執行次數",
+    "forever": "永久",
+    "once": "1次",
+    "times": "{count}次",
+    "custom": "自訂",
+    "customCount": "自訂次數",
+    "play": "開始定時重新整理",
+    "stop": "停止定時重新整理",
+    "settingsBtn": "定時重新整理設定",
+    "invalidInterval": "間隔時間必須大於 0",
+    "invalidCount": "執行次數必須大於 0"
+  },
   "teamUp": {
     "title": "組隊搜尋",
     "pushBtn": "發佈組隊",
@@ -6272,7 +6290,7 @@
     "dailyContribution": "日間貢獻",
     "totalContribution": "全部",
     "warProgression": "戰爭進程",
-    "hour1": "1小時",
+    "hour3": "3小時",
     "day1": "1天",
     "week1": "1週",
     "leading": "領先",

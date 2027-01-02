@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, onMounted, onUnmounted, type Ref, ref, triggerRef, type UnwrapRef, watch} from "vue";
+import {computed, onMounted, type Ref, ref, triggerRef, type UnwrapRef, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import type {VForm} from "vuetify/components";
 
@@ -9,6 +9,7 @@ import {useAuthStore} from "~/stores/userAccountStore";
 import {apis, getBrowserFingerprint, storage, formatRemainingTime, formatDateInUserTimezone, formatTimestamp} from "@/assets/sripts";
 import {handleApiError} from "@/assets/sripts/error_handler";
 import {usePageHotkeys} from "@/assets/sripts/page_hotkeys";
+import type {RefreshTimerSettings} from "@/assets/types/Timer";
 import {getTeamsType} from "@/assets/types/views";
 
 import AdsWidget from "@/components/ads/google/index.vue";
@@ -16,6 +17,7 @@ import AffixBoxHasTitleView from "@/components/AffixBoxHasTitleView.vue";
 import AffixContainerView from "@/components/AffixContainerView.vue";
 import EmptyView from "@/components/EmptyView.vue";
 import Loading from "@/components/Loading.vue";
+import RefreshTimerWidget from "@/components/RefreshTimerWidget.vue";
 import Silk from "@/components/Silk.vue";
 import Textarea from "@/components/textarea/index.vue";
 import TimeView from "@/components/TimeView.vue";
@@ -135,113 +137,22 @@ const onSourceLabel = (item: any) => {
 
 /**
  * 定时刷新配置
- * 支持 10/15/30/60/120 秒预设或自定义秒数
  */
-const refreshConfig = ref({
-  enabled: false,
+const timerSettings = ref<RefreshTimerSettings>({
   interval: 30,
-  customInterval: 30
+  unit: "second",
+  countMode: "forever",
+  customCount: 10,
 })
-
-const refreshIntervalOptions = [10, 15, 30, 60, 120]
-
-let refreshTickHandle: ReturnType<typeof setInterval> | null = null,
-    refreshProgressHandle: ReturnType<typeof setInterval> | null = null
-
-// 定时刷新进度条状态：记录本轮开始时间与完成百分比
-const refreshStartedAt = ref(0),
-    refreshProgress = ref(0)
-
-/**
- * 读取生效的刷新间隔（秒）
- */
-const resolvedRefreshInterval = computed(() => {
-  if (refreshConfig.value.interval === 0) {
-    return Math.max(5, Math.min(3600, Number(refreshConfig.value.customInterval) || 30))
-  }
-  return refreshConfig.value.interval
-})
-
-/**
- * 清理刷新定时器
- */
-const clearRefreshTimers = () => {
-  if (refreshTickHandle) clearInterval(refreshTickHandle)
-  if (refreshProgressHandle) clearInterval(refreshProgressHandle)
-  refreshTickHandle = null
-  refreshProgressHandle = null
-  refreshProgress.value = 0
-}
-
-/**
- * 开始轮询刷新
- */
-const beginRefresh = () => {
-  if (refreshTickHandle) return
-  refreshConfig.value.enabled = true
-  getTeams(getTeamsType.none)
-  refreshStartedAt.value = Date.now()
-  refreshProgress.value = 0
-  refreshTickHandle = setInterval(() => {
-    if (document.hidden) return
-    getTeams(getTeamsType.none)
-    refreshStartedAt.value = Date.now()
-  }, resolvedRefreshInterval.value * 1000)
-  // 轻量进度节拍器只驱动进度条，不触发请求
-  refreshProgressHandle = setInterval(() => {
-    if (document.hidden) return
-    const total = resolvedRefreshInterval.value * 1000
-    refreshProgress.value = Math.min(100, ((Date.now() - refreshStartedAt.value) / total) * 100)
-  }, 200)
-}
-
-/**
- * 停止轮询刷新
- */
-const stopRefresh = () => {
-  refreshConfig.value.enabled = false
-  clearRefreshTimers()
-}
-
-/**
- * 启动或停止定时刷新
- */
-const onToggleRefresh = () => {
-  if (refreshConfig.value.enabled) {
-    stopRefresh()
-    return
-  }
-  clearRefreshTimers()
-  beginRefresh()
-}
-
-/**
- * 页面隐藏时跳过轮询，回到前台立即补拉一次
- */
-const onVisibilityChange = () => {
-  if (!refreshConfig.value.enabled) return
-  if (!document.hidden) {
-    getTeams(getTeamsType.none)
-    refreshStartedAt.value = Date.now()
-  }
-}
+const timerPlaying = ref(false)
 
 /**
  * 页面挂载：加载列表、读取储存的发布与推送目标选项
  */
 onMounted(async () => {
-  document.addEventListener('visibilitychange', onVisibilityChange)
   await getTeams(getTeamsType.none)
   readStoragePlayer()
   readStoragePushTargets()
-})
-
-/**
- * 页面卸载：清理监听与定时器
- */
-onUnmounted(() => {
-  document.removeEventListener('visibilitychange', onVisibilityChange)
-  clearRefreshTimers()
 })
 
 /**
@@ -643,63 +554,22 @@ usePageHotkeys({
     <AffixContainerView :offsetTop="55">
       <div class="bg-black">
         <v-container>
-          <v-row>
-            <v-col cols="12" sm="12" md="6" lg xl>
-              <v-btn @click="onOpenPush" class="h-100 mr-1" variant="elevated">
+          <v-row align="center">
+            <v-col cols="12" sm="12" md="6" lg xl class="d-flex align-center ga-2 flex-wrap">
+              <RefreshTimerWidget
+                  id="team"
+                  v-model="timerSettings"
+                  v-model:playing="timerPlaying"
+                  @tick="getTeams(getTeamsType.none)"/>
+            </v-col>
+            <v-col cols="12" sm="12" md="6" lg="auto" xl="auto" class="d-flex justify-md-end align-center ga-2 flex-wrap">
+              <v-btn @click="onOpenPush" variant="elevated" class="team-toolbar-btn">
                 {{ t('teamUp.pushBtn') }}
               </v-btn>
 
-              <v-btn @click="getTeams(getTeamsType.none)" class="h-100" variant="elevated">
-                <v-icon :class="[teamsLoading ?  'spin-icon-load' : '']" icon="mdi-refresh" size="20"/>
+              <v-btn @click="getTeams(getTeamsType.none)" variant="elevated" class="team-toolbar-btn">
+                <v-icon :class="[teamsLoading ? 'spin-icon-load' : '']" icon="mdi-refresh" size="20"/>
               </v-btn>
-            </v-col>
-            <v-col cols="12" sm="12" md="6" lg="auto" xl="auto" class="d-flex justify-md-end align-center ga-2 flex-wrap">
-              <v-select
-                  v-model="refreshConfig.interval"
-                  :items="[
-                    {title: '10s', value: 10},
-                    {title: '15s', value: 15},
-                    {title: '30s', value: 30},
-                    {title: '60s', value: 60},
-                    {title: '120s', value: 120},
-                    {title: t('teamUp.refresh.custom'), value: 0}
-                  ]"
-                  v-if="!refreshConfig.enabled"
-                  density="compact"
-                  variant="outlined"
-                  hide-details
-                  :disabled="refreshConfig.enabled"
-                  style="max-width: 120px;"></v-select>
-
-              <v-text-field
-                  v-if="refreshConfig.interval === 0"
-                  v-model.number="refreshConfig.customInterval"
-                  type="number"
-                  min="5"
-                  max="3600"
-                  suffix="s"
-                  density="compact"
-                  variant="outlined"
-                  hide-details
-                  :disabled="refreshConfig.enabled"
-                  style="max-width: 110px;"></v-text-field>
-
-              <div>
-                <v-btn
-                    :color="refreshConfig.enabled ? 'error' : 'primary'"
-                    variant="tonal"
-                    @click="onToggleRefresh">
-                  <v-icon :icon="refreshConfig.enabled ? 'mdi-stop' : 'mdi-timer-play'" class="mr-1"></v-icon>
-                  {{ refreshConfig.enabled ? t('teamUp.refresh.stop') : t('teamUp.refresh.startBtn') }}
-                </v-btn>
-                <v-progress-linear
-                    v-if="refreshConfig.enabled"
-                    :model-value="refreshProgress"
-                    color="amber"
-                    tile
-                    height="4"></v-progress-linear>
-              </div>
-
             </v-col>
           </v-row>
         </v-container>
@@ -745,11 +615,6 @@ usePageHotkeys({
                                  @load="onTeamLoad">
                 <template v-for="(i, index) in teams" :key="index">
                   <v-list-item class="bg-transparent">
-<!--                    <template v-slot:prepend>-->
-<!--                      <v-card class="team-icon pa-4">-->
-<!--                        <v-icon icon="mdi-access-point" size="30"></v-icon>-->
-<!--                      </v-card>-->
-<!--                    </template>-->
 
                     <template v-slot:title>
                       <v-row align="start">
@@ -1060,6 +925,10 @@ usePageHotkeys({
 </template>
 
 <style scoped lang="less">
+.team-toolbar-btn {
+  height: 40px;
+}
+
 .team {
   .team-icon {
     background-color: var(--main-color) !important;

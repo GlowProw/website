@@ -139,22 +139,22 @@ defineOptions({
 </script>
 
 <template>
-  <div ref="rootRef" class="portalPromoCarousel" @mouseenter="isHovering = true" @mouseleave="isHovering = false">
+  <div ref="rootRef" class="portal-promo-carousel" @mouseenter="isHovering = true" @mouseleave="isHovering = false">
     <!-- 轮播轨道 S -->
-    <div class="portalPromoCarousel-viewport">
-      <div class="portalPromoCarousel-track" :style="{transform: `translateX(-${activeIndex * 100}%)`}">
+    <div class="portal-promo-carousel-viewport">
+      <div class="portal-promo-carousel-track" :style="{transform: `translateX(-${activeIndex * 100}%)`}">
         <div v-for="(slide, slideIndex) in slides"
              :key="slide.key"
-             class="portalPromoCarousel-slide"
+             class="portal-promo-carousel-slide"
              :aria-hidden="slideIndex !== activeIndex">
           <!-- AI 连接器宣传 S -->
           <v-container v-if="slide.key === 'aiConnector'" class="py-4">
             <v-row align="center">
               <v-col cols="12" md="4" lg="3">
-                <h1 class="portalPromoCarousel-title text-amber mb-4">
+                <h1 class="portal-promo-carousel-title text-amber mb-4">
                   {{ t('portal.promo.aiConnector.title') }}
                 </h1>
-                <p class="portalPromoCarousel-desc">
+                <p class="portal-promo-carousel-desc">
                   {{ t('portal.promo.aiConnector.description') }}
                 </p>
                 <v-row class="mt-5">
@@ -209,14 +209,14 @@ defineOptions({
     <!-- 轮播轨道 E -->
 
     <!-- 轮播控制 S -->
-    <div class="portalPromoCarousel-controls d-flex align-center justify-center ga-3">
+    <div class="portal-promo-carousel-controls d-flex align-center justify-center ga-3">
       <v-btn icon="mdi-chevron-left" size="small" variant="tonal" color="amber" :aria-label="t('portal.promo.prev')" @click="onPrev"/>
       <div class="d-flex align-center ga-2">
         <button v-for="(slide, slideIndex) in slides"
                 :key="slide.key"
                 type="button"
-                class="portalPromoCarousel-dot"
-                :class="{'portalPromoCarousel-dot--active': slideIndex === activeIndex}"
+                class="portal-promo-carousel-dot"
+                :class="{'portal-promo-carousel-dot--active': slideIndex === activeIndex}"
                 :aria-label="`${t('portal.promo.goTo')} ${slideIndex + 1}`"
                 @click="goTo(slideIndex)"></button>
       </div>
@@ -227,7 +227,7 @@ defineOptions({
 </template>
 
 <style scoped lang="less">
-.portalPromoCarousel {
+.portal-promo-carousel {
   position: relative;
   width: 100%;
   overflow: hidden;

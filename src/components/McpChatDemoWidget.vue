@@ -187,34 +187,34 @@ defineOptions({
 
 <template>
   <VerticalScrollList :is-mask="true">
-    <div class="mcpChatDemo" :style="streamMaskStyle">
+    <div class="mcp-chat-demo-widget" :style="streamMaskStyle">
       <!-- MCP 对话演示列表 S -->
-      <div ref="streamRef" class="mcpChatDemo-stream" @scroll="updateScrollState">
+      <div ref="streamRef" class="mcp-chat-demo-widget-stream" @scroll="updateScrollState">
         <template v-for="(turn, turnIndex) in turns" :key="turnIndex">
           <!-- 人类提问 S -->
-          <div v-if="questionVisible[turnIndex]" class="chatRow chatRow--human">
-              <div class="chatAvatar">
+          <div v-if="questionVisible[turnIndex]" class="mcp-chat-demo-widget-row mcp-chat-demo-widget-row--human">
+              <div class="mcp-chat-demo-widget-avatar">
               <v-icon icon="mdi-account-outline" size="24"/>
             </div>
-            <div class="chatRow-body">
-              <div class="chatMeta">{{ t('portal.promo.aiConnector.demo.you') }}</div>
-              <div class="chatBubble chatBubble--human">{{ t(turn.questionKey) }}</div>
+            <div class="mcp-chat-demo-widget-row-body">
+              <div class="mcp-chat-demo-widget-meta">{{ t('portal.promo.aiConnector.demo.you') }}</div>
+              <div class="mcp-chat-demo-widget-bubble mcp-chat-demo-widget-bubble--human">{{ t(turn.questionKey) }}</div>
             </div>
           
           </div>
           <!-- 人类提问 E -->
 
           <!-- AI 思考过程 S -->
-          <div v-if="thinkingVisible[turnIndex]" class="chatRow chatRow--ai">
-            <div class="chatAvatar chatAvatar--ai">
+          <div v-if="thinkingVisible[turnIndex]" class="mcp-chat-demo-widget-row mcp-chat-demo-widget-row--ai">
+            <div class="mcp-chat-demo-widget-avatar mcp-chat-demo-widget-avatar--ai">
               <v-icon icon="mdi-creation" size="24"/>
             </div>
-            <div class="chatRow-body">
-              <div class="chatMeta">{{ t('portal.promo.aiConnector.demo.ai') }}</div>
-              <div class="chatBubble chatBubble--ai chatThinking">
-                <div class="chatThinking-head">
-                  <span v-if="!thinkingDone[turnIndex]" class="chatThinking-spinner"></span>
-                  <v-icon v-else icon="mdi-check" size="13" class="chatThinking-check"/>
+            <div class="mcp-chat-demo-widget-row-body">
+              <div class="mcp-chat-demo-widget-meta">{{ t('portal.promo.aiConnector.demo.ai') }}</div>
+              <div class="mcp-chat-demo-widget-bubble mcp-chat-demo-widget-bubble--ai mcp-chat-demo-widget-thinking">
+                <div class="mcp-chat-demo-widget-thinking-head">
+                  <span v-if="!thinkingDone[turnIndex]" class="mcp-chat-demo-widget-thinking-spinner"></span>
+                  <v-icon v-else icon="mdi-check" size="13" class="mcp-chat-demo-widget-thinking-check"/>
                   <span v-if="answerVisible[turnIndex]">
                     {{ t('portal.promo.aiConnector.demo.calledTools', {count: turn.steps.length}) }}
                   </span>
@@ -225,13 +225,13 @@ defineOptions({
                     {{ t('portal.promo.aiConnector.demo.thinking') }}
                   </span>
                 </div>
-                <div v-if="!answerVisible[turnIndex]" class="chatThinking-steps">
+                <div v-if="!answerVisible[turnIndex]" class="mcp-chat-demo-widget-thinking-steps">
                   <div v-for="(step, stepIndex) in turn.steps.slice(0, revealedSteps[turnIndex])"
                       :key="step.tool"
-                      class="chatThinking-step">
-                    <span class="chatThinking-dot"></span>
-                    <code class="chatThinking-tool">{{ step.tool }}</code>
-                    <span class="chatThinking-desc">{{ t(step.descKey) }}</span>
+                      class="mcp-chat-demo-widget-thinking-step">
+                    <span class="mcp-chat-demo-widget-thinking-dot"></span>
+                    <code class="mcp-chat-demo-widget-thinking-tool">{{ step.tool }}</code>
+                    <span class="mcp-chat-demo-widget-thinking-desc">{{ t(step.descKey) }}</span>
                   </div>
                 </div>
               </div>
@@ -240,20 +240,20 @@ defineOptions({
           <!-- AI 思考过程 E -->
 
           <!-- AI 回答 S -->
-          <div v-if="answerVisible[turnIndex]" class="chatRow chatRow--ai">
-            <div class="chatAvatar chatAvatar--ai">
+          <div v-if="answerVisible[turnIndex]" class="mcp-chat-demo-widget-row mcp-chat-demo-widget-row--ai">
+            <div class="mcp-chat-demo-widget-avatar mcp-chat-demo-widget-avatar--ai">
               <v-icon icon="mdi-creation" size="24"/>
             </div>
-            <div class="chatRow-body">
-              <div class="chatMeta">{{ t('portal.promo.aiConnector.demo.ai') }}</div>
-              <div class="chatBubble chatBubble--ai">{{ t(turn.answerKey) }}</div>
+            <div class="mcp-chat-demo-widget-row-body">
+              <div class="mcp-chat-demo-widget-meta">{{ t('portal.promo.aiConnector.demo.ai') }}</div>
+              <div class="mcp-chat-demo-widget-bubble mcp-chat-demo-widget-bubble--ai">{{ t(turn.answerKey) }}</div>
             </div>
           </div>
           <!-- AI 回答 E -->
         </template>
 
-        <div v-if="isFinished" class="chatReplay">
-          <button type="button" class="chatReplay-button" @click="replay">
+        <div v-if="isFinished" class="mcp-chat-demo-widget-replay">
+          <button type="button" class="mcp-chat-demo-widget-replay-button" @click="replay">
             <v-icon icon="mdi-replay" size="16"/>
             <span>{{ t('portal.promo.aiConnector.demo.replay') }}</span>
           </button>
@@ -265,7 +265,7 @@ defineOptions({
 </template>
 
 <style scoped lang="less">
-.mcpChatDemo {
+.mcp-chat-demo-widget {
   position: relative;
   width: 100%;
   max-width: 760px;
@@ -286,190 +286,190 @@ defineOptions({
       display: none;
     }
   }
-}
 
-.chatRow {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  animation: chatRowIn 0.28s ease both;
-
-  &--human {
-    flex-direction: row-reverse;
-
-    .chatRow-body {
-      align-items: flex-end;
-    }
-
-    .chatMeta {
-      text-align: right;
-    }
-  }
-
-  &-body {
+  &-row {
     display: flex;
-    flex-direction: column;
     align-items: flex-start;
-    max-width: calc(100% - 58px);
-    min-width: 0;
-  }
-}
+    gap: 14px;
+    animation: mcp-chat-demo-widget-row-in 0.28s ease both;
 
-.chatAvatar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-  margin-top: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 50%;
-  color: rgba(255, 255, 255, 0.55);
+    &--human {
+      flex-direction: row-reverse;
 
-  &--ai {
-    color: rgba(255, 193, 7, 0.85);
-  }
-}
+      .mcp-chat-demo-widget-row-body {
+        align-items: flex-end;
+      }
 
-.chatMeta {
-  margin-bottom: 6px;
-  font-size: 14px;
-  line-height: 1.2;
-  letter-spacing: 0.08em;
-  color: rgba(255, 255, 255, 0.38);
-}
+      .mcp-chat-demo-widget-meta {
+        text-align: right;
+      }
+    }
 
-.chatBubble {
-  --bubble-line: rgba(255, 255, 255, 0.18);
-  position: relative;
-  max-width: 100%;
-  padding: 12px 17px;
-  border: 1px solid var(--bubble-line);
-  border-radius: 16px;
-  background: transparent;
-  color: rgba(255, 255, 255, 0.86);
-  font-size: 17px;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-
-  &::after {
-    content: "";
-    position: absolute;
-    top: 16px;
-    width: 11px;
-    height: 11px;
-    background: #000;
-    transform: rotate(45deg);
+    &-body {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      max-width: calc(100% - 58px);
+      min-width: 0;
+    }
   }
 
-  &--ai::after {
-    left: -5px;
-    border-left: 1px solid var(--bubble-line);
-    border-bottom: 1px solid var(--bubble-line);
-  }
-
-  &--human::after {
-    right: -5px;
-    border-top: 1px solid var(--bubble-line);
-    border-right: 1px solid var(--bubble-line);
-  }
-}
-
-.chatThinking {
-  --bubble-line: rgba(255, 255, 255, 0.12);
-  padding: 11px 15px;
-  color: rgba(255, 255, 255, 0.62);
-
-  &-head {
+  &-avatar {
     display: flex;
     align-items: center;
-    gap: 9px;
-    font-size: 15px;
-    line-height: 1.4;
-  }
-
-  &-spinner {
+    justify-content: center;
     flex-shrink: 0;
-    width: 15px;
-    height: 15px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-top-color: #ffc107;
+    width: 44px;
+    height: 44px;
+    margin-top: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 50%;
-    animation: chatSpin 0.8s linear infinite;
+    color: rgba(255, 255, 255, 0.55);
+
+    &--ai {
+      color: rgba(255, 193, 7, 0.85);
+    }
   }
 
-  &-check {
-    color: #ffc107;
-  }
-
-  &-steps {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-    margin-top: 11px;
-    padding-top: 9px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-  }
-
-  &-step {
-    display: flex;
-    align-items: baseline;
-    gap: 9px;
-    min-width: 0;
-    font-size: 14.5px;
-    line-height: 1.45;
-    animation: chatStepIn 0.24s ease both;
-  }
-
-  &-dot {
-    flex-shrink: 0;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: rgba(255, 193, 7, 0.7);
-  }
-
-  &-tool {
-    flex-shrink: 0;
-    color: #ffc107;
-    font-family: "SF Mono", "JetBrains Mono", Consolas, monospace;
+  &-meta {
+    margin-bottom: 6px;
     font-size: 14px;
+    line-height: 1.2;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.38);
   }
 
-  &-desc {
-    min-width: 0;
-    color: rgba(255, 255, 255, 0.42);
-  }
-}
-
-.chatReplay {
-  display: flex;
-  justify-content: center;
-  padding: 2px 0 4px;
-
-  &-button {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 18px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 999px;
+  &-bubble {
+    --bubble-line: rgba(255, 255, 255, 0.18);
+    position: relative;
+    max-width: 100%;
+    padding: 12px 17px;
+    border: 1px solid var(--bubble-line);
+    border-radius: 16px;
     background: transparent;
-    color: rgba(255, 255, 255, 0.72);
-    font-size: 14px;
-    line-height: 1.4;
-    cursor: pointer;
-    transition: border-color 0.2s ease, color 0.2s ease;
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 17px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
 
-    &:hover {
-      border-color: rgba(255, 193, 7, 0.55);
+    &::after {
+      content: "";
+      position: absolute;
+      top: 16px;
+      width: 11px;
+      height: 11px;
+      background: #000;
+      transform: rotate(45deg);
+    }
+
+    &--ai::after {
+      left: -5px;
+      border-left: 1px solid var(--bubble-line);
+      border-bottom: 1px solid var(--bubble-line);
+    }
+
+    &--human::after {
+      right: -5px;
+      border-top: 1px solid var(--bubble-line);
+      border-right: 1px solid var(--bubble-line);
+    }
+  }
+
+  &-thinking {
+    --bubble-line: rgba(255, 255, 255, 0.12);
+    padding: 11px 15px;
+    color: rgba(255, 255, 255, 0.62);
+
+    &-head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+
+    &-spinner {
+      flex-shrink: 0;
+      width: 15px;
+      height: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-top-color: #ffc107;
+      border-radius: 50%;
+      animation: mcp-chat-demo-widget-spin 0.8s linear infinite;
+    }
+
+    &-check {
       color: #ffc107;
     }
+
+    &-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 11px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    &-step {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      min-width: 0;
+      font-size: 14.5px;
+      line-height: 1.45;
+      animation: mcp-chat-demo-widget-step-in 0.24s ease both;
+    }
+
+    &-dot {
+      flex-shrink: 0;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 193, 7, 0.7);
+    }
+
+    &-tool {
+      flex-shrink: 0;
+      color: #ffc107;
+      font-family: "SF Mono", "JetBrains Mono", Consolas, monospace;
+      font-size: 14px;
+    }
+
+    &-desc {
+      min-width: 0;
+      color: rgba(255, 255, 255, 0.42);
+    }
+  }
+
+  &-replay {
+    display: flex;
+    justify-content: center;
+    padding: 2px 0 4px;
+
+    &-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 18px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 14px;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease;
+
+      &:hover {
+        border-color: rgba(255, 193, 7, 0.55);
+        color: #ffc107;
+      }
+    }
   }
 }
 
-@keyframes chatRowIn {
+@keyframes mcp-chat-demo-widget-row-in {
   from {
     opacity: 0;
     transform: translateY(6px);
@@ -481,7 +481,7 @@ defineOptions({
   }
 }
 
-@keyframes chatStepIn {
+@keyframes mcp-chat-demo-widget-step-in {
   from {
     opacity: 0;
     transform: translateY(3px);
@@ -493,7 +493,7 @@ defineOptions({
   }
 }
 
-@keyframes chatSpin {
+@keyframes mcp-chat-demo-widget-spin {
   to {
     transform: rotate(360deg);
   }

@@ -4115,6 +4115,24 @@
       "tierLabelTooLong": "Tier title must be at most 10 characters"
     }
   },
+  "timer": {
+    "title": "Auto-refresh settings",
+    "interval": "Interval",
+    "unit": "Unit",
+    "second": "Seconds",
+    "minute": "Minutes",
+    "executions": "Executions",
+    "forever": "Forever",
+    "once": "Once",
+    "times": "{count} times",
+    "custom": "Custom",
+    "customCount": "Custom count",
+    "play": "Start auto refresh",
+    "stop": "Stop auto refresh",
+    "settingsBtn": "Auto-refresh settings",
+    "invalidInterval": "Interval must be greater than 0",
+    "invalidCount": "Execution count must be greater than 0"
+  },
   "teamUp": {
     "title": "Team Up Search",
     "pushBtn": "Post Team Up",
@@ -6209,7 +6227,7 @@
     "dailyContribution": "Daily Contribution",
     "totalContribution": "Total",
     "warProgression": "War Progression",
-    "hour1": "1 Hour",
+    "hour3": "3 Hours",
     "day1": "1 Day",
     "week1": "7 Days",
     "cycleNumber": "Issue {value}",

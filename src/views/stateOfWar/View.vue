@@ -7,7 +7,6 @@ import {useRoute, useRouter} from "vue-router";
 
 import {useNoticeStore} from "~/stores/noticeStore";
 import {useStateOfWarStore} from "~/stores/stateOfWarStore";
-import {useAuthStore} from "~/stores/userAccountStore";
 
 import {getAppUrl, getCurrentSeasonId} from "@/assets/sripts";
 import {handleApiError} from "@/assets/sripts/error_handler";
@@ -34,8 +33,7 @@ const {t} = useI18n(),
     route = useRoute(),
     router = useRouter(),
     notice = useNoticeStore(),
-    warStore = useStateOfWarStore(),
-    {isLogin} = useAuthStore();
+    warStore = useStateOfWarStore();
 
 const props = withDefaults(defineProps<{
   isWidget?: boolean;
@@ -156,7 +154,7 @@ const displayHistoryItems = computed(() => {
   const pointsCount = 7;
   const simulated: any[] = [];
   const now = Date.now();
-  const stepMs = historyRange.value === '1h' ? 10 * 60 * 1000 : (historyRange.value === '7d' ? 24 * 3600 * 1000 : 4 * 3600 * 1000);
+  const stepMs = historyRange.value === '3h' ? 30 * 60 * 1000 : (historyRange.value === '7d' ? 24 * 3600 * 1000 : 4 * 3600 * 1000);
 
   for (let i = pointsCount - 1; i >= 0; i--) {
     const factor = 1 - (i * 0.03);
@@ -216,7 +214,7 @@ const chartPoints = computed(() => {
   };
 });
 
-// 发展历程图表 日期分隔线计算 (每日 06:00:00 UTC，对应中国北京时间 14:00 下午2点)
+// 发展历程图表 周重置分割线计算 (每周二 06:00:00 UTC，对应北京时间周二 14:00)
 const dateDividers = computed(() => {
   const items = displayHistoryItems.value;
   if (!items || items.length < 2) return [];
@@ -228,26 +226,28 @@ const dateDividers = computed(() => {
   const width = 800;
   const padding = 20;
   const dividers: { x: number; label: string; time: number }[] = [];
+  const DAY_MS = 24 * 3600 * 1000;
+  const BEIJING_OFFSET_MS = 8 * 3600 * 1000;
 
-  // 获取时间范围内的所有每日重置分割点 (每日 06:00:00 UTC，北京时间 14:00)
-  const dStart = new Date(tMin);
-  let resetUtc = Date.UTC(dStart.getUTCFullYear(), dStart.getUTCMonth(), dStart.getUTCDate(), 6, 0, 0, 0);
+  const startDate = new Date(tMin);
+  let resetUtc = Date.UTC(startDate.getUTCFullYear(), startDate.getUTCMonth(), startDate.getUTCDate(), 6, 0, 0, 0);
+  const startWeekday = new Date(resetUtc).getUTCDay();
+  resetUtc += ((2 - startWeekday + 7) % 7) * DAY_MS;
   if (resetUtc <= tMin) {
-    resetUtc += 24 * 3600 * 1000;
+    resetUtc += 7 * DAY_MS;
   }
 
   while (resetUtc < tMax) {
-    // 线性插值计算在图表横轴中的 X 坐标
     const ratio = (resetUtc - tMin) / (tMax - tMin);
     const x = padding + ratio * (width - 2 * padding);
 
-    // 格式化分割线日期显示 (本地时区：中国时区为 14:00，其他地区为当地对应时间即 UTC 06:00)
-    const resetDate = new Date(resetUtc);
-    const month = resetDate.getMonth() + 1;
-    const day = resetDate.getDate();
-    const hours = String(resetDate.getHours()).padStart(2, '0');
-    const minutes = String(resetDate.getMinutes()).padStart(2, '0');
-    const label = `${month}/${day} ${hours}:${minutes}`;
+    const beijingDate = new Date(resetUtc + BEIJING_OFFSET_MS);
+    const month = beijingDate.getUTCMonth() + 1;
+    const day = beijingDate.getUTCDate();
+    const hours = String(beijingDate.getUTCHours()).padStart(2, '0');
+    const minutes = String(beijingDate.getUTCMinutes()).padStart(2, '0');
+    const weekday = t('reminder.weekdays.tue');
+    const label = `${month}/${day} ${weekday} ${hours}:${minutes}`;
 
     dividers.push({
       x: Number(x.toFixed(1)),
@@ -255,7 +255,7 @@ const dateDividers = computed(() => {
       time: resetUtc,
     });
 
-    resetUtc += 24 * 3600 * 1000;
+    resetUtc += 7 * DAY_MS;
   }
 
   return dividers;
@@ -273,8 +273,8 @@ const updateSelectedSeason = (val: any) => {
 // 日间贡献 vs 全部 模式
 const contributionMode = ref<'daily' | 'total'>('daily');
 
-// 发展历程 1小时 vs 1天 vs 1周
-const historyRange = ref<'1h' | '1d' | '7d'>('1d');
+// 发展历程 3小时 vs 1天 vs 1周
+const historyRange = ref<'3h' | '1d' | '7d'>('1d');
 
 watch(
     () => route.params.seasonId,
@@ -296,6 +296,11 @@ onMounted(() => {
   getStateOfWarData(currentSeason);
   fetchHistoryData();
 });
+
+const onRefresh = async () => {
+  await refreshData();
+  fetchHistoryData();
+}
 
 /**
  * 获取阵营战争数据
@@ -325,6 +330,7 @@ const fetchHistoryData = async () => {
 };
 
 const refreshData = async () => {
+  if (refreshing.value) return;
   try {
     await warStore.refreshData(selectedSeasonId.value);
   } catch (e) {
@@ -434,7 +440,7 @@ watch(
     <!-- 状态条 S -->
     <div class="bg-black">
       <v-container class="py-5">
-        <v-row align="start">
+        <v-row align="center">
           <v-col cols="12" :lg="isWidgetMode ? 12 : 8">
             <!-- 阵营大概 S -->
             <v-card :width="isWidgetMode ? '80%' : ''" variant="text" class="mx-auto my-n5 overflow-visible" v-if="!loading">
@@ -497,47 +503,32 @@ watch(
             <!-- 阵营大概 E -->
           </v-col>
 
-          <v-col cols="12" lg="1" class="hidden-sm hidden-md" v-if="!isWidgetMode"></v-col>
+          <v-col cols="12" lg="4" class="d-flex justify-lg-end align-center ga-2 flex-wrap flex-lg-nowrap" v-if="!isWidgetMode">
+            <v-select
+                :label="t('stateOfWar.selectSeason')"
+                :hide-details="true"
+                :hide-no-data="true"
+                :hide-spin-buttons="true"
+                variant="solo-filled"
+                density="compact"
+                item-value="id"
+                item-title="label"
+                min-width="180px"
+                max-width="220px"
+                @update:modelValue="updateSelectedSeason"
+                v-model="selectSeasonsValue"
+                :items="selectSeasonsList">
+            </v-select>
 
-          <v-col cols="12" lg="3" class="d-flex justify-lg-end" v-if="!isWidgetMode">
-            <v-btn-group>
-              <v-select
-                  tile
-                  :label="t('stateOfWar.selectSeason')"
-                  :hide-details="true"
-                  :hide-no-data="true"
-                  :hide-spin-buttons="true"
-                  variant="solo-filled"
-                  density="comfortable"
-                  item-value="id"
-                  item-title="label"
-                  min-width="220px"
-                  @update:modelValue="updateSelectedSeason"
-                  v-model="selectSeasonsValue"
-                  :items="selectSeasonsList">
-              </v-select>
-
-              <v-divider vertical></v-divider>
-
-              <v-menu offset-y>
-                <template v-slot:activator="{ props: menuProps }">
-                  <v-btn
-                      v-bind="menuProps"
-                      variant="elevated"
-                      density="comfortable">
-                    <v-icon icon="mdi-dots-vertical" size="20"/>
-                  </v-btn>
-                </template>
-                <v-list>
-                  <v-list-item :loading="refreshing"
-                               :disabled="!isLogin"
-                               prepend-icon="mdi-refresh"
-                               @click="refreshData()">
-                    {{ t('stateOfWar.refreshBtn') }}
-                  </v-list-item>
-                </v-list>
-              </v-menu>
-            </v-btn-group>
+            <v-btn
+              variant="flat"
+              height="40"
+              prepend-icon="mdi-refresh"
+              :loading="refreshing"
+              @click="onRefresh"
+              class="font-weight-bold">
+              {{ t('news.refresh') }}
+            </v-btn>
           </v-col>
         </v-row>
       </v-container>
@@ -553,7 +544,6 @@ watch(
       </v-row>
 
       <v-row v-else-if="warData">
-        <!-- 发展历程 -->
         <v-col cols="12" lg="6">
           <AffixBoxHasTitleView>
             <v-row class="d-flex align-center justify-space-between flex-wrap mb-3" v-if="!isWidgetMode">
@@ -567,7 +557,7 @@ watch(
                     border
                     density="compact"
                     color="amber-darken-2">
-                  <v-btn value="1h" size="x-small" variant="text">{{ t('stateOfWar.hour1') }}</v-btn>
+                  <v-btn value="3h" size="x-small" variant="text">{{ t('stateOfWar.hour3') }}</v-btn>
                   <v-btn value="1d" size="x-small" variant="text">{{ t('stateOfWar.day1') }}</v-btn>
                   <v-btn value="7d" size="x-small" variant="text">{{ t('stateOfWar.week1') }}</v-btn>
                 </v-btn-toggle>
@@ -579,15 +569,12 @@ watch(
             </div>
 
             <div v-else-if="displayHistoryItems.length > 0">
-              <!-- 走势图表 -->
               <div class="chart-container relative">
                 <svg viewBox="0 0 800 220" class="w-100 h-auto overflow-visible">
-                  <!-- 网格背景线 -->
                   <line x1="20" y1="20" x2="780" y2="20" stroke="#333" stroke-dasharray="4"/>
                   <line x1="20" y1="110" x2="780" y2="110" stroke="#333" stroke-dasharray="4"/>
                   <line x1="20" y1="200" x2="780" y2="200" stroke="#333"/>
 
-                  <!-- 日期分隔线 -->
                   <g v-for="d in dateDividers" :key="d.time">
                     <line
                         :x1="d.x"
@@ -615,7 +602,6 @@ watch(
                     </text>
                   </g>
 
-                  <!-- 阵营 A 折线 -->
                   <polyline
                       fill="none"
                       :stroke="factionAColor"
@@ -624,7 +610,6 @@ watch(
                       stroke-linejoin="round"
                       :points="chartPoints.fAPoints"/>
 
-                  <!-- 阵营 B 折线 -->
                   <polyline
                       fill="none"
                       :stroke="factionBColor"
@@ -633,7 +618,6 @@ watch(
                       stroke-linejoin="round"
                       :points="chartPoints.fBPoints"/>
 
-                  <!-- 数据节点小圆点 -->
                   <circle
                       v-for="(p, i) in chartPoints.fACoordsList"
                       :key="'fa-' + i"
@@ -674,7 +658,6 @@ watch(
           </AffixBoxHasTitleView>
         </v-col>
 
-        <!-- 日间贡献与全部总体对抗板块 -->
         <v-col cols="12" lg="6">
           <AffixBoxHasTitleView>
             <v-row align="center" v-if="!isWidgetMode">
@@ -689,7 +672,6 @@ watch(
                 <v-divider thickness="2" opacity=".3"></v-divider>
               </v-col>
               <v-col cols="auto">
-                <!-- 切换 日间贡献 vs 全部 -->
                 <v-btn-toggle
                     v-model="contributionMode"
                     mandatory
@@ -707,7 +689,6 @@ watch(
             </v-row>
 
             <v-row align="center">
-              <!-- 阵营 A -->
               <v-col cols="4" md="4" lg="4" class="text-center text-md-left">
                 <div class="d-flex align-center ga-3 justify-center justify-md-start">
                   <FactionIconWidget :name="factionAKey" size="44px"></FactionIconWidget>
@@ -741,7 +722,6 @@ watch(
                 </v-chip>
               </v-col>
 
-              <!-- 阵营 B -->
               <v-col cols="4" md="4" lg="4" class="text-center text-md-right">
                 <div class="d-flex align-center ga-3 justify-center justify-md-end">
                   <div>
@@ -779,7 +759,6 @@ watch(
         <!-- 战争进程 S -->
         <v-col cols="12" v-if="!isSeasonEnded">
           <AffixBoxHasTitleView>
-            <!-- 区域列表：每个大区域下展示其小区域 -->
             <v-card variant="text" min-height="250" v-if="contestedRegions.length === 0" class="h-100 d-flex align-center justify-center text-medium-emphasis text-body-2">
               <div class="text-center">
                 <p class="mb-2 opacity-20">
@@ -804,7 +783,6 @@ watch(
                       </div>
                     </div>
 
-                    <!-- 区域阵营态势与总战资 -->
                     <div class="d-flex align-center ga-3 text-caption">
                       <v-chip
                           size="small"
@@ -1030,7 +1008,6 @@ watch(
                     </v-row>
 
                     <v-row density="compact">
-                      <!-- 阵营 A 区域 -->
                       <v-col cols="12" md="6" lg="6">
                         <div v-if="(cycle[factionAKey + 'Zones'] || []).length > 0" class="d-flex flex-column ga-2">
                           <v-card
@@ -1075,7 +1052,6 @@ watch(
                         </div>
                       </v-col>
 
-                      <!-- 阵营 B 区域 -->
                       <v-col cols="12" md="6" lg="6">
                         <div v-if="(cycle[factionBKey + 'Zones'] || []).length > 0" class="d-flex flex-column ga-2">
                           <v-card

@@ -165,7 +165,7 @@ const applyShareTarget = async () => {
     comment.replyPage = target.replyPage || 1;
     await loadPaginatedReplies(comment);
     let reply = (comment.paginatedReplies || []).find((item: any) => String(item.id) === target.replyId);
-    if (!reply && comment.replyTotalPages > 1) {
+    if (!reply && comment.replyTotalPages >= 1) {
       for (let page = 1; page <= comment.replyTotalPages; page++) {
         if (page === comment.replyPage) continue;
         comment.replyPage = page;
@@ -186,14 +186,13 @@ const buildShareUrl = (comment: Comment, reply?: CommentReply): string => {
   const url = new URL(window.location.href);
   url.hash = "";
   url.searchParams.set("commentId", String(comment.id));
-  url.searchParams.set("commentPage", String(commentPage.value || 1));
   url.searchParams.set("commentSort", currentSort.value);
+  url.searchParams.delete("commentPage");
+  url.searchParams.delete("replyPage");
   if (reply) {
     url.searchParams.set("replyId", String(reply.id));
-    url.searchParams.set("replyPage", String(comment.replyPage || 1));
   } else {
     url.searchParams.delete("replyId");
-    url.searchParams.delete("replyPage");
   }
   return url.toString();
 };
@@ -435,7 +434,11 @@ const getComment = async (skipShareSearch = false) => {
   try {
     commentLoading.value = true;
 
-    const pageData = await fetchCommentPage(commentPage.value || 1);
+    let pageData = await fetchCommentPage(commentPage.value || 1);
+    if (pageData.totalPages > 0 && (commentPage.value || 1) > pageData.totalPages) {
+      commentPage.value = pageData.totalPages;
+      pageData = await fetchCommentPage(commentPage.value);
+    }
     commentTotal.value = pageData.totalCount;
     commentTotalPages.value = pageData.totalPages;
 
@@ -461,7 +464,7 @@ const getComment = async (skipShareSearch = false) => {
     const target = pendingShareTarget;
     if (!skipShareSearch && !searchingSharePages && target?.commentId && !target.applied) {
       const found = commentListData.value.some((item) => String(item.id) === target.commentId);
-      if (!found && commentTotalPages.value > 1) {
+      if (!found && commentTotalPages.value >= 1) {
         searchingSharePages = true;
         try {
           for (let page = 1; page <= commentTotalPages.value; page++) {

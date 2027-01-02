@@ -644,7 +644,7 @@ const refreshAll = async () => {
               </div>
             </v-col>
 
-            <!-- 赛季倒计时 -->
+            <!-- 赛季倒计时 S -->
             <v-col cols="12" lg="6" class="season-banner-box">
               <AffixBoxHasTitleView :offsetTop="0" :disabled-title="true">
                 <template v-slot:title>
@@ -682,6 +682,7 @@ const refreshAll = async () => {
                 </v-row>
               </AffixBoxHasTitleView>
             </v-col>
+            <!-- 赛季倒计时 E -->
           </v-row>
         </div>
       </div>
@@ -690,7 +691,6 @@ const refreshAll = async () => {
       <!-- 内容 S -->
       <div class="px-4">
         <v-row>
-          <!-- 势力战争态势 -->
           <v-col cols="12" lg="6">
             <AffixBoxHasTitleView class="section-card h-100" disabled-title>
               <template v-slot:title>
@@ -700,7 +700,6 @@ const refreshAll = async () => {
               <!-- 阵营几比几 对决战报看板 S -->
               <div class="faction-battle-banner px-4 rounded-lg mb-4 position-relative overflow-hidden">
                 <v-row align="center" justify="center" density="compact">
-                  <!-- 阵营 A -->
                   <v-col cols="5" class="text-center pr-2">
                     <div class="d-flex flex-column align-center">
                       <v-avatar size="44" rounded="lg" class="faction-avatar border mb-2" :style="{ borderColor: factionAColor }">
@@ -715,14 +714,12 @@ const refreshAll = async () => {
                     </div>
                   </v-col>
 
-                  <!-- VS 标识 -->
                   <v-col cols="2" class="text-center position-relative">
                     <div class="vs-badge">
                       <img src="@/assets/images/icon-stateOfWar-vs.webp" alt="VS" class="vs-img"/>
                     </div>
                   </v-col>
 
-                  <!-- 阵营 B -->
                   <v-col cols="5" class="text-center pl-2">
                     <div class="d-flex flex-column align-center">
                       <v-avatar size="44" rounded="lg" class="faction-avatar border mb-2" :style="{ borderColor: factionBColor }">
@@ -738,7 +735,6 @@ const refreshAll = async () => {
                   </v-col>
                 </v-row>
 
-                <!-- 对抗比分进度条 -->
                 <div class="score-ratio-bar mt-3">
                   <div class="d-flex align-center w-100 rounded-pill overflow-hidden ratio-track">
                     <div
@@ -768,7 +764,6 @@ const refreshAll = async () => {
                     </span>
                   </div>
 
-                  <!-- 当前战期战况细览 (区域分布简报) -->
                   <div v-if="activeCycle.totals" class="d-flex justify-space-between align-center text-caption">
                     <v-spacer></v-spacer>
                     <div class="d-flex align-center ga-3">
@@ -785,7 +780,6 @@ const refreshAll = async () => {
                   </div>
                 </div>
 
-                <!-- 争夺中战区列表  -->
                 <div v-if="activeCycleZones.length > 0" class="contested-mini-list mt-3">
                   <div class="d-flex flex-column ga-2">
                     <div
@@ -813,7 +807,6 @@ const refreshAll = async () => {
                         </v-chip>
                       </div>
 
-                      <!-- 战资数据对比与百分比 -->
                       <div class="d-flex align-center justify-space-between mb-1">
                         <span :style="{ color: factionAColor }">
                           {{ formatCompactNumber(z[factionAKey]) }} ({{ z.percentA }}%)
@@ -823,7 +816,6 @@ const refreshAll = async () => {
                         </span>
                       </div>
 
-                      <!-- 对抗进度条 -->
                       <v-progress-linear
                           height="4"
                           rounded
@@ -839,19 +831,16 @@ const refreshAll = async () => {
             </AffixBoxHasTitleView>
           </v-col>
 
-          <!-- 近期活动 -->
           <v-col cols="12" lg="6">
             <AffixBoxHasTitleView class="section-card h-100" disabled-title>
               <template v-slot:title>
                 {{ t("dailyReport.calendar.title") }}
               </template>
 
-              <!-- 加载中状态 -->
               <div v-if="calendarLoading" class="py-8 text-center">
                 <Loading size="36"></Loading>
               </div>
 
-              <!-- 空状态 -->
               <div
                   v-else-if="parsedCalendarEvents.length === 0"
                   class="py-8 text-center text-medium-emphasis">
@@ -861,7 +850,6 @@ const refreshAll = async () => {
 
               <!-- 活动列表 S -->
               <div v-else class="d-flex flex-column ga-3">
-                <!-- 活动卡片 -->
                 <v-card
                     variant="text"
                     v-for="ev in parsedCalendarEvents.slice(0, 4)"
@@ -897,7 +885,6 @@ const refreshAll = async () => {
                     </div>
                   </div>
 
-                  <!-- 掉落物预览 -->
                   <div v-if="ev.droppeds && Object.keys(ev.droppeds).length > 0" class="d-flex align-center">
                     <div class="d-flex align-center ga-1 flex-wrap ml-n2">
                       <ItemSlotBase
@@ -1002,12 +989,10 @@ const refreshAll = async () => {
                 {{ t("dailyReport.assembly.title") }}
               </template>
 
-              <!-- 加载中状态 -->
               <div v-if="assemblyLoading" class="py-8 text-center">
                 <Loading size="36"></Loading>
               </div>
 
-              <!-- 空状态 -->
               <div
                   v-else-if="seasonAssemblies.length === 0"
                   class="py-8 text-center text-medium-emphasis">
@@ -1038,7 +1023,6 @@ const refreshAll = async () => {
                 {{ t("dailyReport.drop.title") }}
               </template>
 
-              <!-- 掉宝卡片列表 -->
               <div class="d-flex flex-column ga-4 mx-n5">
                 <DropWidget
                     v-for="campaign in activeCampaigns"

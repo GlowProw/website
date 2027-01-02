@@ -413,7 +413,7 @@ defineOptions({
       :transition="false"
       location="right top"
       min-width="460"
-      max-width="480"
+      max-width="520"
       interactive
       class="item-card"
       content-class="pa-0 bg-transparent"
@@ -435,35 +435,45 @@ defineOptions({
         ref="contentRef"
         @pointerenter="onContentEnter"
         @pointerleave="onContentLeave">
-      <v-card border class="time-view-card elevation-24 overflow-hidden">
+      <v-card border class="time-view-card elevation-24 overflow-hidden bg-grey-darken-4 pa-2">
         <!-- 顶部栏 S -->
-        <div class="time-view-header bg-black px-4 py-3 d-flex align-center justify-space-between ga-3">
-          <div class="d-flex align-center ga-3 min-w-0">
-            <v-avatar color="amber" variant="tonal" size="38" rounded="lg">
-              <v-icon size="22" color="amber">mdi-clock-time-eight-outline</v-icon>
+        <div class="time-view-header border rounded-lg bg-black position-relative py-6 px-4 mb-4">
+          <v-btn
+              icon="mdi-close"
+              size="small"
+              variant="text"
+              class="time-view-close position-absolute top-0 right-0 ma-2"
+              :aria-label="t('common.close')"
+              @click="onClose"/>
+
+          <div class="d-flex align-center justify-center ga-4">
+            <v-avatar color="amber" variant="tonal" size="52" rounded="lg">
+              <v-icon size="30" color="amber">mdi-clock-time-eight-outline</v-icon>
             </v-avatar>
-            <div class="min-w-0">
-              <div class="time-view-header-time text-subtitle-2 font-weight-bold text-amber text-truncate">
+            <div class="min-w-0 text-center">
+              <div class="time-view-header-time text-h6 font-weight-bold text-amber text-truncate">
                 {{ timeMap.targetFormatted }}
               </div>
-              <div class="text-caption text-medium-emphasis text-truncate">
+              <div class="text-body-2 text-medium-emphasis text-truncate">
                 [{{ timeMap.targetOffset }}] {{ timeMap.targetTimezone }}
               </div>
             </div>
           </div>
 
-          <v-btn
-              size="small"
-              color="amber"
-              variant="tonal"
-              prepend-icon="mdi-cog-outline"
-              @click.stop="onGoToTimezoneSettings">
-            {{ t('detail.dateView.goToTimezoneSetting') }}
-          </v-btn>
+          <div class="d-flex justify-center mt-4">
+            <v-btn
+                size="small"
+                color="amber"
+                variant="tonal"
+                prepend-icon="mdi-cog-outline"
+                @click.stop="onGoToTimezoneSettings">
+              {{ t('detail.dateView.goToTimezoneSetting') }}
+            </v-btn>
+          </div>
         </div>
         <!-- 顶部栏 E -->
 
-        <div class="pa-4 d-flex flex-column ga-3">
+        <v-card-text class="pa-3 pt-0 d-flex flex-column ga-4">
           <!-- 时区与格式切换栏 S -->
           <v-row dense>
             <v-col cols="7">
@@ -477,11 +487,11 @@ defineOptions({
                   :clearable="false"
                   auto-select-first
                   hide-details
-                  density="compact"
+                  density="comfortable"
                   color="amber"
                   variant="outlined">
                 <template v-slot:selection="{ item }">
-                  <span class="text-caption text-truncate">
+                  <span class="text-body-2 text-truncate">
                     {{ ((item as any)?.raw ?? item)?.shortLabel ?? selectedTimezone }}
                   </span>
                 </template>
@@ -497,7 +507,7 @@ defineOptions({
                   item-title="title"
                   item-value="value"
                   hide-details
-                  density="compact"
+                  density="comfortable"
                   color="amber"
                   variant="outlined">
                 <template v-slot:item="{ props: itemProps, item }">
@@ -511,35 +521,35 @@ defineOptions({
           <!-- 时区与格式切换栏 E -->
 
           <!-- 本机时区转换对应时区面板 S -->
-          <div class="time-view-conversion rounded-lg border pa-3">
+          <div class="time-view-conversion rounded-lg border pa-4 d-flex flex-column ga-4">
             <div class="time-view-zone-block">
-              <div class="d-flex align-center justify-space-between ga-2 mb-1">
-                <span class="text-caption text-medium-emphasis">{{ t('detail.dateView.systemTimezone') }}</span>
+              <div class="d-flex align-center justify-space-between ga-2 mb-2">
+                <span class="text-body-2 text-medium-emphasis">{{ t('detail.dateView.systemTimezone') }}</span>
                 <span class="time-view-zone-badge text-caption text-medium-emphasis">
                   [{{ timeMap.systemOffset }}] {{ timeMap.systemTimezone }}
                 </span>
               </div>
-              <div class="time-view-zone-value text-body-2">
+              <div class="time-view-zone-value text-body-1">
                 {{ timeMap.systemFormatted }}
               </div>
             </div>
 
-            <div class="time-view-divider my-2 d-flex align-center ga-2">
+            <div class="time-view-divider d-flex align-center ga-3">
               <v-divider opacity="0.12"></v-divider>
-              <v-chip size="x-small" variant="tonal" color="amber" prepend-icon="mdi-arrow-down">
+              <v-chip size="small" variant="tonal" color="amber" prepend-icon="mdi-arrow-down">
                 {{ timeMap.timezoneDiff }}
               </v-chip>
               <v-divider opacity="0.12"></v-divider>
             </div>
 
             <div class="time-view-zone-block">
-              <div class="d-flex align-center justify-space-between ga-2 mb-1">
-                <span class="text-caption text-amber">{{ t('detail.dateView.convertedTimezone') }}</span>
+              <div class="d-flex align-center justify-space-between ga-2 mb-2">
+                <span class="text-body-2 text-amber">{{ t('detail.dateView.convertedTimezone') }}</span>
                 <span class="time-view-zone-badge text-caption text-amber">
                   [{{ timeMap.targetOffset }}] {{ timeMap.targetTimezone }}
                 </span>
               </div>
-              <div class="time-view-zone-value time-view-zone-value--target text-body-2 font-weight-bold text-amber">
+              <div class="time-view-zone-value time-view-zone-value--target text-body-1 font-weight-bold text-amber">
                 {{ timeMap.targetFormatted }}
               </div>
             </div>
@@ -555,7 +565,7 @@ defineOptions({
               item-title="title"
               item-value="value"
               hide-details
-              density="compact"
+              density="comfortable"
               variant="outlined">
             <template v-slot:item="{ props: itemProps, item }">
               <v-list-item
@@ -563,11 +573,11 @@ defineOptions({
                   :subtitle="((item as any)?.raw ?? item)?.subtitle ?? ''"></v-list-item>
             </template>
             <template v-slot:selection>
-              <span class="time-view-raw-value text-body-2 text-truncate">{{ selectedPrimitiveText }}</span>
+              <span class="time-view-raw-value text-body-1 text-truncate">{{ selectedPrimitiveText }}</span>
             </template>
           </v-select>
           <!-- 原始值切换栏 E -->
-        </div>
+        </v-card-text>
       </v-card>
     </div>
     <!-- 时间转换悬浮卡片 E -->
@@ -593,12 +603,12 @@ defineOptions({
   }
 
   &-card {
-    width: 470px;
+    width: 500px;
     max-width: calc(100vw - 24px);
   }
 
   &-header {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    min-height: 150px;
   }
 
   &-header-time {
@@ -607,6 +617,10 @@ defineOptions({
 
   &-conversion {
     background: rgba(255, 255, 255, 0.02);
+  }
+
+  &-close {
+    z-index: 1;
   }
 
   &-zone-badge {

@@ -51,30 +51,30 @@ defineOptions({
   <v-card
       :to="`/assembly/browse/${item.uuid}/detail`"
       variant="text"
-      class="dailyAssemblyCard h-100">
-    <div class="dailyAssemblyCard-title" :title="String(item.name || '--')">
+      class="daily-report-assembly-card h-100">
+    <div class="daily-report-assembly-card-title" :title="String(item.name || '--')">
       {{ item.name || '--' }}
     </div>
-    <div class="dailyAssemblyCard-meta">
-      <span class="dailyAssemblyCard-author">
+    <div class="daily-report-assembly-card-meta">
+      <span class="daily-report-assembly-card-author">
         {{ item.alternativeName || item.username || t('assembly.anonymous') }}
       </span>
-      <div class="dailyAssemblyCard-stats">
-        <span class="dailyAssemblyCard-stat" :title="t('dailyReport.assembly.comments')">
+      <div class="daily-report-assembly-card-stats">
+        <span class="daily-report-assembly-card-stat" :title="t('dailyReport.assembly.comments')">
           <v-icon icon="mdi-comment-outline" size="18" color="amber"/>
           {{ item.commentCount || 0 }}
         </span>
-        <span class="dailyAssemblyCard-stat" :title="t('dailyReport.assembly.likes')">
+        <span class="daily-report-assembly-card-stat" :title="t('dailyReport.assembly.likes')">
           <v-icon icon="mdi-heart-outline" size="18" color="red-accent-4"/>
           {{ item.likes || 0 }}
         </span>
-        <span class="dailyAssemblyCard-stat" :title="t('dailyReport.assembly.views')">
+        <span class="daily-report-assembly-card-stat" :title="t('dailyReport.assembly.views')">
           <v-icon icon="mdi-eye-outline" size="18" color="blue-grey-lighten-3"/>
           {{ item.browseCount || 0 }}
         </span>
       </div>
     </div>
-    <div class="dailyAssemblyCard-preview">
+    <div class="daily-report-assembly-card-preview">
       <AssemblyTouring :is-mouse-hover="true" :scale=".37">
         <AssemblyWidget
             :readonly="true"
@@ -86,7 +86,7 @@ defineOptions({
 </template>
 
 <style scoped lang="less">
-.dailyAssemblyCard {
+.daily-report-assembly-card {
   background: transparent;
   transition: transform 0.2s ease;
 
