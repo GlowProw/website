@@ -7,6 +7,7 @@ import {useRouter} from "vue-router";
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
 import {useWishlistStore} from "~/stores/wishlistStore";
 
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 import {useI18nUtils} from "@/assets/sripts/i18n_util";
 import {number, rarity} from "@/assets/sripts/index";
 import {isItemSupportsModification} from "@/assets/sripts/modification_util";
@@ -46,6 +47,7 @@ const props = withDefaults(defineProps<{
 })
 
 const {t} = useI18nUtils()
+const {item} = useI18nReadName()
 const router = useRouter()
 const cdnStore = useCDNAssetsServiceStore()
 const wishlistStore = useWishlistStore()
@@ -66,8 +68,12 @@ let itemsCardData = ref({
   panel: props.isWidget ? ['perks', 'wishlist', 'obtainable'] : 'perks'
 })
 const i: Ref<Item | null> = ref(null)
-const itemDescription: Ref<any> = ref(null)
 const itemContents: Ref<any[]> = ref([])
+
+const hasDescription = computed(() => {
+  const text = String(item(props.id).description() || '').trim()
+  return Boolean(text) && !text.startsWith('snb.')
+})
 
 const onReady = async () => {
   i.value = props.data ? props.data : (items[props.id] || null)
@@ -212,10 +218,10 @@ defineOptions({
       </template>
     </Banner>
     <div :class="{'demo-reel-content': !isWidget}" class="background-flavor overflow-auto pt-6">
-      <template v-if="isShowDescription">
+      <template v-if="isShowDescription && (hasDescription || (i && getType(i) === 'shipUpgrade'))">
         <div class="mb-5">
-          <div :class="itemDescription && itemDescription.isHasDescription ? 'px-6 description' : ''">
-            <ItemDescription ref="itemDescription" :id="props.id"></ItemDescription>
+          <div v-if="hasDescription" class="px-6 description">
+            <ItemDescription :id="props.id"></ItemDescription>
           </div>
           <div v-if="i && getType(i) === 'shipUpgrade'" class="px-6 description">
             <ShipUpgradedDescription :data="i"></ShipUpgradedDescription>
@@ -252,7 +258,7 @@ defineOptions({
 
       <template v-if="i.type =='chest' && itemContents.length > 0">
         <v-row class="px-8 mt-2">
-          <ItemContentWidget :data="i" :size="40" :isOpenNewWindow="true" :isShowTitle="false" :isShowTooltip="false" :isCenter="false"></ItemContentWidget>
+          <ItemContentWidget :data="i" :size="50" :isOpenNewWindow="true" :isShowTitle="false" :isShowTooltip="false" :isCenter="false"></ItemContentWidget>
         </v-row>
       </template>
       <v-expansion-panels flat class="mt-5" v-model="itemsCardData.panel" :multiple="isWidget" static eager>

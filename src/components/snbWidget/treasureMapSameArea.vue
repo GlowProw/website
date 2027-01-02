@@ -51,11 +51,11 @@ const hasIntersection = (
     <slot></slot>
   </div>
   <v-row class="ga-6 mb-2" justify="center">
-    <v-card v-for="(i, index) in treasureMaps" :key="index" class="bg-transparent" width="80">
-      <ItemSlotBase size="80px" class="mx-auto">
+    <v-card v-for="(i, index) in treasureMaps" :key="index" class="bg-transparent" width="90">
+      <ItemSlotBase size="90px" class="mx-auto">
         <TreasureMapIconWidget :id="i.id"></TreasureMapIconWidget>
       </ItemSlotBase>
-      <div class="mt-1 text-center">
+      <div class="mt-1 text-center text-wrap text-break">
         <TreasureMapName :data="i"></TreasureMapName>
       </div>
     </v-card>

@@ -251,7 +251,7 @@ defineOptions({
             </div>
           </template>
           <template v-slot:text>
-            <LootEntriesWidget :entries="i.summonItem" is-always-show-quantity></LootEntriesWidget>
+            <LootEntriesWidget :entries="i.summonItem" is-always-show-quantity :is-widget="isWidget"></LootEntriesWidget>
           </template>
         </v-expansion-panel>
 
@@ -272,7 +272,7 @@ defineOptions({
               <div v-if="section.routeLabel" class="text-caption font-weight-bold opacity-70 mb-2">
                 {{ section.routeLabel }}
               </div>
-              <LootEntriesWidget :entries="section.entries"></LootEntriesWidget>
+              <LootEntriesWidget :entries="section.entries" :is-widget="isWidget"></LootEntriesWidget>
             </div>
           </template>
         </v-expansion-panel>

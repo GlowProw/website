@@ -25,11 +25,11 @@ defineOptions({
     <slot></slot>
   </div>
   <v-row class="ga-6 mb-2" justify="center">
-    <v-card v-for="(i, index) in ships" :key="index" class="bg-transparent" width="80">
-      <ItemSlotBase size="80px">
+    <v-card v-for="(i, index) in ships" :key="index" class="bg-transparent" width="90">
+      <ItemSlotBase size="90px">
         <ShipIconWidget :id="i.id"></ShipIconWidget>
       </ItemSlotBase>
-      <div class="mt-1 text-center">
+      <div class="mt-1 text-center text-wrap text-break">
         <ShipName :id="i.id"></ShipName>
       </div>
     </v-card>

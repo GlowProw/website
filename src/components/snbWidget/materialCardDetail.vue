@@ -6,6 +6,7 @@ import {useRouter} from "vue-router";
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
 import {useWishlistStore} from "~/stores/wishlistStore";
 
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 import {useI18nUtils} from "@/assets/sripts/i18n_util";
 import {rarity} from "@/assets/sripts/index";
 
@@ -36,6 +37,7 @@ const props = withDefaults(defineProps<{
 })
 
 const {t} = useI18nUtils()
+const {material} = useI18nReadName()
 const router = useRouter()
 const {currentService: currentImageService} = useCDNAssetsServiceStore()
 const wishlistStore = useWishlistStore()
@@ -55,7 +57,11 @@ const materialsCardData = ref<any>({
   panel: props.isWidget ? ['materials', 'wishlist', 'obtainable'] : 'materials'
 })
 const i: Ref<Material | null> = ref(null)
-const materialDescription = ref(null)
+
+const hasDescription = computed(() => {
+  const text = String(material(props.id).description() || '').trim()
+  return Boolean(text) && !text.startsWith('snb.')
+})
 
 const wishlistMatch = computed(() => {
   if (!i.value?.id) return null
@@ -141,11 +147,9 @@ defineOptions({
       </template>
     </Banner>
     <div :class="{'demo-reel-content': !isWidget}" class="background-flavor overflow-auto pt-6">
-      <template v-if="isShowDescription">
-        <div class="mb-5">
-          <div :class="materialDescription && (materialDescription as any).isHasDescription ? 'px-6 description' : ''">
-            <MaterialDescription ref="materialDescription" :id="props.id"></MaterialDescription>
-          </div>
+      <template v-if="isShowDescription && hasDescription">
+        <div class="mb-5 px-6 description">
+          <MaterialDescription :id="props.id"></MaterialDescription>
         </div>
       </template>
 

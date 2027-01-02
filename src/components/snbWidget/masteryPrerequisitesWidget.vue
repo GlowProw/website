@@ -10,8 +10,10 @@ const props = withDefaults(defineProps<{
   id?: string;
   data?: Mastery | null;
   size?: number | string;
+  isWidget?: boolean;
 }>(), {
-  size: 40,
+  size: 50,
+  isWidget: false,
 });
 
 const slotSize = computed(() => typeof props.size === 'number' ? `${props.size}px` : props.size);
@@ -80,11 +82,15 @@ defineOptions({
       <slot></slot>
     </div>
     <v-row class="ga-6 mb-2" justify="center">
-      <v-card v-for="(item, index) in prerequisiteNodes" :key="index" class="bg-transparent" :width="cardWidth">
+      <v-card v-for="(item, index) in prerequisiteNodes"
+              :key="index"
+              class="bg-transparent"
+              :class="{'mastery-prerequisites-card--widget': isWidget}"
+              :width="isWidget ? undefined : cardWidth">
         <ItemSlotBase :id="item.id" :size="slotSize" class="mx-auto">
           <MasteryIconWidget :id="item.id"></MasteryIconWidget>
         </ItemSlotBase>
-        <div class="mt-1 text-center singe-line">
+        <div class="mt-1 text-center" :class="isWidget ? 'text-wrap text-break' : 'singe-line'">
           <MasteryName :id="item.id"></MasteryName>
         </div>
       </v-card>
@@ -93,5 +99,11 @@ defineOptions({
 </template>
 
 <style scoped lang="less">
+.mastery-prerequisites-card--widget {
+  width: auto !important;
+  max-width: 160px;
+  padding-right: 4px;
+  padding-left: 4px;
+}
 </style>
 

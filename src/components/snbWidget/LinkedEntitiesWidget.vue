@@ -17,9 +17,11 @@ const props = withDefaults(defineProps<{
    * 图标尺寸
    */
   size?: number | string;
+  isWidget?: boolean;
 }>(), {
   linked: () => [],
-  size: 40,
+  size: 50,
+  isWidget: false,
 });
 
 // 规范化后的槽位尺寸
@@ -54,12 +56,13 @@ defineOptions({
           v-for="entity in validLinked"
           :key="`${isSetEntity(entity) ? 'set' : 'cosmetic'}-${entity.id}`"
           class="bg-transparent"
-          :width="cardWidth">
+          :class="{'linked-entities-card--widget': isWidget}"
+          :width="isWidget ? undefined : cardWidth">
         <ItemSlotBase :size="slotSize" class="mx-auto">
           <SetIconWidget v-if="isSetEntity(entity)" :id="entity.id"></SetIconWidget>
           <CosmeticIconWidget v-else :id="entity.id"></CosmeticIconWidget>
         </ItemSlotBase>
-        <div class="mt-1 text-center singe-line">
+        <div class="mt-1 text-center" :class="isWidget ? 'text-wrap text-break' : 'singe-line'">
           <SetName v-if="isSetEntity(entity)" :id="entity.id"></SetName>
           <CosmeticName v-else :id="entity.id"></CosmeticName>
         </div>
@@ -72,5 +75,12 @@ defineOptions({
 <style scoped lang="less">
 .linked-entities-widget {
   width: 100%;
+}
+
+.linked-entities-card--widget {
+  width: auto !important;
+  max-width: 160px;
+  padding-right: 4px;
+  padding-left: 4px;
 }
 </style>

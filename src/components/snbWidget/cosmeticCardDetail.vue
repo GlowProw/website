@@ -6,6 +6,7 @@ import {useRouter} from "vue-router";
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
 import {useWishlistStore} from "~/stores/wishlistStore";
 
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 import {useI18nUtils} from "@/assets/sripts/i18n_util";
 import {rarity} from "@/assets/sripts/index";
 
@@ -37,6 +38,7 @@ const props = withDefaults(defineProps<{
 })
 
 const {t} = useI18nUtils()
+const {cosmetic} = useI18nReadName()
 const router = useRouter()
 const {currentService: currentImageService} = useCDNAssetsServiceStore()
 const wishlistStore = useWishlistStore()
@@ -56,7 +58,11 @@ let cosmeticCardData = ref<any>({
   panel: props.isWidget ? ['set', 'linked', 'wishlist', 'obtainable'] : 'set'
 })
 const i: Ref<any> = ref(Cosmetic.fromRawData({}))
-const cosmeticDescription: Ref<any> = ref(null)
+
+const hasDescription = computed(() => {
+  const text = String(cosmetic(props.id).description() || '').trim()
+  return Boolean(text) && !text.startsWith('snb.')
+})
 
 const wishlistMatch = computed(() => {
   if (!i.value?.id) return null
@@ -96,9 +102,8 @@ defineOptions({
 
 <template>
   <v-card class="demo-reel bg-black" :class="{'demo-reel--widget': isWidget}" flat :border="!isWidget" v-if="i && i.id">
-    <Banner class="demo-reel-header pa-10" :class="[
-                  `cosmetic-card-header-rarity-${i?.rarity}`
-              ]">
+    <Banner class="demo-reel-header pa-10"
+            :style="`background-color: color-mix(in srgb, hsl(from ${rarityColorConfig[i?.rarity || '']} h s l) 10%, #000)`">
       <div class="v-skeleton-loader__bone v-skeleton-loader__image opacity-30 position-absolute left-0 top-0 w-100 h-100"></div>
 
       <h1 class="font-weight-bold">
@@ -139,15 +144,13 @@ defineOptions({
       </template>
     </Banner>
     <div :class="{'demo-reel-content': !isWidget}" class="background-flavor overflow-auto pt-6">
-      <template v-if="isShowDescription">
-        <div class="mb-5">
-          <div :class="cosmeticDescription && cosmeticDescription.isHasDescription ? 'px-6 description' : ''">
-            <CosmeticDescription ref="cosmeticDescription" :id="props.id"></CosmeticDescription>
-          </div>
+      <template v-if="isShowDescription && hasDescription">
+        <div class="mb-5 px-6 description">
+          <CosmeticDescription :id="props.id"></CosmeticDescription>
         </div>
       </template>
 
-      <SetAvailableWidget :id="i.set.id"></SetAvailableWidget>
+      <SetAvailableWidget v-if="i.set && i.set.id" :id="i.set.id" :is-widget="isWidget"></SetAvailableWidget>
 
       <v-expansion-panels flat class="mt-5" v-model="cosmeticCardData.panel" :multiple="isWidget" static eager>
         <v-expansion-panel
@@ -163,7 +166,7 @@ defineOptions({
             </div>
           </template>
           <template v-slot:text>
-            <LinkedEntitiesWidget :linked="i.linked"></LinkedEntitiesWidget>
+            <LinkedEntitiesWidget :linked="i.linked" :is-widget="isWidget"></LinkedEntitiesWidget>
           </template>
         </v-expansion-panel>
         <v-expansion-panel

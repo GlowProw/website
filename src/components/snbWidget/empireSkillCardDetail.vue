@@ -26,7 +26,7 @@ const props = withDefaults(defineProps<{
   isWidget: false,
 });
 
-const {t} = useI18nUtils();
+const {t, te} = useI18nUtils();
 const router = useRouter();
 
 // 注入外层提示框固定上下文
@@ -48,6 +48,20 @@ const skill = computed(() => EmpireSkills[props.id]
  * 技能基础 id，同一技能在不同阵营存在多个唯一键，文案需按基础 id 读取
  */
 const baseId = computed(() => skill.value?.id || props.id);
+
+const hasDescription = computed(() => {
+  if (!skill.value) return false;
+  const id = baseId.value;
+  const stage = (skill.value as any).stage;
+  if (te(`snb.empireSkills.${id}.effects.general`)) return true;
+  if (stage && stage > 1) {
+    for (let n = 1; n <= stage; n++) {
+      if (te(`snb.empireSkills.${id}.effects.${n}`)) return true;
+    }
+    return false;
+  }
+  return te(`snb.empireSkills.${id}.effects.1`);
+});
 
 /**
  * 前置技能条件
@@ -103,7 +117,7 @@ defineOptions({
     </Banner>
 
     <div :class="{'demo-reel-content': !isWidget}" class="background-flavor overflow-auto pt-6">
-      <template v-if="isShowDescription">
+      <template v-if="isShowDescription && hasDescription">
         <div class="mb-5 px-6 description">
           <EmpireSkillDescription :id="baseId" />
         </div>
@@ -168,8 +182,8 @@ defineOptions({
               <v-list-item v-for="req in realRequisites" :key="req" class="px-0">
                 <v-row no-gutters align="center">
                   <v-col cols="auto" class="mr-2">
-                    <ItemSlotBase size="40px" :padding="0">
-                      <EmpireSkillIconWidget :id="req" :isShowTooltip="true" :isOpenDetail="false" size="40px" />
+                    <ItemSlotBase size="50px" :padding="0">
+                      <EmpireSkillIconWidget :id="req" :isShowTooltip="true" :isOpenDetail="false" size="50px" />
                     </ItemSlotBase>
                   </v-col>
                   <v-col>

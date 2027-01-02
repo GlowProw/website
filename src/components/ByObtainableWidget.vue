@@ -232,7 +232,7 @@ defineOptions({
         </template>
         <template v-slot:activator="{props}">
           <div class="d-flex align-center blueprint-item" :class="{ 'is-widget': isWidgetMode }" v-bind="props">
-            <ItemSlotBase size="26px" class="mr-1 flex-shrink-0" v-if="o && o.type=='Item'">
+            <ItemSlotBase size="40px" class="mr-2 flex-shrink-0" v-if="o && o.type=='Item'">
               <ItemIconWidget :margin="0" :id="o.id" :is-open-new-window="false" :is-open-detail="false" :is-show-open-detail="false"></ItemIconWidget>
             </ItemSlotBase>
 
@@ -261,6 +261,15 @@ defineOptions({
 
 .obtainable-chip-group {
   max-width: 100%;
+
+  :deep(.v-chip) {
+    height: auto !important;
+    min-height: 32px;
+  }
+
+  :deep(.v-chip__content) {
+    align-items: center;
+  }
 }
 
 .obtainable-chip--multiline {

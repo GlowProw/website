@@ -6,6 +6,7 @@ import {useRouter} from "vue-router";
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
 import {useWishlistStore} from "~/stores/wishlistStore";
 
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 import {useI18nUtils} from "@/assets/sripts/i18n_util";
 import {rarity} from "@/assets/sripts/index";
 
@@ -16,6 +17,7 @@ import BtnWidget from "@/components/snbWidget/btnWidget.vue";
 import FactionIconWidget from "@/components/snbWidget/factionIconWidget.vue";
 import LinkedEntitiesWidget from "@/components/snbWidget/LinkedEntitiesWidget.vue";
 import SetAvailableWidget from "@/components/snbWidget/setAvailableWidget.vue";
+import SetDescription from "@/components/snbWidget/setDescription.vue";
 import SetName from "@/components/snbWidget/setName.vue";
 import WishlistMatchWidget from "@/components/snbWidget/wishlistMatchWidget.vue";
 
@@ -24,14 +26,17 @@ import {notifyWidgetReady} from "@/widgets/widgetNotifier";
 const props = withDefaults(defineProps<{
   id: string,
   isShowOpenDetail?: boolean,
+  isShowDescription?: boolean,
   isWidget?: boolean,
 }>(), {
   id: 'culverin1',
   isShowOpenDetail: true,
+  isShowDescription: true,
   isWidget: false,
 })
 
 const {t} = useI18nUtils()
+const {set} = useI18nReadName()
 const router = useRouter()
 const {currentService: currentImageService} = useCDNAssetsServiceStore()
 const wishlistStore = useWishlistStore()
@@ -52,6 +57,11 @@ let setCardData = ref<any>({
 })
 const i: Ref<any> = ref(Set)
 
+const hasDescription = computed(() => {
+  const text = String(set(props.id).description() || '').trim()
+  return Boolean(text) && !text.startsWith('snb.')
+})
+
 const wishlistMatch = computed(() => {
   if (!i.value?.id) return null
   return wishlistStore.getMatchForItem(i.value.id) || wishlistStore.getMatchForMod(i.value.id)
@@ -66,6 +76,10 @@ const onReady = async () => {
       category: 'vanities'
     },
     'glow-prow': {
+      id: props.id,
+      category: 'sets'
+    },
+    'glow-prow-zh-cn': {
       id: props.id,
       category: 'sets'
     },
@@ -100,7 +114,8 @@ defineOptions({
 
 <template>
   <v-card class="demo-reel bg-black" :class="{'demo-reel--widget': isWidget}" flat :border="!isWidget" v-if="i && i?.id">
-    <Banner class="demo-reel-header pa-10" :class="[`set-card-header-rarity-${i?.rarity}`]">
+    <Banner class="demo-reel-header pa-10"
+            :style="`background-color: color-mix(in srgb, hsl(from ${rarityColorConfig[i?.rarity || '']} h s l) 10%, #000)`">
       <div class="v-skeleton-loader__bone v-skeleton-loader__image opacity-30 position-absolute left-0 top-0 w-100 h-100"></div>
 
       <h1 class="font-weight-bold">
@@ -130,6 +145,12 @@ defineOptions({
       </template>
     </Banner>
     <div :class="{'demo-reel-content': !isWidget}" class="background-flavor overflow-auto pt-6">
+      <template v-if="isShowDescription && hasDescription">
+        <div class="mb-5 px-6 description">
+          <SetDescription :id="props.id"></SetDescription>
+        </div>
+      </template>
+
       <v-expansion-panels flat class="mt-5" v-model="setCardData.panel" :multiple="isWidget" static eager>
         <v-expansion-panel
             class="bg-transparent"
@@ -143,7 +164,7 @@ defineOptions({
             </div>
           </template>
           <template v-slot:text>
-            <SetAvailableWidget :id="i.id"></SetAvailableWidget>
+            <SetAvailableWidget :id="i.id" :is-widget="isWidget"></SetAvailableWidget>
           </template>
         </v-expansion-panel>
         <v-expansion-panel
@@ -159,7 +180,7 @@ defineOptions({
             </div>
           </template>
           <template v-slot:text>
-            <LinkedEntitiesWidget :linked="i.linked"></LinkedEntitiesWidget>
+            <LinkedEntitiesWidget :linked="i.linked" :is-widget="isWidget"></LinkedEntitiesWidget>
           </template>
         </v-expansion-panel>
         <v-expansion-panel

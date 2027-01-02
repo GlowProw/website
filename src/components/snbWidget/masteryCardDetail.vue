@@ -66,6 +66,11 @@ const role = computed(() => nodeData.value?.role || '');
 const season = computed(() => nodeData.value?.season || '');
 const skillId = computed(() => nodeData.value?.id || props.id);
 
+const hasDescription = computed(() => {
+  const text = String(mastery(skillId.value).description() || '').trim()
+  return Boolean(text) && text !== '-' && !text.startsWith('snb.')
+});
+
 // 类别对应的色彩
 const categoryColor = computed(() => {
   switch (category.value) {
@@ -151,7 +156,7 @@ defineOptions({
     </Banner>
 
     <div :class="{'demo-reel-content': !isWidget}" class="background-flavor overflow-auto pt-6">
-      <template v-if="isShowDescription">
+      <template v-if="isShowDescription && hasDescription">
         <div class="mb-5 px-6 description">
           <MasteryDescription :id="skillId"/>
         </div>
@@ -226,7 +231,7 @@ defineOptions({
             </div>
           </template>
           <template v-slot:text>
-            <MasteryPrerequisitesWidget :id="skillId" :data="nodeData"/>
+            <MasteryPrerequisitesWidget :id="skillId" :data="nodeData" :is-widget="isWidget"/>
           </template>
         </v-expansion-panel>
         <v-expansion-panel
@@ -241,7 +246,7 @@ defineOptions({
             </div>
           </template>
           <template v-slot:text>
-            <MasterySubsequentWidget :id="skillId" :data="nodeData"/>
+            <MasterySubsequentWidget :id="skillId" :data="nodeData" :is-widget="isWidget"/>
           </template>
         </v-expansion-panel>
       </v-expansion-panels>

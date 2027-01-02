@@ -6,7 +6,9 @@ import ItemSlotBase from "@/components/snbWidget/ItemSlotBase.vue";
 import QuestIconWidget from "@/components/snbWidget/questIconWidget.vue";
 import QuestName from "@/components/snbWidget/questName.vue";
 
-const props = defineProps<{ id: string }>(),
+const props = withDefaults(defineProps<{ id: string, isWidget?: boolean }>(), {
+  isWidget: false,
+}),
     allQuestsMap = Quests as Record<string, Questlog>;
 
 const quest = computed(() => allQuestsMap[props.id] || null);
@@ -31,11 +33,14 @@ defineOptions({
       <slot></slot>
     </div>
     <v-row class="ga-6 mb-2" justify="center">
-      <v-card v-for="(sub, index) in subsequentQuests" :key="index" class="bg-transparent" width="80">
-        <ItemSlotBase size="80px">
+      <v-card v-for="(sub, index) in subsequentQuests"
+              :key="index"
+              class="bg-transparent"
+              :width="isWidget ? undefined : 90">
+        <ItemSlotBase size="90px">
           <QuestIconWidget :id="sub.id"></QuestIconWidget>
         </ItemSlotBase>
-        <div class="mt-1 text-center singe-line">
+        <div class="mt-1 text-center" :class="isWidget ? 'text-wrap text-break' : 'singe-line'">
           <QuestName :id="sub.id"></QuestName>
         </div>
       </v-card>

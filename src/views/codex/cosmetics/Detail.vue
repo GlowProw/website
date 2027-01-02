@@ -65,8 +65,10 @@ const
     headDescription = computed(() => {
       if (!id.value || !cosmetics[id.value]) return '';
       const headData = i18nReadName.cosmetic(id.value);
-      return (headData.description() as string) || '';
-    });
+      const desc = String(headData.description() || '').trim();
+      return desc.startsWith('snb.') ? '' : desc;
+    }),
+    hasDescription = computed(() => Boolean(headDescription.value));
 
 useCodexDetailHotkeys({
   targetType: 'cosmetic',
@@ -209,7 +211,7 @@ const onCodexHistory = () => {
                   <SetIconWidget :id="cosmeticDetailData?.set.id"></SetIconWidget>
                 </ItemSlotBase>
               </v-col>
-              <v-col>
+              <v-col v-if="hasDescription">
                 <CosmeticDescription :id="cosmeticDetailData.id"></CosmeticDescription>
               </v-col>
             </v-row>

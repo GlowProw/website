@@ -19,9 +19,11 @@ const props = withDefaults(defineProps<{
   entries: Record<string, number> | undefined,
   // 数量为 1 时也显示（召唤消耗必须知道个数）
   isAlwaysShowQuantity?: boolean
+  isWidget?: boolean
 }>(), {
   entries: undefined,
-  isAlwaysShowQuantity: false
+  isAlwaysShowQuantity: false,
+  isWidget: false
 })
 
 /**
@@ -58,8 +60,12 @@ defineOptions({
 
 <template>
   <v-row class="ga-6" justify="center">
-    <v-card v-for="entry in list" :key="entry.id" class="bg-transparent" width="80">
-      <ItemSlotBase size="80px">
+    <v-card v-for="entry in list"
+            :key="entry.id"
+            class="bg-transparent"
+            :class="{'loot-entries-card--widget': isWidget}"
+            :width="isWidget ? undefined : 90">
+      <ItemSlotBase size="90px">
         <ItemIconWidget v-if="entry.kind === 'item'" :id="entry.id"></ItemIconWidget>
         <MaterialIconWidget v-else-if="entry.kind === 'material'" :id="entry.id"></MaterialIconWidget>
         <CommoditieIconWidget v-else-if="entry.kind === 'commodity'" :id="entry.id"></CommoditieIconWidget>
@@ -67,7 +73,7 @@ defineOptions({
           <v-icon icon="mdi-help" class="opacity-30"></v-icon>
         </div>
       </ItemSlotBase>
-      <div class="mt-1 text-center">
+      <div class="mt-1 text-center text-wrap text-break">
         <ItemName v-if="entry.kind === 'item'" :id="entry.id"></ItemName>
         <MaterialName v-else-if="entry.kind === 'material'" :id="entry.id"></MaterialName>
         <CommoditieName v-else-if="entry.kind === 'commodity'" :id="entry.id"></CommoditieName>
@@ -79,5 +85,10 @@ defineOptions({
 </template>
 
 <style scoped lang="less">
-
+.loot-entries-card--widget {
+  width: auto !important;
+  max-width: 160px;
+  padding-right: 4px;
+  padding-left: 4px;
+}
 </style>

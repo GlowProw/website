@@ -6,6 +6,7 @@ import {useRouter} from "vue-router";
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
 import {useWishlistStore} from "~/stores/wishlistStore";
 
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 import {useI18nUtils} from "@/assets/sripts/i18n_util";
 import {rarity} from "@/assets/sripts/index";
 
@@ -31,6 +32,7 @@ const props = withDefaults(defineProps<{
 })
 
 const {t} = useI18nUtils()
+const {ultimate} = useI18nReadName()
 const router = useRouter()
 const {currentService: currentImageService} = useCDNAssetsServiceStore()
 const wishlistStore = useWishlistStore()
@@ -50,6 +52,11 @@ let ultimatesData = ref<any>({
   panel: props.isWidget ? ['baseInfo', 'wishlist'] : 'baseInfo'
 })
 const i: Ref<Ultimate | null> = ref(null)
+
+const hasDescription = computed(() => {
+  const text = String(ultimate(props.id).description() || '').trim()
+  return Boolean(text) && text !== '-' && !text.startsWith('snb.')
+})
 
 const wishlistMatch = computed(() => {
   if (!i.value?.id) return null
@@ -129,7 +136,7 @@ defineOptions({
       </template>
     </Banner>
     <div :class="{'demo-reel-content': !isWidget}" class="background-flavor overflow-auto pt-6">
-      <template v-if="isShowDescription">
+      <template v-if="isShowDescription && hasDescription">
         <div class="mb-5 px-6 description">
           <UltimateDescription :id="i.id"></UltimateDescription>
         </div>

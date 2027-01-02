@@ -6,6 +6,7 @@ import {useRouter} from "vue-router";
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
 import {useWishlistStore} from "~/stores/wishlistStore";
 
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 import {useI18nUtils} from "@/assets/sripts/i18n_util";
 
 import Banner from "@/components/Banner.vue";
@@ -29,6 +30,7 @@ const props = withDefaults(defineProps<{
 })
 
 const {t} = useI18nUtils()
+const {modification} = useI18nReadName()
 const router = useRouter()
 const {currentService: currentImageService} = useCDNAssetsServiceStore()
 const wishlistStore = useWishlistStore()
@@ -50,6 +52,11 @@ const modsData = ref<any>({
 const wishlistMatch = computed(() => {
   if (!i.value?.id) return null
   return wishlistStore.getMatchForMod(i.value.id) || wishlistStore.getMatchForItem(i.value.id)
+})
+
+const hasDescription = computed(() => {
+  const text = String(modification(props.id).description() || '').trim()
+  return Boolean(text) && !text.startsWith('snb.')
 })
 
 const onReady = async () => {
@@ -98,7 +105,7 @@ defineOptions({
         <div class="mb-5 px-6" v-if="$slots.description">
           <slot name="description"></slot>
         </div>
-        <div class="mb-5 px-6 description" v-else-if="i && i.id">
+        <div class="mb-5 px-6 description" v-else-if="i && i.id && hasDescription">
           <ModDescription :id="props.id" :grade="i.grade" :variants="i.variants"></ModDescription>
         </div>
       </template>

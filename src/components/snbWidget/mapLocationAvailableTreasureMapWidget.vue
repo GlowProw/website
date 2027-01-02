@@ -49,7 +49,7 @@ defineExpose({
     <div class="d-inline-flex ga-4">
       <template v-for="(i, index) in treasureMaps" :key="index">
         <v-card class="bg-transparent" width="100%" variant="text" :class="{'ml-5': index == 0, 'mr-5': index == treasureMaps.length - 1}">
-          <ItemSlotBase size="120px" :padding="0">
+          <ItemSlotBase size="130px" :padding="0">
             <TreasureMapIconWidget :id="i.id"></TreasureMapIconWidget>
           </ItemSlotBase>
         </v-card>

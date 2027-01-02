@@ -6,6 +6,7 @@ import {useRouter} from "vue-router";
 import {useCDNAssetsServiceStore} from "~/stores/cdnAssetsStore";
 import {useWishlistStore} from "~/stores/wishlistStore";
 
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 import {useI18nUtils} from "@/assets/sripts/i18n_util";
 
 import EmptyView from "../EmptyView.vue";
@@ -35,6 +36,7 @@ const props = withDefaults(defineProps<{
 })
 
 const {t} = useI18nUtils()
+const {ship} = useI18nReadName()
 const router = useRouter()
 const {currentService: currentImageService} = useCDNAssetsServiceStore()
 const wishlistStore = useWishlistStore()
@@ -52,6 +54,11 @@ const shipCardData = ref<any>({
 })
 
 const shipData = ref<any>({})
+
+const hasDescription = computed(() => {
+  const text = String(ship(props.id).description() || '').trim()
+  return Boolean(text) && text !== '-' && !text.startsWith('snb.')
+})
 
 const wishlistMatch = computed(() => {
   if (!shipData.value?.id) return null
@@ -112,7 +119,7 @@ defineOptions({
       <v-img :src="shipCardData.icon" class="prohibit-drag right-show-image position-absolute w-33" v-if="isWidget"></v-img>
     </Banner>
     <div :class="{'demo-reel-content': !isWidget}" class="background-flavor overflow-auto pt-6">
-      <template v-if="isShowDescription">
+      <template v-if="isShowDescription && hasDescription">
         <div class="mb-5 px-6 description">
           <ShipDescription :id="props.id"></ShipDescription>
         </div>

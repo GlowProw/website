@@ -3,6 +3,7 @@ import {Quests, Questlog} from "glow-prow-data";
 import {computed, inject, type Ref} from "vue";
 import {useRouter} from "vue-router";
 
+import {useI18nReadName} from "@/assets/sripts/i18n_read_name";
 import {useI18nUtils} from "@/assets/sripts/i18n_util";
 
 import Banner from "@/components/Banner.vue";
@@ -22,6 +23,7 @@ const props = withDefaults(defineProps<{
 });
 
 const {t} = useI18nUtils();
+const {quest: questReadName} = useI18nReadName();
 const router = useRouter();
 
 // 注入外层提示框固定上下文
@@ -32,6 +34,11 @@ const cardTooltipContext = inject<{
 } | null>('itemCardTooltipContext', null);
 
 const quest = computed(() => (Quests as Record<string, Questlog>)[props.id]);
+
+const hasDescription = computed(() => {
+  const text = String(questReadName(props.id).description() || '').trim();
+  return Boolean(text) && !text.startsWith('snb.');
+});
 
 defineOptions({
   name: "QuestCardDetail"
@@ -54,7 +61,7 @@ defineOptions({
     </Banner>
 
     <div class="demo-reel-content background-flavor overflow-auto">
-      <template v-if="isShowDescription">
+      <template v-if="isShowDescription && hasDescription">
         <div class="mb-5 px-6 description">
           <QuestDescription :id="props.id" />
         </div>
